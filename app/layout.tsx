@@ -1,16 +1,16 @@
-import { Geist, Geist_Mono } from "next/font/google"
+import { Fraunces, Inter } from "next/font/google"
 
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
 
-const fontSans = Geist({
+const fontSans = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
 })
 
-const fontMono = Geist_Mono({
+const fontSerif = Fraunces({
   subsets: ["latin"],
-  variable: "--font-mono",
+  axes: ["SOFT", "WONK", "opsz"],
+  variable: "--font-serif",
 })
 
 export default function RootLayout({
@@ -21,12 +21,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      suppressHydrationWarning
-      className={`${fontSans.variable} ${fontMono.variable} font-sans antialiased`}
+      className={`${fontSans.variable} ${fontSerif.variable} font-sans antialiased`}
     >
-      <body>
-        <ThemeProvider>{children}</ThemeProvider>
-      </body>
+      <body>{children}</body>
     </html>
   )
 }

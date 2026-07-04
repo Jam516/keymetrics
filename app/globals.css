@@ -1,1 +1,7 @@
 @import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif), ui-serif, Georgia, serif;
+  --shadow-skeuo: 0 1px 2px rgb(0 0 0 / 0.10), 0 2px 6px rgb(0 0 0 / 0.08);
+}
