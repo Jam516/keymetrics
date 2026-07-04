@@ -1,19 +1,33 @@
-import { Button } from "@/components/ui/button"
+import { BlogCard } from "@/components/blog-card"
+import { ProjectCard } from "@/components/project-card"
+import { getHomeFeed } from "@/lib/content"
 
 export default function Page() {
+  const feed = getHomeFeed()
+
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
+    <div className="grid grid-cols-1 sm:grid-cols-2">
+      <div className="px-1 pb-2 sm:aspect-[2/1]">
+        <div className="p-4 sm:p-8">
+          <h1 className="font-serif text-2xl font-light !leading-tight text-neutral-400 sm:text-3xl lg:text-4xl">
+            Welcome to <span className="text-neutral-900">keymetrics.world</span>,
+            a data-driven exploration of <span className="text-neutral-900">how things work</span>
+          </h1>
         </div>
       </div>
+
+      {feed.map((item) => (
+        <div
+          key={`${item.kind}-${item.slug}`}
+          className="aspect-square px-1 pb-2 sm:aspect-[2/1]"
+        >
+          {item.kind === "project" ? (
+            <ProjectCard project={item} />
+          ) : (
+            <BlogCard post={item} />
+          )}
+        </div>
+      ))}
     </div>
   )
 }
