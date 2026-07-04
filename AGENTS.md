@@ -52,6 +52,4 @@ with `cursor-alias`). Favicon is `app/icon.svg`; there is deliberately no
 - `docs/keymetrics-site-plan.md` — full design spec extracted from chester.how,
   step-by-step build plan, testing protocol, and **"Lesson (2026-07-04)" annotations
   marking every place reality forced a deviation** (read those before repeating a step).
-- `docs/keymetrics-todo.md` — the build run's tracker: per-task commits, gate results,
-  and hard-won ops learnings (headless-Chrome gotchas, Codex sandbox quirks, etc.).
 - `content/README.md` — Kofi-facing content editing workflow.
