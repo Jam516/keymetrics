@@ -1,0 +1,30 @@
+import Image from "next/image"
+
+import { CardShell } from "@/components/card-shell"
+import type { Project } from "@/lib/content"
+
+export function ProjectCard({ project }: { project: Project }) {
+  return (
+    <CardShell label={`Projects · ${project.title}`} href={project.url}>
+      <div className="relative isolate h-full w-full">
+        <a
+          href={project.url}
+          target="_blank"
+          rel="noreferrer"
+          className="block h-full w-full cursor-alias"
+        >
+          <div className="absolute left-1/2 top-8 -z-10 w-[82%] -translate-x-1/2 overflow-hidden rounded-xl shadow-2xl transition-transform group-hover:scale-105">
+            <Image
+              src={project.image}
+              alt={project.imageAlt}
+              width={3200}
+              height={2000}
+              sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw"
+              className="h-auto w-full"
+            />
+          </div>
+        </a>
+      </div>
+    </CardShell>
+  )
+}

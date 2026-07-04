@@ -1,0 +1,42 @@
+import type { ReactNode } from "react"
+import { ArrowUpRight } from "lucide-react"
+
+import { Card, CardHeader } from "@/components/ui/card"
+import { cn } from "@/lib/utils"
+
+export type CardShellProps = {
+  label: string
+  href: string
+  className?: string
+  children: ReactNode
+}
+
+export function CardShell({
+  label,
+  href,
+  className,
+  children,
+}: CardShellProps) {
+  return (
+    <Card
+      className={cn(
+        "group h-full w-full gap-0 overflow-hidden rounded-lg bg-neutral-50 py-0 text-base ring-0 transition-colors focus-within:bg-neutral-100 hover:bg-neutral-100",
+        className
+      )}
+    >
+      <CardHeader className="relative z-10 flex shrink-0 items-center justify-between pl-4 pr-2 pt-2 text-sm tracking-tight text-neutral-400">
+        <span>{label}</span>
+        <a
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Open ${label} in a new tab`}
+          className="flex size-8 cursor-alias items-center justify-center rounded-full transition-colors group-hover:bg-white group-hover:text-neutral-900 group-hover:shadow-skeuo group-focus-within:bg-white group-focus-within:text-neutral-900 group-focus-within:shadow-skeuo focus-visible:ring-4 focus-visible:ring-blue-200"
+        >
+          <ArrowUpRight />
+        </a>
+      </CardHeader>
+      <div className="min-h-0 flex-1">{children}</div>
+    </Card>
+  )
+}
