@@ -8,7 +8,7 @@ export function BlogCard({ post }: { post: BlogPost }) {
         href={post.url}
         target="_blank"
         rel="noreferrer"
-        className="block h-full cursor-alias p-5"
+        className="flex h-full cursor-alias flex-col justify-end p-5 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-blue-200"
       >
         <h3 className="font-serif text-3xl font-light">{post.title}</h3>
         <span className="mb-4 mt-2 block text-sm tracking-tight text-neutral-400">
