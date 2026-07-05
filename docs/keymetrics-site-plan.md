@@ -59,6 +59,15 @@ A nearly-empty starter. Relevant facts:
 | H1 copy | "Welcome to keymetrics.world, a data-driven exploration of how things work" |
 | No equivalents | Chester's image cards, hobby cards, reading cards — **not needed**. |
 
+**Amendments after Kofi's live review (2026-07-05) — these supersede the rows above:**
+
+| Topic | Amended decision |
+|---|---|
+| Mobile card heights | Cards are NOT square on mobile. Project cards stay **2:1 at every breakpoint** (screenshot top-anchored at `top-8`, bottom bleeds off — only the top of the screenshot shows). Blog cards are **auto-height on mobile** (hug their content; no blank space above the bottom-anchored text), fixed-aspect from `sm` up. |
+| Screenshot border | The CSS frame includes a **2px `neutral-900` border** (`border-2 border-neutral-900`) around the screenshot — matches the thin dark frame chester bakes into his PNGs. |
+| Cursor | `cursor-alias` on **GitHub/Twitter social links only**. Cards use the regular pointer (default `<a>` cursor). |
+| Footer | **🌐 emoji** (text-3xl, `aria-hidden`, `select-none`) above "Made by Kofi" — the ASCII-art globe was cut. |
+
 ### Reference design spec (extracted live from chester.how, 2026-07-04)
 
 These are the actual computed classes/styles from the live site. Use them as the target;

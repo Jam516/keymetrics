@@ -102,7 +102,7 @@ export function SiteNav() {
           href="https://github.com/Jam516"
           target="_blank"
           rel="noreferrer"
-          className="rounded text-sm tracking-tight text-neutral-400 transition-colors hover:text-neutral-900 focus-visible:ring-4 focus-visible:ring-blue-200"
+          className="cursor-alias rounded text-sm tracking-tight text-neutral-400 transition-colors hover:text-neutral-900 focus-visible:ring-4 focus-visible:ring-blue-200"
         >
           GitHub
         </a>
@@ -110,7 +110,7 @@ export function SiteNav() {
           href="https://x.com/0xKofi"
           target="_blank"
           rel="noreferrer"
-          className="rounded text-sm tracking-tight text-neutral-400 transition-colors hover:text-neutral-900 focus-visible:ring-4 focus-visible:ring-blue-200"
+          className="cursor-alias rounded text-sm tracking-tight text-neutral-400 transition-colors hover:text-neutral-900 focus-visible:ring-4 focus-visible:ring-blue-200"
         >
           Twitter
         </a>

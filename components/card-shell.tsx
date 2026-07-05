@@ -31,7 +31,7 @@ export function CardShell({
           target="_blank"
           rel="noreferrer"
           aria-label={`Open ${label} in a new tab`}
-          className="flex size-8 cursor-alias items-center justify-center rounded-full transition-colors group-hover:bg-white group-hover:text-neutral-900 group-hover:shadow-skeuo group-focus-within:bg-white group-focus-within:text-neutral-900 group-focus-within:shadow-skeuo focus-visible:ring-4 focus-visible:ring-blue-200"
+          className="flex size-8 items-center justify-center rounded-full transition-colors group-hover:bg-white group-hover:text-neutral-900 group-hover:shadow-skeuo group-focus-within:bg-white group-focus-within:text-neutral-900 group-focus-within:shadow-skeuo focus-visible:ring-4 focus-visible:ring-blue-200"
         >
           <ArrowUpRight />
         </a>

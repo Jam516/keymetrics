@@ -25,7 +25,7 @@ export default function ProjectsPage() {
         {projects.map((project) => (
           <div
             key={project.slug}
-            className="aspect-square px-1 pb-2 sm:aspect-[2/1]"
+            className="aspect-[2/1] px-1 pb-2"
           >
             <ProjectCard project={project} />
           </div>

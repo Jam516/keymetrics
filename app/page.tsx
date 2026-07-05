@@ -19,7 +19,11 @@ export default function Page() {
       {feed.map((item) => (
         <div
           key={`${item.kind}-${item.slug}`}
-          className="aspect-square px-1 pb-2 sm:aspect-[2/1]"
+          className={
+            item.kind === "project"
+              ? "aspect-[2/1] px-1 pb-2"
+              : "px-1 pb-2 sm:aspect-[2/1]"
+          }
         >
           {item.kind === "project" ? (
             <ProjectCard project={item} />
