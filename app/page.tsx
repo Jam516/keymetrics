@@ -9,7 +9,7 @@ export default function Page() {
     <div className="grid grid-cols-1 sm:grid-cols-2">
       <div className="px-1 pb-2 sm:aspect-[2/1]">
         <div className="p-4 sm:p-8">
-          <h1 className="font-serif text-2xl font-normal !leading-tight text-neutral-400 [font-optical-sizing:none] sm:text-3xl lg:text-4xl">
+          <h1 className="font-serif text-2xl font-light !leading-tight text-neutral-400 sm:text-3xl lg:text-4xl">
             Welcome to <span className="text-neutral-900">keymetrics.world</span>,
             a data-driven exploration of <span className="text-neutral-900">how things work</span>
           </h1>
