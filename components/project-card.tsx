@@ -13,7 +13,7 @@ export function ProjectCard({ project }: { project: Project }) {
           rel="noreferrer"
           className="block h-full w-full focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-blue-200"
         >
-          <div className="absolute left-1/2 top-8 -z-10 w-[82%] -translate-x-1/2 overflow-hidden rounded-xl border-2 border-[#E4E2E1] shadow-2xl transition-transform group-hover:scale-105">
+          <div className="absolute left-1/2 top-8 -z-10 w-[82%] -translate-x-1/2 overflow-hidden rounded-xl border-4 border-[#E4E2E1] shadow-2xl transition-transform group-hover:scale-105">
             <Image
               src={project.image}
               alt={project.imageAlt}

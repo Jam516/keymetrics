@@ -64,7 +64,8 @@ A nearly-empty starter. Relevant facts:
 | Topic | Amended decision |
 |---|---|
 | Mobile card heights | Cards are NOT square on mobile. Project cards stay **2:1 at every breakpoint** (screenshot top-anchored at `top-8`, bottom bleeds off — only the top of the screenshot shows). Blog cards are **auto-height on mobile** (hug their content; no blank space above the bottom-anchored text), fixed-aspect from `sm` up. |
-| Screenshot border | The CSS frame includes a **2px `#E4E2E1` border** (`border-2 border-[#E4E2E1]`) around the screenshot — a warm light-gray outline (Kofi's pick, 2026-07-05, over the near-black chester bakes into his PNGs). |
+| Screenshot border | The CSS frame includes a **4px `#E4E2E1` border** (`border-4 border-[#E4E2E1]`) around the screenshot — a warm light-gray outline (Kofi's pick, 2026-07-05, over the near-black chester bakes into his PNGs). |
+| Page H1 weight | Home intro H1 and the "projects."/"writing." titles use **Fraunces Regular** — `font-normal` (400) with `[font-optical-sizing:none]` so the text cut renders at display sizes (Kofi's pick, 2026-07-05, over chester's light/extralight + auto optical sizing, which read as the "soft" display cut). Card titles keep `font-light`. |
 | Cursor | `cursor-alias` on **GitHub/Twitter social links only**. Cards use the regular pointer (default `<a>` cursor). |
 | Footer | **🌐 emoji** (text-3xl, `aria-hidden`, `select-none`) above "Made by Kofi" — the ASCII-art globe was cut. |
 

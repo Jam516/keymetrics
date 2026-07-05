@@ -13,7 +13,7 @@ export default function WritingPage() {
   return (
     <>
       <div className="px-1 pt-8 pb-12">
-        <h1 className="font-serif text-6xl font-extralight md:text-8xl">
+        <h1 className="font-serif text-6xl font-normal [font-optical-sizing:none] md:text-8xl">
           writing.
         </h1>
         <p className="mt-4 max-w-xl leading-relaxed tracking-tight text-neutral-400">
