@@ -4,52 +4,342 @@
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
 
-# keymetrics.world
+# keymetrics.world — Agent Guide
 
-Kofi's portfolio site: data-analysis projects + blog posts, all linking out to
-bundlebear.com. Three static routes — `/`, `/projects`, `/writing`. The design
-deliberately **imitates [chester.how](https://chester.how)** (pill nav, card system,
-Fraunces + Inter, hover behavior). Built 2026-07-04; full design spec, locked decisions,
-and build lessons live in `docs/` (see below).
+This repo powers **keymetrics.world**, Kofi's personal portfolio site for data-analysis projects, research/writing, and related work. It is a static-content Next.js site: projects and posts live in JSON files, pages render cards from that data, and card links point to external destinations.
 
-## Rules that override your defaults
+Important correction: **do not assume every link points to `bundlebear.com`**. The current seed content includes BundleBear links, but Kofi plans to add many non-BundleBear projects and writing links. Treat `url` fields as arbitrary external URLs.
 
-1. **Design changes need Kofi's sign-off.** The chester.how look and the decisions in
-   `docs/keymetrics-site-plan.md` §1 are locked (light-only, grid shapes, fonts, copy,
-   link behavior). Bug fixes and new content are fair game; visual redesigns are not.
-2. **Next 16.2.6**: verify any Next-specific API (fonts, metadata, icons, images,
-   layouts) against `node_modules/next/dist/docs/01-app/` before writing code.
-3. **Tailwind v4, CSS-first**: no `tailwind.config.js`. Theme tokens live in
-   `app/globals.css` under `@theme inline` (that's where `--font-sans`, `--font-serif`,
-   and `--shadow-skeuo` are defined).
-4. **shadcn is base-ui flavored** (style `base-mira`): swap rendered elements with the
-   `render` prop, **never `asChild`**. Add components via the CLI
-   (`pnpm dlx shadcn@latest add <name>`), then edit the installed file — don't
-   hand-roll. Follow `.claude/skills/shadcn` rules: `cn()` for conditional classes,
-   `gap-*` not `space-y-*`, `size-8` not `h-8 w-8`, no size classes on icons.
-5. **Package manager is pnpm.** Windows machine — no bash-isms in npm scripts.
-6. **Quality gates for every change**: `pnpm typecheck`, `pnpm lint`, `pnpm build`
-   (all three routes must emit as static). Dev server + browser console must stay
-   warning-free.
-7. **Content is data, not code.** Projects/posts are objects in `content/*.json`,
-   typed by `lib/content.ts`. Adding content must never require touching components.
-   See `.claude/skills/content-update` (or `content/README.md`) for the procedure.
+Use this file as the first stop for future coding agents working in the repo.
 
-## Architecture in one paragraph
+## Repository map
 
-`app/layout.tsx` loads Inter (`--font-sans`) + Fraunces (`--font-serif`) via
-`next/font/google` and wraps everything in chester's `max-w-screen-*` container with
-`SiteNav` (plain `<nav>` + links — base-ui navigation-menu primitives were deliberately
-NOT used; their portal fights the pill design) and `Footer` (ASCII globe). Pages map
-`lib/content.ts` loaders (`getHomeFeed` / `getProjects` / `getPosts`, newest-first,
-UTC-safe `formatDate`) onto `ProjectCard` / `BlogCard`, both composed from
-`CardShell` (gray-98 shell, muted label, ↗ arrow, whole card links out in a new tab
-with `cursor-alias`). Favicon is `app/icon.svg`; there is deliberately no
-`favicon.ico`.
+```text
+app/             Next.js App Router routes, layout, global CSS, icon
+components/      Site components and shadcn/base-ui component files
+content/         JSON data for projects and writing
+lib/             Typed content loading, sorting, and date formatting
+docs/            Detailed design/build plan and historical lessons
+public/images/   Static project screenshots/assets
+```
 
-## Deep reference (read when relevant, don't load blindly)
+Important files:
 
-- `docs/keymetrics-site-plan.md` — full design spec extracted from chester.how,
-  step-by-step build plan, testing protocol, and **"Lesson (2026-07-04)" annotations
-  marking every place reality forced a deviation** (read those before repeating a step).
-- `content/README.md` — Kofi-facing content editing workflow.
+```text
+app/layout.tsx                 Root metadata, Inter + Fraunces fonts, shell wrapper
+app/page.tsx                   Homepage: intro cell + interleaved project/writing feed
+app/projects/page.tsx          Projects listing route
+app/writing/page.tsx           Writing listing route
+app/globals.css                Tailwind v4 CSS-first theme tokens and global styles
+app/icon.svg                   SVG globe favicon; no favicon.ico is intended
+components/site-nav.tsx        Chester-style pill nav + social links
+components/footer.tsx          Footer with globe emoji + Made by Kofi
+components/card-shell.tsx      Shared card frame used by project/blog cards
+components/project-card.tsx    Project card UI, screenshot frame, external link behavior
+components/blog-card.tsx       Writing/blog card UI, excerpt/date display
+components/ui/card.tsx         shadcn/base-ui card component adapted for project needs
+components/ui/navigation-menu.tsx Installed but not used for the final pill nav
+content/projects.json          Project entries; content updates happen here
+content/blog.json              Writing/post entries; content updates happen here
+content/README.md              Kofi-facing content editing workflow
+lib/content.ts                 Project/post types, JSON imports, sorting, formatDate()
+docs/keymetrics-site-plan.md   Full design spec, implementation plan, and lessons
+```
+
+## Product/UI conventions
+
+The site deliberately imitates **[chester.how](https://chester.how)**:
+
+- light-only design
+- pill navigation
+- card grid system
+- Fraunces for display/title typography
+- Inter for body/UI typography
+- restrained neutral palette
+- hover behavior inspired by Chester's site
+
+Design changes need Kofi's sign-off. Bug fixes and content additions are fair game, but do not casually redesign the visual language, layout rhythm, font choices, navigation behavior, card system, or link behavior.
+
+### Locked/high-signal design decisions
+
+- Site name: `keymetrics.world`
+- Routes: `/`, `/projects`, `/writing`
+- Homepage: intro cell first, then projects + posts interleaved newest-first
+- Projects page: project card grid
+- Writing page: writing/blog card grid
+- Theme: light-only; no `next-themes`, no dark-mode hotkey
+- Fonts: Inter (`--font-sans`) + Fraunces (`--font-serif`) via `next/font/google`
+- Tailwind: v4 CSS-first; tokens live in `app/globals.css` under `@theme inline`
+- Content source: `content/*.json`, typed through `lib/content.ts`
+- Project/post card destinations: external URLs, opened in a new tab
+- Project screenshots: stored as plain images; card component adds frame/border/shadow
+- Footer: globe emoji + `Made by Kofi`
+
+For deeper rationale and historical deviations, read:
+
+```text
+docs/keymetrics-site-plan.md
+```
+
+Pay special attention to `Lesson (2026-07-04)` notes and later amendments; those supersede older plan text where they differ.
+
+## Content model
+
+Content is data, not code. Adding a project or writing item should not require touching React components.
+
+### Projects
+
+Projects live in:
+
+```text
+content/projects.json
+```
+
+Project shape, as typed in `lib/content.ts`:
+
+```ts
+type Project = {
+  slug: string
+  title: string
+  url: string
+  image: string
+  imageAlt: string
+  date: string // YYYY-MM-DD
+}
+```
+
+For a new project:
+
+1. Add a screenshot/image under `public/images/projects/`.
+2. Add an object to `content/projects.json`.
+3. Use `YYYY-MM-DD` for `date`; it controls newest-first ordering.
+4. `url` can be any external URL, not just BundleBear.
+
+### Writing/posts
+
+Writing entries live in:
+
+```text
+content/blog.json
+```
+
+Post shape:
+
+```ts
+type BlogPost = {
+  slug: string
+  title: string
+  url: string
+  date: string // YYYY-MM-DD
+  excerpt: string
+}
+```
+
+For a new post, add an object to `content/blog.json`. The `url` can point to BundleBear, a personal blog, a third-party publication, GitHub, Mirror, Substack, or any other external destination.
+
+### Feed ordering
+
+`lib/content.ts` exposes:
+
+```ts
+getProjects()
+getPosts()
+getHomeFeed()
+formatDate()
+```
+
+All lists are sorted newest-first by ISO date string. `formatDate()` parses with UTC semantics so dates do not shift depending on the build machine timezone.
+
+## Architecture notes
+
+`app/layout.tsx` loads Inter and Fraunces, sets metadata, and wraps routes with the shared page shell:
+
+```text
+mx-auto w-full max-w-screen-sm px-8 font-sans md:max-w-screen-md lg:max-w-screen-lg xl:max-w-screen-2xl
+```
+
+`SiteNav` is a hand-composed plain `<nav>` because the base-ui `navigation-menu` portal behavior fought the desired pill design. Do not replace it with shadcn navigation primitives unless Kofi explicitly asks for a redesign.
+
+Cards are composed around `CardShell`:
+
+- `ProjectCard` handles image-backed project cards.
+- `BlogCard` handles writing cards with title/date/excerpt.
+- Both should keep external-link behavior: `target="_blank" rel="noreferrer"`.
+
+## Next.js / Tailwind / shadcn rules
+
+This project uses **Next.js 16.2.6**, React 19, Tailwind v4, and shadcn/base-ui components.
+
+Before changing Next-specific behavior — fonts, metadata, icons, images, layouts, app routes — inspect the bundled docs in:
+
+```text
+node_modules/next/dist/docs/
+```
+
+Tailwind v4 notes:
+
+- no `tailwind.config.js`
+- theme tokens live in `app/globals.css`
+- prefer existing tokens/classes over introducing one-off CSS
+
+shadcn/base-ui notes:
+
+- This project uses the base-ui flavor/style.
+- Use the shadcn CLI to add new shadcn components:
+
+```bash
+pnpm dlx shadcn@latest add <component>
+```
+
+- Then edit the installed component if needed.
+- base-ui components use `render`, not Radix-style `asChild`.
+- Prefer `cn()` for conditional classes.
+- Prefer `gap-*` over `space-y-*`.
+- Prefer `size-*` for equal width/height.
+- Do not put size classes directly on icons unless the local component pattern already does so.
+
+## Local development
+
+Install dependencies:
+
+```bash
+pnpm install
+```
+
+Run dev server:
+
+```bash
+pnpm dev
+```
+
+Open:
+
+```text
+http://localhost:3000
+```
+
+This is a Windows machine, but Hermes terminal commands run through Git Bash/MSYS. Use POSIX shell syntax in terminal calls. Do not put bash-specific commands into npm scripts; package scripts should stay portable.
+
+## Verification
+
+Quality gates for every meaningful change:
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm build
+```
+
+Expected build behavior: all three routes should emit as static content:
+
+```text
+/
+/projects
+/writing
+```
+
+For content-only changes, at minimum run:
+
+```bash
+pnpm typecheck
+```
+
+Prefer the full three-command gate before committing if components, layout, styling, metadata, images, or route behavior changed.
+
+If a dev server is used for visual QA, the terminal and browser console should stay warning-free.
+
+## Deployment and git
+
+Local path:
+
+```text
+C:\Users\kufuo\Documents\Claude Projects\keymetrics\keymetrics
+```
+
+Git Bash/MSYS path:
+
+```text
+/c/Users/kufuo/Documents/Claude Projects/keymetrics/keymetrics
+```
+
+Git remote observed for this repo:
+
+```text
+https://github.com/Jam516/keymetrics.git
+```
+
+Current primary branch observed when this guide was expanded:
+
+```text
+master
+```
+
+Before making changes:
+
+```bash
+git status --short
+git branch --show-current
+```
+
+Use conventional commits where practical, e.g.:
+
+```text
+docs: expand agent guide
+content: add portfolio project
+fix: correct external link copy
+```
+
+## Common tasks
+
+### Add a project
+
+1. Read `content/README.md`.
+2. Add screenshot/image under `public/images/projects/`.
+3. Add the project object to `content/projects.json`.
+4. Ensure `url` points to the correct external destination; it does not need to be BundleBear.
+5. Run `pnpm typecheck`; prefer `pnpm lint && pnpm build` too.
+
+### Add a writing item
+
+1. Read `content/README.md`.
+2. Add a post object to `content/blog.json`.
+3. Use a concise excerpt.
+4. Ensure `url` points to the actual external publication/destination.
+5. Run `pnpm typecheck`; prefer full verification before committing.
+
+### Change layout or styling
+
+1. Read `docs/keymetrics-site-plan.md` first.
+2. Confirm the requested change does not violate a locked design decision.
+3. If it is a visual redesign or changes the chester.how-inspired system, get Kofi's sign-off.
+4. Verify Next/Tailwind/shadcn API details from local docs/source when needed.
+5. Run `pnpm typecheck`, `pnpm lint`, and `pnpm build`.
+
+## Safety and hygiene
+
+- Do not commit `.next/`, `node_modules/`, `tsconfig.tsbuildinfo`, local env files, or generated caches.
+- Do not add secrets to content JSON or docs.
+- Do not assume content links all go to one domain.
+- Keep content updates in JSON whenever possible.
+- Keep `app/icon.svg` as the favicon source unless Kofi requests otherwise.
+- Do not reintroduce `next-themes` or dark mode without explicit approval.
+- Preserve external link behavior unless explicitly asked to change it.
+
+## Common pitfalls
+
+1. **Repeating the old BundleBear assumption.** BundleBear is only one current destination; future projects/posts can link anywhere.
+2. **Skipping the design plan.** `docs/keymetrics-site-plan.md` contains locked decisions and build lessons that prevent repeated mistakes.
+3. **Using old Next.js assumptions.** Next 16 differs from older versions; check local docs/source before changing app APIs.
+4. **Adding content through components.** Content belongs in `content/projects.json` and `content/blog.json`.
+5. **Accidentally redesigning the site.** The chester.how-inspired design is intentional and should remain stable unless Kofi signs off.
+6. **Using `asChild` with base-ui shadcn components.** Use `render` patterns for base-ui primitives.
+
+## Verification checklist
+
+- [ ] Read this `AGENTS.md` before changing the repo.
+- [ ] For content updates, read `content/README.md`.
+- [ ] For design/layout changes, read `docs/keymetrics-site-plan.md`.
+- [ ] Confirmed `git status --short` before edits.
+- [ ] Kept arbitrary external URLs supported; did not hardcode BundleBear assumptions.
+- [ ] Ran the appropriate verification commands.
+- [ ] Checked the final diff before committing.

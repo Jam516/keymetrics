@@ -1,5 +1,13 @@
 [
   {
+    "slug": "biobreakthroughs",
+    "title": "Bio Breakthroughs",
+    "url": "https://www.biobreakthroughs.com/",
+    "image": "/images/projects/biobreakthroughs.png",
+    "imageAlt": "Screenshot of the Bio Breakthroughs homepage",
+    "date": "2026-09-06"
+  },
+  {
     "slug": "bundlebear",
     "title": "BundleBear",
     "url": "https://www.bundlebear.com",
