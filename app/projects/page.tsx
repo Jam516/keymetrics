@@ -17,7 +17,7 @@ export default function ProjectsPage() {
           projects.
         </h1>
         <p className="mt-4 max-w-xl leading-relaxed tracking-tight text-neutral-400">
-          Data apps and dashboards I’ve built to explore how onchain systems work.
+          Data apps and dashboards
         </p>
       </div>
 
