@@ -59,7 +59,7 @@ figure, table {
   background: ${neutral[50]};
   border-radius: 0.5rem;
 }
-figure { padding: 1.25rem; margin-bottom: 1.5rem; }
+figure { padding: 1.25rem; margin: 1.5rem 0; }
 table { border-collapse: separate; border-spacing: 0; overflow: hidden; margin-bottom: 1rem; }
 th:first-child, td:first-child { padding-left: 1rem; }
 th:last-child, td:last-child { padding-right: 1rem; }
