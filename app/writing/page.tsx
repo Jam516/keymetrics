@@ -17,8 +17,7 @@ export default function WritingPage() {
           writing.
         </h1>
         <p className="mt-4 max-w-xl leading-relaxed tracking-tight text-neutral-400">
-          Research and analysis — long-form breakdowns of the metrics behind
-          crypto’s key trends.
+          Research and analysis
         </p>
       </div>
 
