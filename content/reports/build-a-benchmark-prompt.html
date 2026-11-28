@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build-a-Benchmark prompt</title>
+<style>
+  :root {
+    --fg: var(--foreground, #1f2328);
+    --muted: var(--muted-foreground, #6b7280);
+    --line: var(--border, #e5e7eb);
+  }
+  body { margin: 0; font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif); font-size: 15px; line-height: 1.6; color: var(--fg); }
+  main { max-width: 760px; margin: 0 auto; padding: 8px 0 32px; }
+  p { margin: 0 0 12px; }
+  .sub { color: var(--muted); margin-bottom: 28px; }
+  .prompt-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 32px 0 12px; }
+  .prompt-bar .label { color: var(--muted); font-size: 14px; }
+  .copy {
+    font: inherit; font-size: 14px; letter-spacing: inherit; color: var(--fg);
+    background: #fff; border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.10), 0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  .copy:hover { box-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 3px 10px rgb(0 0 0 / 0.12); }
+  .copy:focus-visible { outline: none; box-shadow: 0 0 0 4px #bfdbfe; }
+  .prompt { background: #fafafa; border-radius: 8px; padding: 8px 24px 16px; }
+  .prompt h3 { margin: 28px 0 8px; }
+  .prompt ul { margin: 0 0 12px; padding-left: 20px; }
+  .prompt li { margin-bottom: 6px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.875em; background: #fff; border-radius: 4px; padding: 1px 5px; letter-spacing: 0; }
+  @media (max-width: 640px) { .prompt { padding: 4px 16px 12px; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Build-a-Benchmark prompt</h1>
+<p class="sub">A prompt for building a benchmark of AI models on your own work.</p>
+
+<p>Want to build something like my <a href="/writing/blockchain-data-engineering-benchmark" target="_top">Blockchain Data Engineering Benchmark</a> for your own work needs? Give this prompt to your agent. It walks the agent through learning what you do, agreeing the scope with you, writing and checking the questions, running the models and writing up the results, and it checks in with you along the way.</p>
+
+<div class="prompt-bar">
+  <span class="label">The prompt</span>
+  <button class="copy" type="button" id="copy">Copy prompt</button>
+</div>
+
+<div class="prompt">
+<p>I want to find out which AI models are best at the work I actually do. Please help me build a small benchmark for it, run it, and write up the results. Work through the stages below in order. Check in with me where it says to, and don't skip ahead.</p>
+<h3>1. Learn what I work on</h3>
+<p>Start by reading my past sessions with you, so the benchmark reflects my real work rather than generic tasks. Find where this tool keeps its history. Claude Code, for example, uses <code>~/.claude/projects/</code>, Codex uses <code>~/.codex/sessions/</code>, and other tools keep their own logs or databases. If you can't find it, ask me. Ask my permission before you read anything.</p>
+<p>Read it locally and treat it as private. Don't copy secrets, credentials, customer data or anyone's personal details into anything you write.</p>
+<p>Then tell me in a few sentences what you think my job involves. Cover the kinds of tasks that come up most, the tools and data I use, and where things tend to go wrong. Let me correct you before moving on.</p>
+<h3>2. Agree the scope with me</h3>
+<p>Ask me these questions together, with sensible suggestions for each:</p>
+<ul>
+  <li><strong>Models:</strong> which ones to compare, and how I'll access them (one API key, a gateway like OpenRouter or LiteLLM, or several providers). Use each model's default settings unless I say otherwise.</li>
+  <li><strong>Tasks:</strong> which of the task types you found matter most. Aim for a handful of types and roughly 100–150 questions in total.</li>
+  <li><strong>Access:</strong> what the models get to work with. That could be documentation, a database, files, a code repo, or nothing beyond the question. Anything the models touch should be read-only, with timeouts.</li>
+  <li><strong>Checking:</strong> how to tell whether an answer is right. Prefer things a script can check: a number within a tolerance, a test that passes, an exact match. Use a rubric or an AI judge only when nothing simpler works, and tell me when you do.</li>
+  <li><strong>Budget:</strong> a hard spending cap for one full run, and whether I want results by cost and speed as well as accuracy.</li>
+  <li><strong>Sharing:</strong> who else should be able to rerun this, and what they'll need.</li>
+</ul>
+<p>Write the answers into a short plan file in the repo, so we can both refer back to it.</p>
+<h3>3. Build the benchmark</h3>
+<p>Create a repo with:</p>
+<ul>
+  <li>the questions, one file each, with the right answer, how to check it, a difficulty and some tags</li>
+  <li>a script that sends each question to each model, checks the answers, and records pass/fail, cost and time</li>
+  <li>a spending guard that stops the run at the cap</li>
+  <li>a README explaining how to set up and run it</li>
+</ul>
+<p>Pin dependency versions. If a well-known evaluation framework fits, use it rather than writing everything from scratch.</p>
+<h3>4. Write the questions</h3>
+<p>Base them on the real tasks from stage 1, with names and details changed where needed. Some guidance:</p>
+<ul>
+  <li><strong>Make every question self-contained and unambiguous.</strong> If two reasonable readings give different answers, rewrite it.</li>
+  <li><strong>Work out each answer yourself,</strong> and save how you got it (a query, a script, a worked solution), so it can be rechecked later.</li>
+  <li><strong>Freeze anything that changes over time.</strong> Fix the date range, the dataset version or the file snapshot, so the right answer stays the same.</li>
+  <li><strong>Include the traps I actually fall into,</strong> not just easy cases. A good question has a tempting wrong approach that gives a clearly different answer.</li>
+  <li><strong>Hold some questions back.</strong> Mark some as "dev" for tuning and the rest as "test" for the real results.</li>
+</ul>
+<h3>5. Have me review the questions</h3>
+<p>Show me the questions and answers in an easy-to-scan form. Flag the ones you're least sure about, and any where the right answer is a judgment call. Don't run anything big until I've signed off. I'm the expert here, and a wrong answer key ruins the results.</p>
+<h3>6. Do a small pilot run</h3>
+<p>Run a handful of questions on every model first. Use it to:</p>
+<ul>
+  <li>catch broken questions and bugs in the script</li>
+  <li>measure the real cost per question, and estimate a full run against my budget</li>
+  <li>spot questions every model gets right (too easy to tell the models apart) or every model gets wrong (often a sign the question or the answer is wrong)</li>
+</ul>
+<p>When every model gives the same "wrong" answer, check the answer key before blaming the models. Fix what you find, tell me what changed and why, and update the cost estimate. Ask me before a full run if it looks likely to go over budget.</p>
+<h3>7. Run the full benchmark</h3>
+<p>Run every question on every model under the same conditions. Make sure the spending guard is on. If something stalls or fails partway, tell me rather than quietly rerunning it.</p>
+<h3>8. Write the report</h3>
+<p>Make a single, self-contained HTML page. Keep it clean and minimal, and write it in plain, conversational language. In order:</p>
+<p>1. <strong>The headline:</strong> a bar chart of each model's overall score, highest first, with the value on each bar and the exact model versions. 2. <strong>What was tested,</strong> in a short paragraph. 3. <strong>Scores by task type,</strong> in a table, so I can see where the models differ. 4. <strong>Anything else that told the models apart,</strong> such as harder variants or less context. 5. <strong>Speed, plus right-first-time vs. after retries,</strong> if retries were allowed. 6. <strong>Cost vs. accuracy:</strong> a chart, with honest caveats. Explain that other people's costs will differ because of prompt caching, discounts and price changes. Say whether the cost ranking would change under different assumptions. Compare models on an even footing, for example with everyone priced at list rates with no caching.</p>
+<p>Don't overstate small differences. With around 100 questions, a few points either way can be noise.</p>
+<h3>9. Hand it over</h3>
+<p>Finish with a short summary: which model to use for what, what the benchmark doesn't cover, and the total spend. Make sure someone else can rerun it from the README. Also add a way to recheck that the saved answers are still correct, in case the underlying data or tools change.</p>
+</div>
+
+</main>
+<script type="text/markdown" id="prompt-md">I want to find out which AI models are best at the work I actually do. Please help me build a small benchmark for it, run it, and write up the results. Work through the stages below in order. Check in with me where it says to, and don't skip ahead.
+
+## 1. Learn what I work on
+
+Start by reading my past sessions with you, so the benchmark reflects my real work rather than generic tasks. Find where this tool keeps its history. Claude Code, for example, uses `~/.claude/projects/`, Codex uses `~/.codex/sessions/`, and other tools keep their own logs or databases. If you can't find it, ask me. Ask my permission before you read anything.
+
+Read it locally and treat it as private. Don't copy secrets, credentials, customer data or anyone's personal details into anything you write.
+
+Then tell me in a few sentences what you think my job involves. Cover the kinds of tasks that come up most, the tools and data I use, and where things tend to go wrong. Let me correct you before moving on.
+
+## 2. Agree the scope with me
+
+Ask me these questions together, with sensible suggestions for each:
+
+- **Models:** which ones to compare, and how I'll access them (one API key, a gateway like OpenRouter or LiteLLM, or several providers). Use each model's default settings unless I say otherwise.
+- **Tasks:** which of the task types you found matter most. Aim for a handful of types and roughly 100–150 questions in total.
+- **Access:** what the models get to work with. That could be documentation, a database, files, a code repo, or nothing beyond the question. Anything the models touch should be read-only, with timeouts.
+- **Checking:** how to tell whether an answer is right. Prefer things a script can check: a number within a tolerance, a test that passes, an exact match. Use a rubric or an AI judge only when nothing simpler works, and tell me when you do.
+- **Budget:** a hard spending cap for one full run, and whether I want results by cost and speed as well as accuracy.
+- **Sharing:** who else should be able to rerun this, and what they'll need.
+
+Write the answers into a short plan file in the repo, so we can both refer back to it.
+
+## 3. Build the benchmark
+
+Create a repo with:
+
+- the questions, one file each, with the right answer, how to check it, a difficulty and some tags
+- a script that sends each question to each model, checks the answers, and records pass/fail, cost and time
+- a spending guard that stops the run at the cap
+- a README explaining how to set up and run it
+
+Pin dependency versions. If a well-known evaluation framework fits, use it rather than writing everything from scratch.
+
+## 4. Write the questions
+
+Base them on the real tasks from stage 1, with names and details changed where needed. Some guidance:
+
+- **Make every question self-contained and unambiguous.** If two reasonable readings give different answers, rewrite it.
+- **Work out each answer yourself,** and save how you got it (a query, a script, a worked solution), so it can be rechecked later.
+- **Freeze anything that changes over time.** Fix the date range, the dataset version or the file snapshot, so the right answer stays the same.
+- **Include the traps I actually fall into,** not just easy cases. A good question has a tempting wrong approach that gives a clearly different answer.
+- **Hold some questions back.** Mark some as "dev" for tuning and the rest as "test" for the real results.
+
+## 5. Have me review the questions
+
+Show me the questions and answers in an easy-to-scan form. Flag the ones you're least sure about, and any where the right answer is a judgment call. Don't run anything big until I've signed off. I'm the expert here, and a wrong answer key ruins the results.
+
+## 6. Do a small pilot run
+
+Run a handful of questions on every model first. Use it to:
+
+- catch broken questions and bugs in the script
+- measure the real cost per question, and estimate a full run against my budget
+- spot questions every model gets right (too easy to tell the models apart) or every model gets wrong (often a sign the question or the answer is wrong)
+
+When every model gives the same "wrong" answer, check the answer key before blaming the models. Fix what you find, tell me what changed and why, and update the cost estimate. Ask me before a full run if it looks likely to go over budget.
+
+## 7. Run the full benchmark
+
+Run every question on every model under the same conditions. Make sure the spending guard is on. If something stalls or fails partway, tell me rather than quietly rerunning it.
+
+## 8. Write the report
+
+Make a single, self-contained HTML page. Keep it clean and minimal, and write it in plain, conversational language. In order:
+
+1. **The headline:** a bar chart of each model's overall score, highest first, with the value on each bar and the exact model versions.
+2. **What was tested,** in a short paragraph.
+3. **Scores by task type,** in a table, so I can see where the models differ.
+4. **Anything else that told the models apart,** such as harder variants or less context.
+5. **Speed, plus right-first-time vs. after retries,** if retries were allowed.
+6. **Cost vs. accuracy:** a chart, with honest caveats. Explain that other people's costs will differ because of prompt caching, discounts and price changes. Say whether the cost ranking would change under different assumptions. Compare models on an even footing, for example with everyone priced at list rates with no caching.
+
+Don't overstate small differences. With around 100 questions, a few points either way can be noise.
+
+## 9. Hand it over
+
+Finish with a short summary: which model to use for what, what the benchmark doesn't cover, and the total spend. Make sure someone else can rerun it from the README. Also add a way to recheck that the saved answers are still correct, in case the underlying data or tools change.
+</script>
+<script>
+(() => {
+  const button = document.getElementById("copy");
+  const text = document.getElementById("prompt-md").textContent.trim() + "\n";
+  const fallback = () => {
+    const area = document.createElement("textarea");
+    area.value = text; area.setAttribute("readonly", ""); area.style.position = "fixed"; area.style.opacity = "0";
+    document.body.append(area); area.select();
+    const ok = document.execCommand("copy"); area.remove();
+    if (!ok) throw new Error("copy failed");
+  };
+  let timer;
+  button.addEventListener("click", async () => {
+    try {
+      try { await navigator.clipboard.writeText(text); } catch { fallback(); }
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = "Couldn't copy";
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => (button.textContent = "Copy prompt"), 2000);
+  });
+})();
+</script>
+</body>
+</html>

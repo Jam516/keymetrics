@@ -1,5 +1,12 @@
 [
   {
+    "slug": "build-a-benchmark-prompt",
+    "title": "Build-a-Benchmark prompt",
+    "report": "build-a-benchmark-prompt.html",
+    "date": "2026-11-28",
+    "excerpt": "Give this prompt to your agent. It will build a benchmark that finds the AI model best suited to your personal work needs"
+  },
+  {
     "slug": "blockchain-data-engineering-benchmark",
     "title": "Blockchain Data Engineering Benchmark",
     "report": "blockchain-data-engineering-benchmark.html",
