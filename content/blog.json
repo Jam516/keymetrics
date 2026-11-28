@@ -1,5 +1,12 @@
 [
   {
+    "slug": "blockchain-data-engineering-benchmark",
+    "title": "Blockchain Data Engineering Benchmark",
+    "report": "blockchain-data-engineering-benchmark.html",
+    "date": "2026-11-26",
+    "excerpt": "How five models handle blockchain data work on Snowflake: accuracy, speed and cost across 137 hand-checked questions"
+  },
+  {
     "slug": "eip7702-2025-year-in-review",
     "title": "EIP-7702 2025 Year in Review",
     "url": "https://www.bundlebear.com/research/year-in-review/eip7702-2025",

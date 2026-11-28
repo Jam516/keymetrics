@@ -71,7 +71,7 @@ Design changes need Kofi's sign-off. Bug fixes and content additions are fair ga
 - Fonts: Inter (`--font-sans`) + Fraunces (`--font-serif`) via `next/font/google`
 - Tailwind: v4 CSS-first; tokens live in `app/globals.css` under `@theme inline`
 - Content source: `content/*.json`, typed through `lib/content.ts`
-- Project/post card destinations: external URLs, opened in a new tab
+- Project/post card destinations: external URLs, opened in a new tab — except hosted HTML reports, which open `/writing/<slug>` in the same tab
 - Project screenshots: stored as plain images; card component adds frame/border/shadow
 - Footer: globe emoji + `Made by Kofi`
 
@@ -129,13 +129,12 @@ Post shape:
 type BlogPost = {
   slug: string
   title: string
-  url: string
   date: string // YYYY-MM-DD
   excerpt: string
-}
+} & ({ url: string } | { report: string }) // exactly one
 ```
 
-For a new post, add an object to `content/blog.json`. The `url` can point to BundleBear, a personal blog, a third-party publication, GitHub, Mirror, Substack, or any other external destination.
+For a new post, add an object to `content/blog.json`. Posts with `report` point at a self-contained HTML file in `content/reports/`; they are statically generated at `/writing/<slug>` (`app/writing/[slug]/page.tsx`) and rendered through `components/report-frame.tsx`, a borderless auto-height `srcDoc` iframe that isolates the report's CSS/JS and passes in the site's Inter font. Their cards link internally (same tab, `→` icon, "Writing · Report" label). The `url` can point to BundleBear, a personal blog, a third-party publication, GitHub, Mirror, Substack, or any other external destination.
 
 ### Feed ordering
 
