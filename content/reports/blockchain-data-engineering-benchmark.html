@@ -145,7 +145,7 @@ const el = (t, a, txt) => { const e = document.createElementNS(NS, t); for (cons
   const slot = W / data.length, bw = slot * 0.86;
   data.forEach(([a, b, v, c], i) => {
     const x = L + i * slot + (slot - bw) / 2;
-    svg.append(el("path", { d: `M${x},${y(0)} V${y(v) + 4} q0,-4 4,-4 H${x + bw - 4} q4,0 4,4 V${y(0)} Z`, fill: c, stroke: "var(--fg)", "stroke-opacity": 0.7, "stroke-width": 1 }));
+    svg.append(el("path", { d: `M${x},${y(0)} V${y(v) + 4} q0,-4 4,-4 H${x + bw - 4} q4,0 4,4 V${y(0)} Z`, fill: c, stroke: "var(--fg)", "stroke-opacity": 0.15, "stroke-width": 1 }));
     svg.append(el("text", { x: x + bw / 2, y: y(v) - 10, "text-anchor": "middle", "font-size": 16, fill: "var(--fg)" }, v.toFixed(1) + "%"));
     svg.append(el("text", { x: x + bw / 2, y: y(0) + 22, "text-anchor": "middle", "font-size": 14, "font-weight": 500, fill: "var(--fg)" }, a));
     if (b) svg.append(el("text", { x: x + bw / 2, y: y(0) + 40, "text-anchor": "middle", "font-size": 14, "font-weight": 500, fill: "var(--fg)" }, b));
@@ -207,7 +207,7 @@ document.getElementById("cache").innerHTML = [
     ["Gemini 4 Neon", 46.65, 96.5, "var(--second)", "l", 20],
   ];
   d.forEach(([n, c, a, col, side, dy]) => {
-    svg.append(el("circle", { cx: lx(c), cy: ly(a), r: 7, fill: col, stroke: "var(--fg)", "stroke-opacity": 0.7 }));
+    svg.append(el("circle", { cx: lx(c), cy: ly(a), r: 7, fill: col, stroke: "var(--fg)", "stroke-opacity": 0.25 }));
     svg.append(el("text", { x: lx(c) + (side === "l" ? -13 : 13), y: ly(a) + 5 + dy, "text-anchor": side === "l" ? "end" : "start", "font-size": 13, fill: "var(--fg)" }, `${n} · ${a}% · $${c.toFixed(2)}`));
   });
 })();

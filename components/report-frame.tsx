@@ -24,12 +24,11 @@ export function ReportFrame({ html, title }: { html: string; title: string }) {
       const doc = iframe.contentDocument
       if (!doc || doc.URL !== "about:srcdoc" || !doc.body) return
 
-      // Hand the site's Inter font to the report (it reads --font-sans).
-      const fontSans = getComputedStyle(document.documentElement)
-        .getPropertyValue("--font-sans")
-        .trim()
-      if (fontSans) {
-        doc.documentElement.style.setProperty("--font-sans", fontSans)
+      // Hand the site's fonts (Inter, Fraunces) to the report's theme.
+      const rootStyle = getComputedStyle(document.documentElement)
+      for (const name of ["--font-sans", "--font-serif"]) {
+        const value = rootStyle.getPropertyValue(name).trim()
+        if (value) doc.documentElement.style.setProperty(name, value)
       }
       const fontFaces: string[] = []
       for (const sheet of Array.from(document.styleSheets)) {
