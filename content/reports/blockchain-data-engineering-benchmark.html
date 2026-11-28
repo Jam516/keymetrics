@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blockchain Data Engineering Benchmark</title>
+<style>
+  :root {
+    --bg: var(--background, #ffffff);
+    --fg: var(--foreground, #1f2328);
+    --muted: var(--muted-foreground, #6b7280);
+    --line: var(--border, #e5e7eb);
+    --soft: var(--muted, #f6f7f9);
+    --lead: #4f8df5;
+    --second: #aecbfa;
+    --grey1: #b6bdc7;
+    --grey2: #d5dae1;
+    --grey3: #6b6e75;
+  }
+  html { background: var(--bg); color: var(--fg); }
+  body {
+    margin: 0;
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 8px 0 32px; }
+  h1 { font-size: 26px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 18px; font-weight: 600; margin: 44px 0 8px; }
+  p { margin: 0 0 12px; }
+  .sub { color: var(--muted); margin-bottom: 28px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  figure { margin: 8px 0 0; }
+  .chart-title { text-align: center; font-weight: 600; font-size: 17px; margin: 0; }
+  .chart-sub { text-align: center; color: var(--muted); font-size: 14px; margin: 0 0 4px; }
+  svg text { font-family: inherit; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0 4px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th { font-weight: 500; color: var(--muted); font-size: 13px; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; }
+  td.cell { font-variant-numeric: tabular-nums; }
+  td.what { color: var(--muted); font-size: 13px; white-space: normal; text-align: left; }
+  .name { color: var(--fg); font-weight: 500; font-size: 14px; display: block; }
+  a { color: var(--lead); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Blockchain Data Engineering Benchmark</h1>
+<p class="sub">How five models handle blockchain data work on Snowflake.</p>
+
+<figure>
+  <p class="chart-title">Overall score</p>
+  <p class="chart-sub">Share of answers correct. Higher is better.</p>
+  <svg id="headline" viewBox="0 0 760 380" width="100%" height="380" role="img"
+       aria-label="Overall score: Claude Opus 5.5 98.0%, Gemini 4 Neon 96.5%, GPT-6.2 Sol 94.1%, Kimi K3.1 Pro 79.1%, GLM-5.3 68.5%"></svg>
+</figure>
+
+<p>Claude Opus 5.5 came out on top, getting 98% of answers right. Gemini 4 Neon and GPT-6.2 Sol were close behind. Kimi K3.1 Pro and GLM-5.3 were a clear step down: they got about one answer in five, and one in three, wrong.</p>
+
+<h2>What I tested</h2>
+<p>There were 137 questions, each with an answer I checked by hand. Every question names its chain: Base, Ethereum, Arbitrum or Optimism. All the data comes from <a href="https://docs.allium.so/historical-data/overview">Allium</a>.</p>
+<p>For most questions the model writes a SQL query. My benchmark script runs it in Snowflake and compares the result with the right answer. If the query fails, the model sees the error and gets two more tries. For the rest, the model answers directly, with no database. Each model saw every question once with a short schema summary and, for the SQL questions, once more with the full table docs.</p>
+
+<h2>Scores by test type</h2>
+<table>
+  <thead>
+    <tr><th>Test</th><th>Opus 5.5</th><th>Gemini 4 Neon</th><th>GPT-6.2 Sol</th><th>Kimi K3.1 Pro</th><th>GLM-5.3</th></tr>
+  </thead>
+  <tbody id="bytype"></tbody>
+</table>
+<p class="small muted">Shading shows the score; the darker the cell, the lower it is.</p>
+<p>Everyone handled the everyday metric queries, the decoding of pasted log data and the reasoning questions. The protocol questions and the transaction decoding are what separate the models.</p>
+
+<h2>Where the models split</h2>
+<p>The protocol questions come in four versions. Some name the contract and event to use, while others only name the protocol. Some allow Allium's decoded tables, while others make the model decode raw logs itself.</p>
+<table>
+  <thead>
+    <tr><th>Protocol question version</th><th>Opus 5.5</th><th>Gemini 4 Neon</th><th>GPT-6.2 Sol</th><th>Kimi K3.1 Pro</th><th>GLM-5.3</th></tr>
+  </thead>
+  <tbody id="c8"></tbody>
+</table>
+<p>The top three hold up when the hints are taken away. Kimi and GLM don't. GLM got only 2 of 30 right when it had just the protocol name and raw logs to work from.</p>
+<p>Giving models the full table docs made only a small difference. On the SQL questions, GPT-6.2 Sol and GLM-5.3 each did 4 points better with them, and the other three moved by a point or less.</p>
+
+<h2>Speed and retries</h2>
+<table>
+  <thead>
+    <tr><th>Model</th><th>Right first time</th><th>Right after retries</th><th>Average time per answer</th></tr>
+  </thead>
+  <tbody id="speed"></tbody>
+</table>
+<p>The stronger models rarely needed the retries. Kimi and GLM leaned on them a lot. GLM is also the slowest by far, at over two minutes per answer. Times include running the query in Snowflake.</p>
+
+<h2>Cost vs accuracy</h2>
+<figure>
+  <svg id="scatter" viewBox="0 0 760 330" width="100%" height="330" role="img"
+       aria-label="Score against cost with no caching: GPT-6.2 Sol 94.1% for $7.40, Kimi K3.1 Pro 79.1% for $19.84, Claude Opus 5.5 98.0% for $24.96, GLM-5.3 68.5% for $46.68, Gemini 4 Neon 96.5% for $46.65"></svg>
+</figure>
+<p class="small muted">Cost is priced as if nothing were cached, so every model is on the same footing. That is what anyone pays the first time they run these tests.</p>
+<p>GPT-6.2 Sol is the standout for value. It scored within 4 points of Opus for under a third of the cost. Gemini and GLM were the most expensive, at about $47 each. Gemini earned it with a high score, but GLM scored lowest.</p>
+
+<p><strong>Your costs will be different.</strong> These are the prices my gateway got on the day, and the totals depend heavily on prompt caching. When the same prompt prefix is sent again, the cached part costs a small fraction of the full price. How much of my prompts got cached varied a lot by model:</p>
+<ul>
+  <li>Most of Opus's bill ($13.95 of $18.99) was spent writing prompts into its cache.</li>
+  <li>Gemini read only about 30% of its prompt tokens from cache.</li>
+  <li>GLM's long retry conversations were mostly not cached, which cost $27.60.</li>
+</ul>
+<p>So someone running the same tests can expect different totals. To see how much caching could change the ranking, I repriced each model's actual token use two ways. The whole run actually cost $120.84.</p>
+<table>
+  <thead>
+    <tr><th>Model</th><th>No caching</th><th>This run</th><th>Everything cached</th></tr>
+  </thead>
+  <tbody id="cache"></tbody>
+</table>
+<p>The broad ranking holds whatever the caching. GPT-6.2 Sol is always the cheapest by a wide margin, and Gemini and GLM are always the two most expensive. The middle can shift, though: Opus and Kimi swap places, and Gemini and GLM tie with no caching. Caching can't help with most of Gemini's bill, because about 83% of it is output, mostly reasoning tokens. These figures cover LLM spend only, not Snowflake credits.</p>
+
+</main>
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const el = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
+
+// Headline bar chart
+(() => {
+  const svg = document.getElementById("headline");
+  const data = [
+    ["Claude", "Opus 5.5", 98.0, "var(--lead)"],
+    ["Gemini 4", "Neon", 96.5, "var(--second)"],
+    ["GPT-6.2", "Sol", 94.1, "var(--grey1)"],
+    ["Kimi", "K3.1 Pro", 79.1, "var(--grey2)"],
+    ["GLM-5.3", "", 68.5, "var(--grey3)"],
+  ];
+  const L = 58, T = 30, W = 690, H = 280;
+  const y = v => T + H - v / 100 * H;
+  for (let v = 0; v <= 100; v += 20) {
+    svg.append(el("line", { x1: L, x2: L + W, y1: y(v), y2: y(v), stroke: "var(--line)" }));
+    svg.append(el("text", { x: L - 10, y: y(v) + 4, "text-anchor": "end", "font-size": 12, fill: "var(--muted)" }, v + "%"));
+  }
+  svg.append(el("text", { transform: `translate(14 ${T + H / 2}) rotate(-90)`, "text-anchor": "middle", "font-size": 12, fill: "var(--muted)" }, "Score (%)"));
+  const slot = W / data.length, bw = slot * 0.86;
+  data.forEach(([a, b, v, c], i) => {
+    const x = L + i * slot + (slot - bw) / 2;
+    svg.append(el("path", { d: `M${x},${y(0)} V${y(v) + 4} q0,-4 4,-4 H${x + bw - 4} q4,0 4,4 V${y(0)} Z`, fill: c, stroke: "var(--fg)", "stroke-opacity": 0.15, "stroke-width": 1 }));
+    svg.append(el("text", { x: x + bw / 2, y: y(v) - 10, "text-anchor": "middle", "font-size": 16, fill: "var(--fg)" }, v.toFixed(1) + "%"));
+    svg.append(el("text", { x: x + bw / 2, y: y(0) + 22, "text-anchor": "middle", "font-size": 14, "font-weight": 500, fill: "var(--fg)" }, a));
+    if (b) svg.append(el("text", { x: x + bw / 2, y: y(0) + 40, "text-anchor": "middle", "font-size": 14, "font-weight": 500, fill: "var(--fg)" }, b));
+  });
+  svg.append(el("line", { x1: L, x2: L + W, y1: y(0), y2: y(0), stroke: "var(--fg)", "stroke-opacity": 0.6 }));
+})();
+
+// Shaded score tables
+const shade = p => `rgba(79,141,245,${(Math.max(0, 100 - p) / 100 * 0.9).toFixed(3)})`;
+const row = (label, desc, vals) => {
+  const tds = vals.map(([n, d]) => { const p = n / d * 100; return `<td class="cell" style="background:${shade(p)}">${p.toFixed(0)}%</td>`; }).join("");
+  return `<tr><td><span class="name">${label}</span>${desc ? `<span class="muted small">${desc}</span>` : ""}</td>${tds}</tr>`;
+};
+document.getElementById("bytype").innerHTML = [
+  row("Metric queries", "Volumes, fees, active addresses, traders. 40 questions.", [[80,80],[80,80],[80,80],[80,80],[78,80]]),
+  row("Protocol questions", "Counting events for Aave, Uniswap, Morpho, Clanker, Zora and others. 60 questions.", [[115,120],[111,120],[106,120],[79,120],[57,120]]),
+  row("Decoding a transaction", "Pulling exact values out of one transaction's logs and traces. 17 questions.", [[34,34],[34,34],[33,34],[22,34],[20,34]]),
+  row("Decoding pasted log data", "No database: decode the raw hex in the prompt. 10 questions.", [[10,10],[10,10],[10,10],[10,10],[9,10]]),
+  row("Reasoning", "Volume definitions, MEV patterns, fees. 10 questions.", [[10,10],[10,10],[10,10],[10,10],[10,10]]),
+].join("");
+document.getElementById("c8").innerHTML = [
+  row("Contract and event named, decoded tables", "", [[30,30],[30,30],[29,30],[25,30],[25,30]]),
+  row("Contract and event named, raw logs only", "", [[29,30],[30,30],[26,30],[19,30],[20,30]]),
+  row("Protocol named only, decoded tables", "", [[28,30],[25,30],[28,30],[19,30],[10,30]]),
+  row("Protocol named only, raw logs only", "", [[28,30],[26,30],[23,30],[16,30],[2,30]]),
+].join("");
+document.getElementById("speed").innerHTML = [
+  ["Claude Opus 5.5", "96.5%", "98.0%", "46 s"],
+  ["Gemini 4 Neon", "93.3%", "96.5%", "104 s"],
+  ["GPT-6.2 Sol", "89.8%", "94.1%", "43 s"],
+  ["Kimi K3.1 Pro", "68.5%", "79.1%", "53 s"],
+  ["GLM-5.3", "53.5%", "68.5%", "137 s"],
+].map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td class="cell">${v}</td>`).join("")}</tr>`).join("");
+document.getElementById("cache").innerHTML = [
+  ["GPT-6.2 Sol", "$7.40", "$1.88", "$1.60"],
+  ["Kimi K3.1 Pro", "$19.84", "$15.41", "$11.07"],
+  ["Claude Opus 5.5", "$24.96", "$18.99", "$5.62"],
+  ["GLM-5.3", "$46.68", "$40.88", "$18.42"],
+  ["Gemini 4 Neon", "$46.65", "$43.68", "$36.68"],
+].map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td class="cell">${v}</td>`).join("")}</tr>`).join("");
+
+// Cost vs accuracy scatter
+(() => {
+  const svg = document.getElementById("scatter");
+  const L = 60, T = 16, W = 670, H = 260;
+  const lx = c => L + Math.log10(c / 5) / Math.log10(60 / 5) * W, ly = a => T + H - (a - 60) / 40 * H;
+  [60, 70, 80, 90, 100].forEach(a => {
+    svg.append(el("line", { x1: L, x2: L + W, y1: ly(a), y2: ly(a), stroke: "var(--line)" }));
+    svg.append(el("text", { x: L - 10, y: ly(a) + 4, "text-anchor": "end", "font-size": 12, fill: "var(--muted)" }, a + "%"));
+  });
+  [5, 10, 20, 50].forEach(c => svg.append(el("text", { x: lx(c), y: T + H + 18, "text-anchor": "middle", "font-size": 12, fill: "var(--muted)" }, "$" + c)));
+  svg.append(el("text", { x: L + W / 2, y: T + H + 42, "text-anchor": "middle", "font-size": 12, fill: "var(--muted)" }, "LLM cost for the whole run, no caching (log scale)"));
+  svg.append(el("text", { transform: `translate(14 ${T + H / 2}) rotate(-90)`, "text-anchor": "middle", "font-size": 12, fill: "var(--muted)" }, "Score (%)"));
+  const d = [
+    ["GPT-6.2 Sol", 7.40, 94.1, "var(--grey1)", "r", 0],
+    ["Kimi K3.1 Pro", 19.84, 79.1, "var(--grey2)", "r", 0],
+    ["Claude Opus 5.5", 24.96, 98.0, "var(--lead)", "l", 0],
+    ["GLM-5.3", 46.68, 68.5, "var(--grey3)", "l", 0],
+    ["Gemini 4 Neon", 46.65, 96.5, "var(--second)", "l", 20],
+  ];
+  d.forEach(([n, c, a, col, side, dy]) => {
+    svg.append(el("circle", { cx: lx(c), cy: ly(a), r: 7, fill: col, stroke: "var(--fg)", "stroke-opacity": 0.25 }));
+    svg.append(el("text", { x: lx(c) + (side === "l" ? -13 : 13), y: ly(a) + 5 + dy, "text-anchor": side === "l" ? "end" : "start", "font-size": 13, fill: "var(--fg)" }, `${n} · ${a}% · $${c.toFixed(2)}`));
+  });
+})();
+</script>
+</body>
+</html>
