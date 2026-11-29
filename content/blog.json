@@ -1,5 +1,12 @@
 [
   {
+    "slug": "london-one-bed-rent",
+    "title": "What a One-Bed Costs in London",
+    "report": "london-one-bed-rent.html",
+    "date": "2026-11-29",
+    "excerpt": "Median one-bedroom rent in every London borough, mapped and ranked from official ONS figures"
+  },
+  {
     "slug": "build-a-benchmark-prompt",
     "title": "Build-a-Benchmark prompt",
     "report": "build-a-benchmark-prompt.html",
