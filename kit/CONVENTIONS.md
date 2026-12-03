@@ -39,6 +39,12 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
   better (`better: "up" | "down"` on DeltaBadge, Ticker items and
   Waterfall, `Column.better` on DataTable delta columns); otherwise ▲/▼ and
   the text stay ink. The old `--k-up` / `--k-down` aliases are gone.
+- Chart categorical slots: `--k-cat-1` is the skin accent. When a skin's
+  accent collides with another slot (OKLab ΔE < 0.10), the skin may override
+  that `--k-cat-N` in its block, and must re-run
+  `validate_palette.js "<4 hexes>" --mode light --surface "#f9fafb" --pairs all`
+  and record the set in `skinCategorical` (kit/palettes.ts). Terminal does
+  this: cat-3 is violet `#8a4fc9`, because cyan sits on the house teal.
 - Components read tokens only. Never hard-code a colour or a font in a
   component. Highlight = `--k-accent`, context = `--k-grey`, text inks for
   all labels and values (never the series colour for text, except
@@ -78,7 +84,9 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
   every component with real data, at least two skins (`<SkinScope>`), and a
   short usage note with the props.
 - Do not edit `app/(twenty)/kit/page.tsx`, `app/(twenty)/layout.tsx`,
-  `package.json` or the lockfile. The integrator links the area pages.
+  `package.json` or the lockfile. The integrator links the area pages, and
+  the integrator (only) may add or change `package.json` scripts (e.g.
+  `predev`/`prebuild` hooks); dependencies stay fixed.
 
 ## Gates before you report
 

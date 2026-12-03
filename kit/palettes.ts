@@ -24,6 +24,21 @@ export const paper = "#f9fafb"
 /** Fixed order: assign by entity, never by rank. Slot 1 follows the skin accent. */
 export const categorical = ["#df2321", "#17559b", "#009589", "#cc7d1b"] as const
 
+/**
+ * Per-skin categorical overrides. Slot 1 is always the skin accent; a skin
+ * whose accent collides with another slot (OKLab ΔE < 0.10) replaces that
+ * slot in its kit.css block, and the full set is re-validated here.
+ *
+ * Terminal: cyan accent #0096af vs the house teal #009589 is ΔE 0.059, so
+ * --k-cat-3 becomes violet #8a4fc9. Validated 2026-12-03 with
+ *   validate_palette.js "#0096af,#17559b,#8a4fc9,#cc7d1b" --mode light --surface "#f9fafb" --pairs all
+ * Lightness, chroma, CVD (worst violet/blue ΔE 8.1 protan), normal-vision
+ * (worst 17.2) and contrast all PASS. Violet is ΔE 0.22 from --k-bad.
+ */
+export const skinCategorical = {
+  terminal: ["#0096af", "#17559b", "#8a4fc9", "#cc7d1b"],
+} as const
+
 export const sequential = [
   "#8fb4e4",
   "#6a98d2",

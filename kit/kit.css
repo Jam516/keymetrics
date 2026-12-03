@@ -135,6 +135,9 @@
   --k-hero-rule: var(--k-ink);
   --k-hero-accent: var(--k-accent-ink); /* accent text in the band; ≥4.5:1 */
   --k-now-ink: var(--k-hero-accent);
+  /* categorical slot 1 follows the skin's accent; re-declared here so it
+     resolves against the scoped skin, not the root default */
+  --k-cat-1: var(--k-accent);
   /* below-the-hero motif slots: the social card's left bar and the chart
      frame's top rule (a border shorthand, plus an optional image over it) */
   --k-card-bar: var(--k-accent);
@@ -157,6 +160,10 @@
   --k-accent: oklch(0.62 0.11 215); /* terminal cyan: 3.35:1 */
   --k-accent-ink: oklch(0.5 0.09 220); /* 5.58:1 */
   --k-accent-soft: oklch(0.95 0.03 215);
+  /* categorical override: the cyan accent (cat-1) sits on the house teal
+     (OKLab ΔE 0.059), so cat-3 becomes violet. Validated with --pairs all on
+     paper: #0096af,#17559b,#8a4fc9,#cc7d1b all pass (kit/palettes.ts). */
+  --k-cat-3: #8a4fc9;
   --k-font-display: var(--k-font-mono);
   --k-display-weight: 600;
   --k-display-track: -0.03em;
