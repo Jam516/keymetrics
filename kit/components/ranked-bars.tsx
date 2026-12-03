@@ -1,4 +1,6 @@
-import type { CSSProperties, ReactNode } from "react"
+import { Fragment, type CSSProperties, type ReactNode } from "react"
+
+import "./ranked-bars.css"
 
 export type BarDatum = {
   /** Full name: used for lookup matching and screen readers. */
@@ -6,15 +8,31 @@ export type BarDatum = {
   /** Optional shorter display label. */
   label?: string
   value: number
+  /** Optional stable key (a URL slug). A Lookup can mark the row by key or by name. */
+  key?: string
 }
 
 const pct = (v: number, max: number) => `${((v / max) * 100).toFixed(3)}%`
+
+/** Rows shown at the top and bottom of a collapsed chart on a phone. */
+const HEAD = 5
+const TAIL = 3
+/** Charts with more rows than this collapse under 480px. */
+const COLLAPSE_OVER = 12
 
 /**
  * Ranked horizontal bars, rendered on the server as HTML (no JS).
  * Grammar: one highlight colour against grey, direct value labels at the bar
  * end, an optional reference line, and an optional bracket that annotates the
- * gap that matters.
+ * gap that matters. The bracket's left end carries its own small label
+ * (default: the value it measures from), so it never reads as starting at
+ * the reference line.
+ *
+ * Phones (under 480px): a chart with more than 12 rows shows the top 5, the
+ * reader's row (`you`, or the row a Lookup marks later) and the bottom 3,
+ * with a gap marker between groups and a "Show all N" toggle. The toggle is
+ * a native <details> read by CSS :has(), so it works with JS off. Desktop is
+ * unchanged.
  */
 export function RankedBars({
   id,
@@ -24,6 +42,9 @@ export function RankedBars({
   reference,
   bracket,
   max,
+  you,
+  collapse = true,
+  noun = "rows",
 }: {
   /** Lets a Lookup on the page mark the reader's row. */
   id: string
@@ -31,18 +52,38 @@ export function RankedBars({
   highlight?: string[]
   format: (v: number) => string
   reference?: { value: number; label: string }
-  bracket?: { from: number; to: number; label: ReactNode }
+  bracket?: {
+    from: number
+    to: number
+    label: ReactNode
+    /** Small label at the bracket's left end. Default: format(from). */
+    fromLabel?: ReactNode
+  }
   /** Scale maximum. Defaults to 1.36 × the largest value, leaving room for labels. */
   max?: number
+  /** The reader's row, by key or name, marked in the server HTML (a result page). */
+  you?: string
+  /** Collapse long charts on phones. Default true. */
+  collapse?: boolean
+  /** Plural noun for the toggle, e.g. "boroughs" → "Show all 33 boroughs". */
+  noun?: string
 }) {
   const rows = [...data].sort(
     (a, b) => b.value - a.value || a.name.localeCompare(b.name)
   )
   const scale = max ?? Math.max(...rows.map((r) => r.value)) * 1.36
   const hi = new Set(highlight)
+  const folds = collapse && rows.length > COLLAPSE_OVER
+  const band = (i: number) =>
+    !folds ? undefined : i < HEAD ? "top" : i >= rows.length - TAIL ? "bottom" : "mid"
 
   return (
-    <div className="k-bars" data-chart={id}>
+    <div
+      className="k-bars"
+      data-chart={id}
+      data-bracket={bracket ? "" : undefined}
+      data-folds={folds ? "" : undefined}
+    >
       <div className="k-bars-overlay" aria-hidden="true">
         {reference ? (
           <span
@@ -67,29 +108,55 @@ export function RankedBars({
         ) : null}
         {bracket ? (
           <span
-            className="k-bracket-guide"
-            style={{ left: `calc(${pct(bracket.from, scale)} - 0.75px)` }}
-          />
+            className="k-bracket-from"
+            style={{ left: pct(bracket.from, scale) }}
+          >
+            {bracket.fromLabel ?? format(bracket.from)}
+          </span>
         ) : null}
       </div>
       <ol className="k-bars-rows">
-        {rows.map((r) => (
-          <li
-            key={r.name}
-            className="k-bar-row"
-            data-name={r.name}
-            data-hi={hi.has(r.name) ? "" : undefined}
-          >
-            <span className="k-bar-name">{r.label ?? r.name}</span>
-            <span className="k-bar-track">
-              <span className="k-bar" style={{ width: pct(r.value, scale) }} />
-              <span className="k-bar-val" style={{ left: pct(r.value, scale) }}>
-                {format(r.value)}
+        {rows.map((r, i) => (
+          <Fragment key={r.name}>
+            {folds && i === HEAD ? (
+              <li className="k-bar-gap" data-gap="1" aria-hidden="true" />
+            ) : null}
+            {folds && i === rows.length - TAIL ? (
+              <li className="k-bar-gap" data-gap="2" aria-hidden="true" />
+            ) : null}
+            <li
+              className="k-bar-row"
+              data-name={r.name}
+              data-key={r.key}
+              data-band={band(i)}
+              data-hi={hi.has(r.name) ? "" : undefined}
+              data-you={
+                you !== undefined && (you === r.key || you === r.name) ? "" : undefined
+              }
+            >
+              <span className="k-bar-name">{r.label ?? r.name}</span>
+              <span className="k-bar-track">
+                <span className="k-bar" style={{ width: pct(r.value, scale) }} />
+                <span className="k-bar-val" style={{ left: pct(r.value, scale) }}>
+                  {format(r.value)}
+                </span>
               </span>
-            </span>
-          </li>
+            </li>
+          </Fragment>
         ))}
       </ol>
+      {folds ? (
+        <details className="k-bars-all">
+          <summary>
+            <span className="k-bars-all-more">
+              Show all {rows.length} {noun}
+            </span>
+            <span className="k-bars-all-less">
+              Show top {HEAD} and bottom {TAIL} only
+            </span>
+          </summary>
+        </details>
+      ) : null}
     </div>
   )
 }
