@@ -41,6 +41,11 @@ export type Column = {
   missing?: string
   /** Screen-reader text for an empty cell, e.g. "not shown, fewer than 5 sales". */
   missingLabel?: string
+  /**
+   * delta columns: which direction is good. Set it and changes are coloured
+   * --k-good / --k-bad; omit it and ▲/▼ and the value stay ink.
+   */
+  better?: "up" | "down"
 }
 
 /** On-disk encodings for a column in the compact file. */

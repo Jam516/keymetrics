@@ -74,8 +74,8 @@ export default async function TablePage() {
               <DataTable
                 src={londonStreets.src}
                 columns={londonStreetColumns}
-                defaultSort={{ key: "median", dir: "desc" }}
-                label={`London streets by median sale price (${skins[id].name})`}
+                defaultSort={{ key: "sales", dir: "desc" }}
+                label={`London streets by number of sales (${skins[id].name})`}
                 noun={["street", "streets"]}
                 params={k === 0 ? { q: "q", sort: "sort" } : { q: "q2", sort: "sort2" }}
                 searchLabel="Find your street"
@@ -132,8 +132,10 @@ export default async function TablePage() {
         <p className="d-note">
           Mobile: priority-3 columns hide under 640px; the rest scroll
           sideways inside the table, never the page, with the first column
-          and the header sticky. Deltas use <code>--k-up</code> and{" "}
-          <code>--k-down</code>{" "}with ▲ and ▼, never colour alone. The
+          and the header sticky. Deltas show ▲ and ▼ in ink; a delta column is coloured{" "}
+          <code>--k-good</code> / <code>--k-bad</code> only when it sets{" "}
+          <code>better</code>. The default sort is Sales (most first), so the
+          table opens on well-traded streets rather than two-sale outliers. The
           reader&apos;s best match (exact, then prefix, then first result) is
           tinted <code>--k-accent-soft</code>.
         </p>

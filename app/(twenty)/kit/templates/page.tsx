@@ -25,11 +25,15 @@ const templates: { id: TemplateId; name: string; line: string; href?: string; ex
     id: "scrolly",
     name: "Scrolly",
     line: "A sticky chart that changes step by step as the reader scrolls through the text.",
+    href: "/kit/templates/scrolly",
+    example: "Five-step essay on London rents",
   },
   {
     id: "lookup",
     name: "Lookup",
-    line: "The reader finds their own row first (borough, product, country), then the wider picture.",
+    line: "The reader finds their own row first (borough, product, country), then the wider picture. Each result has its own page and card.",
+    href: "/kit/templates/lookup",
+    example: "London borough rents (also /kit/templates/lookup/partitioned)",
   },
   {
     id: "live",

@@ -230,11 +230,12 @@ th[data-active] .k-table-arrow {
 .k-table-delta [aria-hidden] {
   font-size: 10px;
 }
-.k-table-delta[data-dir="up"] {
-  color: var(--k-up);
+/* Ink unless the column states which direction is better (Column.better). */
+.k-table-delta[data-tone="good"] {
+  color: var(--k-good);
 }
-.k-table-delta[data-dir="down"] {
-  color: var(--k-down);
+.k-table-delta[data-tone="bad"] {
+  color: var(--k-bad);
 }
 .k-table-delta[data-dir="flat"] {
   color: var(--k-muted);

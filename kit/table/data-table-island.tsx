@@ -293,7 +293,13 @@ export function DataTableIsland({
           )
         const dir = v > 0 ? "up" : v < 0 ? "down" : "flat"
         return (
-          <span className="k-table-delta" data-dir={dir}>
+          <span
+            className="k-table-delta"
+            data-dir={dir}
+            data-tone={
+              dir === "flat" || !col.better ? undefined : dir === col.better ? "good" : "bad"
+            }
+          >
             <span aria-hidden="true">{dir === "up" ? "▲" : dir === "down" ? "▼" : "■"}</span>
             <span className="k-sr">{dir === "up" ? "up " : dir === "down" ? "down " : "no change "}</span>
             {text(v)}

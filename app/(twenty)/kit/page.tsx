@@ -34,6 +34,9 @@ const areas = [
   ["/kit/live", "Live", "Snapshot-fed ticker, status banner, history line and the LiveDashboard template."],
   ["/kit/maps", "Maps", "A static Choropleth and the full-bleed MapLibre MapStory template."],
   ["/kit/skins", "Skins", "The same sample story in all five skins."],
+  ["/kit/templates", "Templates", "The five story templates a project can name, with live examples."],
+  ["/kit/templates/scrolly", "Scrolly", "A sticky chart that changes step by step as the reader scrolls."],
+  ["/kit/templates/lookup", "Lookup", "Find your own row, with a shareable page and card per result."],
 ] as const
 
 const neutrals = [
@@ -46,12 +49,16 @@ const neutrals = [
   ["--k-ink", "Ink"],
 ] as const
 
+/** Skeleton change colours: used only when a component is told which direction is better. */
+const changeTokens = [
+  ["--k-good", "Good change"],
+  ["--k-bad", "Bad change"],
+] as const
+
 const skinTokens = [
   ["--k-accent", "Accent (marks)"],
   ["--k-accent-ink", "Accent (text)"],
   ["--k-accent-soft", "Accent (tint)"],
-  ["--k-up", "Up"],
-  ["--k-down", "Down"],
 ] as const
 
 const typeScale = [
@@ -183,6 +190,12 @@ export default function KitPage() {
         <h3 className="d-h3">Neutrals</h3>
         <ul className="d-swatches">
           {neutrals.map(([t, l]) => (
+            <Swatch key={t} token={t} label={l} />
+          ))}
+        </ul>
+        <h3 className="d-h3">Change (only with <code>better</code>)</h3>
+        <ul className="d-swatches">
+          {changeTokens.map(([t, l]) => (
             <Swatch key={t} token={t} label={l} />
           ))}
         </ul>

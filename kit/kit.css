@@ -78,10 +78,6 @@
   --k-good: oklch(0.52 0.14 150); /* green, 4.95:1 on paper */
   --k-bad: oklch(0.44 0.16 8); /* brick crimson, 8.1:1: darker and bluer than
      Instrument's signal red (OKLab ΔE 0.17 vs accent, 0.10 vs accent-ink) */
-  /* DEPRECATED, remove next release: aliases kept only for kit/table/table.css
-     and the /kit token list, which still read them. Use --k-good / --k-bad. */
-  --k-up: var(--k-good);
-  --k-down: var(--k-bad);
 
   /* ================================ SKIN ================================ */
   /* default skin: instrument */

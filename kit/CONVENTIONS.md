@@ -37,8 +37,8 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
   `--k-bad` (brick crimson) are skeleton tokens; skins never override them.
   A change is coloured only when the caller states which direction is
   better (`better: "up" | "down"` on DeltaBadge, Ticker items and
-  Waterfall); otherwise ▲/▼ and the text stay ink. `--k-up` / `--k-down`
-  are deprecated aliases of good/bad, kept for one release; don't use them.
+  Waterfall, `Column.better` on DataTable delta columns); otherwise ▲/▼ and
+  the text stay ink. The old `--k-up` / `--k-down` aliases are gone.
 - Components read tokens only. Never hard-code a colour or a font in a
   component. Highlight = `--k-accent`, context = `--k-grey`, text inks for
   all labels and values (never the series colour for text, except
