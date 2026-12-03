@@ -120,6 +120,11 @@
     .k-scrolly[data-variant="side"] .k-scrolly-steps {
       grid-area: 1 / 1;
     }
+    /* Responsive chart height: the line chart's plot (and its end labels,
+       placed in % of it) grows with the viewport instead of a fixed px. */
+    .k-scrolly[data-variant="side"] .k-scrolly-state :is(.k-ch-plot, .k-ch-ends) {
+      height: clamp(210px, 55vh, 460px) !important;
+    }
     .k-scrolly[data-variant="side"] .k-scrolly-card {
       border-top: 0;
       border-right: 0;
@@ -143,6 +148,10 @@
     .k-scrolly[data-variant="behind"] .k-scrolly-states {
       max-width: var(--k-wide);
       margin: 0 auto;
+    }
+    /* behind: the cards are read from 62vh down, so the graphic stays shorter */
+    .k-scrolly[data-variant="behind"] .k-scrolly-state :is(.k-ch-plot, .k-ch-ends) {
+      height: clamp(210px, 34vh, 340px) !important;
     }
     .k-scrolly[data-variant="behind"] .k-scrolly-steps {
       padding-top: 62vh;

@@ -151,7 +151,12 @@ export function LineChart({
               className="k-ch-end"
               data-hi={e.s.name === highlight ? "" : undefined}
               style={
-                { top: e.pos, "--top-sm": `${endsSm.get(e.s.name)}px` } as CSSProperties
+                // percentages of the plot height, so a page may resize the
+                // plot in CSS (e.g. the scrolly stage) and labels follow
+                {
+                  top: `${(e.pos / height) * 100}%`,
+                  "--top-sm": `${((endsSm.get(e.s.name) ?? e.pos) / height) * 100}%`,
+                } as CSSProperties
               }
             >
               <span>{e.s.label ?? e.s.name}</span>{" "}
