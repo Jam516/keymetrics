@@ -34,7 +34,7 @@ export type LoadedProject = Project & {
 const ROOT = join(process.cwd(), "projects")
 const TEMPLATES: TemplateId[] = ["chart-story", "scrolly", "lookup", "live", "map-story"]
 const STATUSES: ProjectStatus[] = ["draft", "ready", "live"]
-/** Day 0 is reserved for the kit's own example; the series is Days 1–20. */
+/** Day 0 is reserved for the kit's own examples; the series is Days 1–20. */
 export const SERIES_DAYS = 20
 
 type Obj = Record<string, unknown>
@@ -176,6 +176,20 @@ function validate(raw: unknown, dir: string, file: string): LoadedProject {
     c.url(o, "url", `tools[${i}].`, true)
   })
 
+  // Template "lookup": the lookup block (kit/project/types.ts LookupSpec).
+  if (p.lookup !== undefined || template === "lookup") {
+    const lk = c.obj(p.lookup, "lookup")
+    if (lk) {
+      const data = c.str(lk, "data", "lookup.")
+      if (data !== undefined) {
+        if (!/^[\w.-]+\.tsx?$/.test(data)) c.fail("lookup.data", `must be a .ts or .tsx file in the project folder, got "${data}"`)
+        else if (!existsSync(join(ROOT, dir, data))) c.fail("lookup.data", `names projects/${dir}/${data}, which is missing`)
+      }
+      for (const k of ["question", "placeholder", "hint", "noun"]) c.str(lk, k, "lookup.")
+    }
+    if (template !== undefined && template !== "lookup") c.fail("lookup", `is only for template "lookup", got "${template}"`)
+  }
+
   // Optional build cost, shown in "How I built this".
   let cost: BuildCost | undefined
   const costFile = join(ROOT, dir, "cost.json")
@@ -242,7 +256,8 @@ function loadAll(): LoadedProject[] {
     const other = bySlug.get(p.slug)
     if (other) problems.push(`projects/${p.dir}/project.json: "slug" "${p.slug}" is also used by projects/${other}`)
     bySlug.set(p.slug, p.dir)
-    const sameDay = byDay.get(p.day)
+    // Day 0 holds the kit's examples (one per template), so it may repeat.
+    const sameDay = p.day === 0 ? undefined : byDay.get(p.day)
     if (sameDay) problems.push(`projects/${p.dir}/project.json: "day" ${p.day} is also used by projects/${sameDay}`)
     byDay.set(p.day, p.dir)
   }
@@ -274,20 +289,13 @@ export function getProject(slug: string): LoadedProject | undefined {
 }
 
 export const projectHref = (p: Pick<Project, "slug">) => `/20/${p.slug}`
-/*
- * Next gives metadata image routes under a route group a stable suffix: the
- * first 6 base-36 chars of djb2("/(twenty)/20/[slug]"), so the card is served
- * at /20/<slug>/opengraph-image-<suffix> (see getMetadataRouteSuffix in
- * next/dist/lib/metadata/get-metadata-route.js). Same 32-bit djb2 here.
+/**
+ * The prerendered 1200×630 card (app/(twenty)/20/[slug]/card/route.tsx), set
+ * as og:image and twitter:image by the page's generateMetadata with
+ * card.alt. A route handler rather than an opengraph-image file: file-based
+ * metadata overrides generateMetadata, and its alt is one static string.
  */
-const djb2 = (s: string) => {
-  let h = 5381
-  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) & 0xffffffff
-  return h >>> 0
-}
-const OG_SUFFIX = djb2("/(twenty)/20/[slug]").toString(36).slice(0, 6)
-/** The prerendered 1200×630 card (app/(twenty)/20/[slug]/opengraph-image.tsx). */
-export const cardImageHref = (p: Pick<Project, "slug">) => `/20/${p.slug}/opengraph-image-${OG_SUFFIX}`
+export const cardImageHref = (p: Pick<Project, "slug">) => `/20/${p.slug}/card`
 
 const entry = (p: Project): DayEntry => ({ day: p.day, title: p.title, hook: p.hook, href: projectHref(p) })
 

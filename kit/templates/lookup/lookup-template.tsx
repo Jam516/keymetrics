@@ -34,7 +34,8 @@ export type LookupTemplateProps = LookupIslandProps & {
   }
   sources: Source[]
   methods: ReactNode
-  build: { tools: { name: string; url?: string }[]; cost: BuildCost; code: { href: string; label?: string } }
+  /** "How I built this"; omitted when the project has no cost.json yet. */
+  build?: { tools: { name: string; url?: string }[]; cost: BuildCost; code: { href: string; label?: string } }
   /** The story under the chart. */
   children?: ReactNode
   /** Anything after "How I built this", e.g. <PrevNext>. */
@@ -100,7 +101,7 @@ export function LookupTemplate({
         {children ? <div className="k-lt-story">{children}</div> : null}
         <div className="k-lt-end">
           <SourcesDrawer sources={sources} methods={methods} />
-          <HowIBuiltThis tools={build.tools} build={build.cost} code={build.code} />
+          {build ? <HowIBuiltThis tools={build.tools} build={build.cost} code={build.code} /> : null}
           {footer}
         </div>
       </main>

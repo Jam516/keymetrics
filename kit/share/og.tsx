@@ -31,7 +31,27 @@ export const ink = {
   accentInk: "#bb0a10",
 } as const
 
-export type OgAccent = { accent: string; accentInk: string }
+export type OgAccent = {
+  accent: string
+  accentInk: string
+  /**
+   * The skin's --k-card-bar when it is a pattern: one repeat of horizontal
+   * stripes, top to bottom ([colour, px]). Satori can't draw
+   * repeating-linear-gradient, so the bar is stacked divs. Omit for a plain
+   * accent bar.
+   */
+  bar?: readonly (readonly [string, number])[]
+}
+
+/** Textile's woven card bar (kit/kit.css --k-card-bar), as sRGB hex. */
+const textileBar = [
+  ["#483c95", 10], // adire indigo, oklch(0.42 0.14 285)
+  ["#1a1512", 1], // thread, oklch(0.2 0.01 60)
+  ["#d09945", 6], // ochre, oklch(0.72 0.12 75)
+  ["#1a1512", 1],
+  ["#a0a0c9", 5], // pale indigo, oklch(0.72 0.06 285)
+  ["#1a1512", 1],
+] as const
 
 /**
  * Each skin's --k-accent and --k-accent-ink as sRGB hex (converted from the
@@ -43,7 +63,7 @@ export const skinOgAccent: Record<SkinId, OgAccent> = {
   terminal: { accent: "#0096af", accentInk: "#046f87" },
   "after-dark": { accent: "#d76f04", accentInk: "#ac5107" },
   storefront: { accent: "#c32e85", accentInk: "#a82571" },
-  textile: { accent: "#483c95", accentInk: "#3e3383" },
+  textile: { accent: "#483c95", accentInk: "#3e3383", bar: textileBar },
 }
 
 /**
@@ -125,6 +145,21 @@ function DayMark({
   )
 }
 
+/** The card's left bar: the accent, or the skin's striped pattern (Textile's weave). */
+function CardBar({ accent, width = 24, height = 630 }: { accent: OgAccent; width?: number; height?: number }) {
+  const base = { position: "absolute", left: 0, top: 0, bottom: 0, width } as const
+  if (!accent.bar) return <div style={{ ...base, background: accent.accent }} />
+  const repeat = accent.bar.reduce((n, [, px]) => n + px, 0)
+  const stripes = Array.from({ length: Math.ceil(height / repeat) }, () => accent.bar!).flat()
+  return (
+    <div style={{ ...base, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+      {stripes.map(([color, px], i) => (
+        <div key={i} style={{ width, height: px, flexShrink: 0, background: color }} />
+      ))}
+    </div>
+  )
+}
+
 /**
  * The 1200×630 social card, same layout as kit/components/social-card.tsx
  * (1cqw there = 12px here): Day mark, sentence around one big number, two
@@ -171,7 +206,7 @@ export function SocialCardImage({
         position: "relative",
       }}
     >
-      <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 24, background: accent.accent }} />
+      <CardBar accent={accent} />
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <DayMark day={day} h={41} seg={13} gap={4} size={41} accent={accent} />
         <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 41, fontFamily: MONO, fontWeight: 600, color: ink.ink }}>

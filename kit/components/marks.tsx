@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 
+import { skinFontClass } from "@/kit/fonts"
 import type { SkinId } from "@/kit/skins"
 
 /** The globe from the site favicon, used as the series mark. */
@@ -36,7 +37,7 @@ export function DayMark({ day }: { day: number }) {
   )
 }
 
-/** Applies a skin to everything inside it. */
+/** Applies a skin to everything inside it, with the skin's display face (kit/fonts.ts, not preloaded). */
 export function SkinScope({
   skin,
   children,
@@ -47,7 +48,10 @@ export function SkinScope({
   className?: string
 }) {
   return (
-    <div data-skin={skin} className={className}>
+    <div
+      data-skin={skin}
+      className={[className, skinFontClass[skin]].filter(Boolean).join(" ") || undefined}
+    >
       {children}
     </div>
   )

@@ -13,8 +13,10 @@ import type { LoadedProject } from "@/kit/project/load"
 export type StoryProps = { project: LoadedProject }
 
 export type ChartStoryParts = {
-  /** The hero chart (a <ChartFrame>), shown first, above the fold on mobile. Put a Lookup in here, above the chart, if the story has one. */
+  /** The hero chart (a <ChartFrame>), shown first: it must start above the fold on a 375×812 phone. */
   chart: ReactNode
+  /** Optional "find your row" Lookup, shown right under the chart (never above it). */
+  lookup?: ReactNode
   /** One or two sentences: the finding, in plain words, with the number. */
   finding: ReactNode
   /** 3–6 short paragraphs (<p> elements) for the reading column. */

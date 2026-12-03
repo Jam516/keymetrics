@@ -3,22 +3,26 @@
 .k-cs-chart > .k-chart:first-child {
   margin-top: var(--k-4);
 }
-/* A Lookup inside the hero chart: compact, so the bars start high on a phone. */
-.k-cs-chart .k-chart .k-lookup {
-  margin-top: var(--k-4);
+/* The Lookup slot sits under the hero chart: compact, at the reading measure. */
+.k-cs-lookup {
+  max-width: var(--k-measure);
+  margin-top: var(--k-5);
+}
+.k-cs-lookup .k-lookup {
+  margin-top: 0;
   padding: 14px;
 }
-.k-cs-chart .k-chart .k-lookup-input {
+.k-cs-lookup .k-lookup-input {
   margin-top: var(--k-2);
   padding: 10px 12px;
   font-size: 18px;
 }
-.k-cs-chart .k-chart .k-lookup-result {
+.k-cs-lookup .k-lookup-result {
   margin-top: var(--k-3);
 }
 @media (max-width: 639px) {
   /* The result grows only after the reader types (input-driven, not CLS). */
-  .k-cs-chart .k-chart .k-lookup-result {
+  .k-cs-lookup .k-lookup-result {
     min-height: 0;
   }
 }

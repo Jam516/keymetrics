@@ -27,11 +27,10 @@
  *    carry it below the hero via --k-frame-rule-image and --k-card-bar. Hero stat:
  *    --k-hero-stat: flex shows <StoryHero stat>, styled by the --k-stat-* slots.
  * 4. New display face: add it to kit/fonts.ts (next/font/google, latin subset,
- *    display: "swap", a `variable`), reference that variable in the skin's
- *    --k-font-display with the text face as fallback, and put `font.variable`
- *    on the page's wrapper. Only import kit/fonts.ts from the page module that
- *    uses the face, never from a shared layout or component, so other pages
- *    don't preload it.
+ *    display: "swap", preload: false, a `variable`) and to skinFontClass
+ *    there, and reference that variable in the skin's --k-font-display with
+ *    the text face as fallback. <SkinScope> applies the class; nothing is
+ *    preloaded, so other pages pay nothing for the face.
  * 5. Check it on /kit/skins at 375 px and 1440 px, including the social
  *    card's big number.
  */
@@ -102,9 +101,9 @@ export const skins = {
 export type SkinId = keyof typeof skins
 
 /**
- * The house pair shown on /kit and the area docs pages. Those pages don't load
- * kit/fonts.ts, so they must not render the story skins (whose display faces
- * live there); /kit/skins shows all five.
+ * The house pair shown on /kit and the area docs pages, to keep those pages
+ * short; /kit/skins shows all five. (Any page may render any skin: SkinScope
+ * brings the display face, unpreloaded.)
  */
 export const houseSkinIds = ["instrument", "terminal"] as const satisfies readonly SkinId[]
 export type HouseSkinId = (typeof houseSkinIds)[number]

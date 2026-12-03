@@ -7,8 +7,9 @@ import "./chart-story.css"
 /**
  * Chart story template (Days 5 and 20). One chart carries the story:
  *
- *   header (kicker, title, byline; the hook is left out so the chart sits
- *   above the fold on a 375px phone) → hero chart → the finding → 3–6 short
+ *   header (kicker, title, byline; the hook is left out so the chart starts
+ *   above the fold on a 375×812 phone) → hero chart → optional lookup ("find
+ *   your borough", under the chart so it never pushes the chart down) → the finding → 3–6 short
  *   paragraphs in a reading column (--k-measure) → caveat → methods and
  *   sources → how I built this → prev/next.
  *
@@ -20,6 +21,7 @@ export function ChartStory({ project, parts }: { project: LoadedProject; parts: 
   return (
     <StoryShell project={project} dek={null}>
       <div className="k-cs-chart">{parts.chart}</div>
+      {parts.lookup ? <div className="k-cs-lookup">{parts.lookup}</div> : null}
       <p className="k-cs-finding">{parts.finding}</p>
       <div className="k-cs-body">{parts.body}</div>
       {parts.caveat ? <div className="k-cs-caveat">{parts.caveat}</div> : null}

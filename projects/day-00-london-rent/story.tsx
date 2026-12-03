@@ -37,19 +37,6 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
           source={`${londonRent.source}. Agreed rents, not asking prices.`}
           alt={`Ranked bar chart of median one-bed rent in London's 33 boroughs. ${top.name} is highest at ${gbp(top.value)} a month, ${ratio} times the ${gbp(low)} paid in ${list(cheapest)}.`}
         >
-          {/* The Lookup sits inside the frame, above the bars, so the chart's title stays high on a phone. */}
-          <Lookup
-            chartId={chartId}
-            items={rows}
-            param="b"
-            label="Find your borough"
-            placeholder="Your borough"
-            hint="Start typing: Hackney, Croydon, Camden…"
-            unit="/month"
-            median={{ value: median, label: "London's median" }}
-            numberFormat={{ style: "currency", currency: "GBP", maximumFractionDigits: 0 }}
-            path={`keymetrics.world/20/${project.slug}`}
-          />
           <RankedBars
             id={chartId}
             data={rows}
@@ -58,6 +45,21 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
             reference={{ value: median, label: `London median ${gbp(median)}` }}
           />
         </ChartFrame>
+    ),
+    // Under the chart (chart-story's lookup slot), so the bars start above the fold.
+    lookup: (
+      <Lookup
+        chartId={chartId}
+        items={rows}
+        param="b"
+        label="Find your borough"
+        placeholder="Your borough"
+        hint="Start typing: Hackney, Croydon, Camden…"
+        unit="/month"
+        median={{ value: median, label: "London's median" }}
+        numberFormat={{ style: "currency", currency: "GBP", maximumFractionDigits: 0 }}
+        path={`keymetrics.world/20/${project.slug}`}
+      />
     ),
     finding: (
       <>
@@ -99,6 +101,7 @@ export default function Story(props: StoryProps) {
   return (
     <>
       {parts.chart}
+      {parts.lookup}
       {parts.body}
     </>
   )

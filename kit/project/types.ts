@@ -10,9 +10,18 @@
  *   data/raw/      gitignored; fetch.py recreates it
  *   analysis/      notebooks, SQL, scripts
  *   FACTCHECK.md, PLAN.md, cost.json
+ *   lookup.ts      template "lookup" only: the data module named in
+ *                  project.json `lookup.data` (see LookupSpec)
  *
- * Pages are served at /20/<slug>. Drafts render on previews and in dev, and
- * return 404 in production (VERCEL_ENV === "production").
+ * Pages are served at /20/<slug>, with the card (og:image, alt = card.alt) at
+ * /20/<slug>/card. Drafts render on previews and in dev, and return 404 in
+ * production (VERCEL_ENV === "production").
+ *
+ * Template "lookup" adds, per result key: /20/<slug>/<key> (a prerendered
+ * page with its own title and description), /20/<slug>/<key>/card (its
+ * 1200×630 card), and /20/<slug>/find?q= (the JS-off form target, a 303 to
+ * the best match). The story.tsx default export is the story under the
+ * context chart. Keys "card" and "find" are reserved.
  */
 import type { SkinId } from "@/kit/skins"
 
@@ -34,6 +43,27 @@ export type ProjectSource = {
   retrieved: string
   licence: string
   note?: string
+}
+
+/**
+ * project.json `lookup` block, required when template is "lookup".
+ *
+ * `data` names a module in the project folder, e.g. "lookup.ts", whose
+ * default export is a LookupData (kit/templates/lookup/project.tsx): the rows
+ * (inline, or a partitioned index and files under public/), the number
+ * format, median, result text, context chart, and per-result card and
+ * metadata. gen-registry adds it to kit/project/registry.ts.
+ */
+export type LookupSpec = {
+  /** Data module, relative to the project folder, e.g. "lookup.ts". */
+  data: string
+  /** The question above the input, e.g. "What does a one-bed cost in your borough?" */
+  question: string
+  placeholder: string
+  /** Line under the input, e.g. "Type a London borough: Hackney, Croydon…" */
+  hint: string
+  /** Singular noun for messages, e.g. "borough". */
+  noun: string
 }
 
 /** A number the story states, re-derived by the fact-check gate (pnpm check). */
@@ -89,4 +119,6 @@ export type Project = {
    * tokens and dollars come from the project's cost.json (BuildCost shape).
    */
   tools?: { name: string; url?: string }[]
+  /** Template "lookup" only (required there): see LookupSpec. */
+  lookup?: LookupSpec
 }
