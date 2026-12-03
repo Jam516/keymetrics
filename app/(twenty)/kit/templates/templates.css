@@ -37,7 +37,38 @@
   font: var(--k-text-sm) / 1.4 var(--k-font-mono);
   color: var(--k-muted);
 }
-.t-ex a {
+.t-ex-link {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--k-2);
   color: var(--k-ink);
+  text-decoration: none;
+}
+.t-ex-k {
+  flex-basis: 100%;
+  font-size: var(--k-text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--k-muted);
+}
+.t-ex-text {
+  font-family: var(--k-font-text);
+  font-weight: 600;
+  color: var(--k-accent-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--k-accent);
+  text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
+}
+.t-ex-arrow {
+  color: var(--k-accent-ink);
+  transition: transform var(--k-dur) var(--k-ease);
+}
+.t-ex-link:hover .t-ex-arrow,
+.t-ex-link:focus-visible .t-ex-arrow {
+  transform: translateX(3px);
+}
+.t-ex-link:hover .t-ex-text {
+  text-decoration-thickness: 2.5px;
 }

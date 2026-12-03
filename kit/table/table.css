@@ -155,6 +155,9 @@ th[data-active] .k-table-arrow {
     inset 0 -1.5px var(--k-ink),
     inset -1px 0 var(--k-rule);
 }
+.k-table-grid tbody :is(th, td[data-type="text"]) {
+  font-family: var(--k-chart-label-font);
+}
 .k-table-grid tbody th {
   font-weight: 500;
   color: var(--k-ink);
@@ -180,7 +183,7 @@ th[data-active] .k-table-arrow {
   right: 0;
   bottom: 1px;
   z-index: 4;
-  width: 36px;
+  width: 20px;
   background: linear-gradient(to right, transparent, var(--k-surface));
   opacity: 0;
   pointer-events: none;
@@ -190,16 +193,15 @@ th[data-active] .k-table-arrow {
   opacity: 1;
 }
 .k-table-hint {
-  position: absolute;
-  right: 8px;
-  bottom: 10px;
-  z-index: 5;
-  padding: 4px 8px;
-  border: 1px solid var(--k-rule);
-  background: var(--k-paper);
+  margin: 0 0 var(--k-1);
+  min-height: 1.2em;
+  text-align: right;
   font: 500 12px/1.2 var(--k-font-mono);
-  color: var(--k-ink);
-  pointer-events: none;
+  color: var(--k-muted);
+  visibility: hidden;
+}
+.k-table-hint[data-show] {
+  visibility: visible;
 }
 
 /* ------------------------------ cell types ----------------------------- */
@@ -306,7 +308,7 @@ th[data-active] .k-table-arrow {
   }
   /* a narrower sticky first column leaves room for the next priority columns */
   .k-table-grid {
-    --k-table-first: min(var(--k-table-c0), 128px);
+    --k-table-first: min(var(--k-table-c0), 116px);
     min-width: calc(var(--k-table-w-core) - var(--k-table-c0) + var(--k-table-first));
   }
   .k-table-grid :is(th, td) {
@@ -314,5 +316,20 @@ th[data-active] .k-table-arrow {
   }
   .k-table-sort {
     padding: 8px 8px 6px;
+  }
+}
+/* the scroller's end: the last column clears the edge in full */
+.k-table-grid tr > :last-child:not([colspan]) {
+  padding-right: 20px;
+}
+.k-table-grid thead tr > :last-child .k-table-sort {
+  padding-right: 20px;
+}
+@container (max-width: 639px) {
+  .k-table-grid tr > :nth-last-child(1 of :not([data-p="3"])):not([colspan]) {
+    padding-right: 20px;
+  }
+  .k-table-grid thead tr > :nth-last-child(1 of :not([data-p="3"])) .k-table-sort {
+    padding-right: 20px;
   }
 }

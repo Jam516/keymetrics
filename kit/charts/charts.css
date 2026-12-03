@@ -67,7 +67,7 @@
   position: absolute;
   top: 0;
   transform: translateX(-50%);
-  font: 12px/1.2 var(--k-font-text);
+  font: 12px/1.2 var(--k-chart-label-font);
   font-variant-numeric: tabular-nums;
   color: var(--k-muted);
   white-space: nowrap;
@@ -83,7 +83,7 @@
 }
 .k-ch-axis-title {
   margin-bottom: 22px; /* clears the top grid label, which sits above its line */
-  font: 12px/1.3 var(--k-font-text);
+  font: 12px/1.3 var(--k-chart-label-font);
   color: var(--k-muted);
 }
 .k-ch-axis-title[data-x] {
@@ -171,7 +171,7 @@
   padding: 2px 4px;
   transform: translate(var(--tx), var(--ty));
   background: var(--k-paper);
-  font: 12.5px/1.3 var(--k-font-text);
+  font: 12.5px/1.3 var(--k-chart-label-font);
   color: var(--k-ink);
   text-wrap: balance;
 }
@@ -200,7 +200,7 @@
   position: absolute;
   left: 0;
   transform: translateY(-50%);
-  font: 12.5px/1 var(--k-font-text);
+  font: 12.5px/1 var(--k-chart-label-font);
   color: var(--k-ink-2);
   white-space: nowrap;
 }
@@ -291,7 +291,7 @@
 .k-ch-db-key .k-ch-db-track > span {
   position: absolute;
   bottom: 0;
-  font: 12px/1 var(--k-font-text);
+  font: 12px/1 var(--k-chart-label-font);
   color: var(--k-muted);
   white-space: nowrap;
 }
@@ -316,6 +316,7 @@
   font-size: 13px;
 }
 .k-ch-db-name {
+  font-family: var(--k-chart-label-font);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -382,6 +383,29 @@
   color: var(--k-accent-ink);
   font-weight: 600;
 }
+/* the change column: what the rows are sorted by */
+.k-ch-db[data-change] :is(.k-ch-db-key, .k-ch-db-row) {
+  grid-template-columns: var(--name) minmax(0, 1fr) 3.5em;
+}
+.k-ch-db-c {
+  font: 12px/1 var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-ink-2);
+  text-align: right;
+  white-space: nowrap;
+}
+.k-ch-db-key .k-ch-db-c {
+  align-self: end;
+  font-family: var(--k-chart-label-font);
+  color: var(--k-muted);
+}
+.k-ch-db-row[data-hi] .k-ch-db-c {
+  color: var(--k-accent-ink);
+  font-weight: 600;
+}
+.k-ch-db-all {
+  display: none;
+}
 
 /* ------------------------------------------------------------- scatter */
 .k-ch-dot-sc {
@@ -407,7 +431,7 @@
   transform: translate(-30%, 8px);
   padding: 1px 3px;
   background: var(--k-paper);
-  font: 12px/1.2 var(--k-font-text);
+  font: 12px/1.2 var(--k-chart-label-font);
   color: var(--k-ink-2);
   white-space: nowrap;
 }
@@ -423,7 +447,7 @@
   transform: translate(10px, -50%);
   padding: 1px 3px;
   background: var(--k-paper); /* solid halo: no line shows through */
-  font: 600 12.5px/1.25 var(--k-font-text);
+  font: 600 12.5px/1.25 var(--k-chart-label-font);
   color: var(--k-accent-ink);
   white-space: nowrap;
 }
@@ -455,7 +479,7 @@
   margin-bottom: 8px;
   padding-bottom: 4px;
   border-bottom: 1px solid var(--k-rule);
-  font: 13px/1.25 var(--k-font-text);
+  font: 13px/1.25 var(--k-chart-label-font);
   color: var(--k-ink-2);
 }
 .k-ch-sm-title b {
@@ -507,6 +531,58 @@
   }
   .k-ch-db-key .k-ch-db-name {
     display: none;
+  }
+  /* name and change on one line, the track under them */
+  .k-ch-db[data-change] :is(.k-ch-db-key, .k-ch-db-row) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .k-ch-db[data-change] .k-ch-db-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .k-ch-db[data-change] .k-ch-db-key .k-ch-db-track {
+    grid-row: 1;
+  }
+  .k-ch-db[data-change] .k-ch-db-key .k-ch-db-c {
+    grid-column: 2;
+    grid-row: 1;
+    display: none;
+  }
+  /* top N, then a native "Show all" toggle (works with JS off) */
+  .k-ch-db[data-folds] .k-ch-db-row[data-more] {
+    display: none;
+  }
+  .k-ch-db[data-folds]:has(.k-ch-db-all[open]) .k-ch-db-row[data-more] {
+    display: grid;
+  }
+  .k-ch-db[data-folds] .k-ch-db-all {
+    display: block;
+    margin-top: var(--k-3);
+  }
+  .k-ch-db-all summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--k-4);
+    border: 1.5px solid var(--k-ink);
+    background: var(--k-surface);
+    font: 600 14px/1 var(--k-font-text);
+    cursor: pointer;
+    list-style: none;
+  }
+  .k-ch-db-all summary::-webkit-details-marker {
+    display: none;
+  }
+  .k-ch-db-all summary:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px var(--k-accent-soft);
+  }
+  .k-ch-db-all-less,
+  .k-ch-db-all[open] .k-ch-db-all-more {
+    display: none;
+  }
+  .k-ch-db-all[open] .k-ch-db-all-less {
+    display: inline;
   }
   .k-ch-db-rows {
     gap: 8px;

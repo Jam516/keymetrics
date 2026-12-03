@@ -24,15 +24,17 @@ const COLLAPSE_OVER = 12
  * Ranked horizontal bars, rendered on the server as HTML (no JS).
  * Grammar: one highlight colour against grey, direct value labels at the bar
  * end, an optional reference line, and an optional bracket that annotates the
- * gap that matters. The bracket's left end carries its own small label
- * (default: the value it measures from), so it never reads as starting at
- * the reference line.
+ * gap that matters. Both ends of the bracket carry their own small label
+ * (default: the values it measures from and to), so it never reads as
+ * starting at the reference line.
  *
  * Phones (under 480px): a chart with more than 12 rows shows the top 5, the
  * reader's row (`you`, or the row a Lookup marks later) and the bottom 3,
  * with a gap marker between groups and a "Show all N" toggle. The toggle is
- * a native <details> read by CSS :has(), so it works with JS off. Desktop is
- * unchanged.
+ * a native <details> read by CSS :has(), so it works with JS off. There the
+ * bracket would float above rows that are cut, so it is dropped and the bar
+ * it ends on is annotated directly instead (`bracket.note`, e.g. "2.1× the
+ * cheapest"). Desktop is unchanged.
  */
 export function RankedBars({
   id,
@@ -58,6 +60,10 @@ export function RankedBars({
     label: ReactNode
     /** Small label at the bracket's left end. Default: format(from). */
     fromLabel?: ReactNode
+    /** Small label at the bracket's right end. Default: format(to). */
+    toLabel?: ReactNode
+    /** Collapsed phone charts: a direct label under the bar the bracket ends on, in place of the bracket. Default: `label`. */
+    note?: ReactNode
   }
   /** Scale maximum. Defaults to 1.36 × the largest value, leaving room for labels. */
   max?: number
@@ -74,6 +80,8 @@ export function RankedBars({
   const scale = max ?? Math.max(...rows.map((r) => r.value)) * 1.36
   const hi = new Set(highlight)
   const folds = collapse && rows.length > COLLAPSE_OVER
+  // the bar the bracket ends on: annotated directly on collapsed phone charts
+  const noteAt = bracket ? rows.findIndex((r) => r.value === bracket.to) : -1
   const band = (i: number) =>
     !folds ? undefined : i < HEAD ? "top" : i >= rows.length - TAIL ? "bottom" : "mid"
 
@@ -114,6 +122,11 @@ export function RankedBars({
             {bracket.fromLabel ?? format(bracket.from)}
           </span>
         ) : null}
+        {bracket ? (
+          <span className="k-bracket-to" style={{ left: pct(bracket.to, scale) }}>
+            {bracket.toLabel ?? format(bracket.to)}
+          </span>
+        ) : null}
       </div>
       <ol className="k-bars-rows">
         {rows.map((r, i) => (
@@ -130,6 +143,7 @@ export function RankedBars({
               data-key={r.key}
               data-band={band(i)}
               data-hi={hi.has(r.name) ? "" : undefined}
+              data-note={folds && i === noteAt ? "" : undefined}
               data-you={
                 you !== undefined && (you === r.key || you === r.name) ? "" : undefined
               }
@@ -141,6 +155,11 @@ export function RankedBars({
                   {format(r.value)}
                 </span>
               </span>
+              {folds && i === noteAt ? (
+                <span className="k-bar-note" aria-hidden="true">
+                  {bracket!.note ?? bracket!.label}
+                </span>
+              ) : null}
             </li>
           </Fragment>
         ))}

@@ -29,7 +29,11 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
   `--k-display-weight`, `--k-display-track`, `--k-display-scale`, the hero
   and motif slots (`--k-hero-*`, `--k-motif*`, `--k-stat-*`), and the
   below-the-hero motif slots `--k-frame-rule` / `--k-frame-rule-width` /
-  `--k-frame-rule-image` (chart frame top rule, default 2px ink) and
+  `--k-frame-rule-image` (chart frame top rule, default 2px ink; Terminal:
+  a 3px double rule), the type slots `--k-chart-label-font` (names and
+  labels in charts and tables), `--k-chart-title-font` /
+  `--k-chart-title-case` / `--k-chart-title-size` / `--k-chart-title-track`
+  (the ChartFrame title; Terminal: caps mono), and
   `--k-card-bar` (social card bar, default the accent). Each skin's accent
   must be clearly distinct from every other skin's, from good/bad and from
   the chart ramps.

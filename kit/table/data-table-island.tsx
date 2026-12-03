@@ -372,12 +372,15 @@ export function DataTableIsland({
           {status}
         </p>
       </div>
+      {/* above the box, never over a cell; its line is always reserved */}
+      <p
+        className="k-table-hint"
+        aria-hidden="true"
+        data-show={xs.more && !xs.moved ? "" : undefined}
+      >
+        Scroll sideways for more columns →
+      </p>
       <div className="k-table-frame" data-more={xs.more ? "" : undefined}>
-      {xs.more && !xs.moved ? (
-        <p className="k-table-hint" aria-hidden="true">
-          Scroll for more →
-        </p>
-      ) : null}
       <div
         ref={scrollRef}
         className="k-table-scroll"

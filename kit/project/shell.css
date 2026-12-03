@@ -43,3 +43,8 @@
     padding-top: var(--k-6);
   }
 }
+/* One Day N/20 mark per story page: the byline's. A chart frame keeps its
+   own on /kit and in the downloadable PNG (kit/share/og.tsx), not here. */
+.k-shell-body .k-chart > figcaption > .k-day {
+  display: none;
+}

@@ -91,6 +91,7 @@ function Sample({ id }: { id: SkinId }) {
                     <b>{ratio}×</b> +{gbp(top.value - low.value)} a month
                   </>
                 ),
+                note: `${ratio}× the cheapest`,
               }}
             />
           </ChartFrame>

@@ -42,13 +42,20 @@ export default function HubPage() {
         </p>
         <div className="k-hub-meta">
           <p className="k-hub-by">
-            By <b>Kofi Kufuor</b>{" "}
-            <a href="https://x.com/0xKofi" rel="author">
-              @0xKofi
+            By <b>Kofi Kufuor</b>. Each day&apos;s story is posted on X as it
+            goes live:{" "}
+            <a className="k-hub-follow" href="https://x.com/0xKofi" rel="author">
+              Follow @0xKofi on X <span aria-hidden="true">→</span>
             </a>
           </p>
-          {/* The Day mark's segments, counting stories that are live. */}
-          <p className="k-day k-hub-progress" role="img" aria-label={`${live} of ${SERIES_DAYS} stories live`}>
+          {/* The Day mark's segments, counting stories that are live. Neutral
+              (ink, not the accent) until the first one is. */}
+          <p
+            className="k-day k-hub-progress"
+            data-none={live === 0 ? "" : undefined}
+            role="img"
+            aria-label={`${live} of ${SERIES_DAYS} stories live`}
+          >
             <span className="k-day-segs" aria-hidden="true">
               {days.map((d) => (
                 <i key={d} data-on={d <= live ? "" : undefined} />
@@ -67,7 +74,15 @@ export default function HubPage() {
           if (!p)
             return (
               <li key={d} className="k-hub-slot" data-empty="">
-                <span className="k-hub-day">Day {d}</span>
+                <span className="k-hub-tile">
+                  <span className="k-hub-num" aria-hidden="true">
+                    {String(d).padStart(2, "0")}
+                  </span>
+                  <span className="k-hub-row">
+                    <span className="k-hub-day">Day {d}</span>
+                    <span className="k-hub-status">Coming</span>
+                  </span>
+                </span>
               </li>
             )
           const isLive = p.status === "live"

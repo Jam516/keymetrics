@@ -20,7 +20,7 @@ export default function Story(_props: StoryProps) {
       <h2>Where a one-bed costs most</h2>
       <p>
         Across London&rsquo;s {rows.length} boroughs the median agreed rent for a
-        one-bed runs from {gbp(min)} to {gbp(max)} a month. {above} boroughs
+        one-bed runs from {gbp(min)} to {gbp(max)} a month. {above}{" "}boroughs
         sit above London&rsquo;s median of {gbp(rentLookup.median)}.
       </p>
     </>

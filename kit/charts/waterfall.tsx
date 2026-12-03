@@ -17,7 +17,8 @@ export type WaterfallStep = {
  * running total, and the end total in accent. Colour never carries
  * direction: every step is labelled with its signed change (+/−) in ink.
  * Pass `better` to colour steps --k-good / --k-bad instead. Start and total
- * levels sit under their axis labels, so the y grid needs no labels. Dotted
+ * levels sit under their axis labels, so there is no y grid, only the
+ * baseline. Dotted
  * connectors carry the running total from bar to bar.
  */
 export function Waterfall({
@@ -38,7 +39,7 @@ export function Waterfall({
   steps: WaterfallStep[]
   total: { label: string; short?: string }
   format: (v: number) => string
-  /** Grid label format. Defaults to format. */
+  /** Scale tick format (no grid is drawn). Defaults to format. */
   tickFormat?: (v: number) => string
   /** Signed format for the steps, e.g. "+£73" / "−£20". */
   formatDelta: (v: number) => string
@@ -89,7 +90,9 @@ export function Waterfall({
   return (
     <div className="k-ch k-ch-wf">
       <Plot height={height} className="k-ch-pad-top">
-        <YGrid ticks={ys.ticks} y={ys.at} baseline={ys.zero} labels={false} />
+        {/* No gridlines: every bar carries its value (steps) or sits over
+            its level (start, total), so only the baseline is drawn. */}
+        <YGrid ticks={[]} y={ys.at} baseline={ys.zero} labels={false} />
         <Layer>
           {bars.map((b, i) => {
             const top = ys.at(Math.max(b.from, b.to))

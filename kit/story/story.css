@@ -19,17 +19,28 @@
   border-top: 1px solid var(--k-rule);
   border-bottom: 1px solid var(--k-rule);
 }
+/* A flex list: every item carries its separator in front, and the list
+   is shifted left by one separator width and clipped there, so the dot that
+   would start a line is never seen and no line ends in a dangling "·". */
 .k-story-byline-meta {
+  --sep: 1.6em;
   display: flex;
   flex-wrap: wrap;
   gap: 2px 0;
+  margin-left: calc(-1 * var(--sep));
+  clip-path: inset(0 0 0 var(--sep));
   font: var(--k-text-sm) / 1.4 var(--k-font-mono);
   font-variant-numeric: tabular-nums;
   color: var(--k-muted);
 }
-.k-story-byline-meta > span:not(:last-child)::after {
+.k-story-byline-meta > span {
+  white-space: nowrap;
+}
+.k-story-byline-meta > span::before {
   content: "·";
-  margin: 0 var(--k-2);
+  display: inline-block;
+  width: var(--sep);
+  text-align: center;
 }
 .k-story-byline-meta b {
   font-weight: 600;

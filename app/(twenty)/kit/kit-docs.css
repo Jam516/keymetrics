@@ -194,3 +194,7 @@
     gap: 4px;
   }
 }
+/* a heading directly above a full story demo: room before its masthead */
+.d-h2-demo {
+  margin-bottom: var(--k-7);
+}

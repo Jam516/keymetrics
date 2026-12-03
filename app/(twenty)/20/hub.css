@@ -49,6 +49,17 @@
 .k-hub-progress {
   font-size: var(--k-text-sm);
 }
+/* nothing live yet: the counter is a neutral fact, not an alert */
+.k-hub-progress[data-none] {
+  color: var(--k-muted);
+}
+.k-hub-follow {
+  white-space: nowrap;
+}
+.k-hub-by .k-hub-follow {
+  color: var(--k-ink);
+  font-weight: 600;
+}
 
 .k-hub-grid {
   display: grid;
@@ -61,26 +72,46 @@
 .k-hub-slot {
   display: flex;
   flex-direction: column;
-  min-height: 3.5rem;
   padding-top: var(--k-2);
   border-top: 2px solid var(--k-ink);
 }
+/* A day without a story yet: a quiet numbered tile, not a bare rule. */
 .k-hub-slot[data-empty] {
-  min-height: 2.5rem;
-  border-top: 1px solid var(--k-rule);
+  border-top: 0;
+  padding-top: 0;
+}
+.k-hub-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--k-4);
+  height: 100%;
+  min-height: 7.5rem;
+  padding: var(--k-3);
+  border: 1px solid var(--k-rule);
+  background: var(--k-surface);
+}
+.k-hub-num {
+  font: 600 var(--k-text-2xl) / 1 var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  color: var(--k-grey);
+}
+.k-hub-slot[data-empty] .k-hub-day {
+  color: var(--k-ink-2);
 }
 /* Phones: empty days pack two to a row; a story's card takes the full row. */
 @media (max-width: 639px) {
   .k-hub-grid {
     grid-template-columns: 1fr 1fr;
-    gap: var(--k-4) var(--k-4);
+    gap: var(--k-3);
   }
   .k-hub-slot:not([data-empty]) {
     grid-column: 1 / -1;
   }
-}
-.k-hub-slot[data-empty] .k-hub-day {
-  color: var(--k-muted);
+  .k-hub-tile {
+    min-height: 6rem;
+  }
 }
 .k-hub-card {
   display: flex;

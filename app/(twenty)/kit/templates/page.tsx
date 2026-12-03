@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { getProject, projectHref } from "@/kit/project/load"
 import type { TemplateId } from "@/kit/project/types"
 
 import "../kit-docs.css"
@@ -12,13 +13,17 @@ export const metadata: Metadata = {
   robots: { index: false },
 }
 
+// The chart-story example is a draft project: linked only where it is
+// visible (previews and dev), never to a production 404.
+const rent = getProject("london-rent")
+
 /** One line per template; `href` only where a working example exists. */
 const templates: { id: TemplateId; name: string; line: string; href?: string; example?: string }[] = [
   {
     id: "chart-story",
     name: "Chart story",
     line: "One hero chart above the fold, the finding, a few short paragraphs, sources and caveat. Days 5 and 20.",
-    href: "/20/london-rent",
+    href: rent ? projectHref(rent) : undefined,
     example: "Day 0 kit example: London one-bed rents",
   },
   {
@@ -72,11 +77,13 @@ export default function TemplatesPage() {
             <p className="t-line">{t.line}</p>
             <p className="t-ex">
               {t.href ? (
-                <>
-                  Example: <a href={t.href}>{t.example}</a>
-                </>
+                <a className="t-ex-link" href={t.href}>
+                  <span className="t-ex-k">Example</span>
+                  <span className="t-ex-text">{t.example}</span>
+                  <span className="t-ex-arrow" aria-hidden="true">→</span>
+                </a>
               ) : (
-                "In progress"
+                "Example in progress"
               )}
             </p>
           </li>

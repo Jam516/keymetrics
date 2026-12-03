@@ -18,7 +18,24 @@ import type { SkinId } from "@/kit/skins"
  * kit/fonts/og/OFL.txt). They are read from disk with fs when the PNGs are
  * prerendered at build time, so no network is needed. Text uses real weights;
  * the Day mark, values and labels use Geist Mono, as on the HTML card.
+ *
+ * Skin faces, from the official google/fonts repository (SIL OFL 1.1;
+ * licences beside them in kit/fonts/og/OFL-*.txt):
+ *   BarlowCondensed-SemiBold.ttf, -Bold.ttf  (After Dark) static files from
+ *     raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/
+ *   Newsreader-SemiBold.ttf  (Textile) google/fonts ships Newsreader only as
+ *     a variable font (ofl/newsreader/Newsreader[opsz,wght].ttf), which
+ *     Satori can't vary; this is that file instanced at wght 600, opsz 72
+ *     with fontTools' varLib.instancer, unmodified otherwise.
+ *
+ * A skin is more than its hue on the card (OgSkin below): Terminal sets the
+ * lines and the number in Geist Mono; After Dark puts the Day mark and
+ * wordmark in a near-black band with sodium-orange text and sets the type
+ * in Barlow Condensed; Textile sets it in Newsreader with its woven bar;
+ * Storefront hangs the number on a price tag. Instrument is the default.
  */
+
+const MONO_FACE = "Geist Mono"
 
 export const ink = {
   paper: "#f9fafb",
@@ -41,6 +58,21 @@ export type OgAccent = {
    * accent bar.
    */
   bar?: readonly (readonly [string, number])[]
+  /** Faces for the sentence lines and the big number; default Geist 700 / 800. */
+  type?: {
+    line: string
+    lineWeight: 600 | 700
+    /** Line size relative to the default (mono runs wide, condensed narrow). */
+    lineScale: number
+    big: string
+    bigWeight: 600 | 700 | 800
+    bigScale: number
+    bigTrack: string
+  }
+  /** A dark band across the top holding the Day mark and wordmark (After Dark). */
+  band?: { bg: string; ink: string; on: string; off: string }
+  /** The number hangs on a price tag (Storefront). */
+  tag?: { bg: string; edge: string; hole: string }
 }
 
 /** Textile's woven card bar (kit/kit.css --k-card-bar), as sRGB hex. */
@@ -60,10 +92,32 @@ const textileBar = [
  */
 export const skinOgAccent: Record<SkinId, OgAccent> = {
   instrument: { accent: ink.accent, accentInk: ink.accentInk },
-  terminal: { accent: "#0096af", accentInk: "#046f87" },
-  "after-dark": { accent: "#d76f04", accentInk: "#ac5107" },
-  storefront: { accent: "#c32e85", accentInk: "#a82571" },
-  textile: { accent: "#483c95", accentInk: "#3e3383", bar: textileBar },
+  terminal: {
+    accent: "#0096af",
+    accentInk: "#046f87",
+    // Mono digits sit in equal cells, so "2.1" keeps its point's full cell
+    // and never closes up to read "21"; no negative tracking on the number.
+    type: { line: MONO_FACE, lineWeight: 600, lineScale: 0.8, big: MONO_FACE, bigWeight: 600, bigScale: 0.92, bigTrack: "0em" },
+  },
+  "after-dark": {
+    accent: "#d76f04",
+    accentInk: "#ac5107",
+    type: { line: "Barlow Condensed", lineWeight: 600, lineScale: 1.14, big: "Barlow Condensed", bigWeight: 700, bigScale: 1.12, bigTrack: "-0.01em" },
+    // --k-hero-bg, --k-hero-accent, --k-hero-rule (kit/kit.css after-dark)
+    band: { bg: "#0d0f15", ink: "#ffa746", on: "#f1840b", off: "#3a3d45" },
+  },
+  storefront: {
+    accent: "#c32e85",
+    accentInk: "#a82571",
+    // --k-stat-bg, --k-stat-edge (kit/kit.css storefront): the shelf label
+    tag: { bg: "#f8f5ec", edge: "#c0c4cb", hole: ink.paper },
+  },
+  textile: {
+    accent: "#483c95",
+    accentInk: "#3e3383",
+    bar: textileBar,
+    type: { line: "Newsreader", lineWeight: 600, lineScale: 1.04, big: "Newsreader", bigWeight: 600, bigScale: 0.9, bigTrack: "-0.02em" },
+  },
 }
 
 /**
@@ -73,6 +127,9 @@ export const skinOgAccent: Record<SkinId, OgAccent> = {
 export const noWidow = (s: string) => s.replace(/ (\S+)\s*$/, " $1")
 
 const files = [
+  ["Barlow Condensed", 600, "BarlowCondensed-SemiBold.ttf"],
+  ["Barlow Condensed", 700, "BarlowCondensed-Bold.ttf"],
+  ["Newsreader", 600, "Newsreader-SemiBold.ttf"],
   ["Geist", 400, "Geist-Regular.ttf"],
   ["Geist", 600, "Geist-SemiBold.ttf"],
   ["Geist", 700, "Geist-Bold.ttf"],
@@ -101,7 +158,7 @@ export function ogFonts(): Promise<OgFont[]> {
   return loaded
 }
 
-const MONO = "Geist Mono"
+const MONO = MONO_FACE
 
 function Globe({ size, color }: { size: number; color: string }) {
   return (
@@ -120,6 +177,9 @@ function DayMark({
   gap,
   size,
   accent = skinOgAccent.instrument,
+  on,
+  off = ink.grey,
+  text,
 }: {
   day: number
   h: number
@@ -127,6 +187,9 @@ function DayMark({
   gap: number
   size: number
   accent?: OgAccent
+  on?: string
+  off?: string
+  text?: string
 }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: h * 0.4 }}>
@@ -134,11 +197,11 @@ function DayMark({
         {Array.from({ length: 20 }, (_, i) => (
           <div
             key={i}
-            style={{ width: seg, height: h, background: i < day ? accent.accent : ink.grey }}
+            style={{ width: seg, height: h, background: i < day ? (on ?? accent.accent) : off }}
           />
         ))}
       </div>
-      <div style={{ display: "flex", fontSize: size, fontFamily: MONO, fontWeight: 600, color: accent.accentInk }}>
+      <div style={{ display: "flex", fontSize: size, fontFamily: MONO, fontWeight: 600, color: text ?? accent.accentInk }}>
         {`Day ${day}/20`}
       </div>
     </div>
@@ -180,17 +243,65 @@ export function SocialCardImage({
   day: number
   /** Two (at most three) values the number compares. */
   bars?: CardBar[]
-  /** The skin's accent pair, skinOgAccent[skin]; defaults to Instrument. */
+  /** The skin's card treatment, skinOgAccent[skin]; defaults to Instrument. */
   accent?: OgAccent
 }) {
   const top = Math.max(1, ...bars.map((b) => b.value))
+  const t = accent.type
+  const band = accent.band
+  const tag = accent.tag
   // A sentence that wraps to three lines (long borough names) gets a slightly
   // smaller numeral and less padding, so the card keeps its margins. A money
   // figure ("£1,250") is wider than a ratio ("2.1×").
   const long = before.length > 38
-  const lineSize = long ? 52 : 56 // card minimum for sentence lines
-  const bigSize = (big.length > 4 ? 168 : 228) * (long ? 0.82 : 1)
-  const barMax = long ? 200 : 228
+  const lineSize = Math.round((long ? 52 : 56) * (t?.lineScale ?? 1)) // card minimum for sentence lines
+  const bigSize = (big.length > 4 ? 168 : 228) * (long ? 0.82 : 1) * (t?.bigScale ?? 1) * (tag ? 0.8 : 1)
+  const barMax = (long ? 200 : 228) - (band ? 40 : 0)
+  const lineStyle = {
+    display: "flex",
+    fontSize: lineSize,
+    lineHeight: 1.08,
+    fontWeight: t?.lineWeight ?? 700,
+    fontFamily: t?.line ?? "Geist",
+    // Satori trips on undefined style values, so the key is spread in
+    ...(t?.line === MONO ? { letterSpacing: "-0.02em" } : {}),
+  } as const
+  const number = (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "baseline",
+        fontSize: bigSize,
+        lineHeight: 0.82,
+        letterSpacing: t?.bigTrack ?? "-0.03em",
+        fontWeight: t?.bigWeight ?? 800,
+        fontFamily: t?.big ?? "Geist",
+        color: accent.accent,
+      }}
+    >
+      {big}
+      {suffix ? <span style={{ fontSize: bigSize * 0.6, marginLeft: 2 }}>{suffix}</span> : null}
+    </div>
+  )
+  const head = (
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <DayMark
+        day={day}
+        h={41}
+        seg={13}
+        gap={4}
+        size={41}
+        accent={accent}
+        on={band?.on}
+        off={band?.off}
+        text={band?.ink}
+      />
+      <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 41, fontFamily: MONO, fontWeight: 600, color: band?.ink ?? ink.ink }}>
+        <Globe size={36} color={band?.ink ?? ink.ink} />
+        keymetrics.world
+      </div>
+    </div>
+  )
   return (
     <div
       style={{
@@ -199,7 +310,7 @@ export function SocialCardImage({
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        padding: "44px 54px 34px 84px",
+        padding: band ? "0 54px 34px 84px" : "44px 54px 34px 84px",
         background: ink.paper,
         color: ink.ink,
         fontFamily: "Geist",
@@ -207,31 +318,51 @@ export function SocialCardImage({
       }}
     >
       <CardBar accent={accent} />
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <DayMark day={day} h={41} seg={13} gap={4} size={41} accent={accent} />
-        <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 41, fontFamily: MONO, fontWeight: 600, color: ink.ink }}>
-          <Globe size={36} color={ink.ink} />
-          keymetrics.world
+      {band ? (
+        // Full-bleed night band, as the After Dark hero: sodium-lit type.
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            margin: "0 -54px 0 -84px",
+            padding: "0 54px 0 84px",
+            height: 128,
+            background: band.bg,
+            borderBottom: `4px solid ${band.on}`,
+          }}
+        >
+          {head}
         </div>
-      </div>
-      <div style={{ display: "flex", flex: 1, minHeight: 0, alignItems: "flex-end", gap: 48, padding: long ? "14px 0 18px" : "24px 0" }}>
+      ) : (
+        head
+      )}
+      <div style={{ display: "flex", flex: 1, minHeight: 0, alignItems: "flex-end", gap: 48, padding: long || band ? "14px 0 18px" : "24px 0" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: long ? 8 : 14, flex: 1, alignSelf: "center" }}>
-          <div style={{ display: "flex", fontSize: lineSize, lineHeight: 1.08, fontWeight: 700 }}>{noWidow(before)}</div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "baseline",
-              fontSize: bigSize,
-              lineHeight: 0.82,
-              letterSpacing: "-0.03em",
-              fontWeight: 800,
-              color: accent.accent,
-            }}
-          >
-            {big}
-            {suffix ? <span style={{ fontSize: bigSize * 0.6, marginLeft: 2 }}>{suffix}</span> : null}
-          </div>
-          <div style={{ display: "flex", fontSize: lineSize, lineHeight: 1.08, fontWeight: 700 }}>{noWidow(after)}</div>
+          <div style={lineStyle}>{noWidow(before)}</div>
+          {tag ? (
+            // Storefront: the number on a shelf price tag, hole punched at the left.
+            <div style={{ display: "flex" }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 26,
+                  padding: "18px 34px 18px 26px",
+                  background: tag.bg,
+                  border: `3px solid ${tag.edge}`,
+                  borderRadius: 18,
+                  transform: "rotate(-2deg)",
+                }}
+              >
+                <div style={{ width: 26, height: 26, borderRadius: 13, background: tag.hole, border: `3px solid ${tag.edge}` }} />
+                {number}
+              </div>
+            </div>
+          ) : (
+            number
+          )}
+          <div style={lineStyle}>{noWidow(after)}</div>
         </div>
         {bars.length ? (
         <div style={{ display: "flex", alignItems: "flex-end", gap: 29 }}>

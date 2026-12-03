@@ -61,17 +61,20 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
         path={`keymetrics.world/20/${project.slug}`}
       />
     ),
+    // The headline and chart title carry the ratio; the finding adds what
+    // they don't: the gap in pounds, over a year.
     finding: (
       <>
-        A one-bed in {top.name} costs {gbp(top.value)} a month, {ratio}× the{" "}
-        {gbp(low)} paid in {list(cheapest)}.
+        Over a year, a one-bed in {top.name} costs {gbp(gap * 12)} more than
+        the same home in the cheapest boroughs.
       </>
     ),
     body: (
       <>
         <p>
-          The gap between the top and the bottom of the table is {gbp(gap)} a
-          month, or {gbp(gap * 12)} over a year, for the same size of home.
+          A one-bed in {top.name} has a median rent of {gbp(top.value)} a
+          month; in {list(cheapest)} it is {gbp(low)}. The gap is {gbp(gap)} a
+          month.
         </p>
         <p>
           The expensive end is in the centre. All {over2000} boroughs with a

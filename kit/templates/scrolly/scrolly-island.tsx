@@ -24,7 +24,8 @@ export function ScrollyLive() {
     const states = Array.from(
       root.querySelectorAll<HTMLElement>(".k-scrolly-stage .k-scrolly-state")
     )
-    let current = -1
+    // The server marks step 1 and state 1 active; start from there.
+    let current = 0
 
     const activate = (i: number) => {
       if (i < 0 || i === current) return
@@ -40,19 +41,37 @@ export function ScrollyLive() {
 
     const mq = window.matchMedia(MOBILE)
     let io: IntersectionObserver | undefined
+    let above: IntersectionObserver | undefined
     const observe = () => {
       io?.disconnect()
       // Graphic on top (mobile, or the "behind" variant): read under it.
       const line = mq.matches || root.dataset.variant === "behind" ? 70 : 50
       io = new IntersectionObserver(
         (entries) => {
-          for (const e of entries)
-            if (e.isIntersecting) activate(steps.indexOf(e.target as HTMLElement))
+          for (const e of entries) {
+            const i = steps.indexOf(e.target as HTMLElement)
+            if (e.isIntersecting) activate(i)
+            // Scrolled back above the first step: state 1 again.
+            else if (i === 0 && e.boundingClientRect.top > (window.innerHeight * line) / 100)
+              activate(0)
+          }
         },
         // root: document makes rootMargin apply inside iframes too
         { root: document, rootMargin: `-${line}% 0px -${99 - line}% 0px` }
       )
       steps.forEach((s) => io!.observe(s))
+      // Back above the first step: a jump (Home, a link, a restored scroll
+      // position) skips the band, so watch "step 1 reaches below the band"
+      // on its own and return the graphic to state 1 when it does.
+      above?.disconnect()
+      above = new IntersectionObserver(
+        ([e]) => {
+          if (e.isIntersecting && e.boundingClientRect.top > (window.innerHeight * line) / 100)
+            activate(0)
+        },
+        { root: document, rootMargin: `-${line}% 0px 100000px 0px` }
+      )
+      if (steps[0]) above.observe(steps[0])
     }
     observe()
     mq.addEventListener("change", observe)
@@ -66,6 +85,7 @@ export function ScrollyLive() {
 
     return () => {
       io?.disconnect()
+      above?.disconnect()
       mq.removeEventListener("change", observe)
       root.removeEventListener("focusin", onFocus)
     }

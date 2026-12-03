@@ -34,7 +34,7 @@ export function LiveCounter({
   prefix?: string
   /** Text after the running total, e.g. "paid since you opened this page". */
   label: string
-  /** Line under the rate, e.g. "paid in interest on US public debt every second". */
+  /** Line under the rate, e.g. "paid in interest on US public debt". */
   rateLabel: string
   /** The figure the rate comes from, e.g. "$1.07tn in FY2026". */
   basis: string

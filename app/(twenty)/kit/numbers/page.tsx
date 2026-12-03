@@ -271,7 +271,7 @@ export default function NumbersPage() {
               days={usInterest.fy2026Days}
               prefix="$"
               label="paid since you opened this page"
-              rateLabel="paid in interest on US public debt every second"
+              rateLabel="paid in interest on US public debt"
               basis={`$${tn(interest).toFixed(2)}tn of interest in fiscal 2026 (Oct 2025–Sep 2026)`}
               source={`${usInterest.source}, ${usInterest.measure.toLowerCase()}, FY2026. Retrieved ${usInterest.retrieved}.`}
             />

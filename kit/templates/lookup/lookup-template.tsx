@@ -28,7 +28,7 @@ export type LookupTemplateProps = LookupIslandProps & {
     rows: BarDatum[]
     highlight?: string[]
     reference?: { value: number; label: string }
-    bracket?: { from: number; to: number; label: ReactNode; fromLabel?: ReactNode }
+    bracket?: { from: number; to: number; label: ReactNode; fromLabel?: ReactNode; toLabel?: ReactNode; note?: ReactNode }
     /** Plural noun for the phone "Show all N …" toggle. */
     noun?: string
   }
@@ -40,6 +40,8 @@ export type LookupTemplateProps = LookupIslandProps & {
   children?: ReactNode
   /** Anything after "How I built this", e.g. <PrevNext>. */
   footer?: ReactNode
+  /** Above the kicker: the "← 20 Days, 20 Data Stories" link on /20 pages. */
+  series?: ReactNode
 }
 
 /**
@@ -63,12 +65,14 @@ export function LookupTemplate({
   build,
   children,
   footer,
+  series,
   ...island
 }: LookupTemplateProps) {
   const format = (v: number) => formatNum(v, island.format)
   return (
     <SkinScope skin={skin} className="k-lt">
       <main className="k-lt-page">
+        {series}
         <p className="k-kicker k-lt-kicker">
           <Wordmark />
           <span>{topic}</span>

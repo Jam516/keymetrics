@@ -24,7 +24,12 @@ const sorters = {
  * one row each, sorted. Values sit outside each pair (before on the outer
  * side of its dot, after on the outer side of its dot), so they can't collide.
  * The two periods are labelled directly over the first row: no legend.
- * Under 480px the name moves above the track so values have room.
+ * A value column on the right states the change the rows are sorted by
+ * (the % rise for sort="growth", the difference for sort="change"), so the
+ * order can be read, not just inferred.
+ * Under 480px the name moves above the track so values have room, and a
+ * long chart shows the first `mobileTop` rows plus a "Show all N" toggle: a
+ * native <details> read by CSS :has(), so it works with JS off.
  */
 export function DumbbellChart({
   data,
@@ -34,6 +39,10 @@ export function DumbbellChart({
   afterLabel,
   sort = "after",
   caption,
+  changeLabel,
+  formatChange,
+  mobileTop = 10,
+  noun = "rows",
 }: {
   data: DumbbellDatum[]
   highlight?: string[]
@@ -42,6 +51,14 @@ export function DumbbellChart({
   afterLabel: string
   sort?: keyof typeof sorters | "none"
   caption?: string
+  /** Header of the change column. Default "Rise" for sort="growth" and "Change" for sort="change"; none otherwise. */
+  changeLabel?: string
+  /** Change column format. Default: % change for "growth", format(after − before) signed for "change". */
+  formatChange?: (d: DumbbellDatum) => string
+  /** Rows shown on phones before "Show all". Default 10. */
+  mobileTop?: number
+  /** Plural noun for the toggle, e.g. "boroughs". */
+  noun?: string
 }) {
   const rows = sort === "none" ? data : [...data].sort(sorters[sort])
   const hi = new Set(highlight)
@@ -50,9 +67,29 @@ export function DumbbellChart({
   // room for a value label on either side of the extremes
   const x = scaleLinear().domain(pad([lo, hi2], 0.2)).range([0, 100])
   const first = rows[0]
+  const minus = (t: string) => t.replace("-", "−")
+  const change =
+    formatChange ??
+    (sort === "growth"
+      ? (d: DumbbellDatum) => {
+          const g = Math.round((d.after / d.before - 1) * 100)
+          return minus(`${g > 0 ? "+" : ""}${g}%`)
+        }
+      : sort === "change"
+        ? (d: DumbbellDatum) => {
+            const v = d.after - d.before
+            return minus(`${v > 0 ? "+" : ""}${format(v)}`)
+          }
+        : undefined)
+  const changeHead = changeLabel ?? (sort === "growth" ? "Rise" : "Change")
+  const folds = rows.length > mobileTop
 
   return (
-    <div className="k-ch k-ch-db">
+    <div
+      className="k-ch k-ch-db"
+      data-change={change ? "" : undefined}
+      data-folds={folds ? "" : undefined}
+    >
       <div className="k-ch-db-key" aria-hidden="true">
         <span className="k-ch-db-name" />
         <span className="k-ch-db-track">
@@ -70,14 +107,20 @@ export function DumbbellChart({
             {afterLabel}
           </span>
         </span>
+        {change ? <span className="k-ch-db-c">{changeHead}</span> : null}
       </div>
       <ol className="k-ch-db-rows" aria-hidden="true">
-        {rows.map((r) => {
+        {rows.map((r, i) => {
           const up = r.after >= r.before
           const a = x(Math.min(r.before, r.after))
           const b = x(Math.max(r.before, r.after))
           return (
-            <li key={r.name} className="k-ch-db-row" data-hi={hi.has(r.name) ? "" : undefined}>
+            <li
+              key={r.name}
+              className="k-ch-db-row"
+              data-hi={hi.has(r.name) ? "" : undefined}
+              data-more={folds && i >= mobileTop ? "" : undefined}
+            >
               <span className="k-ch-db-name">{r.label ?? r.name}</span>
               <span className="k-ch-db-track">
                 <span className="k-ch-db-link" style={{ left: pct(a), width: pct(b - a) }} />
@@ -100,14 +143,29 @@ export function DumbbellChart({
                   {format(r.after)}
                 </span>
               </span>
+              {change ? <span className="k-ch-db-c">{change(r)}</span> : null}
             </li>
           )
         })}
       </ol>
+      {folds ? (
+        <details className="k-ch-db-all">
+          <summary>
+            <span className="k-ch-db-all-more">
+              Show all {rows.length} {noun}
+            </span>
+            <span className="k-ch-db-all-less">Show top {mobileTop} only</span>
+          </summary>
+        </details>
+      ) : null}
       <ChartTable
         caption={caption ?? "Data for the dot chart"}
-        head={["", beforeLabel, afterLabel]}
-        rows={rows.map((r) => [r.name, format(r.before), format(r.after)])}
+        head={change ? ["", beforeLabel, afterLabel, changeHead] : ["", beforeLabel, afterLabel]}
+        rows={rows.map((r) =>
+          change
+            ? [r.name, format(r.before), format(r.after), change(r)]
+            : [r.name, format(r.before), format(r.after)]
+        )}
       />
     </div>
   )

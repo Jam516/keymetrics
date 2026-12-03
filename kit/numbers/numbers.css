@@ -194,12 +194,24 @@
 }
 .k-numbers-race-rows {
   position: relative;
-  height: calc(var(--rows) * var(--pitch));
+}
+/* The plot is exactly `top` rows tall and clips: a row leaving the top N
+   glides out under the edge and never reaches the pinned area or scrubber. */
+.k-numbers-race-plot {
+  position: relative;
+  height: calc(var(--top) * var(--pitch));
   overflow: hidden;
 }
-.k-numbers-race-row {
+.k-numbers-race-plot .k-numbers-race-row {
   position: absolute;
   inset: 0 0 auto 0;
+  transform: translateY(calc(var(--slot) * var(--pitch)));
+  transition:
+    transform 200ms var(--k-ease),
+    opacity 110ms linear 90ms; /* entering: after the leaver has gone */
+  will-change: transform;
+}
+.k-numbers-race-row {
   display: grid;
   grid-template-columns: var(--rank) var(--name) minmax(0, 1fr);
   align-items: center;
@@ -207,23 +219,42 @@
   height: var(--pitch);
   font-size: 13px;
   line-height: 1;
-  transform: translateY(calc(var(--slot) * var(--pitch)));
-  transition:
-    transform 200ms var(--k-ease),
-    opacity 200ms var(--k-ease);
-  will-change: transform;
 }
-.k-numbers-race-row[data-off] {
+.k-numbers-race-plot .k-numbers-race-row[data-off] {
   opacity: 0;
-  /* leave quickly, before the glide reaches the pinned row's slot */
+  /* leave first, before the next row fades in */
   transition:
     transform 200ms var(--k-ease),
     opacity 90ms linear;
 }
-/* The pinned highlight row covers anything gliding through its slot. */
-.k-numbers-race-row[data-pinned] {
-  z-index: 1;
-  background: var(--k-paper);
+/* lost places: out of the way while the row overtaking it passes */
+.k-numbers-race-row[data-dip="a"] {
+  animation: k-race-dip-a 220ms linear;
+}
+.k-numbers-race-row[data-dip="b"] {
+  animation: k-race-dip-b 220ms linear;
+}
+@keyframes k-race-dip-a {
+  0% { opacity: 1; }
+  15%, 70% { opacity: 0.06; }
+  100% { opacity: 1; }
+}
+@keyframes k-race-dip-b {
+  0% { opacity: 1; }
+  15%, 70% { opacity: 0.06; }
+  100% { opacity: 1; }
+}
+/* Pinned area: the neighbour and the highlight under a dashed gap marker. */
+.k-numbers-race-pin {
+  position: relative;
+  height: calc(2 * var(--pitch));
+  border-top: 1px dashed var(--k-muted);
+}
+.k-numbers-race-pin .k-numbers-race-row[data-pinned] {
+  animation: k-race-in 200ms var(--k-ease);
+}
+@keyframes k-race-in {
+  from { opacity: 0; }
 }
 .k-numbers-race-rank {
   font: 12px/1 var(--k-font-mono);
@@ -232,6 +263,7 @@
   text-align: right;
 }
 .k-numbers-race-name {
+  font-family: var(--k-chart-label-font);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -277,23 +309,11 @@
   color: var(--k-accent-ink);
   font-weight: 600;
 }
-.k-numbers-race-pinrule,
-.k-numbers-race-missing {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(var(--pin) * var(--pitch));
-}
-/* the gap marker sits on the cut, above the neighbour and pinned rows */
-.k-numbers-race-pinrule {
-  top: calc((var(--rows) - 2) * var(--pitch));
-  z-index: 2; /* over the pinned rows' paper */
-  border-top: 1px dashed var(--k-muted);
-}
 .k-numbers-race-missing {
   display: flex;
   align-items: center;
   height: var(--pitch);
+  margin: 0;
   padding-left: calc(var(--rank) + var(--gap));
   font-size: 13px;
   color: var(--k-muted);
@@ -316,5 +336,10 @@
     --rank: 18px;
     --name: 92px;
     --gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-numbers-race-plot .k-numbers-race-row {
+    transition-delay: 0s !important;
   }
 }

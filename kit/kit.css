@@ -116,6 +116,13 @@
   --k-sticker-bg: transparent;
   --k-frame-rule-width: 2px;
   --k-frame-rule-image: none; /* e.g. var(--k-motif), drawn over the frame rule */
+  /* below-the-hero type slots: names and labels in charts and tables, and
+     the chart frame's title (Terminal sets them in mono, titles in caps) */
+  --k-chart-label-font: var(--k-font-text);
+  --k-chart-title-font: var(--k-font-text);
+  --k-chart-title-case: none;
+  --k-chart-title-size: 18px;
+  --k-chart-title-track: -0.01em;
 
   background: var(--k-paper);
   color: var(--k-ink);
@@ -168,6 +175,16 @@
   --k-display-weight: 600;
   --k-display-track: -0.03em;
   --k-display-scale: 0.78;
+  /* below the hero: a terminal, not Instrument recoloured. Mono names and
+     labels, caps mono chart titles, and a double rule (1px + 1px) on the
+     chart frame. */
+  --k-chart-label-font: var(--k-font-mono);
+  --k-chart-title-font: var(--k-font-mono);
+  --k-chart-title-case: uppercase;
+  --k-chart-title-size: 15px;
+  --k-chart-title-track: 0.01em;
+  --k-frame-rule-width: 3px;
+  --k-frame-rule: 3px double var(--k-ink);
 }
 
 /* after-dark: Accra After Dark. A city at night: near-black hero band lit by
@@ -570,8 +587,9 @@
 }
 .k-chart-title {
   margin-top: var(--k-3);
-  font: 700 18px/1.3 var(--k-font-text);
-  letter-spacing: -0.01em;
+  font: 700 var(--k-chart-title-size) / 1.3 var(--k-chart-title-font);
+  letter-spacing: var(--k-chart-title-track);
+  text-transform: var(--k-chart-title-case);
   text-wrap: balance;
 }
 .k-chart-sub {
@@ -629,6 +647,7 @@
 }
 .k-bar-name {
   overflow: hidden;
+  font-family: var(--k-chart-label-font);
   white-space: nowrap;
   text-overflow: ellipsis;
   color: var(--k-muted);

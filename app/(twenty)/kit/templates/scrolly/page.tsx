@@ -280,14 +280,14 @@ export default function ScrollyKitPage() {
       </header>
 
       <section className="d-section" aria-labelledby="s-instrument">
-        <h2 id="s-instrument" className="d-h2">
+        <h2 id="s-instrument" className="d-h2 d-h2-demo">
           Skin: {skins.instrument.name} · variant: side
         </h2>
         <Essay id="rent" skin="instrument" variant="side" />
       </section>
 
       <section className="d-section" aria-labelledby="s-terminal">
-        <h2 id="s-terminal" className="d-h2">
+        <h2 id="s-terminal" className="d-h2 d-h2-demo">
           Skin: {skins.terminal.name} · variant: behind
         </h2>
         <Essay id="rent-t" skin="terminal" variant="behind" />

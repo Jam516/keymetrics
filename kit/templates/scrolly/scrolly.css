@@ -171,7 +171,7 @@
     }
   }
 
-  /* mobile: graphic sticky at the top (≤55vh), cards scroll over it */
+  /* mobile: graphic sticky at the top (≤60vh), cards scroll over it */
   @media (max-width: 759px) {
     .k-scrolly-stage,
     .k-scrolly-steps {
@@ -180,24 +180,25 @@
     .k-scrolly-stage {
       align-items: flex-start;
       height: auto;
-      max-height: 55vh;
-      max-height: 55svh;
+      max-height: 60vh;
+      max-height: 60svh;
       overflow: hidden;
       padding-top: var(--k-2);
       background: var(--k-paper);
     }
     .k-scrolly-steps {
-      /* the first card starts below the graphic */
-      padding-top: 52vh;
-      padding-top: 52svh;
+      /* the first card starts below the graphic, its source and credit
+         (the stage is at most 60vh tall) */
+      padding-top: calc(60vh + var(--k-3));
+      padding-top: calc(60svh + var(--k-3));
     }
     .k-scrolly-step {
       align-items: flex-start;
       min-height: 70vh;
       min-height: 70svh;
       /* a #step-N link lands just under the graphic */
-      scroll-margin-top: 50vh;
-      scroll-margin-top: 50svh;
+      scroll-margin-top: 58vh;
+      scroll-margin-top: 58svh;
     }
     .k-scrolly-card {
       width: 100%;
@@ -205,8 +206,9 @@
       font-size: var(--k-text-base);
       box-shadow: 0 2px 8px color-mix(in oklch, var(--k-ink) 14%, transparent);
     }
-    /* keep the sticky frame inside 55vh: the note moves out of the stage */
-    .k-scrolly-stage .k-chart-note {
+    /* keep the sticky frame, source and credit inside 60vh: the note and
+       the frame's Day mark (the byline has it) leave the stage */
+    .k-scrolly-stage :is(.k-chart-note, .k-chart > figcaption > .k-day) {
       display: none;
     }
   }

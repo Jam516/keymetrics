@@ -41,6 +41,11 @@ export default async function TablePage() {
   const medians = rows.map((r) => r.c[iMedian] as number)
   const millionPlus = medians.filter((m) => m >= 1_000_000).length
   const top = rows.reduce((a, b) => ((b.c[iMedian] as number) > (a.c[iMedian] as number) ? b : a))
+  // The title states what the default view (most sales first) shows on top.
+  const iSales = londonStreetColumns.findIndex((c) => c.key === "sales")
+  const sales = (r: (typeof rows)[number]) => r.c[iSales] as number
+  const busiest = rows.reduce((a, b) => (sales(b) > sales(a) ? b : a))
+  const runnerUp = rows.filter((r) => r !== busiest).reduce((a, b) => (sales(b) > sales(a) ? b : a))
   const sample = rows.find((r) => r.c[0] === "Abbey Road" && r.c[1] === "NW8") ?? rows[0]
 
   return (
@@ -65,11 +70,11 @@ export default async function TablePage() {
           <SkinScope skin={id}>
             <ChartFrame
               day={skinDay[id]}
-              title={`${nf.format(millionPlus)} of ${nf.format(file.rows)} London streets had a median sale above £1m in the year to October`}
-              subtitle="Median price paid by street, standard sales, Nov 2025–Oct 2026. Streets with two or more sales."
+              title={`${busiest.c[0]}, ${busiest.c[1]}, had more property sales than any other London street in the year to October: ${sales(busiest)}`}
+              subtitle={`Standard-price sales and median price paid by street, Nov 2025–Oct 2026, busiest first. Next: ${runnerUp.c[0]}, ${runnerUp.c[1]}, with ${sales(runnerUp)}. Streets with two or more sales.`}
               note={`Search any street, postcode district or borough. ${vsAreaFootnote}`}
               source={`${londonStreets.source}, ${londonStreets.period}. OGL v3.0.`}
-              alt={`Table of ${nf.format(file.rows)} London streets by median sale price in the 12 months to October 2026. ${nf.format(millionPlus)} had a median above £1m; the highest was ${top.c[0]}, ${top.c[1]}, at ${gbp(top.c[iMedian] as number)}.`}
+              alt={`Table of ${nf.format(file.rows)} London streets by number of sales in the 12 months to October 2026. ${busiest.c[0]}, ${busiest.c[1]}, had the most, ${sales(busiest)}. ${nf.format(millionPlus)} had a median above £1m; the highest was ${top.c[0]}, ${top.c[1]}, at ${gbp(top.c[iMedian] as number)}.`}
             >
               <DataTable
                 src={londonStreets.src}
@@ -150,7 +155,7 @@ export default async function TablePage() {
           <a href={londonStreets.url}>gov.uk</a>), {londonStreets.period},
           retrieved {londonStreets.retrieved}. {nf.format(Number(file.meta.transactions))}{" "}
           standard-price Greater London sales, aggregated to{" "}
-          {nf.format(file.rows)} streets (street name plus postcode district,
+          {nf.format(file.rows)}{" "}streets (street name plus postcode district,
           two or more sales in the latest 12 months). Each street&apos;s
           median is also set against its postcode district&apos;s median over
           the same months, so every row has a comparison. No house numbers are

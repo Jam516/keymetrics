@@ -216,6 +216,8 @@ const charts: {
       ["highlight?", "row names drawn in accent"],
       ["sort?", "\"after\" | \"change\" | \"growth\" | \"none\""],
       ["format", "value labels"],
+      ["changeLabel? · formatChange?", "the right-hand column the rows are sorted by (default % rise for \"growth\")"],
+      ["mobileTop? · noun?", "rows shown under 480px before \"Show all N noun\" (default 10)"],
     ],
     render: (skin) => (
       <ChartFrame
@@ -233,6 +235,7 @@ const charts: {
           beforeLabel={monthLabel(boroughOneBed.before)}
           afterLabel={monthLabel(boroughOneBed.after)}
           sort="growth"
+          noun="boroughs"
           caption="Average one-bed rent by London borough"
         />
       </ChartFrame>
@@ -326,7 +329,7 @@ const charts: {
       ["start", "{ label, short?, value }"],
       ["steps", "{ label, short?, value }[]: signed changes"],
       ["total", "{ label, short? }: computed from start + steps"],
-      ["format · formatDelta · tickFormat?", "levels · signed steps · grid"],
+      ["format · formatDelta · tickFormat?", "levels · signed steps · scale (no grid; the baseline only)"],
       ["better?", "\"up\" | \"down\": colour steps --k-good / --k-bad; omit for grey"],
       ["height? · domain?", "260 · auto, always includes zero"],
     ],
@@ -339,9 +342,11 @@ const charts: {
         alt={`Waterfall chart of London's average one-bed rent, from ${gbp(wfStart.value)} in January 2020 to ${gbp(wfEnd.value)} in ${monthLong(wfEnd.month)}. ${wfSteps.map((s) => `${s.label}: ${gbpDelta(s.value)}`).join("; ")}.`}
       >
         <Waterfall
-          start={{ label: monthLabel(wfStart.month), short: "Jan ’20", value: wfStart.value }}
+          // Phones: "Start" and the end month, so the start never reads as
+          // a repeat of the first year's step ("Jan ’20 ’20").
+          start={{ label: monthLabel(wfStart.month), short: "Start", value: wfStart.value }}
           steps={wfSteps}
-          total={{ label: monthLabel(wfEnd.month), short: `${monthLabel(wfEnd.month).slice(0, 3)} ’${wfEnd.month.slice(2, 4)}` }}
+          total={{ label: monthLabel(wfEnd.month), short: monthLabel(wfEnd.month).slice(0, 3) }}
           format={gbp}
           formatDelta={gbpDelta}
           domain={[0, 2000]}

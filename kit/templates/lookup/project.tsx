@@ -10,6 +10,8 @@ import { LookupTemplate, type LookupTemplateProps } from "./lookup-template"
 import { indexEntries, readPartitionedIndex, readPartitionedRow } from "./server"
 import type { IndexEntry, LookupIslandProps, LookupRow } from "./types"
 
+import "@/kit/project/shell.css"
+
 /*
  * Lookup template wired into /20 projects (server only). A project with
  * template "lookup" names a data module in project.json `lookup.data`
@@ -145,6 +147,13 @@ export async function LookupProjectPage({
           : undefined
       }
       footer={<PrevNext prev={prev} next={next} />}
+      series={
+        <nav className="k-shell-series" aria-label="Series">
+          {/* A plain link, like StoryShell's: no client navigation code. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/20">20 Days, 20 Data Stories</a>
+        </nav>
+      }
     >
       {children}
     </LookupTemplate>

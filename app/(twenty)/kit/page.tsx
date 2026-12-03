@@ -133,6 +133,7 @@ function Specimen({ skin, day }: { skin: SkinId; day: number }) {
                   <b>{ratio}×</b> +{gbp(top.value - low.value)} a month
                 </>
               ),
+              note: `${ratio}× the cheapest`,
             }}
           />
         </ChartFrame>
