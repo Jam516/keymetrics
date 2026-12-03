@@ -65,6 +65,12 @@ export function RankedBars({
             <span className="k-bracket-label">{bracket.label}</span>
           </span>
         ) : null}
+        {bracket ? (
+          <span
+            className="k-bracket-guide"
+            style={{ left: `calc(${pct(bracket.from, scale)} - 0.75px)` }}
+          />
+        ) : null}
       </div>
       <ol className="k-bars-rows">
         {rows.map((r) => (

@@ -340,8 +340,7 @@
   position: absolute;
   top: 34px;
   bottom: 0;
-  border-left: 1px dashed var(--k-ink);
-  opacity: 0.6;
+  border-left: 1px dashed color-mix(in oklch, var(--k-ink) 60%, transparent);
 }
 .k-ref-top {
   position: absolute;
@@ -351,8 +350,12 @@
 }
 /* sits under the bracket and above the first row, so the two never collide */
 .k-ref-top {
-  top: 0;
-  right: 5px;
+  top: -2px;
+  right: 3px;
+  z-index: 2; /* above the bracket guide */
+  padding: 2px;
+  background: var(--k-paper);
+  color: var(--k-ink-2);
 }
 .k-bracket {
   position: absolute;
@@ -360,6 +363,13 @@
   height: 8px;
   border: 1.5px solid var(--k-accent);
   border-bottom: none;
+}
+.k-bracket-guide {
+  /* drops from the bracket's left end to the bar it measures from */
+  position: absolute;
+  top: 26px;
+  bottom: 0;
+  border-left: 1.5px dotted var(--k-accent);
 }
 .k-bracket-label {
   position: absolute;
@@ -374,7 +384,7 @@
 }
 @media (max-width: 480px) {
   .k-bars {
-    --name: 40%;
+    --name: 46%; /* fits every borough name in full at 375px */
     --rowh: 16px;
     --rowgap: 5px;
   }
@@ -568,6 +578,9 @@
 }
 .k-og-bar span {
   font-weight: 500;
+  color: var(--k-muted);
+}
+.k-og-bar b {
   color: var(--k-muted);
 }
 .k-og-bar[data-hi] b {
