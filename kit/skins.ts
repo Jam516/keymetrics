@@ -3,17 +3,33 @@
  *
  * The skeleton (grid, type scale, chart grammar, byline, source block, the
  * Day N/20 mark) never changes. A skin is this config object plus a CSS block
- * in kit/kit.css under [data-skin="<id>"] that may override only the SKIN
- * tokens: accent, accent-ink, accent-soft, up/down, display font, display
- * weight and tracking. Apply one with <SkinScope skin="terminal">.
+ * in kit/kit.css under [data-skin="<id>"] that may set only SKIN tokens:
+ * accent, accent-ink, accent-soft, up/down, the display face (weight,
+ * tracking, scale, kicker case), and the hero and motif slots read by
+ * <StoryHero> (kit/components/hero.tsx). Apply one with <SkinScope skin="…">.
+ * Light theme only: a skin may darken its hero band, never the page body,
+ * the charts or the cards.
  *
  * Adding a skin (target: under 30 minutes):
- * 1. Add an entry here.
- * 2. Add its [data-skin] block to kit/kit.css. Pick the accent in OKLCH, with
- *    accent ≥ 3:1 and accent-ink ≥ 4.5:1 against --k-paper.
- * 3. If it needs a new display face, load it with next/font in the project's
- *    page module (not a shared layout) so other pages don't preload it.
- * 4. Check it on /kit at 375 px and 1440 px.
+ * 1. Add an entry to `storySkins` below: name, spirit, display, accent,
+ *    motif and hero.
+ * 2. Copy the closest [data-skin] block in kit/kit.css (SKINS section) and
+ *    change it. Pick colours in OKLCH and write the contrast ratio next to
+ *    each one: accent ≥ 3:1 and accent-ink ≥ 4.5:1 on --k-paper; up and down
+ *    must not be confusable with the accent; --k-hero-ink, --k-hero-muted and
+ *    --k-hero-accent ≥ 4.5:1 on --k-hero-bg (and on any glow in the motif).
+ * 3. Motif: at most ONE, drawn in CSS gradients or a data-URI SVG (never a
+ *    raster). Put it in --k-motif and point --k-hero-texture (behind the band)
+ *    or --k-hero-rule-image (inside the kicker rule) at it. Hero stat:
+ *    --k-hero-stat: flex shows <StoryHero stat>, styled by the --k-stat-* slots.
+ * 4. New display face: add it to kit/fonts.ts (next/font/google, latin subset,
+ *    display: "swap", a `variable`), reference that variable in the skin's
+ *    --k-font-display with the text face as fallback, and put `font.variable`
+ *    on the page's wrapper. Only import kit/fonts.ts from the page module that
+ *    uses the face, never from a shared layout or component, so other pages
+ *    don't preload it.
+ * 5. Check it on /kit/skins at 375 px and 1440 px, including the social
+ *    card's big number.
  */
 
 export type Skin = {
@@ -25,6 +41,10 @@ export type Skin = {
   display: string
   /** Signature colour, for docs. */
   accent: string
+  /** The one motif or texture, and where it sits; "None" for a plain skin. */
+  motif: string
+  /** Hero band treatment: background, inks, and whether it shows the hero stat. */
+  hero: string
 }
 
 export const skins = {
@@ -34,6 +54,8 @@ export const skins = {
     spirit: "The house default: a precise measuring instrument on a neutral ground.",
     display: "Geist 700",
     accent: "Signal red",
+    motif: "None",
+    hero: "Plain paper, flush with the page",
   },
   terminal: {
     id: "terminal",
@@ -41,7 +63,49 @@ export const skins = {
     spirit: "Street Ticker (Day 2): prices read like a trading terminal, green up, red down.",
     display: "Geist Mono 600",
     accent: "Amber highlight; green up, red down",
+    motif: "None",
+    hero: "Plain paper, flush with the page",
+  },
+} as const satisfies Record<string, Skin>
+
+/**
+ * Story skins: shown on /kit/skins with their display faces loaded. Kept apart
+ * from `skins` (the house pair listed on /kit) because /kit renders every
+ * entry of `skins` without loading kit/fonts.ts. Fold them in when /kit does.
+ */
+export const storySkins = {
+  "after-dark": {
+    id: "after-dark",
+    name: "After Dark",
+    spirit: "Accra After Dark: the city at night, lit by sodium streetlamps.",
+    display: "Barlow Condensed 600",
+    accent: "Sodium orange; teal up, blue down",
+    motif: "A streetlamp glow and a skyline of lit windows, behind the hero band",
+    hero: "Near-black band, warm white ink, a big sodium-lit stat",
+  },
+  storefront: {
+    id: "storefront",
+    name: "Storefront",
+    spirit: "Uncle Sam's Shopping Spree: a deadpan, generic product page.",
+    display: "Geist 600, sentence case",
+    accent: "Clearance magenta; green up, blue down",
+    motif: "A tear-off perforation along the band's bottom edge",
+    hero: "White shelf with a manila price tag: struck-through RRP, price chip",
+  },
+  kente: {
+    id: "kente",
+    name: "Kente",
+    spirit: "The Remittance Tax: a warm palette from West African strip-woven cloth, used sparingly.",
+    display: "Newsreader 560",
+    accent: "Ochre gold; green up, madder down",
+    motif: "A thin woven stripe in the hero rule only",
+    hero: "Warm paper band, editorial serif headline",
   },
 } as const satisfies Record<string, Skin>
 
 export type SkinId = keyof typeof skins
+
+export const allSkins = { ...skins, ...storySkins }
+
+/** Any skin id, house or story. <SkinScope> takes SkinId; use data-skin for story skins until it widens. */
+export type AnySkinId = keyof typeof allSkins
