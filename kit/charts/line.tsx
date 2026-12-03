@@ -1,0 +1,171 @@
+import { line } from "d3-shape"
+import type { CSSProperties } from "react"
+
+import { pct, spread } from "@/kit/charts/layout"
+import {
+  Annotation,
+  DataTable,
+  Layer,
+  Plot,
+  XTicks,
+  YGrid,
+  type AnnotationSpec,
+} from "@/kit/charts/primitives"
+import { valueScale } from "@/kit/charts/scales"
+
+export type LineSeries = {
+  name: string
+  /** Shorter end label. Defaults to name. */
+  label?: string
+  /** One value per x position; null leaves a gap. */
+  values: (number | null)[]
+}
+
+export type IndexTick = {
+  /** Index into the x positions. */
+  index: number
+  label: string
+  short?: string
+  /** Hidden under 480px. */
+  minor?: boolean
+}
+
+/**
+ * Line chart: the highlight series in accent, the rest in context grey.
+ * Direct end labels in a right gutter (collision-avoided, no legend), an
+ * optional annotation on one point, a 3–5 line recessive y grid, and a zero
+ * baseline whenever zero is inside the domain.
+ */
+export function LineChart({
+  series,
+  highlight,
+  x,
+  xTicks,
+  format,
+  tickFormat,
+  annotation,
+  height = 260,
+  endWidth = 108,
+  domain,
+  includeZero = true,
+  caption,
+}: {
+  series: LineSeries[]
+  /** Name of the series drawn in accent. */
+  highlight?: string
+  /** x position labels (e.g. months), one per value; used in the data table. */
+  x: string[]
+  xTicks: IndexTick[]
+  format: (v: number) => string
+  /** Grid label format. Defaults to format. */
+  tickFormat?: (v: number) => string
+  annotation?: AnnotationSpec & { series: string; index: number }
+  height?: number
+  /** Width of the end-label gutter, px. */
+  endWidth?: number
+  domain?: [number, number]
+  includeZero?: boolean
+  /** Screen-reader table caption. */
+  caption?: string
+}) {
+  const n = x.length
+  const xAt = (i: number) => (n <= 1 ? 50 : (i / (n - 1)) * 100)
+  const ys = valueScale(series.flatMap((s) => s.values), {
+    domain,
+    includeZero,
+    format: tickFormat ?? format,
+  })
+  const path = line<number | null>()
+    .defined((v) => v != null)
+    .x((_, i) => xAt(i))
+    .y((v) => ys.at(v as number))
+
+  const ordered = [
+    ...series.filter((s) => s.name !== highlight),
+    ...series.filter((s) => s.name === highlight),
+  ]
+
+  const lastIndex = (s: LineSeries) => {
+    for (let i = s.values.length - 1; i >= 0; i--) if (s.values[i] != null) return i
+    return -1
+  }
+  const ends = spread(
+    series
+      .map((s) => ({ s, i: lastIndex(s) }))
+      .filter((e) => e.i >= 0)
+      .map((e) => ({
+        ...e,
+        pos: (ys.at(e.s.values[e.i] as number) / 100) * height,
+      })),
+    17,
+    7,
+    height - 7
+  )
+
+  const ann =
+    annotation && series.find((s) => s.name === annotation.series)
+      ? (() => {
+          const s = series.find((s) => s.name === annotation.series)!
+          const v = s.values[annotation.index]
+          return v == null ? null : { x: xAt(annotation.index), y: ys.at(v) }
+        })()
+      : null
+
+  return (
+    <div
+      className="k-ch k-ch-line"
+      style={{ "--ends": `${endWidth}px` } as CSSProperties}
+    >
+      <div className="k-ch-grid2">
+        <Plot height={height}>
+          <YGrid ticks={ys.ticks} y={ys.at} baseline={ys.zero} />
+          <Layer>
+            {ordered.map((s) => (
+              <path
+                key={s.name}
+                className="k-ch-path"
+                data-hi={s.name === highlight ? "" : undefined}
+                d={path(s.values) ?? ""}
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+          </Layer>
+          {ends.map((e) => (
+            <span
+              key={e.s.name}
+              className="k-ch-dot k-ch-dot-end"
+              data-hi={e.s.name === highlight ? "" : undefined}
+              style={{ left: pct(xAt(e.i)), top: pct(ys.at(e.s.values[e.i] as number)) }}
+              aria-hidden="true"
+            />
+          ))}
+          {ann && annotation ? (
+            <Annotation x={ann.x} y={ann.y} {...annotation} />
+          ) : null}
+        </Plot>
+        <div className="k-ch-ends" style={{ height }} aria-hidden="true">
+          {ends.map((e) => (
+            <span
+              key={e.s.name}
+              className="k-ch-end"
+              data-hi={e.s.name === highlight ? "" : undefined}
+              style={{ top: e.pos }}
+            >
+              {e.s.label ?? e.s.name}{" "}
+              <b className="k-num">{format(e.s.values[e.i] as number)}</b>
+            </span>
+          ))}
+        </div>
+        <XTicks ticks={xTicks.map((t) => ({ ...t, at: xAt(t.index) }))} />
+      </div>
+      <DataTable
+        caption={caption ?? "Data for the line chart"}
+        head={["", ...series.map((s) => s.name)]}
+        rows={x.map((lab, i) => [
+          lab,
+          ...series.map((s) => (s.values[i] == null ? "–" : format(s.values[i] as number))),
+        ])}
+      />
+    </div>
+  )
+}
