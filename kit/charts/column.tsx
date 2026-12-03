@@ -1,4 +1,5 @@
 import { scaleBand } from "d3-scale"
+import type { CSSProperties } from "react"
 
 import { pct } from "@/kit/charts/layout"
 import {
@@ -8,6 +9,7 @@ import {
   Plot,
   XTicks,
   YGrid,
+  gutterWidth,
   type AnnotationSpec,
 } from "@/kit/charts/primitives"
 import { valueScale } from "@/kit/charts/scales"
@@ -61,9 +63,14 @@ export function ColumnChart({
   const annD = annotation ? data.find((d) => d.label === annotation.label) : undefined
 
   return (
-    <div className="k-ch k-ch-col" data-dense={dense ? "" : undefined}>
+    <div
+      className="k-ch k-ch-col"
+      data-dense={dense ? "" : undefined}
+      data-gut=""
+      style={{ "--k-ch-gut": `${gutterWidth(ys.ticks)}px` } as CSSProperties}
+    >
       <Plot height={height} className="k-ch-pad-top">
-        <YGrid ticks={ys.ticks} y={ys.at} baseline={0} />
+        <YGrid ticks={ys.ticks} y={ys.at} baseline={0} gutter />
         <Layer>
           {data.map((d) => {
             const y = ys.at(d.value)

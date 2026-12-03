@@ -4,7 +4,8 @@
  * this shape; the page bakes the last one in at build time and polls the file.
  */
 
-export type Better = "higher" | "lower" | null
+/** Which direction is good; null when neither is (the change stays ink). */
+export type Better = "up" | "down" | null
 
 export type LiveSnapshot = {
   /** ISO time the job wrote the file. The hook uses it as the change marker. */

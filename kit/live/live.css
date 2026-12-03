@@ -29,7 +29,7 @@
   background: var(--k-grey);
 }
 .k-live-pulse[data-status="live"] .k-live-dot {
-  background: var(--k-up);
+  background: var(--k-good);
 }
 .k-live-pulse[data-status="offline"] .k-live-dot {
   background: transparent;
@@ -40,7 +40,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: var(--k-up);
+  background: var(--k-good);
   animation: k-live-ping 2s var(--k-ease) infinite;
 }
 @keyframes k-live-ping {

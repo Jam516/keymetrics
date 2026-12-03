@@ -20,6 +20,10 @@ import "@/kit/numbers/numbers.css"
  * a static ranked chart. It autoplays once, from the first period, when it
  * scrolls into view, unless it is already on screen at load or the reader
  * prefers reduced motion; then the reader steps with the scrubber.
+ *
+ * When the highlight ranks below the cut it is pinned under a dashed gap
+ * marker, with the row ranked directly above it, so a title can say
+ * "just behind X" and X is on screen.
  */
 
 export type RaceFrame = {
@@ -39,7 +43,7 @@ export function BarChartRace({
   ...format
 }: NumFormat & {
   frames: RaceFrame[]
-  /** The one entity drawn in the accent. If it ranks below `top`, it gets a pinned row. */
+  /** The one entity drawn in the accent. If it ranks below `top`, it gets a pinned row, with its neighbour above. */
   highlight: string
   /** Rows shown. Default 10. */
   top?: number
@@ -97,6 +101,15 @@ export function BarChartRace({
   const scale = (ranked[0]?.value ?? 1) * 1.3
   const hiRank = rank.get(highlight)
   const pinned = hiRank == null || hiRank >= top
+  // the row ranked directly above a pinned highlight, when it is below the cut
+  const neighbourOf = (f: RaceFrame) => {
+    const r = [...f.rows].sort((a, b) => b.value - a.value)
+    const i = r.findIndex((x) => x.name === highlight)
+    return i > top ? r[i - 1].name : undefined
+  }
+  const neighbour = neighbourOf(frame)
+  // slots: 0..top-1 the leaders, top the neighbour, top+1 the highlight
+  const pinSlot = neighbour ? top + 1 : top
 
   // Every entity that ever shows: stable DOM order, so rows glide, not remount.
   const names = [
@@ -109,6 +122,10 @@ export function BarChartRace({
       )
     ),
   ]
+  for (const f of frames) {
+    const n = neighbourOf(f)
+    if (n && !names.includes(n)) names.push(n)
+  }
   if (!names.includes(highlight)) names.push(highlight)
 
   const visible = ranked.slice(0, top)
@@ -124,7 +141,7 @@ export function BarChartRace({
     <div
       ref={root}
       className="k-numbers-race"
-      style={{ "--rows": top + 1 } as CSSProperties}
+      style={{ "--rows": top + 2, "--pin": pinSlot } as CSSProperties}
     >
       <div className="k-numbers-race-head">
         <button
@@ -148,6 +165,11 @@ export function BarChartRace({
             {i + 1}. {r.name}: {fmt(r.value)}
           </li>
         ))}
+        {neighbour ? (
+          <li>
+            {hiRank!}. {neighbour}: {fmt(value.get(neighbour)!)}
+          </li>
+        ) : null}
         {pinned && hiRank != null ? (
           <li>
             {hiRank + 1}. {highlight}: {fmt(value.get(highlight)!)}
@@ -161,11 +183,12 @@ export function BarChartRace({
           const r = rank.get(name)
           const v = value.get(name)
           const isHi = name === highlight
-          const shown = r != null && (r < top || isHi)
+          const isNb = name === neighbour
+          const shown = r != null && (r < top || isHi || isNb)
           // Off rows wait below the clipped area. On the way there they pass
           // the pinned row's slot, so they fade out fast and the pinned row
           // sits above them on a solid background (numbers.css).
-          const slot = isHi && pinned ? top : shown ? r! : top + 1
+          const slot = isHi && pinned ? pinSlot : isNb ? top : shown ? r! : top + 2
           const w = v == null ? 0 : v / scale
           return (
             <div
@@ -173,7 +196,7 @@ export function BarChartRace({
               className="k-numbers-race-row"
               data-hi={isHi ? "" : undefined}
               data-off={shown ? undefined : ""}
-              data-pinned={isHi && pinned ? "" : undefined}
+              data-pinned={(isHi && pinned) || isNb ? "" : undefined}
               style={{ "--slot": slot, "--w": w } as CSSProperties}
             >
               <span className="k-numbers-race-rank">{r == null ? "" : r + 1}</span>

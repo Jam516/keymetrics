@@ -51,21 +51,37 @@ export function Layer({ children }: { children: ReactNode }) {
 export type Tick = { value: number; label: string }
 
 /**
- * Recessive horizontal grid (3–5 lines) with HTML labels sitting on the line
- * at the left edge, plus a darker baseline (usually zero) when it's in range.
- * `y` maps a value to 0..100 from the top.
+ * Width of a left gutter that holds y-tick labels outside the plot, px
+ * (12px Geist Mono: 0.6em a character, plus 6px clearance). Put it on the
+ * chart root as `--k-ch-gut` with `data-gut`, and pass `gutter` to <YGrid>:
+ * the plot and its x labels then start after the gutter, and no mark can
+ * ever run through a tick label.
+ */
+export function gutterWidth(ticks: Tick[]) {
+  const chars = Math.max(1, ...ticks.map((t) => t.label.length))
+  return Math.ceil(chars * 7.2 + 6)
+}
+
+/**
+ * Recessive horizontal grid (3–5 lines) with HTML labels, plus a darker
+ * baseline (usually zero) when it's in range. Labels sit just above their
+ * line at the left edge, or, with `gutter`, centred on it in a left gutter
+ * outside the plot (see gutterWidth). `y` maps a value to 0..100 from the top.
  */
 export function YGrid({
   ticks,
   y,
   baseline,
   labels = true,
+  gutter = false,
 }: {
   ticks: Tick[]
   y: (v: number) => number
   baseline?: number | null
   /** Turn off when every mark carries its own value label. */
   labels?: boolean
+  /** Labels in a left gutter outside the plot (the chart root reserves it). */
+  gutter?: boolean
 }) {
   const showBase = baseline != null && y(baseline) >= -0.01 && y(baseline) <= 100.01
   return (
@@ -96,7 +112,7 @@ export function YGrid({
         ) : null}
       </Layer>
       {labels ? (
-        <div className="k-ch-yl" aria-hidden="true">
+        <div className="k-ch-yl" data-gut={gutter ? "" : undefined} aria-hidden="true">
           {ticks.map((t) => (
             <span key={t.value} style={{ top: pct(y(t.value)) }}>
               {t.label}

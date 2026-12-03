@@ -199,15 +199,16 @@ export default function NumbersPage() {
         </h2>
         <p className="d-note">
           Server component, shared with the live Ticker. Arrow, value and
-          period, coloured with <code>--k-up</code> for a good move and{" "}
-          <code>--k-down</code> for a bad one, never by colour alone.
+          period. Colour means good or bad, never direction: only when you
+          say which way is better does a move take <code>--k-good</code> or{" "}
+          <code>--k-bad</code>; otherwise the arrow and text stay ink.
           Screen readers hear the words: &ldquo;up 9.7% on fiscal 2025&rdquo;.
         </p>
         <Props
           items={[
             ["value", "signed change"],
             ["period?", 'what it is measured against, shown after the value, e.g. "year on year"'],
-            ["better?", '"higher" (default), "lower" where a fall is good (--k-up), or null for neutral ink'],
+            ["better?", '"up" where a rise is good, "down" where a fall is good; omit for neutral ink (the default)'],
             ["context?", 'screen-reader-only context, e.g. "since the previous half-hour"'],
             ["suffix? / decimals? / prefix?", 'default "%" and 1'],
           ]}
@@ -218,18 +219,18 @@ export default function NumbersPage() {
               style={{ display: "grid", gap: "var(--k-3)", padding: 0, listStyle: "none" }}
             >
               <li>
-                US interest on public debt{" "}
-                <DeltaBadge value={interestChange} period="on fiscal 2025" />
+                US interest on public debt (better: down){" "}
+                <DeltaBadge value={interestChange} period="on fiscal 2025" better="down" />
               </li>
               <li>
-                China&rsquo;s Treasury holdings{" "}
+                China&rsquo;s Treasury holdings (neutral){" "}
                 <DeltaBadge
                   value={pct(china.now, china.then)}
                   period={`since ${first.label}`}
                 />
               </li>
               <li>
-                Tether&rsquo;s Treasury exposure{" "}
+                Tether&rsquo;s Treasury exposure (neutral){" "}
                 <DeltaBadge
                   value={pct(tether, tetherFirst)}
                   period={`since ${treasuryHolders.tetherFrom}`}
@@ -247,16 +248,18 @@ export default function NumbersPage() {
         <p className="d-note">
           Island. Accrues a real annual total at a constant rate from the
           moment the page opens, on requestAnimationFrame at most ten times a
-          second (once a second under reduced motion). The server render shows
-          the rate per second.
+          second (once a second under reduced motion). The rate per second is
+          always the hero, so the server render (and JS off) states a true
+          figure; the running total appears under it only once JS runs, from
+          its first non-zero tick, so the page never shows &ldquo;$0&rdquo;.
         </p>
         <Props
           items={[
             ["perYear | perDay", "the real total the rate comes from"],
             ["days?", "days the annual total covers, default 365"],
             ["prefix?", 'e.g. "$"'],
-            ["label", "line under the running total"],
-            ["rateLabel", "line under the rate (server render)"],
+            ["label", "text after the running total (client only)"],
+            ["rateLabel", "line under the rate, the hero"],
             ["basis", 'the figure, e.g. "$1.07tn in fiscal 2026"'],
             ["source", "citation"],
           ]}
@@ -267,7 +270,7 @@ export default function NumbersPage() {
               perYear={interest}
               days={usInterest.fy2026Days}
               prefix="$"
-              label="paid in interest on US public debt since you opened this page"
+              label="paid since you opened this page"
               rateLabel="paid in interest on US public debt every second"
               basis={`$${tn(interest).toFixed(2)}tn of interest in fiscal 2026 (Oct 2025–Sep 2026)`}
               source={`${usInterest.source}, ${usInterest.measure.toLowerCase()}, FY2026. Retrieved ${usInterest.retrieved}.`}
@@ -285,7 +288,9 @@ export default function NumbersPage() {
           transform-only glides. Play/pause, a scrubber, the period label large,
           one highlight in the accent and the rest grey, direct labels and
           values. If the highlight ranks below the cut it gets a pinned row
-          with its true rank. The server render is the final period as a static
+          with its true rank, under a dashed gap marker and the row ranked
+          directly above it, so a &ldquo;just behind&rdquo; title names a
+          row the reader can see. The server render is the final period as a static
           ranked chart. Under reduced motion it never autoplays.
         </p>
         <Props
@@ -304,7 +309,7 @@ export default function NumbersPage() {
             <ChartFrame
               day={5}
               title={`Tether's Treasury pile would rank ${ordinal(tetherRank)} among foreign holders, just behind ${justAbove.name}`}
-              subtitle={`US Treasury securities held, US$ billion, top 10 holders, ${first.label}–${treasuryHolders.latest}`}
+              subtitle={`US Treasury securities held, US$ billion, top 10 holders plus Tether and the holder just above it, ${first.label}–${treasuryHolders.latest}`}
               note={`Country figures are TIC custody data, which attribute holdings to the custodian's country. Tether's is its own reported direct and indirect exposure (T-bills plus reverse repos), shown from ${treasuryHolders.tetherFrom}, the first year-end with a comparable figure; it is not part of TIC.`}
               source={raceSource}
               alt={`Bar chart race of the largest foreign holders of US Treasury securities from ${first.label} to ${treasuryHolders.latest}. China led in ${first.label} with $${china.then.toLocaleString("en-GB")}bn; by ${treasuryHolders.latest} Japan leads with $${japan.now.toLocaleString("en-GB")}bn and China has fallen to $${china.now.toLocaleString("en-GB")}bn. Tether's reported exposure of $${tether}bn would rank ${ordinal(tetherRank)}.`}

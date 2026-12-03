@@ -38,13 +38,14 @@ function Sample({ id }: { id: SkinId }) {
         dek={`Across London's 33 boroughs, the median agreed rent runs from ${gbp(low.value)} a month to ${gbp(top.value)}. The middle borough pays ${gbp(londonRent.londonMedian)}.`}
         byline="By Kofi Kufuor · Data: Apr 2025–Mar 2026"
         stat={{
-          label: "One-bed, Kensington and Chelsea",
+          label: "One-bed, Kensington & Chelsea",
           value: gbp(top.value),
           unit: "/month",
           compare: {
             value: gbp(londonRent.londonMedian),
             label: "London median",
           },
+          change: `+${Math.round((top.value / londonRent.londonMedian - 1) * 100)}%`,
         }}
       />
       <div className="s-specimen">

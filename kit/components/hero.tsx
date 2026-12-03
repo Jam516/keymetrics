@@ -9,8 +9,10 @@ export type HeroStat = {
   value: string
   /** Unit after the number, e.g. "/month". */
   unit?: string
-  /** The value it is compared with. The skin decides the prefix ("vs", "RRP") and whether it is struck through. */
+  /** The value it is compared with, e.g. { label: "London average", value: "£1,600" }. The skin decides the prefix and order (Storefront puts it above the price). */
   compare?: { value: string; label: string }
+  /** The gap as a signed sticker, e.g. "+61%". Shown only by skins that set --k-sticker. */
+  change?: string
 }
 
 /**
@@ -33,13 +35,18 @@ export function StoryHero({
         {stat ? (
           <div className="k-hero-stat">
             <p className="k-hero-stat-label">{stat.label}</p>
-            <p className="k-hero-stat-now">
-              {stat.value}
-              {stat.unit ? <small>{stat.unit}</small> : null}
-            </p>
+            <div className="k-hero-stat-row">
+              <p className="k-hero-stat-now">
+                {stat.value}
+                {stat.unit ? <small>{stat.unit}</small> : null}
+              </p>
+              {stat.change ? (
+                <p className="k-hero-stat-sticker">{stat.change}</p>
+              ) : null}
+            </div>
             {stat.compare ? (
               <p className="k-hero-stat-was">
-                <span>{stat.compare.value}</span> {stat.compare.label}
+                {stat.compare.label} <span>{stat.compare.value}</span>
               </p>
             ) : null}
           </div>

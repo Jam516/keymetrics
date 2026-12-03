@@ -13,12 +13,16 @@ import "./maps.css"
  * - Server HTML shows `fallback` (a <Choropleth plateOnly>) in the map's
  *   place, so it works with JS off; the MapLibre island swaps in on load.
  * - Put a <Lookup chartId={id} param={map.param}> and/or <MapStep>s in the panel.
+ * - The panel scrolls when its story is taller than the map. `source` ends
+ *   the panel with the keymetrics.world credit; on desktop it is pinned to
+ *   the panel's foot, so the citation stays on screen however long the story.
  */
 export function MapStory({
   id,
   label,
   fallback,
   map,
+  source,
   children,
 }: {
   /** Shared with the fallback Choropleth's id and the Lookup's chartId. */
@@ -29,6 +33,8 @@ export function MapStory({
   fallback: ReactNode
   /** Serialisable props for the live map (see LiveMapProps). */
   map: Omit<LiveMapProps, "id">
+  /** Source line, pinned to the foot of the panel, e.g. "ONS, … Boundaries: …". */
+  source?: ReactNode
   /** Panel content: story steps, a Lookup, a key. */
   children: ReactNode
 }) {
@@ -42,6 +48,12 @@ export function MapStory({
         <div className="k-mapstory-panel">
           <span className="k-mapstory-grip" aria-hidden="true" />
           {children}
+          {source ? (
+            <footer className="k-mapstory-foot">
+              <span>Source: {source}</span>{" "}
+              <span className="k-wordmark">keymetrics.world · @0xKofi</span>
+            </footer>
+          ) : null}
         </div>
       </div>
     </section>

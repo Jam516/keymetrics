@@ -2,20 +2,20 @@ import { formatNum, type NumFormat } from "@/kit/numbers/format"
 
 import "@/kit/numbers/numbers.css"
 
-/** Which direction is good. null: neither, so the colour stays neutral. */
-export type DeltaBetter = "higher" | "lower" | null
+/** Which direction is good. Omit (or null) when neither is: the badge stays ink. */
+export type DeltaBetter = "up" | "down" | null
 
 /**
  * A change, never shown by colour alone: an arrow, the value and the period.
- * Colour is a second cue: --k-up for a good move, --k-down for a bad one
- * (by default up is good; pass better="lower" where a fall is good, or null
- * for no judgement). Screen readers hear "up 4.4% year on year".
+ * Colour means good or bad, never direction: --k-good when the move is in the
+ * `better` direction, --k-bad when it is against it. Without `better` the
+ * arrow and text stay ink. Screen readers hear "up 4.4% year on year".
  */
 export function DeltaBadge({
   value,
   period,
   context,
-  better = "higher",
+  better,
   suffix = "%",
   decimals = 1,
   prefix,
@@ -26,12 +26,13 @@ export function DeltaBadge({
   period?: string
   /** Extra context for screen readers only, e.g. "since the previous half-hour". */
   context?: string
+  /** "up" where a rise is good, "down" where a fall is good; omit for neutral ink. */
   better?: DeltaBetter
 }) {
   const rounded = Number(value.toFixed(decimals))
   const dir = rounded > 0 ? "up" : rounded < 0 ? "down" : "flat"
   const tone =
-    dir === "flat" ? "flat" : better === null ? "neutral" : (dir === "up") === (better === "higher") ? "good" : "bad"
+    dir === "flat" ? "flat" : better == null ? "neutral" : dir === better ? "good" : "bad"
   const arrow = dir === "up" ? "▲" : dir === "down" ? "▼" : "■"
   const word = dir === "flat" ? "unchanged" : dir
   const abs = formatNum(Math.abs(rounded), { prefix, suffix, decimals })

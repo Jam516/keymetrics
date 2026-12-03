@@ -22,7 +22,7 @@ export const condensed = Barlow_Condensed({
   variable: "--kit-font-condensed",
 })
 
-/** kente: editorial serif, variable weight axis (one latin file). */
+/** textile: editorial serif, variable weight axis (one latin file). */
 export const serif = Newsreader({
   subsets: ["latin"],
   display: "swap",

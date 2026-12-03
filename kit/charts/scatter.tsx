@@ -29,9 +29,25 @@ export type ReferenceLine = {
 }
 
 /**
+ * Highlight labels keep clear of the reference line using this box: half its
+ * height in px (two 12.5px lines plus padding) and a conservative width in %
+ * of the plot (about 100px at 375px).
+ */
+const LABEL_HALF = 17
+const LABEL_W = 30
+
+/** y (0..100) of a segment at x (0..100), clamped to the segment's ends. */
+function lineAt([x0, y0, x1, y1]: [number, number, number, number], x: number) {
+  if (x1 === x0) return y0
+  const t = Math.min(1, Math.max(0, (x - x0) / (x1 - x0)))
+  return y0 + t * (y1 - y0)
+}
+
+/**
  * Scatter: 9px markers, context points in grey, highlighted points in accent
  * with direct labels (collision-avoided vertically, placed on the side with
- * fewer neighbouring points). An optional reference line (y = x, a threshold
+ * fewer neighbouring points, then kept off the reference line, on a solid
+ * paper halo). An optional reference line (y = x, a threshold
  * or a trend).
  */
 export function ScatterChart({
@@ -172,13 +188,49 @@ export function ScatterChart({
             }).length
           const nl = near(-1)
           const nr = near(1)
-          const left = px > 75 || (nl < nr && px > 25) || (nl === nr && px > 55)
+          let left = px > 75 || (nl < nr && px > 25) || (nl === nr && px > 55)
+          // keep the label clear of the reference line: keep the preferred
+          // place if it is clear; else the other side, then tucked against
+          // the point on the side away from the line; last, nudge it off
+          let top = pos
+          if (seg) {
+            const s = seg
+            const span = (l: boolean): [number, number] => {
+              const ya = (lineAt(s, l ? px - LABEL_W : px) / 100) * height
+              const yb = (lineAt(s, l ? px : px + LABEL_W) / 100) * height
+              return [Math.min(ya, yb), Math.max(ya, yb)]
+            }
+            const cross = (l: boolean, t: number) => {
+              const [a, b] = span(l)
+              return a - LABEL_HALF < t && b + LABEL_HALF > t
+            }
+            // candidates: centred on the point (preferred side, then the
+            // other), then tucked against the point on the side away from
+            // the line; a side is allowed only if the label fits the plot
+            const above = py < lineAt(s, px)
+            const tucked = (py / 100) * height + (above ? -1 : 1) * (LABEL_HALF + 4)
+            const fits = (l: boolean) => (l ? px - LABEL_W >= 0 : px + LABEL_W <= 100)
+            if (cross(left, top)) {
+              const pick = (
+                [
+                  [!left, top],
+                  [left, tucked],
+                  [!left, tucked],
+                ] as [boolean, number][]
+              ).find(([l, t]) => fits(l) && !cross(l, t))
+              if (pick) [left, top] = pick
+            }
+            if (cross(left, top)) {
+              const [a, b] = span(left)
+              top = above ? a - LABEL_HALF - 2 : b + LABEL_HALF + 2
+            }
+          }
           return (
             <span
               key={d.name}
               className="k-ch-pt-label"
               data-side={left ? "left" : "right"}
-              style={{ left: pct(xs.at(d.x)), top: pos }}
+              style={{ left: pct(xs.at(d.x)), top }}
             >
               {d.label ?? d.name}
               {labelValue ? <b className="k-num">{labelValue(d)}</b> : null}

@@ -71,13 +71,23 @@
   --k-div-pos-2: #d86357;
   --k-div-pos-3: #be241f;
 
+  /* change judgement: colour means good or bad, never direction. Used only
+     when the caller says which direction is better (DeltaBadge, Ticker,
+     Waterfall `better`); otherwise a change is ▲/▼ and text in ink. Skins do
+     not override these. */
+  --k-good: oklch(0.52 0.14 150); /* green, 4.95:1 on paper */
+  --k-bad: oklch(0.44 0.16 8); /* brick crimson, 8.1:1: darker and bluer than
+     Instrument's signal red (OKLab ΔE 0.17 vs accent, 0.10 vs accent-ink) */
+  /* DEPRECATED, remove next release: aliases kept only for kit/table/table.css
+     and the /kit token list, which still read them. Use --k-good / --k-bad. */
+  --k-up: var(--k-good);
+  --k-down: var(--k-bad);
+
   /* ================================ SKIN ================================ */
   /* default skin: instrument */
   --k-accent: oklch(0.58 0.22 28); /* signal red: marks, ≥3:1 on paper */
   --k-accent-ink: oklch(0.5 0.2 28); /* accent for text, ≥4.5:1 on paper */
   --k-accent-soft: oklch(0.94 0.04 28); /* focus rings, tints */
-  --k-up: oklch(0.52 0.14 150);
-  --k-down: oklch(0.45 0.13 255); /* deep blue: a fall must never read as the red highlight */
   --k-font-display: var(--k-font-text);
   --k-display-weight: 700;
   --k-display-track: -0.035em;
@@ -105,6 +115,11 @@
   --k-now-bg: transparent; /* behind the hero stat's number */
   --k-was-line: none; /* none | line-through, on the comparison value */
   --k-was-prefix: "vs ";
+  --k-was-order: 0; /* -1 puts the comparison line above the price */
+  --k-sticker: none; /* none | inline-flex: the stat's change as a sticker */
+  --k-sticker-bg: transparent;
+  --k-frame-rule-width: 2px;
+  --k-frame-rule-image: none; /* e.g. var(--k-motif), drawn over the frame rule */
 
   background: var(--k-paper);
   color: var(--k-ink);
@@ -124,23 +139,28 @@
   --k-hero-rule: var(--k-ink);
   --k-hero-accent: var(--k-accent-ink); /* accent text in the band; ≥4.5:1 */
   --k-now-ink: var(--k-hero-accent);
+  /* below-the-hero motif slots: the social card's left bar and the chart
+     frame's top rule (a border shorthand, plus an optional image over it) */
+  --k-card-bar: var(--k-accent);
+  --k-frame-rule: var(--k-frame-rule-width) solid var(--k-ink);
 }
 
 /* ================================ SKINS ================================ */
 /*
- * A skin block may set only SKIN tokens (accent, up/down, display face, hero
- * and motif slots). Contrast ratios are WCAG 2.x against --k-paper
- * oklch(0.985 0.002 250) unless noted; marks need ≥3:1, text ≥4.5:1.
+ * A skin block may set only SKIN tokens (accent, display face, hero and
+ * motif slots). Never --k-good / --k-bad: those are skeleton. Contrast
+ * ratios are WCAG 2.x against --k-paper oklch(0.985 0.002 250) unless noted;
+ * marks need ≥3:1, text ≥4.5:1. Accents must stay clearly apart from each
+ * other, from --k-good / --k-bad and from the chart ramps.
  * instrument (default, in .kit above): accent 4.58, accent-ink 6.38.
  */
-/* terminal: Street Ticker. Mono numerals and headlines, green up / red down. */
+/* terminal: Street Ticker. Mono numerals and headlines, a terminal-cyan
+   highlight (a cursor, not a price move: good/bad stay green/brick). */
 .kit [data-skin="terminal"],
 .kit[data-skin="terminal"] {
-  --k-accent: oklch(0.66 0.14 65); /* amber: highlight only, never means up or down */
-  --k-accent-ink: oklch(0.5 0.12 60);
-  --k-accent-soft: oklch(0.94 0.05 75);
-  --k-up: oklch(0.5 0.14 150);
-  --k-down: oklch(0.52 0.2 25);
+  --k-accent: oklch(0.62 0.11 215); /* terminal cyan: 3.35:1 */
+  --k-accent-ink: oklch(0.5 0.09 220); /* 5.58:1 */
+  --k-accent-soft: oklch(0.95 0.03 215);
   --k-font-display: var(--k-font-mono);
   --k-display-weight: 600;
   --k-display-track: -0.03em;
@@ -155,8 +175,6 @@
   --k-accent: oklch(0.65 0.16 55); /* sodium orange: 3.2:1 */
   --k-accent-ink: oklch(0.54 0.14 50); /* 5.1:1 */
   --k-accent-soft: oklch(0.94 0.045 65);
-  --k-up: oklch(0.52 0.11 165); /* teal green, 5.0:1: never reads as the orange */
-  --k-down: oklch(0.45 0.13 255); /* deep blue, 7.2:1 */
   --k-font-display: var(--kit-font-condensed, var(--k-font-text));
   --k-display-weight: 600;
   --k-display-track: -0.005em;
@@ -185,16 +203,15 @@
 }
 
 /* storefront: Uncle Sam's Shopping Spree. A deadpan, generic product page:
-   white shelf, sentence-case breadcrumb kicker, a manila price tag with a
-   struck-through comparison price and a pill-shaped price chip. Clearance
-   magenta is generic on purpose: no retailer's colours, marks or names. */
+   white shelf, sentence-case breadcrumb kicker, and a plain shelf label: the
+   comparison ("London average £1,600") small on top, the price in a chip and
+   the mark-up as a round sticker. Clearance magenta is generic on purpose:
+   no retailer's colours, marks or names. */
 .kit [data-skin="storefront"],
 .kit[data-skin="storefront"] {
   --k-accent: oklch(0.56 0.2 350); /* clearance magenta: 5.0:1 */
   --k-accent-ink: oklch(0.5 0.18 350); /* 6.4:1; white on it 6.7:1 */
   --k-accent-soft: oklch(0.95 0.03 350);
-  --k-up: oklch(0.5 0.13 150); /* green, 5.4:1 */
-  --k-down: oklch(0.45 0.13 255); /* deep blue, 7.2:1 */
   --k-display-weight: 600;
   --k-display-track: -0.025em;
   --k-display-scale: 0.88;
@@ -215,34 +232,36 @@
   --k-motif-repeat: no-repeat;
   --k-hero-texture: var(--k-motif);
   --k-hero-stat: flex;
-  --k-stat-bg: oklch(0.95 0.035 85); /* manila tag; ink 16.3:1, muted 5.0:1 */
-  --k-stat-edge: 1px solid oklch(0.82 0.05 80);
-  --k-stat-pad: 16px 20px 18px 44px;
-  --k-stat-hole: block;
-  --k-radius: 6px;
+  --k-stat-bg: oklch(0.97 0.012 90); /* shelf-edge label; ink 17.3:1, muted 5.5:1 */
+  --k-stat-edge: 1px solid oklch(0.82 0.01 260);
+  --k-stat-pad: 14px 18px 16px;
+  --k-radius: 4px;
   --k-now-bg: var(--k-accent-ink);
   --k-now-ink: oklch(1 0 0); /* 6.7:1 on the chip */
-  --k-was-line: line-through;
-  --k-was-prefix: "RRP ";
+  --k-was-prefix: "";
+  --k-was-order: -1;
+  --k-sticker: inline-flex;
+  --k-sticker-bg: oklch(0.88 0.16 95); /* sticker yellow; ink 13.1:1 on it */
 }
 
-/* kente: The Remittance Tax. A warm palette from West African strip-woven
-   cloth, used sparingly: ochre-gold accent, an editorial serif, and one thin
-   woven stripe in the hero rule (gold, green, madder, black). Needs
-   --kit-font-serif (kit/fonts.ts) on an ancestor; falls back to the text face. */
-.kit [data-skin="kente"],
-.kit[data-skin="kente"] {
-  --k-accent: oklch(0.63 0.125 76); /* ochre gold: 3.4:1 */
-  --k-accent-ink: oklch(0.48 0.09 65); /* bronze: 6.4:1; 6.0:1 on the hero bg */
-  --k-accent-soft: oklch(0.95 0.04 85);
-  --k-up: oklch(0.46 0.1 155); /* cloth green, 6.5:1 */
-  --k-down: oklch(0.5 0.15 32); /* madder, 6.2:1: a different hue and value from the ochre */
+/* textile: The Remittance Tax. West African textiles, restrained: an
+   adire-indigo accent on undyed-cotton paper, an editorial serif, and one
+   woven stripe (indigo, ochre, pale indigo, black thread) that runs through
+   the hero rule, the chart frame's top rule and the social card's bar.
+   Needs --kit-font-serif (kit/fonts.ts) on an ancestor; falls back to the
+   text face. The indigo sits at hue 285, well clear of the chart blues
+   (seq-4/5 and cat-2 sit at 255–258; OKLab ΔE ≥ 0.067) and of --k-bad. */
+.kit [data-skin="textile"],
+.kit[data-skin="textile"] {
+  --k-accent: oklch(0.42 0.14 285); /* adire indigo: 8.5:1 */
+  --k-accent-ink: oklch(0.38 0.13 285); /* 10.1:1; 9.5:1 on the hero bg */
+  --k-accent-soft: oklch(0.95 0.03 285);
   --k-font-display: var(--kit-font-serif, var(--k-font-text));
   --k-display-weight: 560;
   --k-display-track: -0.012em;
   --k-display-scale: 1.02;
 
-  --k-hero-bg: oklch(0.965 0.014 80); /* warm paper; ink 17.0:1 */
+  --k-hero-bg: oklch(0.965 0.008 85); /* undyed cotton; ink 17.0:1 */
   --k-hero-muted: oklch(0.48 0.02 60); /* 5.9:1 on hero bg */
   --k-hero-pad: clamp(24px, 5vw, 44px) clamp(20px, 4vw, 40px) clamp(24px, 4vw, 36px);
   --k-hero-rule-width: 6px;
@@ -251,26 +270,39 @@
   --k-motif:
     repeating-linear-gradient(
       90deg,
-      oklch(0.76 0.14 82) 0 10px,
+      oklch(0.42 0.14 285) 0 10px,
       oklch(0.2 0.01 60) 10px 11px,
-      oklch(0.46 0.1 155) 11px 17px,
+      oklch(0.72 0.12 75) 11px 17px,
       oklch(0.2 0.01 60) 17px 18px,
-      oklch(0.5 0.15 32) 18px 23px,
+      oklch(0.72 0.06 285) 18px 23px,
       oklch(0.2 0.01 60) 23px 24px
     ),
     repeating-linear-gradient(
       90deg,
-      oklch(0.76 0.14 82) 0 10px,
+      oklch(0.42 0.14 285) 0 10px,
       oklch(0.2 0.01 60) 10px 11px,
-      oklch(0.46 0.1 155) 11px 17px,
+      oklch(0.72 0.12 75) 11px 17px,
       oklch(0.2 0.01 60) 17px 18px,
-      oklch(0.5 0.15 32) 18px 23px,
+      oklch(0.72 0.06 285) 18px 23px,
       oklch(0.2 0.01 60) 23px 24px
     );
   --k-motif-size: 24px 50%, 24px 50%;
   --k-motif-position: 0 0, 12px 100%;
   --k-motif-repeat: repeat-x, repeat-x;
   --k-hero-rule-image: var(--k-motif);
+  /* the same weave below the hero: the chart frame's top rule… */
+  --k-frame-rule-width: 6px;
+  --k-frame-rule-image: var(--k-motif);
+  /* …and the social card's bar, turned upright (rows of the same threads) */
+  --k-card-bar: repeating-linear-gradient(
+    180deg,
+    oklch(0.42 0.14 285) 0 10px,
+    oklch(0.2 0.01 60) 10px 11px,
+    oklch(0.72 0.12 75) 11px 17px,
+    oklch(0.2 0.01 60) 17px 18px,
+    oklch(0.72 0.06 285) 18px 23px,
+    oklch(0.2 0.01 60) 23px 24px
+  );
 }
 
 /* ============================ HERO AND MOTIF =========================== */
@@ -372,12 +404,34 @@
   letter-spacing: 0;
 }
 .k-hero-stat-was {
+  order: var(--k-was-order);
   font: var(--k-text-sm) / 1.3 var(--k-font-mono);
   font-variant-numeric: tabular-nums;
   color: var(--k-muted);
 }
 .k-hero-stat-was::before {
   content: var(--k-was-prefix);
+}
+.k-hero-stat-row {
+  display: flex;
+  align-items: center;
+  gap: var(--k-3);
+}
+.k-hero-stat-sticker {
+  /* the change as a round price sticker, shown by skins that set --k-sticker */
+  display: var(--k-sticker);
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  flex: none;
+  border-radius: 50%;
+  transform: rotate(-8deg);
+  background: var(--k-sticker-bg);
+  color: var(--k-ink);
+  font: 700 16px/1 var(--k-font-text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 .k-hero-stat-was span {
   text-decoration-line: var(--k-was-line);
@@ -494,9 +548,22 @@
 
 /* ============================ CHART FRAME ============================== */
 .k-chart {
+  position: relative;
   margin-top: var(--k-6);
   padding-top: var(--k-3);
-  border-top: 2px solid var(--k-ink);
+  border-top: var(--k-frame-rule); /* skin slot, default 2px ink */
+}
+.k-chart::before {
+  /* a skin's motif woven over the rule (none by default) */
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--k-frame-rule-width)) 0 auto;
+  height: var(--k-frame-rule-width);
+  background-image: var(--k-frame-rule-image);
+  background-size: var(--k-motif-size);
+  background-position: var(--k-motif-position);
+  background-repeat: var(--k-motif-repeat);
+  pointer-events: none;
 }
 .k-chart-title {
   margin-top: var(--k-3);
@@ -765,7 +832,7 @@
   position: absolute;
   inset: 0 auto 0 0;
   width: 2cqw;
-  background: var(--k-accent);
+  background: var(--k-card-bar); /* skin slot, default the plain accent */
 }
 .k-og-top,
 .k-og-bot {

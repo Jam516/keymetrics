@@ -289,6 +289,24 @@
   line-height: 1.5;
   color: var(--k-ink-2);
 }
+/* source and credit at the end of the panel; on desktop pinned to the foot
+   of the scrolling panel (on a phone the sheet scrolls to it, and a pinned
+   foot would fill the peek) */
+.k-mapstory-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--k-3);
+  margin: var(--k-5) calc(-1 * var(--k-5)) calc(-1 * var(--k-6));
+  padding: 10px var(--k-5) 12px;
+  border-top: 1px solid var(--k-rule);
+  background: var(--k-surface);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--k-muted);
+}
+.k-mapstory-foot .k-wordmark {
+  font-size: 12px;
+}
 .k-mapstory-show {
   margin-top: var(--k-2);
   padding: 6px 10px;
@@ -317,6 +335,7 @@
     height: auto;
     max-height: calc(100% - 48px);
     scroll-snap-type: none;
+    scrollbar-width: thin; /* the panel scrolls when the story is long: show it */
     pointer-events: auto;
     border: 1.5px solid var(--k-ink);
     background: var(--k-surface);
@@ -325,6 +344,13 @@
   .k-mapstory-sheet::before {
     display: none;
   }
+  .k-mapstory-sheet::-webkit-scrollbar {
+    display: block;
+    width: 8px;
+  }
+  .k-mapstory-sheet::-webkit-scrollbar-thumb {
+    background: var(--k-grey);
+  }
   .k-mapstory-panel {
     min-height: 0;
     border-top: none;
@@ -332,6 +358,11 @@
   }
   .k-mapstory-grip {
     display: none;
+  }
+  .k-mapstory-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
   }
 }
 

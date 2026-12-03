@@ -4,9 +4,11 @@
  * The skeleton (grid, type scale, chart grammar, byline, source block, the
  * Day N/20 mark) never changes. A skin is this config object plus a CSS block
  * in kit/kit.css under [data-skin="<id>"] that may set only SKIN tokens:
- * accent, accent-ink, accent-soft, up/down, the display face (weight,
- * tracking, scale, kicker case), and the hero and motif slots read by
- * <StoryHero> (kit/components/hero.tsx). Apply one with <SkinScope skin="…">.
+ * accent, accent-ink, accent-soft, the display face (weight, tracking,
+ * scale, kicker case), the hero and motif slots read by <StoryHero>
+ * (kit/components/hero.tsx), and the below-the-hero motif slots
+ * (--k-frame-rule*, --k-card-bar). Never --k-good / --k-bad: change colour
+ * means good or bad and is fixed for the series. Apply one with <SkinScope skin="…">.
  * Light theme only: a skin may darken its hero band, never the page body,
  * the charts or the cards.
  *
@@ -15,12 +17,14 @@
  *    and hero, and give it a Day in `skinDay`.
  * 2. Copy the closest [data-skin] block in kit/kit.css (SKINS section) and
  *    change it. Pick colours in OKLCH and write the contrast ratio next to
- *    each one: accent ≥ 3:1 and accent-ink ≥ 4.5:1 on --k-paper; up and down
- *    must not be confusable with the accent; --k-hero-ink, --k-hero-muted and
+ *    each one: accent ≥ 3:1 and accent-ink ≥ 4.5:1 on --k-paper; the accent
+ *    must be clearly distinct from every other skin's, from --k-good and
+ *    --k-bad, and from the chart ramps; --k-hero-ink, --k-hero-muted and
  *    --k-hero-accent ≥ 4.5:1 on --k-hero-bg (and on any glow in the motif).
  * 3. Motif: at most ONE, drawn in CSS gradients or a data-URI SVG (never a
  *    raster). Put it in --k-motif and point --k-hero-texture (behind the band)
- *    or --k-hero-rule-image (inside the kicker rule) at it. Hero stat:
+ *    or --k-hero-rule-image (inside the kicker rule) at it, and optionally
+ *    carry it below the hero via --k-frame-rule-image and --k-card-bar. Hero stat:
  *    --k-hero-stat: flex shows <StoryHero stat>, styled by the --k-stat-* slots.
  * 4. New display face: add it to kit/fonts.ts (next/font/google, latin subset,
  *    display: "swap", a `variable`), reference that variable in the skin's
@@ -60,9 +64,9 @@ export const skins = {
   terminal: {
     id: "terminal",
     name: "Terminal",
-    spirit: "Street Ticker (Day 2): prices read like a trading terminal, green up, red down.",
+    spirit: "Street Ticker (Day 2): prices read like a trading terminal.",
     display: "Geist Mono 600",
-    accent: "Amber highlight; green up, red down",
+    accent: "Terminal cyan highlight",
     motif: "None",
     hero: "Plain paper, flush with the page",
   },
@@ -71,7 +75,7 @@ export const skins = {
     name: "After Dark",
     spirit: "Accra After Dark: the city at night, lit by sodium streetlamps.",
     display: "Barlow Condensed 600",
-    accent: "Sodium orange; teal up, blue down",
+    accent: "Sodium orange",
     motif: "A streetlamp glow and a skyline of lit windows, behind the hero band",
     hero: "Near-black band, warm white ink, a big sodium-lit stat",
   },
@@ -80,18 +84,18 @@ export const skins = {
     name: "Storefront",
     spirit: "Uncle Sam's Shopping Spree: a deadpan, generic product page.",
     display: "Geist 600, sentence case",
-    accent: "Clearance magenta; green up, blue down",
+    accent: "Clearance magenta",
     motif: "A tear-off perforation along the band's bottom edge",
-    hero: "White shelf with a manila price tag: struck-through RRP, price chip",
+    hero: "White shelf with a shelf label: the London median small, the price in a chip, a mark-up sticker",
   },
-  kente: {
-    id: "kente",
-    name: "Kente",
-    spirit: "The Remittance Tax: a warm palette from West African strip-woven cloth, used sparingly.",
+  textile: {
+    id: "textile",
+    name: "Textile",
+    spirit: "The Remittance Tax: West African textiles, restrained.",
     display: "Newsreader 560",
-    accent: "Ochre gold; green up, madder down",
-    motif: "A thin woven stripe in the hero rule only",
-    hero: "Warm paper band, editorial serif headline",
+    accent: "Adire indigo",
+    motif: "A woven stripe in the hero rule, the chart frame's top rule and the social card's bar",
+    hero: "Undyed-cotton band, editorial serif headline",
   },
 } as const satisfies Record<string, Skin>
 
@@ -111,5 +115,5 @@ export const skinDay: Record<SkinId, number> = {
   terminal: 2,
   "after-dark": 3,
   storefront: 4,
-  kente: 5,
+  textile: 5,
 }

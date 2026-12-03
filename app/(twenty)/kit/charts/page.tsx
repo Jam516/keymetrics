@@ -321,12 +321,13 @@ const charts: {
     id: "waterfall",
     name: "Waterfall",
     usage:
-      "How a level got from A to B. Rises in --k-up, falls in --k-down, the end total in accent.",
+      "How a level got from A to B. The start in ink, steps in grey, the end total in accent; each step's sign is in its label (+/−), never in its colour. Pass better to colour steps good/bad.",
     props: [
       ["start", "{ label, short?, value }"],
       ["steps", "{ label, short?, value }[]: signed changes"],
       ["total", "{ label, short? }: computed from start + steps"],
       ["format · formatDelta · tickFormat?", "levels · signed steps · grid"],
+      ["better?", "\"up\" | \"down\": colour steps --k-good / --k-bad; omit for grey"],
       ["height? · domain?", "260 · auto, always includes zero"],
     ],
     render: (skin) => (
