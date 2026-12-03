@@ -1,0 +1,45 @@
+/* StoryShell: the page around every /20 story. Tokens only. Prefix: k-shell-. */
+
+.k-shell {
+  min-height: 100dvh;
+}
+.k-shell-page {
+  max-width: calc(var(--k-column) + 2 * var(--k-gutter));
+  margin: 0 auto;
+  padding: var(--k-4) var(--k-gutter) var(--k-8);
+}
+.k-shell-series {
+  margin-bottom: var(--k-4);
+  font: 500 var(--k-text-sm) / 1.2 var(--k-font-mono);
+}
+.k-shell-series a {
+  color: var(--k-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--k-grey);
+  text-underline-offset: 3px;
+  transition: color var(--k-dur) var(--k-ease);
+}
+.k-shell-series a::before {
+  content: "← ";
+}
+.k-shell-series a:hover {
+  color: var(--k-ink);
+}
+.k-shell-body {
+  margin-top: var(--k-5);
+}
+/* Prose inside any template: a reading column at --k-measure. */
+.k-shell-body p:not([class]) {
+  max-width: var(--k-measure);
+  margin-top: var(--k-4);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.k-shell-end {
+  margin-top: var(--k-7);
+}
+@media (min-width: 900px) {
+  .k-shell-page {
+    padding-top: var(--k-6);
+  }
+}

@@ -1,0 +1,94 @@
+import type { Metadata } from "next"
+
+import { Wordmark } from "@/kit/components/marks"
+import { cardImageHref, getProjects, projectHref, SERIES_DAYS } from "@/kit/project/load"
+
+import "./hub.css"
+
+const DESCRIPTION =
+  "One data story a day for 20 days: a chart, a finding and the sources behind it, by Kofi Kufuor."
+
+export const metadata: Metadata = {
+  title: "20 Days, 20 Data Stories · keymetrics.world",
+  description: DESCRIPTION,
+  alternates: { canonical: "https://keymetrics.world/20" },
+  openGraph: {
+    type: "website",
+    url: "https://keymetrics.world/20",
+    title: "20 Days, 20 Data Stories",
+    description: DESCRIPTION,
+    siteName: "keymetrics.world",
+  },
+  twitter: { card: "summary", creator: "@0xKofi" },
+}
+
+/** The hub: all 20 days in order. Server-rendered, no client JS. Day 0 (the kit example) is not listed. */
+export default function HubPage() {
+  const byDay = new Map(getProjects().filter((p) => p.day >= 1).map((p) => [p.day, p]))
+  const live = [...byDay.values()].filter((p) => p.status === "live").length
+  const days = Array.from({ length: SERIES_DAYS }, (_, i) => i + 1)
+
+  return (
+    <main className="k-hub">
+      <header className="k-hub-strip">
+        <p className="k-kicker">
+          <Wordmark />
+          <span>Series</span>
+        </p>
+        <h1 className="k-hub-title">20 Days, 20 Data Stories</h1>
+        <p className="k-hub-lede">
+          One story a day for twenty days, each built on public data: a chart,
+          the finding, and the sources and code behind it.
+        </p>
+        <div className="k-hub-meta">
+          <p className="k-hub-by">
+            By <b>Kofi Kufuor</b>{" "}
+            <a href="https://x.com/0xKofi" rel="author">
+              @0xKofi
+            </a>
+          </p>
+          {/* The Day mark's segments, counting stories that are live. */}
+          <p className="k-day k-hub-progress" role="img" aria-label={`${live} of ${SERIES_DAYS} stories live`}>
+            <span className="k-day-segs" aria-hidden="true">
+              {days.map((d) => (
+                <i key={d} data-on={d <= live ? "" : undefined} />
+              ))}
+            </span>
+            <span aria-hidden="true">
+              {live} of {SERIES_DAYS} live
+            </span>
+          </p>
+        </div>
+      </header>
+
+      <ol className="k-hub-grid" aria-label="The 20 days">
+        {days.map((d) => {
+          const p = byDay.get(d)
+          if (!p)
+            return (
+              <li key={d} className="k-hub-slot" data-empty="">
+                <span className="k-hub-day">Day {d}</span>
+              </li>
+            )
+          const isLive = p.status === "live"
+          return (
+            <li key={d} className="k-hub-slot">
+              <a className="k-hub-card" href={projectHref(p)}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={cardImageHref(p)} alt={p.card.alt} width={1200} height={630} loading="lazy" />
+                <span className="k-hub-row">
+                  <span className="k-hub-day">Day {d}</span>
+                  <span className="k-hub-status" data-live={isLive ? "" : undefined}>
+                    {isLive ? "Live" : "In progress"}
+                  </span>
+                </span>
+                <span className="k-hub-card-title">{p.title}</span>
+                <span className="k-hub-hook">{p.hook}</span>
+              </a>
+            </li>
+          )
+        })}
+      </ol>
+    </main>
+  )
+}
