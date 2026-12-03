@@ -83,7 +83,8 @@ export function YGrid({
   /** Labels in a left gutter outside the plot (the chart root reserves it). */
   gutter?: boolean
 }) {
-  const showBase = baseline != null && y(baseline) >= -0.01 && y(baseline) <= 100.01
+  const showBase =
+    baseline != null && y(baseline) >= -0.01 && y(baseline) <= 100.01
   return (
     <>
       <Layer>
@@ -112,7 +113,11 @@ export function YGrid({
         ) : null}
       </Layer>
       {labels ? (
-        <div className="k-ch-yl" data-gut={gutter ? "" : undefined} aria-hidden="true">
+        <div
+          className="k-ch-yl"
+          data-gut={gutter ? "" : undefined}
+          aria-hidden="true"
+        >
           {ticks.map((t) => (
             <span key={t.value} style={{ top: pct(y(t.value)) }}>
               {t.label}
@@ -219,25 +224,37 @@ export function ChartTable({
   head: string[]
   rows: (string | number)[][]
 }) {
+  // The visually-hidden box is a div: a table box ignores width/overflow, so
+  // a hidden <table> still widened the page (seen at 375px on /kit/charts).
   return (
-    <table className="k-sr">
-      <caption>{caption}</caption>
-      <thead>
-        <tr>
-          {head.map((h) => (
-            <th key={h} scope="col">
-              {h}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r, i) => (
-          <tr key={i}>
-            {r.map((c, j) => (j === 0 ? <th key={j} scope="row">{c}</th> : <td key={j}>{c}</td>))}
+    <div className="k-sr">
+      <table>
+        <caption>{caption}</caption>
+        <thead>
+          <tr>
+            {head.map((h) => (
+              <th key={h} scope="col">
+                {h}
+              </th>
+            ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i}>
+              {r.map((c, j) =>
+                j === 0 ? (
+                  <th key={j} scope="row">
+                    {c}
+                  </th>
+                ) : (
+                  <td key={j}>{c}</td>
+                )
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
