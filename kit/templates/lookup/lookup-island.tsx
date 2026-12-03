@@ -253,7 +253,7 @@ export function LookupIsland(props: LookupIslandProps) {
             <DeltaBadge
               value={row.delta.value}
               period={row.delta.period}
-              better={row.delta.better === undefined ? "higher" : row.delta.better}
+              better={row.delta.better}
             />
           </p>
         ) : null}

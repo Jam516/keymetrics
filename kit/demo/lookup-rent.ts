@@ -64,7 +64,8 @@ export const rentLookup = {
         ? {
             value: Number((((p.after - p.before) / p.before) * 100).toFixed(1)),
             period: "average rent since Oct 2021",
-            better: "lower",
+            // No `better`: whether a rent rise is good depends on who reads it,
+            // so the change stays ink (kit rule: colour only when better is set).
           }
         : undefined,
       part: innerLondon.has(r.name) ? "inner" : "outer",

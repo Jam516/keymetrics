@@ -1,6 +1,7 @@
 /*
  * Lookup template: shared (server + client) types. No React, no Node APIs.
  */
+import type { DeltaBetter } from "@/kit/numbers/delta-badge"
 
 import type { NumFormat } from "@/kit/numbers/format"
 
@@ -23,8 +24,12 @@ export type LookupRow = {
   rank?: number
   /** Shares its value with another row ("joint 4th"). Set it with `rank` in partitioned files. */
   tie?: boolean
-  /** A change for a DeltaBadge, where the data has one. */
-  delta?: { value: number; period: string; better?: "higher" | "lower" | null }
+  /**
+   * A change for a DeltaBadge, where the data has one. `better` follows the
+   * DeltaBadge rule: "up" or "down" colours the change good/bad; omit it (or
+   * null) and the change stays ink.
+   */
+  delta?: { value: number; period: string; better?: DeltaBetter }
 }
 
 /** One entry of a match index: the key, its display name, and other names. */
