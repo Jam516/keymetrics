@@ -252,13 +252,13 @@ If a dev server is used for visual QA, the terminal and browser console should s
 Local path:
 
 ```text
-C:\Users\kufuo\Documents\Claude Projects\keymetrics\keymetrics
+C:\Users\kufuo\Documents\Claude Projects\keymetrics-hub\keymetrics
 ```
 
 Git Bash/MSYS path:
 
 ```text
-/c/Users/kufuo/Documents/Claude Projects/keymetrics/keymetrics
+/c/Users/kufuo/Documents/Claude Projects/keymetrics-hub/keymetrics
 ```
 
 Git remote observed for this repo:
