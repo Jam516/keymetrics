@@ -1,0 +1,84 @@
+# /20 kit conventions
+
+Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
+
+## Decisions already made (do not reopen)
+
+- Next.js 16 App Router only. Read `node_modules/next/dist/docs/` before
+  writing Next-specific code. No Astro.
+- Light theme only. No dark mode, no `prefers-color-scheme`, no `next-themes`.
+  A skin may darken its hero band (a skin slot); the page body stays light.
+- Brand: "Instrument". The design tokens live in `kit/kit.css`. The /20 brand
+  stays inside the `(twenty)` route group; never touch `app/(site)`.
+- URLs: `keymetrics.world/20/<slug>`. Living docs at `/kit` and `/kit/<area>`.
+- Public data only. Nothing from Kofi's employer. No mock data, no lorem
+  ipsum, no invented numbers. Every demo cites its source, period and licence.
+- Dependencies are pinned and fixed for step 4: d3-scale, d3-shape, d3-array,
+  d3-geo, topojson-client, maplibre-gl and pmtiles. Do not add others. If you
+  believe you need one, stop and say why in your report.
+
+## Skeleton vs skin
+
+- Skeleton (never per-project): grid, spacing, type scale, chart grammar,
+  byline, source block, Day N/20 mark. Tokens: `--k-paper`, `--k-ink*`,
+  `--k-muted`, `--k-rule`, `--k-grey`, `--k-text-*`, `--k-1..8`, `--k-measure`,
+  `--k-column`, `--k-wide`, `--k-cat-*`, `--k-seq-*`, `--k-div-*`.
+- Skin tokens (per project, set under `[data-skin]`): `--k-accent`,
+  `--k-accent-ink`, `--k-accent-soft`, `--k-up`, `--k-down`,
+  `--k-font-display`, `--k-display-weight`, `--k-display-track`,
+  `--k-display-scale`, plus the hero and motif slots the skins work adds.
+- Components read tokens only. Never hard-code a colour or a font in a
+  component. Highlight = `--k-accent`, context = `--k-grey`, text inks for
+  all labels and values (never the series colour for text, except
+  `--k-accent-ink` on the highlighted item).
+
+## Chart grammar (every chart)
+
+- Wrap in `<ChartFrame>` (kit/components/story.tsx): the title states the
+  finding, plus a subtitle (measure, unit, period), the source line, the
+  keymetrics.world · @0xKofi credit and the Day mark. Give it an `alt` that
+  states the finding.
+- Direct labels, no legends. One highlight against grey. Annotate the one
+  point that matters (bracket, callout or marker). Few gridlines, no chart junk.
+- Server-rendered SVG or HTML: zero client JS unless the chart is an island
+  people interact with. Islands are `"use client"` files, kept small, and they
+  render meaningful server HTML first (works with JS off).
+- Tabular figures (`font-variant-numeric: tabular-nums`) for every number.
+  Values use `--k-font-mono`. Labels must be at least 12px at 375px.
+- Mobile first: design at 375px, then 1440px. No horizontal scroll.
+  SVGs use a viewBox and scale. Text inside SVG must stay ≥12px at 375px, so
+  render text in HTML overlays or pick viewBox widths that keep it legible.
+- Motion: 150–250 ms ease-out, and nothing moves under
+  `prefers-reduced-motion`.
+
+## Files and ownership
+
+- Components live in `kit/<area>/` (for example `kit/charts/line.tsx`). Each
+  area has its own CSS file next to the components (`kit/charts/charts.css`),
+  imported from the component file. Class prefix: `k-<area>-`. Do not edit
+  `kit/kit.css` unless you own it.
+- Demo data: `kit/demo/<name>.ts`, small derived values only, with
+  `source`, `url`, `retrieved` (ISO date) and `licence` fields. Never commit
+  raw downloads. Scripts that fetch or derive them go in `kit/demo/scripts/`
+  (Python with uv, or Node). Write raw files to `kit/demo/.raw/` (gitignored).
+- Docs: each area gets its own living-docs page at
+  `app/(twenty)/kit/<area>/page.tsx` (noindex metadata, like `/kit`). It shows
+  every component with real data, at least two skins (`<SkinScope>`), and a
+  short usage note with the props.
+- Do not edit `app/(twenty)/kit/page.tsx`, `app/(twenty)/layout.tsx`,
+  `package.json` or the lockfile. The integrator links the area pages.
+
+## Gates before you report
+
+1. `pnpm typecheck` and `pnpm lint` pass.
+2. `pnpm build` passes, and the JS for your area page is within budget:
+   chart story pages ≤210 KB gzipped; map pages may lazy-load maplibre-gl,
+   but the first-load JS must stay within budget.
+3. Screenshots of your area page at 375px and 1440px (headless Chrome:
+   `"/c/Program Files/Google/Chrome/Application/chrome.exe" --headless=new
+   --hide-scrollbars --virtual-time-budget=20000 --window-size=W,H
+   --screenshot=<abs path> <url>`; for 375px, wrap the page in a 375px
+   iframe, because Chrome's window can't go below ~500px). Look at them and fix
+   overlaps, clipping and illegible text yourself before reporting.
+4. Commit on your branch with a clear message ending with
+   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Never push.
