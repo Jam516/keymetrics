@@ -38,9 +38,23 @@
 
 /* ---------------------------- scrolling box ---------------------------- */
 /* Scrolls on both axes inside the table only; the page never scrolls sideways. */
+/* The box shows whole rows only: header + a whole number of rows + borders.
+   --k-table-head and --k-table-chrome are measured by the island; the
+   defaults keep the server render close. */
+.k-table-frame {
+  position: relative;
+}
 .k-table-scroll {
   position: relative;
   max-height: min(var(--k-table-h), 75vh);
+  max-height: calc(
+    var(--k-table-head, 48px) + var(--k-table-chrome, 3px) +
+      round(
+        down,
+        min(var(--k-table-h), 75vh) - var(--k-table-head, 48px) - var(--k-table-chrome, 3px),
+        var(--k-table-row)
+      )
+  );
   overflow: auto;
   overscroll-behavior-x: contain;
   border-top: 2px solid var(--k-ink);
@@ -144,6 +158,48 @@ th[data-active] .k-table-arrow {
 .k-table-grid tbody th {
   font-weight: 500;
   color: var(--k-ink);
+}
+/* The first column may wrap to two lines inside the fixed row height, so
+   long street names are never cut to one line on a phone. */
+.k-table-c0 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+
+/* ---------------------------- scroll cue ------------------------------- */
+.k-table-frame::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 0;
+  bottom: 1px;
+  z-index: 4;
+  width: 36px;
+  background: linear-gradient(to right, transparent, var(--k-surface));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--k-dur) var(--k-ease);
+}
+.k-table-frame[data-more]::after {
+  opacity: 1;
+}
+.k-table-hint {
+  position: absolute;
+  right: 8px;
+  bottom: 10px;
+  z-index: 5;
+  padding: 4px 8px;
+  border: 1px solid var(--k-rule);
+  background: var(--k-paper);
+  font: 500 12px/1.2 var(--k-font-mono);
+  color: var(--k-ink);
+  pointer-events: none;
 }
 
 /* ------------------------------ cell types ----------------------------- */

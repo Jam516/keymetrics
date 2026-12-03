@@ -111,6 +111,9 @@ export function DataTableIsland({
   const [all, setAll] = useState<Row[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [view, setView] = useState({ top: 0, height, head: 48 })
+  // Horizontal overflow: a fade while columns are hidden to the right, and a
+  // one-off "Scroll for more" hint until the reader first scrolls sideways.
+  const [xs, setXs] = useState({ more: false, moved: false, chrome: 0 })
 
   // Source of truth: the URL. The server snapshot is empty (static HTML).
   const search = useSyncExternalStore(subscribe, getSearch, getServerSearch)
@@ -149,12 +152,19 @@ export function DataTableIsland({
   useEffect(() => {
     const el = scrollRef.current
     if (!el) return
-    const measure = () =>
+    const measure = () => {
       setView((v) => ({
         ...v,
         height: el.clientHeight,
         head: headRef.current?.offsetHeight ?? v.head,
       }))
+      setXs((x) => ({
+        ...x,
+        more: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
+        // borders plus any horizontal scrollbar, so the box fits whole rows
+        chrome: el.offsetHeight - el.clientHeight,
+      }))
+    }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(el)
@@ -218,6 +228,9 @@ export function DataTableIsland({
     const el = scrollRef.current
     if (!el) return
     const top = el.scrollTop
+    const more = el.scrollLeft + el.clientWidth < el.scrollWidth - 1
+    const moved = el.scrollLeft > 4
+    setXs((x) => (x.more === more && (x.moved || !moved) ? x : { ...x, more, moved: x.moved || moved }))
     setView((v) => (Math.abs(v.top - top) < rowHeight / 2 ? v : { ...v, top }))
   }
 
@@ -257,6 +270,8 @@ export function DataTableIsland({
     "--k-table-w-all": `${widthAll}px`,
     "--k-table-w-core": `${widthCore}px`,
     "--k-table-c0": `${columns[0]?.width ?? 0}px`,
+    "--k-table-head": `${view.head}px`,
+    "--k-table-chrome": `${xs.chrome || 3}px`,
   } as CSSProperties
 
   const cell = (col: Column, ci: number, v: Cell, hi: boolean) => {
@@ -298,7 +313,7 @@ export function DataTableIsland({
         return <Sparkline values={vals} label={desc} highlight={hi} />
       }
       default:
-        return text(v)
+        return ci === 0 ? <span className="k-table-c0">{text(v)}</span> : text(v)
     }
   }
 
@@ -351,6 +366,12 @@ export function DataTableIsland({
           {status}
         </p>
       </div>
+      <div className="k-table-frame" data-more={xs.more ? "" : undefined}>
+      {xs.more && !xs.moved ? (
+        <p className="k-table-hint" aria-hidden="true">
+          Scroll for more →
+        </p>
+      ) : null}
       <div
         ref={scrollRef}
         className="k-table-scroll"
@@ -428,6 +449,7 @@ export function DataTableIsland({
             ) : null}
           </tbody>
         </table>
+      </div>
       </div>
     </div>
   )

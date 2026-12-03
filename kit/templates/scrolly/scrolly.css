@@ -1,0 +1,210 @@
+/*
+ * Scrollytelling template (kit/templates/scrolly). Prefix: k-scrolly-.
+ * Tokens only.
+ *
+ * Default = static: every step, then its own graphic state, top to bottom.
+ * That is what JS-off, reduced-motion, print and older browsers get.
+ * The sticky layout switches on in CSS alone, with the `scripting` media
+ * feature (Chrome 120+, Safari 17+, Firefox 113+), so there is no flash of
+ * the wrong layout before hydration.
+ */
+
+.k-scrolly {
+  position: relative;
+  margin-top: var(--k-6);
+}
+.k-scrolly-stage {
+  display: none;
+}
+.k-scrolly-steps {
+  display: grid;
+  gap: var(--k-6);
+}
+.k-scrolly-card {
+  max-width: var(--k-measure);
+  font-size: var(--k-text-lg);
+  line-height: 1.55;
+  color: var(--k-ink);
+}
+.k-scrolly-card > * + * {
+  margin-top: var(--k-3);
+}
+.k-scrolly-card b,
+.k-scrolly-card .k-num {
+  font-family: var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.k-scrolly-inline {
+  max-width: var(--k-column);
+}
+.k-scrolly-inline .k-chart {
+  margin-top: var(--k-4);
+}
+
+/* Crossfade between pre-rendered states: opacity only. Inactive states also
+   leave the accessibility tree (visibility), after the fade. */
+.k-scrolly-states {
+  display: grid;
+  width: 100%;
+}
+.k-scrolly-state {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 200ms ease-out,
+    visibility 0s linear 200ms;
+}
+.k-scrolly-state[data-active] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 200ms ease-out,
+    visibility 0s;
+}
+.k-scrolly-state .k-chart {
+  margin-top: 0;
+}
+
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .k-scrolly {
+    display: grid;
+  }
+  .k-scrolly-inline {
+    display: none;
+  }
+  .k-scrolly-stage {
+    position: sticky;
+    top: 0;
+    z-index: 0;
+    display: flex;
+    align-items: center;
+    align-self: start;
+    height: 100vh;
+    height: 100svh;
+  }
+  .k-scrolly-steps {
+    position: relative;
+    z-index: 1;
+    gap: 0;
+    padding-bottom: 30vh;
+  }
+  .k-scrolly-step {
+    display: flex;
+    align-items: center;
+    min-height: 85vh;
+    min-height: 85svh;
+  }
+  .k-scrolly-card {
+    padding: var(--k-4) var(--k-5);
+    border: 1px solid var(--k-rule);
+    border-left: 3px solid var(--k-rule);
+    background: var(--k-paper);
+    transition: border-color var(--k-dur) var(--k-ease);
+  }
+  .k-scrolly-step[data-active] .k-scrolly-card {
+    border-left-color: var(--k-accent);
+  }
+
+  /* desktop, side: steps at the measure on the left, graphic on the right */
+  @media (min-width: 760px) {
+    .k-scrolly[data-variant="side"] {
+      grid-template-columns: minmax(0, var(--k-measure)) minmax(0, 1fr);
+      column-gap: var(--k-7);
+    }
+    .k-scrolly[data-variant="side"] .k-scrolly-stage {
+      grid-area: 1 / 2;
+    }
+    .k-scrolly[data-variant="side"] .k-scrolly-steps {
+      grid-area: 1 / 1;
+    }
+    .k-scrolly[data-variant="side"] .k-scrolly-card {
+      border-top: 0;
+      border-right: 0;
+      border-bottom: 0;
+      padding: 0 0 0 var(--k-5);
+    }
+
+    /* desktop, behind: a full-width graphic held at the top of the
+       viewport; the step cards scroll up over it and are read below it
+       (the active band is 70% down, as on mobile). */
+    .k-scrolly[data-variant="behind"] .k-scrolly-stage,
+    .k-scrolly[data-variant="behind"] .k-scrolly-steps {
+      grid-area: 1 / 1;
+    }
+    .k-scrolly[data-variant="behind"] .k-scrolly-stage {
+      align-items: flex-start;
+      height: auto;
+      padding-top: var(--k-5);
+      background: var(--k-paper);
+    }
+    .k-scrolly[data-variant="behind"] .k-scrolly-states {
+      max-width: var(--k-wide);
+      margin: 0 auto;
+    }
+    .k-scrolly[data-variant="behind"] .k-scrolly-steps {
+      padding-top: 62vh;
+      padding-top: 62svh;
+    }
+    .k-scrolly[data-variant="behind"] .k-scrolly-step {
+      align-items: flex-start;
+      justify-content: center;
+      min-height: 75vh;
+      min-height: 75svh;
+      scroll-margin-top: 58vh;
+      scroll-margin-top: 58svh;
+    }
+    .k-scrolly[data-variant="behind"] .k-scrolly-card {
+      width: min(100%, var(--k-measure));
+      box-shadow: 0 2px 8px color-mix(in oklch, var(--k-ink) 14%, transparent);
+    }
+  }
+
+  /* mobile: graphic sticky at the top (≤55vh), cards scroll over it */
+  @media (max-width: 759px) {
+    .k-scrolly-stage,
+    .k-scrolly-steps {
+      grid-area: 1 / 1;
+    }
+    .k-scrolly-stage {
+      align-items: flex-start;
+      height: auto;
+      max-height: 55vh;
+      max-height: 55svh;
+      overflow: hidden;
+      padding-top: var(--k-2);
+      background: var(--k-paper);
+    }
+    .k-scrolly-steps {
+      /* the first card starts below the graphic */
+      padding-top: 52vh;
+      padding-top: 52svh;
+    }
+    .k-scrolly-step {
+      align-items: flex-start;
+      min-height: 70vh;
+      min-height: 70svh;
+      /* a #step-N link lands just under the graphic */
+      scroll-margin-top: 50vh;
+      scroll-margin-top: 50svh;
+    }
+    .k-scrolly-card {
+      width: 100%;
+      padding: var(--k-3) var(--k-4);
+      font-size: var(--k-text-base);
+      box-shadow: 0 2px 8px color-mix(in oklch, var(--k-ink) 14%, transparent);
+    }
+    /* keep the sticky frame inside 55vh: the note moves out of the stage */
+    .k-scrolly-stage .k-chart-note {
+      display: none;
+    }
+  }
+}
+
+@media print {
+  .k-scrolly-step {
+    break-inside: avoid;
+  }
+}

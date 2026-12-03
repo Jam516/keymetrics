@@ -133,8 +133,22 @@ export function makeFormatter(col: Column): (v: Cell) => string {
   if (col.type === "date")
     return (v) => (typeof v === "string" ? formatDate(v, "short") : (col.missing ?? "–"))
   if (col.type === "number" || col.type === "delta" || col.type === "sparkline") {
-    const nf = new Intl.NumberFormat("en-GB", col.format)
     const suffix = col.suffix ?? ""
+    // Compact notation differs between ICU builds (Node "£1.50M", Chrome
+    // "£1.5m"), which breaks hydration; format it by hand instead.
+    if (col.format?.notation === "compact") {
+      const { notation: _n, maximumFractionDigits = 1, ...rest } = col.format
+      void _n
+      const nf = new Intl.NumberFormat("en-GB", { ...rest, maximumFractionDigits })
+      const units: [number, string][] = [[1e9, "bn"], [1e6, "m"], [1e3, "k"]]
+      return (v) => {
+        if (typeof v !== "number") return col.missing ?? "–"
+        const x = col.type === "delta" ? Math.abs(v) : v
+        const [div, unit] = units.find(([d]) => Math.abs(x) >= d) ?? [1, ""]
+        return nf.format(x / div) + unit + suffix
+      }
+    }
+    const nf = new Intl.NumberFormat("en-GB", col.format)
     return (v) =>
       typeof v === "number"
         ? (col.type === "delta" ? nf.format(Math.abs(v)) : nf.format(v)) + suffix

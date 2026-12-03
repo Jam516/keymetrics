@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 
 import { SkinScope } from "@/kit/components/marks"
 import { ChartFrame } from "@/kit/components/story"
-import { changeFootnote, londonStreetColumns, londonStreets } from "@/kit/demo/london-streets"
+import { londonStreetColumns, londonStreets, vsAreaFootnote } from "@/kit/demo/london-streets"
 import { decodeRows } from "@/kit/table/data"
 import { DataTable, loadTableFile, Sparkline } from "@/kit/table/data-table"
 import { houseSkinIds, skinDay, skins } from "@/kit/skins"
@@ -67,7 +67,7 @@ export default async function TablePage() {
               day={skinDay[id]}
               title={`${nf.format(millionPlus)} of ${nf.format(file.rows)} London streets had a median sale above £1m in the year to October`}
               subtitle="Median price paid by street, standard sales, Nov 2025–Oct 2026. Streets with two or more sales."
-              note={`Search any street, postcode district or borough. Change compares the median with the 12 months before. ${changeFootnote}`}
+              note={`Search any street, postcode district or borough. ${vsAreaFootnote}`}
               source={`${londonStreets.source}, ${londonStreets.period}. OGL v3.0.`}
               alt={`Table of ${nf.format(file.rows)} London streets by median sale price in the 12 months to October 2026. ${nf.format(millionPlus)} had a median above £1m; the highest was ${top.c[0]}, ${top.c[1]}, at ${gbp(top.c[iMedian] as number)}.`}
             >
@@ -149,7 +149,9 @@ export default async function TablePage() {
           retrieved {londonStreets.retrieved}. {nf.format(Number(file.meta.transactions))}{" "}
           standard-price Greater London sales, aggregated to{" "}
           {nf.format(file.rows)} streets (street name plus postcode district,
-          two or more sales in the latest 12 months). No house numbers are
+          two or more sales in the latest 12 months). Each street&apos;s
+          median is also set against its postcode district&apos;s median over
+          the same months, so every row has a comparison. No house numbers are
           published here. Licence: {londonStreets.licence}.{" "}
           {londonStreets.attribution}
         </p>

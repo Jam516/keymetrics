@@ -7,8 +7,9 @@ import type { Column } from "@/kit/table/data"
  * compact file below. Standard-price sales (category A) in Greater London;
  * one row per street name + postcode district with at least 2 sales in the
  * 12 months to October 2026. No house numbers or other address detail.
- * The change on the prior year is null (shown "—") where either 12-month
- * period has fewer than 5 sales: see `changeFootnote`.
+ * "vs district median" compares each street's median with the median of
+ * every standard-price sale in its postcode district over the same 12 months,
+ * so it is defined for every row: see `vsAreaFootnote`.
  */
 export const londonStreets = {
   src: "/kit-data/table/london-streets.json",
@@ -21,8 +22,9 @@ export const londonStreets = {
     "Contains HM Land Registry data © Crown copyright and database right 2026. This data is licensed under the Open Government Licence v3.0.",
 }
 
-/** Footnote for the Change column; the build script suppresses those changes. */
-export const changeFootnote = "Change not shown where either year has fewer than 5 sales."
+/** Footnote for the "vs district median" column. */
+export const vsAreaFootnote =
+  "“vs district median” is the street’s median price against the median of all standard-price sales in its postcode district (e.g. NW8) over the same 12 months. Streets with few sales swing widely: check the Sales column."
 
 const years = Array.from({ length: 10 }, (_, i) => `the year to Oct ${2017 + i}`)
 
@@ -40,16 +42,14 @@ export const londonStreetColumns: Column[] = [
     format: { style: "currency", currency: "GBP", maximumFractionDigits: 0 },
   },
   {
-    key: "change",
-    label: "Change",
-    sub: "on prior year",
+    key: "vsArea",
+    label: "vs district median",
+    sub: "same 12 months",
     type: "delta",
-    width: 100,
+    width: 120,
     priority: 2,
     format: { minimumFractionDigits: 1, maximumFractionDigits: 1 },
     suffix: "%",
-    missing: "—",
-    missingLabel: "not shown: fewer than 5 sales in one of the two years",
   },
   { key: "sales", label: "Sales", sub: "12 months", type: "number", width: 76, priority: 2 },
   {
