@@ -7,12 +7,16 @@ export function StoryHeader({
   headline,
   dek,
   byline,
+  children,
 }: {
   topic: string
   /** States the finding, with its number where possible. */
   headline: string
   dek?: ReactNode
-  byline: string
+  /** Plain-text byline. Omit it when passing a <Byline> (kit/story/byline) as children. */
+  byline?: string
+  /** Rendered last in the header, e.g. <Byline>. */
+  children?: ReactNode
 }) {
   return (
     <header>
@@ -22,7 +26,8 @@ export function StoryHeader({
       </p>
       <h1 className="k-headline">{headline}</h1>
       {dek ? <p className="k-dek">{dek}</p> : null}
-      <p className="k-byline">{byline}</p>
+      {byline ? <p className="k-byline">{byline}</p> : null}
+      {children}
     </header>
   )
 }

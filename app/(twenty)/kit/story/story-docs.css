@@ -1,0 +1,49 @@
+/* /kit/story docs page only (not part of the story kit). */
+.d-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-3);
+  margin-top: var(--k-4);
+}
+.d-propnote + .d-propnote {
+  margin-top: var(--k-5);
+  padding-top: var(--k-4);
+  border-top: 1px solid var(--k-rule);
+}
+.d-propnote .d-label {
+  margin-top: 0;
+}
+.d-propnote .d-label b {
+  font-weight: 600;
+  color: var(--k-ink);
+}
+.d-props {
+  display: block;
+  font: 12px/1.5 var(--k-font-mono);
+  color: var(--k-ink-2);
+  overflow-wrap: anywhere;
+}
+.d-propnote .d-note {
+  margin-top: var(--k-2);
+  font-size: 14px;
+}
+.d-dates .d-type-row {
+  grid-template-columns: minmax(0, 340px) 1fr;
+}
+@media (max-width: 480px) {
+  .d-dates .d-type-row {
+    grid-template-columns: 1fr;
+  }
+}
+.d-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: var(--k-4);
+  margin-top: var(--k-5);
+}
+.d-cards img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--k-rule);
+}

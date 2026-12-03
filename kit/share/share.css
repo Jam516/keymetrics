@@ -1,0 +1,102 @@
+/* Sharing: copy link, share a result, download a chart PNG.
+   Tokens only (kit/kit.css). Class prefix: k-share-. */
+
+.k-share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-2);
+  min-height: 44px;
+  padding: 0 var(--k-4);
+  border: 1.5px solid var(--k-ink);
+  border-radius: 0;
+  background: var(--k-surface);
+  color: var(--k-ink);
+  font: 600 14px/1 var(--k-font-text);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--k-dur) var(--k-ease),
+    color var(--k-dur) var(--k-ease);
+}
+.k-share-btn:hover {
+  background: var(--k-ink);
+  color: var(--k-paper);
+}
+.k-share-btn[data-done] {
+  background: var(--k-ink);
+  color: var(--k-paper);
+}
+.k-share-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.k-share-meta {
+  font: 500 var(--k-text-xs) / 1 var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+/* ------------------------------ copy link ---------------------------- */
+.k-share-copy {
+  display: grid;
+  gap: var(--k-1);
+  max-width: 100%;
+}
+.k-share-copy-label {
+  font: var(--k-text-xs) / 1.3 var(--k-font-mono);
+  color: var(--k-muted);
+}
+.k-share-copy-input {
+  width: min(100%, 420px);
+  min-height: 44px;
+  padding: 0 var(--k-3);
+  border: 1.5px solid var(--k-ink);
+  border-radius: 0;
+  background: var(--k-surface);
+  color: var(--k-ink);
+  font: 13px/1 var(--k-font-mono);
+}
+.k-share-copy-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--k-accent-soft);
+}
+
+/* ----------------------------- share result -------------------------- */
+.k-share-result {
+  display: grid;
+  gap: var(--k-3);
+  max-width: 560px;
+}
+.k-share-card {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--k-rule);
+}
+.k-share-text {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--k-ink-2);
+}
+.k-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-3) var(--k-4);
+}
+.k-share-link {
+  font-size: 14px;
+  color: var(--k-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--k-grey);
+  text-underline-offset: 3px;
+}
+.k-share-link:hover {
+  text-decoration-color: currentColor;
+}
