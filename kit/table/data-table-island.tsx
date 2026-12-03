@@ -267,7 +267,15 @@ export function DataTableIsland({
       case "date":
         return typeof v === "string" ? <time dateTime={v}>{text(v)}</time> : text(v)
       case "delta": {
-        if (typeof v !== "number") return text(v)
+        if (typeof v !== "number")
+          return col.missingLabel ? (
+            <span className="k-table-missing">
+              <span aria-hidden="true">{text(v)}</span>
+              <span className="k-sr">{col.missingLabel}</span>
+            </span>
+          ) : (
+            text(v)
+          )
         const dir = v > 0 ? "up" : v < 0 ? "down" : "flat"
         return (
           <span className="k-table-delta" data-dir={dir}>
@@ -290,7 +298,7 @@ export function DataTableIsland({
         return <Sparkline values={vals} label={desc} highlight={hi} />
       }
       default:
-        return v === null ? "–" : String(v)
+        return text(v)
     }
   }
 

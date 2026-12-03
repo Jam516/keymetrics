@@ -15,7 +15,7 @@ import { formatDate, formatPeriod } from "@/kit/story/format"
 import { HowIBuiltThis } from "@/kit/story/how-i-built-this"
 import { PrevNext } from "@/kit/story/prev-next"
 import { SourcesDrawer, type Source } from "@/kit/story/sources-drawer"
-import { skins, type SkinId } from "@/kit/skins"
+import { houseSkinIds, skinDay, skins, type SkinId } from "@/kit/skins"
 
 import "../kit-docs.css"
 import "./story-docs.css"
@@ -56,8 +56,6 @@ const rentDay = {
   href: "/writing/london-one-bed-rent",
 }
 
-/** Illustrative Day N/20 per skin, as on /kit. */
-const skinDay: Record<SkinId, number> = { instrument: 1, terminal: 2 }
 
 /** Wall-clock time this kit area took, worktree to final build (17:12–17:30 UTC, 3 Dec 2026). Tokens not metered. */
 const buildMinutes = 18
@@ -241,7 +239,7 @@ export default function StoryKitPage() {
         </ul>
       </section>
 
-      {(Object.keys(skins) as SkinId[]).map((id) => (
+      {houseSkinIds.map((id) => (
         <section key={id} className="d-section" aria-labelledby={`story-${id}`}>
           <h2 id={`story-${id}`} className="d-h2">
             Skin: {skins[id].name}

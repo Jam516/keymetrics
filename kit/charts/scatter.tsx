@@ -1,6 +1,6 @@
 import { pct, spread } from "@/kit/charts/layout"
 import {
-  DataTable,
+  ChartTable,
   Layer,
   Plot,
   XTicks,
@@ -190,7 +190,7 @@ export function ScatterChart({
       <p className="k-ch-axis-title" data-x="" aria-hidden="true">
         {xLabel}
       </p>
-      <DataTable
+      <ChartTable
         caption={caption ?? "Data for the scatter chart"}
         head={["", xLabel, yLabel]}
         rows={data.map((d) => [d.name, xFormat(d.x), yFormat(d.y)])}

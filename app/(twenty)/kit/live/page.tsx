@@ -6,9 +6,10 @@ import { LiveStatusDemo } from "@/kit/demo/live-status-demo"
 import { fullTime } from "@/kit/live/format"
 import { HistoryLine } from "@/kit/live/history-line"
 import { LiveDashboard } from "@/kit/live/live-dashboard"
-import { DeltaBadge, Ticker, type TickerItem } from "@/kit/live/ticker"
+import { Ticker, type TickerItem } from "@/kit/live/ticker"
+import { DeltaBadge } from "@/kit/numbers/delta-badge"
 import type { LiveSnapshot } from "@/kit/live/types"
-import { skins, type SkinId } from "@/kit/skins"
+import { houseSkinIds, skinDay, skins } from "@/kit/skins"
 import carbonJson from "@/public/kit-data/live/carbon.json"
 
 import "../kit-docs.css"
@@ -25,8 +26,7 @@ export const metadata: Metadata = {
 const carbon = carbonJson as LiveSnapshot
 const SNAP_URL = "/kit-data/live/carbon.json"
 const MIN = 60_000
-const skinIds = Object.keys(skins) as SkinId[]
-const skinDay: Record<SkinId, number> = { instrument: 1, terminal: 2 }
+const skinIds = [...houseSkinIds]
 
 const one = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 })
 const mixItems: TickerItem[] = carbon.mix.items
@@ -37,7 +37,6 @@ const mixItems: TickerItem[] = carbon.mix.items
       label: m.label,
       value: `${one.format(m.value)}%`,
       delta: d,
-      deltaText: d === undefined ? undefined : `${one.format(Math.abs(d))} pts`,
       better: m.better,
     }
   })
@@ -227,8 +226,10 @@ export default function KitLivePage() {
         </h2>
         <p className="d-note">
           <code>{"<Ticker items label since? />"}</code> with{" "}
-          <code>{"items: {label, value, delta?, deltaText?, better?}[]"}</code>.
-          Server-safe. <code>{"<DeltaBadge delta text better? since? />"}</code>:
+          <code>{"items: {label, value, delta?, deltaSuffix?, deltaDecimals?, better?}[]"}</code>.
+          Server-safe, laid out as an even grid. Changes use the shared numbers{" "}
+          <code>{"<DeltaBadge value better? period? context? suffix? decimals? />"}</code>{" "}
+          (<code>@/kit/numbers/delta-badge</code>):
           ▲/▼ plus the change as text; <code>--k-up</code> for a good move,{" "}
           <code>--k-down</code> for a bad one, ink when{" "}
           <code>better</code> is null. Here: gas (lower is better), wind
@@ -243,10 +244,10 @@ export default function KitLivePage() {
               since="since the previous half-hour"
             />
             <p className="d-live-badges">
-              <DeltaBadge delta={-6} text="6g" better="lower" /> fall, lower is
-              better · <DeltaBadge delta={6} text="6g" better="lower" /> rise,
-              lower is better · <DeltaBadge delta={0.4} text="0.4 pts" better={null} />{" "}
-              neutral · <DeltaBadge delta={0} text="0" />
+              <DeltaBadge value={-6} decimals={0} suffix="g" better="lower" /> fall, lower is
+              better · <DeltaBadge value={6} decimals={0} suffix="g" better="lower" /> rise,
+              lower is better · <DeltaBadge value={0.4} suffix=" pts" better={null} />{" "}
+              neutral · <DeltaBadge value={0} decimals={0} suffix="g" />
             </p>
           </SkinScope>
         ))}

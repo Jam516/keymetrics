@@ -11,8 +11,8 @@
  * the charts or the cards.
  *
  * Adding a skin (target: under 30 minutes):
- * 1. Add an entry to `storySkins` below: name, spirit, display, accent,
- *    motif and hero.
+ * 1. Add an entry to `skins` below: name, spirit, display, accent, motif
+ *    and hero, and give it a Day in `skinDay`.
  * 2. Copy the closest [data-skin] block in kit/kit.css (SKINS section) and
  *    change it. Pick colours in OKLCH and write the contrast ratio next to
  *    each one: accent ≥ 3:1 and accent-ink ≥ 4.5:1 on --k-paper; up and down
@@ -66,14 +66,6 @@ export const skins = {
     motif: "None",
     hero: "Plain paper, flush with the page",
   },
-} as const satisfies Record<string, Skin>
-
-/**
- * Story skins: shown on /kit/skins with their display faces loaded. Kept apart
- * from `skins` (the house pair listed on /kit) because /kit renders every
- * entry of `skins` without loading kit/fonts.ts. Fold them in when /kit does.
- */
-export const storySkins = {
   "after-dark": {
     id: "after-dark",
     name: "After Dark",
@@ -105,7 +97,19 @@ export const storySkins = {
 
 export type SkinId = keyof typeof skins
 
-export const allSkins = { ...skins, ...storySkins }
+/**
+ * The house pair shown on /kit and the area docs pages. Those pages don't load
+ * kit/fonts.ts, so they must not render the story skins (whose display faces
+ * live there); /kit/skins shows all five.
+ */
+export const houseSkinIds = ["instrument", "terminal"] as const satisfies readonly SkinId[]
+export type HouseSkinId = (typeof houseSkinIds)[number]
 
-/** Any skin id, house or story. <SkinScope> takes SkinId; use data-skin for story skins until it widens. */
-export type AnySkinId = keyof typeof allSkins
+/** Illustrative Day N/20 per skin. Only Terminal's (Street Ticker, Day 2) is scheduled. */
+export const skinDay: Record<SkinId, number> = {
+  instrument: 1,
+  terminal: 2,
+  "after-dark": 3,
+  storefront: 4,
+  kente: 5,
+}

@@ -1,4 +1,5 @@
 import type { Better } from "@/kit/live/types"
+import { DeltaBadge } from "@/kit/numbers/delta-badge"
 
 import "./live.css"
 
@@ -8,46 +9,19 @@ export type TickerItem = {
   value: string
   /** Signed change; omit for no badge. */
   delta?: number
-  /** Formatted absolute change with unit, e.g. "0.4 pts". */
-  deltaText?: string
+  /** Unit after the change, e.g. " pts" (default) or "%". */
+  deltaSuffix?: string
+  /** Decimal places for the change. Default 1. */
+  deltaDecimals?: number
   /** Which direction is good. null: colour stays neutral (arrow + text only). */
   better?: Better
 }
 
 /**
- * ▲/▼ with the change as text. Colour is a second cue, never the only one:
- * --k-up for a good move, --k-down for a bad one, ink when neither applies.
+ * A compact row of live figures in an even grid, so the last item never
+ * strands on a row of its own. Server-safe (no hooks). Each change is the
+ * shared numbers DeltaBadge (kit/numbers/delta-badge.tsx).
  */
-export function DeltaBadge({
-  delta,
-  text,
-  better = "higher",
-  since,
-}: {
-  delta: number
-  text: string
-  better?: Better
-  /** Screen-reader context, e.g. "since 30 minutes earlier". */
-  since?: string
-}) {
-  const dir = delta > 0 ? "up" : delta < 0 ? "down" : "flat"
-  const tone =
-    dir === "flat" || better === null
-      ? "neutral"
-      : (dir === "up") === (better === "higher")
-        ? "good"
-        : "bad"
-  return (
-    <span className="k-live-delta" data-tone={tone}>
-      <span aria-hidden="true">{dir === "up" ? "▲" : dir === "down" ? "▼" : "–"}</span>
-      <span className="k-sr">{dir === "flat" ? "no change" : dir}</span>
-      {dir === "flat" ? "0" : text}
-      {since ? <span className="k-sr"> {since}</span> : null}
-    </span>
-  )
-}
-
-/** A compact row of live figures. Server-safe (no hooks); wraps on mobile. */
 export function Ticker({
   items,
   label,
@@ -56,6 +30,7 @@ export function Ticker({
   items: TickerItem[]
   /** Accessible name for the list, e.g. "Generation mix now". */
   label: string
+  /** Screen-reader context for the changes, e.g. "since the previous half-hour". */
   since?: string
 }) {
   return (
@@ -66,10 +41,11 @@ export function Ticker({
           <span className="k-live-ticker-val">{it.value}</span>
           {it.delta !== undefined ? (
             <DeltaBadge
-              delta={it.delta}
-              text={it.deltaText ?? String(Math.abs(it.delta))}
-              better={it.better}
-              since={since}
+              value={it.delta}
+              suffix={it.deltaSuffix ?? " pts"}
+              decimals={it.deltaDecimals ?? 1}
+              better={it.better ?? "higher"}
+              context={since}
             />
           ) : null}
         </li>

@@ -4,7 +4,7 @@ import type { CSSProperties } from "react"
 import { pct, spread } from "@/kit/charts/layout"
 import {
   Annotation,
-  DataTable,
+  ChartTable,
   Layer,
   Plot,
   XTicks,
@@ -158,7 +158,7 @@ export function LineChart({
         </div>
         <XTicks ticks={xTicks.map((t) => ({ ...t, at: xAt(t.index) }))} />
       </div>
-      <DataTable
+      <ChartTable
         caption={caption ?? "Data for the line chart"}
         head={["", ...series.map((s) => s.name)]}
         rows={x.map((lab, i) => [

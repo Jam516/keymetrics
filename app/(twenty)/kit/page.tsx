@@ -7,7 +7,7 @@ import { SocialCard } from "@/kit/components/social-card"
 import { ChartFrame, StoryHeader } from "@/kit/components/story"
 import { gbp, londonRent } from "@/kit/demo/london-rent"
 import { categorical, diverging, sequential } from "@/kit/palettes"
-import { skins, type SkinId } from "@/kit/skins"
+import { houseSkinIds, skinDay, skins, type SkinId } from "@/kit/skins"
 
 import "./kit-docs.css"
 
@@ -24,8 +24,17 @@ const cheapest = ["Bexley", "Croydon", "Havering"]
 const low = rent.find((r) => r.name === "Bexley")!
 const ratio = (top.value / low.value).toFixed(1)
 
-/** Illustrative Day N/20 per skin: Terminal is for Street Ticker, Day 2. */
-const skinDay: Record<SkinId, number> = { instrument: 1, terminal: 2 }
+
+/** The area docs pages, linked from the top of /kit. */
+const areas = [
+  ["/kit/charts", "Charts", "Line, column, dumbbell, scatter, waterfall and small multiples, server-rendered with zero client JS."],
+  ["/kit/numbers", "Numbers", "Big stats, count-ups, delta badges, live counters and a bar-chart race."],
+  ["/kit/story", "Story", "The parts around every chart: byline, caveat, sources, how it was built, prev/next and sharing."],
+  ["/kit/table", "Table", "A sortable, searchable data table with windowing and sparklines."],
+  ["/kit/live", "Live", "Snapshot-fed ticker, status banner, history line and the LiveDashboard template."],
+  ["/kit/maps", "Maps", "A static Choropleth and the full-bleed MapLibre MapStory template."],
+  ["/kit/skins", "Skins", "The same sample story in all five skins."],
+] as const
 
 const neutrals = [
   ["--k-paper", "Paper"],
@@ -154,6 +163,17 @@ export default function KitPage() {
           and the motif. Every demo uses real data: ONS median one-bed rents
           by London borough.
         </p>
+        <nav className="d-areas" aria-label="Kit areas">
+          <h2 className="d-h3">Areas</h2>
+          <ul>
+            {areas.map(([href, name, desc]) => (
+              <li key={href}>
+                <a href={href}>{name}</a>
+                <span>{desc}</span>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </header>
 
       <section className="d-section" aria-labelledby="foundations">
@@ -168,7 +188,7 @@ export default function KitPage() {
         </ul>
         <h3 className="d-h3">Skin colours</h3>
         <div className="d-skin-cols">
-          {(Object.keys(skins) as SkinId[]).map((id) => (
+          {houseSkinIds.map((id) => (
             <SkinScope key={id} skin={id}>
               <p className="d-skin-name">
                 {skins[id].name}{" "}
@@ -261,7 +281,7 @@ export default function KitPage() {
         </div>
       </section>
 
-      {(Object.keys(skins) as SkinId[]).map((id) => (
+      {houseSkinIds.map((id) => (
         <section
           key={id}
           className="d-section"

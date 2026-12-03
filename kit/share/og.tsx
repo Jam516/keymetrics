@@ -10,11 +10,12 @@ import type { CardBar } from "@/kit/components/social-card"
  * Satori reads neither CSS variables nor OKLCH, so the Instrument skin tokens
  * are repeated here as sRGB hex (converted from kit/kit.css). Keep in step.
  *
- * Fonts: the only TTF on disk is Geist Regular, bundled with next itself for
- * @vercel/og (Satori can't read the woff2 files next/font uses, and the kit
- * adds no deps). It is read from node_modules at build time, so it works on
- * Vercel with no network. Heavier weights are drawn with a text stroke in the
- * glyph's own colour, which thickens stems like a bolder cut.
+ * Fonts: Satori can't read the woff2 files next/font uses, so the kit
+ * commits static TTFs of Geist (400, 600, 700, 800) and Geist Mono (400, 600)
+ * from the official vercel/geist-font release (v1.9.2, SIL OFL 1.1; licence in
+ * kit/fonts/og/OFL.txt). They are read from disk with fs when the PNGs are
+ * prerendered at build time, so no network is needed. Text uses real weights;
+ * the Day mark, values and labels use Geist Mono, as on the HTML card.
  */
 
 export const ink = {
@@ -28,19 +29,36 @@ export const ink = {
   accentInk: "#bb0a10",
 } as const
 
-let geist: Promise<Buffer> | undefined
-export async function ogFonts() {
-  geist ??= readFile(
-    join(process.cwd(), "node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf")
-  )
-  return [{ name: "Geist", data: await geist, weight: 400 as const, style: "normal" as const }]
+const files = [
+  ["Geist", 400, "Geist-Regular.ttf"],
+  ["Geist", 600, "Geist-SemiBold.ttf"],
+  ["Geist", 700, "Geist-Bold.ttf"],
+  ["Geist", 800, "Geist-ExtraBold.ttf"],
+  ["Geist Mono", 400, "GeistMono-Regular.ttf"],
+  ["Geist Mono", 600, "GeistMono-SemiBold.ttf"],
+] as const
+
+type OgFont = {
+  name: string
+  data: Buffer
+  weight: (typeof files)[number][1]
+  style: "normal"
 }
 
-/** Faux weight: a stroke in the text colour. `w` in px. */
-const heavy = (w: number, color: string) => ({
-  color,
-  WebkitTextStroke: `${w}px ${color}`,
-})
+let loaded: Promise<OgFont[]> | undefined
+export function ogFonts(): Promise<OgFont[]> {
+  loaded ??= Promise.all(
+    files.map(async ([name, weight, file]) => ({
+      name,
+      weight,
+      style: "normal" as const,
+      data: await readFile(join(process.cwd(), "kit", "fonts", "og", file)),
+    }))
+  )
+  return loaded
+}
+
+const MONO = "Geist Mono"
 
 function Globe({ size, color }: { size: number; color: string }) {
   return (
@@ -63,7 +81,7 @@ function DayMark({ day, h, seg, gap, size }: { day: number; h: number; seg: numb
           />
         ))}
       </div>
-      <div style={{ display: "flex", fontSize: size, ...heavy(size * 0.03, ink.accentInk) }}>
+      <div style={{ display: "flex", fontSize: size, fontFamily: MONO, fontWeight: 600, color: ink.accentInk }}>
         {`Day ${day}/20`}
       </div>
     </div>
@@ -97,8 +115,9 @@ export function SocialCardImage({
   // smaller numeral and less padding, so the card keeps its margins. A money
   // figure ("£1,250") is wider than a ratio ("2.1×").
   const long = before.length > 38
-  const lineSize = 56 // card minimum for sentence lines
-  const bigSize = (big.length > 4 ? 168 : 228) * (long ? 0.9 : 1)
+  const lineSize = long ? 52 : 56 // card minimum for sentence lines
+  const bigSize = (big.length > 4 ? 168 : 228) * (long ? 0.82 : 1)
+  const barMax = long ? 200 : 228
   return (
     <div
       style={{
@@ -107,7 +126,7 @@ export function SocialCardImage({
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        padding: "48px 54px 43px 84px",
+        padding: "44px 54px 34px 84px",
         background: ink.paper,
         color: ink.ink,
         fontFamily: "Geist",
@@ -117,28 +136,29 @@ export function SocialCardImage({
       <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 24, background: ink.accent }} />
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <DayMark day={day} h={41} seg={13} gap={4} size={41} />
-        <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 41, ...heavy(1, ink.ink) }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 41, fontFamily: MONO, fontWeight: 600, color: ink.ink }}>
           <Globe size={36} color={ink.ink} />
           keymetrics.world
         </div>
       </div>
-      <div style={{ display: "flex", flex: 1, alignItems: "flex-end", gap: 48, padding: long ? "6px 0 0" : "24px 0" }}>
+      <div style={{ display: "flex", flex: 1, minHeight: 0, alignItems: "flex-end", gap: 48, padding: long ? "14px 0 18px" : "24px 0" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: long ? 8 : 14, flex: 1, alignSelf: "center" }}>
-          <div style={{ display: "flex", fontSize: lineSize, lineHeight: 1.08, ...heavy(lineSize * 0.04, ink.ink) }}>{before}</div>
+          <div style={{ display: "flex", fontSize: lineSize, lineHeight: 1.08, fontWeight: 700 }}>{before}</div>
           <div
             style={{
               display: "flex",
               alignItems: "baseline",
               fontSize: bigSize,
               lineHeight: 0.82,
-              letterSpacing: "-0.02em",
-              ...heavy(bigSize * 0.055, ink.accent),
+              letterSpacing: "-0.03em",
+              fontWeight: 800,
+              color: ink.accent,
             }}
           >
             {big}
             {suffix ? <span style={{ fontSize: bigSize * 0.6, marginLeft: 2 }}>{suffix}</span> : null}
           </div>
-          <div style={{ display: "flex", fontSize: lineSize, lineHeight: 1.08, ...heavy(lineSize * 0.04, ink.ink) }}>{after}</div>
+          <div style={{ display: "flex", fontSize: lineSize, lineHeight: 1.08, fontWeight: 700 }}>{after}</div>
         </div>
         <div style={{ display: "flex", alignItems: "flex-end", gap: 29 }}>
           {bars.map((b) => (
@@ -152,19 +172,32 @@ export function SocialCardImage({
                 gap: 12,
                 minWidth: 138,
                 fontSize: 36,
+                fontFamily: MONO,
                 textAlign: "center",
               }}
             >
-              <div style={{ display: "flex", justifyContent: "center", ...heavy(1.2, b.hi ? ink.accentInk : ink.muted) }}>
+              <div style={{ display: "flex", justifyContent: "center", fontWeight: 600, color: b.hi ? ink.accentInk : ink.ink2 }}>
                 {b.display}
               </div>
-              <div style={{ height: Math.round((228 * b.value) / top), background: b.hi ? ink.accent : ink.grey }} />
+              <div style={{ height: Math.round((barMax * b.value) / top), background: b.hi ? ink.accent : ink.grey }} />
               <div style={{ display: "flex", justifyContent: "center", color: ink.muted }}>{b.label}</div>
             </div>
           ))}
         </div>
       </div>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 41, color: ink.muted }}>
+      {/* Full-width credit band under both columns, as on the HTML card. */}
+      <div
+        style={{
+          display: "flex",
+          width: "100%",
+          justifyContent: "space-between",
+          alignItems: "baseline",
+          paddingTop: 10,
+          fontSize: 36,
+          fontFamily: MONO,
+          color: ink.muted,
+        }}
+      >
         <span>{source}</span>
         <span>@0xKofi</span>
       </div>
@@ -226,18 +259,18 @@ export function RankedChartImage({
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 500 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <DayMark day={day} h={22} seg={7} gap={3} size={22} />
-          <div style={{ display: "flex", fontSize: 50, lineHeight: 1.1, paddingTop: 20, borderTop: `3px solid ${ink.ink}`, ...heavy(2, ink.ink) }}>
+          <div style={{ display: "flex", fontSize: 50, lineHeight: 1.1, paddingTop: 20, borderTop: `3px solid ${ink.ink}`, fontWeight: 700, letterSpacing: "-0.02em" }}>
             {title}
           </div>
           <div style={{ display: "flex", fontSize: 24, lineHeight: 1.35, color: ink.muted }}>{subtitle}</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 16 }}>
-            <div style={{ display: "flex", fontSize: 120, lineHeight: 0.85, ...heavy(6, ink.accent) }}>{callout}</div>
+            <div style={{ display: "flex", fontSize: 120, lineHeight: 0.85, fontWeight: 800, letterSpacing: "-0.03em", color: ink.accent }}>{callout}</div>
             <div style={{ display: "flex", fontSize: 24, lineHeight: 1.35, color: ink.ink2 }}>{calloutNote}</div>
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 10, paddingTop: 14, borderTop: `1px solid ${ink.rule}`, fontSize: 19, color: ink.muted }}>
           <div style={{ display: "flex", lineHeight: 1.35 }}>{`Source: ${source}`}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 22, ...heavy(0.6, ink.ink) }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 22, fontFamily: MONO, fontWeight: 600, color: ink.ink }}>
             <Globe size={22} color={ink.ink} />
             keymetrics.world · @0xKofi
           </div>
@@ -270,11 +303,11 @@ export function RankedChartImage({
           const on = hi.has(r.name)
           return (
             <div key={r.name} style={{ display: "flex", alignItems: "center", gap: 12, height: rowH, marginBottom: rowGap }}>
-              <div style={{ display: "flex", width: nameW, fontSize: 17, ...(on ? heavy(0.5, ink.ink) : { color: ink.muted }) }}>
+              <div style={{ display: "flex", width: nameW, fontSize: 17, ...(on ? { fontWeight: 600, color: ink.ink } : { color: ink.muted }) }}>
                 {r.name}
               </div>
               <div style={{ display: "flex", width: x(r.value), height: rowH, background: on ? ink.accent : ink.grey }} />
-              <div style={{ display: "flex", padding: "0 4px", background: ink.paper, fontSize: 16, ...(on ? heavy(0.5, ink.accentInk) : { color: ink.muted }) }}>
+              <div style={{ display: "flex", padding: "0 4px", background: ink.paper, fontSize: 16, fontFamily: MONO, ...(on ? { fontWeight: 600, color: ink.accentInk } : { color: ink.muted }) }}>
                 {format(r.value)}
               </div>
             </div>

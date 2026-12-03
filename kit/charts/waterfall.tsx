@@ -1,7 +1,7 @@
 import { scaleBand } from "d3-scale"
 
 import { pct } from "@/kit/charts/layout"
-import { DataTable, Layer, Plot, XTicks, YGrid } from "@/kit/charts/primitives"
+import { ChartTable, Layer, Plot, XTicks, YGrid } from "@/kit/charts/primitives"
 import { valueScale } from "@/kit/charts/scales"
 
 export type WaterfallStep = {
@@ -155,7 +155,7 @@ export function Waterfall({
             </span>
           ))}
       </div>
-      <DataTable
+      <ChartTable
         caption={caption ?? "Data for the waterfall"}
         head={["", "Change", "Level"]}
         rows={bars.map((b) => [

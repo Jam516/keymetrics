@@ -48,13 +48,17 @@ export function LiveCounter({
     const el = ref.current
     if (!el) return
     const step = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1000 : 100
-    const t0 = performance.now()
+    // Start the clock on the first frame's own timestamp: a rAF timestamp is
+    // the frame's start, which can precede a performance.now() taken here, and
+    // a negative elapsed time rendered as "−$478" on the first frame.
+    let t0: number | null = null
     let last = -Infinity
     let raf = 0
     const tick = (now: number) => {
+      t0 ??= now
       if (now - last >= step) {
         last = now
-        el.textContent = formatNum(((now - t0) / 1000) * perSecond, { prefix })
+        el.textContent = formatNum((Math.max(0, now - t0) / 1000) * perSecond, { prefix })
       }
       raf = requestAnimationFrame(tick)
     }

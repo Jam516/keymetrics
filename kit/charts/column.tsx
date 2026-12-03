@@ -3,7 +3,7 @@ import { scaleBand } from "d3-scale"
 import { pct } from "@/kit/charts/layout"
 import {
   Annotation,
-  DataTable,
+  ChartTable,
   Layer,
   Plot,
   XTicks,
@@ -118,7 +118,7 @@ export function ColumnChart({
           short: d.short,
         }))}
       />
-      <DataTable
+      <ChartTable
         caption={caption ?? "Data for the column chart"}
         head={["", "Value"]}
         rows={data.map((d) => [d.label, format(d.value)])}

@@ -2,7 +2,7 @@ import { scaleBand } from "d3-scale"
 import { line } from "d3-shape"
 
 import { pct } from "@/kit/charts/layout"
-import { DataTable, Layer, Plot, XTicks, YGrid } from "@/kit/charts/primitives"
+import { ChartTable, Layer, Plot, XTicks, YGrid } from "@/kit/charts/primitives"
 import { valueScale } from "@/kit/charts/scales"
 
 export type Panel = {
@@ -121,7 +121,7 @@ export function SmallMultiples({
           )
         })}
       </ul>
-      <DataTable
+      <ChartTable
         caption={caption ?? "Data for the small multiples"}
         head={["", ...panels.map((p) => p.name)]}
         rows={x.map((lab, i) => [

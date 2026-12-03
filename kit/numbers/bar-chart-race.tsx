@@ -162,7 +162,9 @@ export function BarChartRace({
           const v = value.get(name)
           const isHi = name === highlight
           const shown = r != null && (r < top || isHi)
-          // Off rows wait below the clipped area, so they never cross the pinned row.
+          // Off rows wait below the clipped area. On the way there they pass
+          // the pinned row's slot, so they fade out fast and the pinned row
+          // sits above them on a solid background (numbers.css).
           const slot = isHi && pinned ? top : shown ? r! : top + 1
           const w = v == null ? 0 : v / scale
           return (
@@ -171,6 +173,7 @@ export function BarChartRace({
               className="k-numbers-race-row"
               data-hi={isHi ? "" : undefined}
               data-off={shown ? undefined : ""}
+              data-pinned={isHi && pinned ? "" : undefined}
               style={{ "--slot": slot, "--w": w } as CSSProperties}
             >
               <span className="k-numbers-race-rank">{r == null ? "" : r + 1}</span>

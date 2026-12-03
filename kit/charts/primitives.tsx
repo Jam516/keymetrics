@@ -194,7 +194,7 @@ export function Annotation({
 }
 
 /** A screen-reader table of the data, so every chart has a text equivalent. */
-export function DataTable({
+export function ChartTable({
   caption,
   head,
   rows,

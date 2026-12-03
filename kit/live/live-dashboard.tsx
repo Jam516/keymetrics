@@ -7,7 +7,8 @@ import { ChartFrame } from "@/kit/components/story"
 import { clockTime, DEFAULT_TZ, fullTime } from "@/kit/live/format"
 import { HistoryLine } from "@/kit/live/history-line"
 import { LivePulse, StaleBanner } from "@/kit/live/status"
-import { DeltaBadge, Ticker } from "@/kit/live/ticker"
+import { Ticker } from "@/kit/live/ticker"
+import { DeltaBadge } from "@/kit/numbers/delta-badge"
 import type { LiveSnapshot } from "@/kit/live/types"
 import { useSnapshot } from "@/kit/live/use-snapshot"
 
@@ -78,7 +79,6 @@ export function LiveDashboard({
         label: m.label,
         value: `${one.format(m.value)}${mix.unit}`,
         delta: d,
-        deltaText: d === undefined ? undefined : `${one.format(Math.abs(d))} pts`,
         better: m.better,
       }
     })
@@ -115,8 +115,9 @@ export function LiveDashboard({
           {delta !== null ? (
             <span>
               <DeltaBadge
-                delta={delta}
-                text={`${whole.format(Math.abs(delta))}${shortUnit}`}
+                value={delta}
+                decimals={0}
+                suffix={shortUnit}
                 better={current.better}
               />{" "}
               vs the previous half-hour

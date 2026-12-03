@@ -8,7 +8,7 @@ import { gbp, londonRent } from "@/kit/demo/london-rent"
 import { Choropleth, ChoroplethKey } from "@/kit/maps/choropleth"
 import type { AreaLabel } from "@/kit/maps/geo"
 import { MapStep, MapStory } from "@/kit/maps/map-story"
-import { skins, type SkinId } from "@/kit/skins"
+import { houseSkinIds, skinDay, skins } from "@/kit/skins"
 
 import "../kit-docs.css"
 import "./maps-docs.css"
@@ -35,7 +35,6 @@ const labels: AreaLabel[] = [
 const atMedian = rent.filter((r) => r.value === londonRent.londonMedian).map((r) => r.name)
 const priciest = rent.filter((r) => r.value >= 2500)
 const short = (v: number) => `£${(v / 1000).toFixed(1)}k`
-const skinDay: Record<SkinId, number> = { instrument: 1, terminal: 2 }
 
 const geoCredit = `Boundaries: ${londonBoroughs.source} (${londonBoroughs.licence})`
 const alt = `Map of London's 33 boroughs shaded by median one-bed rent. The dearest, Kensington and Chelsea (${gbp(top.value)}), Westminster and the City (£2,500 or more), sit in the centre. The joint cheapest, Bexley, Croydon and Havering (${gbp(low.value)}), are on the outer edge, with most of the outer ring under £1,400.`
@@ -69,7 +68,7 @@ export default function MapsKitPage() {
           phone. The data table under the map is the text alternative.
         </p>
         <div className="m-skins">
-          {(Object.keys(skins) as SkinId[]).map((id) => (
+          {houseSkinIds.map((id) => (
             <SkinScope key={id} skin={id} className="m-skin">
               <p className="d-label">Skin: {skins[id].name}</p>
               <ChartFrame

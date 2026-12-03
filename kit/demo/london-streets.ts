@@ -7,6 +7,8 @@ import type { Column } from "@/kit/table/data"
  * compact file below. Standard-price sales (category A) in Greater London;
  * one row per street name + postcode district with at least 2 sales in the
  * 12 months to October 2026. No house numbers or other address detail.
+ * The change on the prior year is null (shown "—") where either 12-month
+ * period has fewer than 5 sales: see `changeFootnote`.
  */
 export const londonStreets = {
   src: "/kit-data/table/london-streets.json",
@@ -18,6 +20,9 @@ export const londonStreets = {
   attribution:
     "Contains HM Land Registry data © Crown copyright and database right 2026. This data is licensed under the Open Government Licence v3.0.",
 }
+
+/** Footnote for the Change column; the build script suppresses those changes. */
+export const changeFootnote = "Change not shown where either year has fewer than 5 sales."
 
 const years = Array.from({ length: 10 }, (_, i) => `the year to Oct ${2017 + i}`)
 
@@ -43,6 +48,8 @@ export const londonStreetColumns: Column[] = [
     priority: 2,
     format: { minimumFractionDigits: 1, maximumFractionDigits: 1 },
     suffix: "%",
+    missing: "—",
+    missingLabel: "not shown: fewer than 5 sales in one of the two years",
   },
   { key: "sales", label: "Sales", sub: "12 months", type: "number", width: 76, priority: 2 },
   {

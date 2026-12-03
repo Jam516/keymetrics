@@ -1,13 +1,14 @@
 import type { Metadata } from "next"
 
 import { StoryHero } from "@/kit/components/hero"
+import { SkinScope } from "@/kit/components/marks"
 import { Lookup } from "@/kit/components/lookup"
 import { RankedBars } from "@/kit/components/ranked-bars"
 import { SocialCard } from "@/kit/components/social-card"
 import { ChartFrame } from "@/kit/components/story"
 import { gbp, londonRent } from "@/kit/demo/london-rent"
 import { condensed, serif } from "@/kit/fonts"
-import { allSkins, type AnySkinId } from "@/kit/skins"
+import { skinDay, skins, type SkinId } from "@/kit/skins"
 
 import "./skins-docs.css"
 
@@ -24,17 +25,13 @@ const cheapest = ["Bexley", "Croydon", "Havering"]
 const low = rent.find((r) => r.name === "Bexley")!
 const ratio = (top.value / low.value).toFixed(1)
 
-const ids = Object.keys(allSkins) as AnySkinId[]
+const ids = Object.keys(skins) as SkinId[]
 
-/** Illustrative Day N/20 per skin. Only Terminal's (Street Ticker, Day 2) is scheduled. */
-const day = (id: AnySkinId) => ids.indexOf(id) + 1
-
-function Sample({ id }: { id: AnySkinId }) {
+function Sample({ id }: { id: SkinId }) {
   const chartId = `skins-rent-${id}`
-  const d = day(id)
+  const d = skinDay[id]
   return (
-    // Story skins aren't SkinId yet, so set data-skin directly (what SkinScope does).
-    <div data-skin={id} className="s-sample">
+    <SkinScope skin={id} className="s-sample">
       <StoryHero
         topic="Housing"
         headline="A one-bed in Kensington and Chelsea costs twice what it does in Bexley, Croydon or Havering"
@@ -114,7 +111,7 @@ function Sample({ id }: { id: AnySkinId }) {
           />
         </aside>
       </div>
-    </div>
+    </SkinScope>
   )
 }
 
@@ -136,14 +133,14 @@ export default function SkinsPage() {
         <nav className="s-toc" aria-label="Skins on this page">
           {ids.map((id) => (
             <a key={id} href={`#skin-${id}`}>
-              {allSkins[id].name}
+              {skins[id].name}
             </a>
           ))}
         </nav>
       </header>
 
       {ids.map((id) => {
-        const s = allSkins[id]
+        const s = skins[id]
         return (
           <section
             key={id}

@@ -88,7 +88,9 @@
 /* ============================== TICKER ================================= */
 .k-live-ticker {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  /* Even columns: auto-fit stretches the tracks so a row of five fills the
+     column at 1440px instead of stranding the last item on a second row. */
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
   margin-top: var(--k-5);
   padding: 0;
   list-style: none;
@@ -99,11 +101,9 @@
 }
 .k-live-ticker li {
   display: grid;
-  grid-template-columns: max-content max-content;
-  justify-content: start;
-  align-items: baseline;
-  column-gap: var(--k-2);
-  row-gap: 2px;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  row-gap: 3px;
   min-width: 0;
   position: relative;
   padding: 10px 0;
@@ -118,7 +118,6 @@
   border-right: 1px solid var(--k-rule);
 }
 .k-live-ticker-label {
-  grid-column: 1 / -1;
   font: 500 12px/1.2 var(--k-font-mono);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -134,30 +133,14 @@
   line-height: 1.4;
   color: var(--k-muted);
 }
-@media (max-width: 480px) {
-  .k-live-ticker {
-    grid-template-columns: 1fr 1fr;
-  }
-}
 
-/* =========================== DELTA BADGE =============================== */
-.k-live-delta {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 3px;
-  font: 600 12.5px/1 var(--k-font-mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--k-ink-2);
+
+/* ======================= DELTA BADGE (in ticker) ======================= */
+/* The badge is kit/numbers/delta-badge.tsx; the ticker only sizes it. */
+.k-live-ticker .k-numbers-delta {
+  font-size: 12.5px;
+  line-height: 1;
   white-space: nowrap;
-}
-.k-live-delta[data-tone="good"] {
-  color: var(--k-up);
-}
-.k-live-delta[data-tone="bad"] {
-  color: var(--k-down);
-}
-.k-live-delta > span[aria-hidden] {
-  font-size: 0.85em;
 }
 
 /* ========================== HISTORY LINE =============================== */

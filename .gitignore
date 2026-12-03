@@ -38,3 +38,6 @@ next-env.d.ts
 
 # kit: raw downloads for demo data (never committed)
 /kit/demo/.raw/
+
+# day 0 review output (screenshots, notes)
+day0-review/

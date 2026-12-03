@@ -4,7 +4,9 @@
 //
 // One row per street (street name + postcode district), for streets with at
 // least MIN_SALES sales in the latest 12 months (Nov 2025 to Oct 2026):
-// median price, sales, change in median on the previous 12 months, date of
+// median price, sales, change in median on the previous 12 months (only
+// where both 12-month periods have at least MIN_CHANGE_SALES sales; null
+// otherwise, shown as "—"), date of
 // the latest sale, and ten 12-month medians (Nov–Oct years, 2017–2026) for
 // the sparkline. House numbers and buyers never leave the raw files.
 //
@@ -18,6 +20,7 @@ import { fileURLToPath } from "node:url"
 import { gzipSync } from "node:zlib"
 
 const MIN_SALES = 2
+const MIN_CHANGE_SALES = 5 // below this in either year, the change is too noisy to show
 const WINDOWS = 10 // 12-month windows ending October, 2017..2026
 const START = 2016 * 12 + 10 // November 2016, as a month index
 
@@ -92,13 +95,14 @@ for (const s of streets.values()) {
   const meds = s.prices.map((p) => (p.length ? median(p) : null))
   const med = meds[WINDOWS - 1]
   const prev = meds[WINDOWS - 2]
+  const enough = latest.length >= MIN_CHANGE_SALES && s.prices[WINDOWS - 2].length >= MIN_CHANGE_SALES
   const top = [...s.boroughs].sort((a, b) => b[1] - a[1])[0][0]
   rows.push({
     street: s.street,
     area: s.area,
     borough: borough(top),
     median: Math.round(med),
-    change: prev ? Math.round(((med - prev) / prev) * 1000) / 10 : null,
+    change: enough && prev ? Math.round(((med - prev) / prev) * 1000) / 10 : null,
     sales: latest.length,
     // £ thousands: enough for a 24px-tall sparkline, and a third of the bytes
     trend: meds.map((m) => (m === null ? null : Math.round(m / 1000))),
@@ -122,7 +126,7 @@ const out = {
     retrieved: new Date().toISOString().slice(0, 10),
     period: "November 2016 to October 2026; latest 12 months: Nov 2025 to Oct 2026",
     latestSale: maxDate,
-    note: `Standard-price sales (category A) in Greater London. Streets with at least ${MIN_SALES} sales in the latest 12 months, keyed by street name and postcode district.`,
+    note: `Standard-price sales (category A) in Greater London. Streets with at least ${MIN_SALES} sales in the latest 12 months, keyed by street name and postcode district. Change not shown where either year has fewer than ${MIN_CHANGE_SALES} sales.`,
     transactions: used,
   },
   rows: rows.length,

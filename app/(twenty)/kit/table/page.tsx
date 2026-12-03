@@ -2,10 +2,10 @@ import type { Metadata } from "next"
 
 import { SkinScope } from "@/kit/components/marks"
 import { ChartFrame } from "@/kit/components/story"
-import { londonStreetColumns, londonStreets } from "@/kit/demo/london-streets"
+import { changeFootnote, londonStreetColumns, londonStreets } from "@/kit/demo/london-streets"
 import { decodeRows } from "@/kit/table/data"
 import { DataTable, loadTableFile, Sparkline } from "@/kit/table/data-table"
-import { skins, type SkinId } from "@/kit/skins"
+import { houseSkinIds, skinDay, skins } from "@/kit/skins"
 
 import "../kit-docs.css"
 
@@ -23,11 +23,9 @@ const gbp = (v: number) =>
   }).format(v)
 const nf = new Intl.NumberFormat("en-GB")
 
-const skinDay: Record<SkinId, number> = { instrument: 1, terminal: 2 }
-
 const props = [
   ["src", "Public path of the compact columnar JSON under /kit-data/. Read from disk for the server page; fetched by the island, never bundled."],
-  ["columns", "Column[]: key, label, type (text · number · date · delta · sparkline), width (px), priority (1 always, 2 scrolls on mobile, 3 hidden under 640px), sub, format (Intl options), suffix, search, sortable, points (sparkline labels)."],
+  ["columns", "Column[]: key, label, type (text · number · date · delta · sparkline), width (px), priority (1 always, 2 scrolls on mobile, 3 hidden under 640px), sub, format (Intl options), suffix, search, sortable, points (sparkline labels), missing and missingLabel (text and screen-reader text for an empty cell)."],
   ["defaultSort", "{ key, dir }. Also the order of the server-rendered first page."],
   ["label · noun", "Accessible name of the table region; singular and plural for the status line."],
   ["params", "URL parameter names, default { q: \"q\", sort: \"sort\" }. Give each table on a page its own. Sort is ?sort=-median for descending."],
@@ -59,7 +57,7 @@ export default async function TablePage() {
         </p>
       </header>
 
-      {(Object.keys(skins) as SkinId[]).map((id, k) => (
+      {houseSkinIds.map((id, k) => (
         <section key={id} className="d-section" aria-labelledby={`t-${id}`}>
           <h2 id={`t-${id}`} className="d-h2">
             Skin: {skins[id].name}
@@ -69,7 +67,7 @@ export default async function TablePage() {
               day={skinDay[id]}
               title={`${nf.format(millionPlus)} of ${nf.format(file.rows)} London streets had a median sale above £1m in the year to October`}
               subtitle="Median price paid by street, standard sales, Nov 2025–Oct 2026. Streets with two or more sales."
-              note="Search any street, postcode district or borough. Change compares the median with the 12 months before; small samples swing."
+              note={`Search any street, postcode district or borough. Change compares the median with the 12 months before. ${changeFootnote}`}
               source={`${londonStreets.source}, ${londonStreets.period}. OGL v3.0.`}
               alt={`Table of ${nf.format(file.rows)} London streets by median sale price in the 12 months to October 2026. ${nf.format(millionPlus)} had a median above £1m; the highest was ${top.c[0]}, ${top.c[1]}, at ${gbp(top.c[iMedian] as number)}.`}
             >
@@ -99,7 +97,7 @@ export default async function TablePage() {
           {String(sample.c[0])}, {String(sample.c[1])}:
         </p>
         <div className="d-marks">
-          {(Object.keys(skins) as SkinId[]).map((id) => (
+          {houseSkinIds.map((id) => (
             <SkinScope key={id} skin={id}>
               <Sparkline
                 values={sample.c[iTrend] as (number | null)[]}

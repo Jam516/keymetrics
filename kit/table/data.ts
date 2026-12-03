@@ -3,6 +3,8 @@
  * cell formatters for DataTable. No React, no Node APIs.
  */
 
+import { formatDate } from "@/kit/story/format"
+
 export type Cell = string | number | null | (number | null)[]
 
 /** One table row: `c` is aligned with the `columns` prop; `id` is its index in the file. */
@@ -35,6 +37,10 @@ export type Column = {
   sortable?: boolean
   /** sparkline columns: one label per point, for the accessible description. */
   points?: string[]
+  /** Shown for an empty cell, e.g. "—" for a suppressed value. Default "–". */
+  missing?: string
+  /** Screen-reader text for an empty cell, e.g. "not shown, fewer than 5 sales". */
+  missingLabel?: string
 }
 
 /** On-disk encodings for a column in the compact file. */
@@ -122,24 +128,17 @@ export const isSearchable = (c: Column) => c.search ?? c.type === "text"
 export const defaultDir = (c: Column): "asc" | "desc" =>
   c.type === "text" ? "asc" : "desc"
 
-const dateFmt = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-})
-
 /** A plain-text formatter per column (numbers, dates, deltas as text). */
 export function makeFormatter(col: Column): (v: Cell) => string {
   if (col.type === "date")
-    return (v) => (typeof v === "string" ? dateFmt.format(new Date(v + "T00:00:00Z")) : "–")
+    return (v) => (typeof v === "string" ? formatDate(v, "short") : (col.missing ?? "–"))
   if (col.type === "number" || col.type === "delta" || col.type === "sparkline") {
     const nf = new Intl.NumberFormat("en-GB", col.format)
     const suffix = col.suffix ?? ""
     return (v) =>
       typeof v === "number"
         ? (col.type === "delta" ? nf.format(Math.abs(v)) : nf.format(v)) + suffix
-        : "–"
+        : (col.missing ?? "–")
   }
-  return (v) => (v === null ? "–" : String(v))
+  return (v) => (v === null ? (col.missing ?? "–") : String(v))
 }

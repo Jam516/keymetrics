@@ -163,6 +163,9 @@ th[data-active] .k-table-arrow {
 .k-table-grid td[data-type="date"] {
   color: var(--k-ink-2);
 }
+.k-table-missing {
+  color: var(--k-muted);
+}
 .k-table-delta {
   display: inline-flex;
   gap: 4px;

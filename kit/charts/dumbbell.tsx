@@ -1,7 +1,7 @@
 import { scaleLinear } from "d3-scale"
 
 import { pad, pct } from "@/kit/charts/layout"
-import { DataTable } from "@/kit/charts/primitives"
+import { ChartTable } from "@/kit/charts/primitives"
 
 import "./charts.css"
 
@@ -104,7 +104,7 @@ export function DumbbellChart({
           )
         })}
       </ol>
-      <DataTable
+      <ChartTable
         caption={caption ?? "Data for the dot chart"}
         head={["", beforeLabel, afterLabel]}
         rows={rows.map((r) => [r.name, format(r.before), format(r.after)])}

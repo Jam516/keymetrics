@@ -8,7 +8,7 @@ import { BarChartRace, type RaceFrame } from "@/kit/numbers/bar-chart-race"
 import { BigStat } from "@/kit/numbers/big-stat"
 import { DeltaBadge } from "@/kit/numbers/delta-badge"
 import { LiveCounter } from "@/kit/numbers/live-counter"
-import { skins, type SkinId } from "@/kit/skins"
+import { houseSkinIds, skins, type SkinId } from "@/kit/skins"
 
 import "../kit-docs.css"
 
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 }
 
-const skinIds = Object.keys(skins) as SkinId[]
+const skinIds = [...houseSkinIds]
 
 // ---- derived from the demo data (no hand-typed figures)
 const frames = treasuryHolders.frames as unknown as RaceFrame[]
@@ -198,14 +198,17 @@ export default function NumbersPage() {
           DeltaBadge
         </h2>
         <p className="d-note">
-          Server component. Arrow, value and period, coloured with{" "}
-          <code>--k-up</code> / <code>--k-down</code>, never by colour alone.
+          Server component, shared with the live Ticker. Arrow, value and
+          period, coloured with <code>--k-up</code> for a good move and{" "}
+          <code>--k-down</code> for a bad one, never by colour alone.
           Screen readers hear the words: &ldquo;up 9.7% on fiscal 2025&rdquo;.
         </p>
         <Props
           items={[
             ["value", "signed change"],
-            ["period", 'what it is measured against, e.g. "year on year"'],
+            ["period?", 'what it is measured against, shown after the value, e.g. "year on year"'],
+            ["better?", '"higher" (default), "lower" where a fall is good (--k-up), or null for neutral ink'],
+            ["context?", 'screen-reader-only context, e.g. "since the previous half-hour"'],
             ["suffix? / decimals? / prefix?", 'default "%" and 1'],
           ]}
         />

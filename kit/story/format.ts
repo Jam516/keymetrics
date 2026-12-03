@@ -23,8 +23,12 @@ function parse(iso: string): { date: Date; precision: Precision } {
   }
 }
 
+// Newer ICU (Node 22+, current Chrome) abbreviates September as "Sept" in
+// en-GB; the series style is three letters, so normalise it.
 const fmt = (date: Date, opts: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...opts }).format(date)
+  new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...opts })
+    .format(date)
+    .replace(/\bSept\b/, "Sep")
 
 const month = (style: Style) => (style === "long" ? "long" : "short")
 

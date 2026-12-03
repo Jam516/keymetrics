@@ -20,7 +20,7 @@ import { SkinScope } from "@/kit/components/marks"
 import { ChartFrame } from "@/kit/components/story"
 import { boroughOneBed, boroughRentPay } from "@/kit/demo/borough-rent-pay"
 import { rentIndex } from "@/kit/demo/rent-index"
-import { skins, type SkinId } from "@/kit/skins"
+import { houseSkinIds, skinDay, skins, type SkinId } from "@/kit/skins"
 
 import "../kit-docs.css"
 
@@ -108,8 +108,8 @@ const wfSteps = wf.slice(1).map((p, i) => {
 })
 const wfFall = wfSteps.filter((s) => s.value < 0)
 
-const day: Record<SkinId, number> = { instrument: 1, terminal: 2 }
-const skinIds = Object.keys(skins) as SkinId[]
+const day = skinDay
+const skinIds = [...houseSkinIds]
 
 /* ---------------------------------------------------------------- charts */
 
@@ -370,7 +370,7 @@ export default function ChartsPage() {
           chart in <code>&lt;ChartFrame&gt;</code>. Shared pieces live in{" "}
           <code>kit/charts/primitives.tsx</code> (<code>Plot</code>,{" "}
           <code>Layer</code>, <code>YGrid</code>, <code>XTicks</code>,{" "}
-          <code>Annotation</code>, <code>DataTable</code>) and{" "}
+          <code>Annotation</code>, <code>ChartTable</code>) and{" "}
           <code>kit/charts/layout.ts</code> (<code>spread</code>, label
           collision avoidance). Each chart also renders a screen-reader data
           table. Demo data: <code>kit/demo/rent-index.ts</code> and{" "}

@@ -74,13 +74,16 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.k-numbers-delta[data-dir="up"] :is(.k-numbers-delta-arrow, .k-numbers-delta-val) {
+.k-numbers-delta[data-tone="good"] :is(.k-numbers-delta-arrow, .k-numbers-delta-val) {
   color: var(--k-up);
 }
-.k-numbers-delta[data-dir="down"] :is(.k-numbers-delta-arrow, .k-numbers-delta-val) {
+.k-numbers-delta[data-tone="bad"] :is(.k-numbers-delta-arrow, .k-numbers-delta-val) {
   color: var(--k-down);
 }
-.k-numbers-delta[data-dir="flat"] :is(.k-numbers-delta-arrow, .k-numbers-delta-val) {
+.k-numbers-delta[data-tone="neutral"] :is(.k-numbers-delta-arrow, .k-numbers-delta-val) {
+  color: var(--k-ink-2);
+}
+.k-numbers-delta[data-tone="flat"] :is(.k-numbers-delta-arrow, .k-numbers-delta-val) {
   color: var(--k-muted);
 }
 
@@ -196,6 +199,15 @@
 }
 .k-numbers-race-row[data-off] {
   opacity: 0;
+  /* leave quickly, before the glide reaches the pinned row's slot */
+  transition:
+    transform 200ms var(--k-ease),
+    opacity 90ms linear;
+}
+/* The pinned highlight row covers anything gliding through its slot. */
+.k-numbers-race-row[data-pinned] {
+  z-index: 1;
+  background: var(--k-paper);
 }
 .k-numbers-race-rank {
   font: 12px/1 var(--k-font-mono);
