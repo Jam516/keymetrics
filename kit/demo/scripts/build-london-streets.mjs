@@ -4,28 +4,30 @@
 //
 // One row per street (street name + postcode district), for streets with at
 // least MIN_SALES sales in the latest 12 months (Nov 2025 to Oct 2026):
-// median price, sales, change in median on the previous 12 months (only
-// where both 12-month periods have at least MIN_CHANGE_SALES sales; null
-// otherwise, shown as "—"), date of
-// the latest sale, and ten 12-month medians (Nov–Oct years, 2017–2026) for
-// the sparkline. House numbers and buyers never leave the raw files.
+// median price, sales, the street's median against its postcode district's
+// median over the same 12 months (as a % difference; the district median uses
+// every standard-price sale in the district, including streets with a single
+// sale, so it is defined for every row), date of the latest sale, and ten
+// 12-month medians (Nov–Oct years, 2017–2026) for the sparkline. House
+// numbers and buyers never leave the raw files.
 //
 // Only standard-price sales (PPD category A) are used, as HM Land Registry
 // recommends for price analysis.
 //
 // Usage: node kit/demo/scripts/build-london-streets.mjs
+//        RAW_DIR=/path/to/.raw node kit/demo/scripts/build-london-streets.mjs
+// (RAW_DIR lets another checkout's downloads be read without copying them.)
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { gzipSync } from "node:zlib"
 
 const MIN_SALES = 2
-const MIN_CHANGE_SALES = 5 // below this in either year, the change is too noisy to show
 const WINDOWS = 10 // 12-month windows ending October, 2017..2026
 const START = 2016 * 12 + 10 // November 2016, as a month index
 
 const here = dirname(fileURLToPath(import.meta.url))
-const rawDir = join(here, "..", ".raw")
+const rawDir = process.env.RAW_DIR || join(here, "..", ".raw")
 const outDir = join(here, "..", "..", "..", "public", "kit-data", "table")
 const outFile = join(outDir, "london-streets.json")
 
@@ -49,6 +51,8 @@ const median = (xs) => {
 
 /** key -> { street, area, boroughs: Map, prices: number[][], last } */
 const streets = new Map()
+/** postcode district -> prices in the latest 12 months (all streets) */
+const districts = new Map()
 let used = 0
 let maxDate = ""
 
@@ -82,11 +86,18 @@ for (const file of files) {
       streets.set(key, s)
     }
     s.prices[w].push(Number(price))
+    if (w === WINDOWS - 1) {
+      let d = districts.get(area)
+      if (!d) districts.set(area, (d = []))
+      d.push(Number(price))
+    }
     s.boroughs.set(district, (s.boroughs.get(district) ?? 0) + 1)
     if (day > s.last) s.last = day
     used++
   }
 }
+
+const districtMedian = new Map([...districts].map(([k, v]) => [k, median(v)]))
 
 const rows = []
 for (const s of streets.values()) {
@@ -94,15 +105,14 @@ for (const s of streets.values()) {
   if (latest.length < MIN_SALES) continue
   const meds = s.prices.map((p) => (p.length ? median(p) : null))
   const med = meds[WINDOWS - 1]
-  const prev = meds[WINDOWS - 2]
-  const enough = latest.length >= MIN_CHANGE_SALES && s.prices[WINDOWS - 2].length >= MIN_CHANGE_SALES
+  const dm = districtMedian.get(s.area)
   const top = [...s.boroughs].sort((a, b) => b[1] - a[1])[0][0]
   rows.push({
     street: s.street,
     area: s.area,
     borough: borough(top),
     median: Math.round(med),
-    change: enough && prev ? Math.round(((med - prev) / prev) * 1000) / 10 : null,
+    vsArea: Math.round(((med - dm) / dm) * 1000) / 10,
     sales: latest.length,
     // £ thousands: enough for a 24px-tall sparkline, and a third of the bytes
     trend: meds.map((m) => (m === null ? null : Math.round(m / 1000))),
@@ -126,7 +136,7 @@ const out = {
     retrieved: new Date().toISOString().slice(0, 10),
     period: "November 2016 to October 2026; latest 12 months: Nov 2025 to Oct 2026",
     latestSale: maxDate,
-    note: `Standard-price sales (category A) in Greater London. Streets with at least ${MIN_SALES} sales in the latest 12 months, keyed by street name and postcode district. Change not shown where either year has fewer than ${MIN_CHANGE_SALES} sales.`,
+    note: `Standard-price sales (category A) in Greater London. Streets with at least ${MIN_SALES} sales in the latest 12 months, keyed by street name and postcode district. vsArea: the street's median against the median of every standard-price sale in its postcode district in the same 12 months, as a % difference.`,
     transactions: used,
   },
   rows: rows.length,
@@ -135,7 +145,7 @@ const out = {
     area: dict(rows.map((r) => r.area)),
     borough: dict(rows.map((r) => r.borough)),
     median: rows.map((r) => r.median),
-    change: rows.map((r) => r.change),
+    vsArea: rows.map((r) => r.vsArea),
     sales: rows.map((r) => r.sales),
     trend: { series: WINDOWS, scale: 1000, values: rows.flatMap((r) => r.trend) },
     last: { days: rows.map((r) => epochDay(r.last)) },
@@ -146,6 +156,8 @@ mkdirSync(outDir, { recursive: true })
 const json = JSON.stringify(out)
 writeFileSync(outFile, json)
 const gz = gzipSync(json, { level: 9 }).length
+const near = rows.filter((r) => Math.abs(r.vsArea) < 0.05).length
+console.log(`${districtMedian.size} districts; ${near} streets at their district median`)
 console.log(
   `${rows.length} streets from ${used} sales (latest ${maxDate}); ` +
     `${(json.length / 1024).toFixed(0)} KB raw, ${(gz / 1024).toFixed(0)} KB gzipped`
