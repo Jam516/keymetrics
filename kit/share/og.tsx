@@ -40,10 +40,10 @@ export type OgAccent = { accent: string; accentInk: string }
  */
 export const skinOgAccent: Record<SkinId, OgAccent> = {
   instrument: { accent: ink.accent, accentInk: ink.accentInk },
-  terminal: { accent: "#cc7d1b", accentInk: "#934f00" },
+  terminal: { accent: "#0096af", accentInk: "#046f87" },
   "after-dark": { accent: "#d76f04", accentInk: "#ac5107" },
   storefront: { accent: "#c32e85", accentInk: "#a82571" },
-  kente: { accent: "#b47d19", accentInk: "#80521f" },
+  textile: { accent: "#483c95", accentInk: "#3e3383" },
 }
 
 /**
