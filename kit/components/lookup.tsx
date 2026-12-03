@@ -4,6 +4,8 @@ import { useEffect, useId, useSyncExternalStore } from "react"
 
 import type { BarDatum } from "@/kit/components/ranked-bars"
 
+import "./lookup.css"
+
 /*
  * Lookup island. The query lives in the URL (?<param>=<slug>), so every
  * result is shareable and survives reloads. It marks the reader's row in the

@@ -1,0 +1,8 @@
+/* Lookup additions (base styles live in kit/kit.css under LOOKUP). */
+
+/* No result yet (the server render, or an empty query): the result area is
+   only as tall as the hint. The card grows when a result appears, which only
+   happens after the reader types, so nothing shifts under them unasked. */
+.k-lookup-result:has(> .k-lookup-hint) {
+  min-height: 0;
+}
