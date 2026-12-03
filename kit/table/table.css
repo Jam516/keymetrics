@@ -1,0 +1,258 @@
+/* DataTable (kit/table). Tokens only; prefix k-table-. */
+.k-table {
+  container-type: inline-size;
+  min-width: 0;
+  margin-top: var(--k-4);
+}
+
+/* ------------------------------ search bar ------------------------------ */
+.k-table-bar {
+  display: grid;
+  gap: var(--k-2);
+  margin-bottom: var(--k-3);
+}
+.k-table-label {
+  font: 600 15px/1.3 var(--k-font-text);
+}
+.k-table-search {
+  width: 100%;
+  max-width: 420px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--k-ink);
+  border-radius: 0;
+  background: var(--k-surface);
+  color: var(--k-ink);
+  font: 500 17px/1.2 var(--k-font-text);
+  outline: none;
+  transition: box-shadow var(--k-dur) var(--k-ease);
+}
+.k-table-search:focus {
+  box-shadow: 0 0 0 4px var(--k-accent-soft);
+}
+.k-table-status {
+  min-height: 1.4em;
+  font: 13px/1.4 var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-muted);
+}
+
+/* ---------------------------- scrolling box ---------------------------- */
+/* Scrolls on both axes inside the table only; the page never scrolls sideways. */
+.k-table-scroll {
+  position: relative;
+  max-height: min(var(--k-table-h), 75vh);
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  border-top: 2px solid var(--k-ink);
+  border-bottom: 1px solid var(--k-rule);
+  background: var(--k-surface);
+}
+.k-table-scroll:focus-visible {
+  outline-offset: -2px;
+}
+
+.k-table-grid {
+  --k-table-first: var(--k-table-c0);
+  width: 100%;
+  min-width: var(--k-table-w-all);
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.k-table-grid :is(th, td) {
+  height: var(--k-table-row);
+  padding: 0 10px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+  font-weight: 400;
+  vertical-align: middle;
+  /* a shadow, not a border, so every row is exactly --k-table-row tall */
+  box-shadow: inset 0 -1px var(--k-rule);
+  background: var(--k-surface);
+}
+
+/* --------------------------- sticky header ----------------------------- */
+.k-table-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: auto;
+  padding: 0;
+  vertical-align: bottom;
+  box-shadow: inset 0 -1.5px var(--k-ink);
+  background: var(--k-paper);
+}
+.k-table-sort {
+  display: grid;
+  width: 100%;
+  gap: 2px;
+  padding: 10px 10px 8px;
+  border: 0;
+  background: none;
+  color: var(--k-ink);
+  font: 600 13px/1.2 var(--k-font-text);
+  text-align: inherit;
+}
+button.k-table-sort {
+  cursor: pointer;
+}
+button.k-table-sort:hover .k-table-th-label {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.k-table-th-label {
+  display: inline-flex;
+  gap: 4px;
+  align-items: baseline;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-table-arrow {
+  font: 12px/1 var(--k-font-mono);
+  color: var(--k-muted);
+}
+th[data-active] .k-table-arrow {
+  color: var(--k-accent-ink);
+  font-weight: 700;
+}
+.k-table-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 400 12px/1.2 var(--k-font-text);
+  color: var(--k-muted);
+}
+
+/* ------------------------- sticky first column ------------------------- */
+.k-table-grid tr > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  box-shadow:
+    inset 0 -1px var(--k-rule),
+    inset -1px 0 var(--k-rule);
+}
+.k-table-grid thead tr > :first-child {
+  z-index: 3;
+  box-shadow:
+    inset 0 -1.5px var(--k-ink),
+    inset -1px 0 var(--k-rule);
+}
+.k-table-grid tbody th {
+  font-weight: 500;
+  color: var(--k-ink);
+}
+
+/* ------------------------------ cell types ----------------------------- */
+.k-table-grid :is(td, th)[data-type="number"],
+.k-table-grid :is(td, th)[data-type="delta"],
+.k-table-grid :is(td, th)[data-type="date"] {
+  text-align: right;
+}
+.k-table-grid thead :is([data-type="number"], [data-type="delta"], [data-type="date"]) .k-table-sort {
+  justify-items: end;
+}
+.k-table-grid td:is([data-type="number"], [data-type="delta"], [data-type="date"]) {
+  font-family: var(--k-font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.k-table-grid td[data-type="date"] {
+  color: var(--k-ink-2);
+}
+.k-table-delta {
+  display: inline-flex;
+  gap: 4px;
+  align-items: baseline;
+}
+.k-table-delta [aria-hidden] {
+  font-size: 10px;
+}
+.k-table-delta[data-dir="up"] {
+  color: var(--k-up);
+}
+.k-table-delta[data-dir="down"] {
+  color: var(--k-down);
+}
+.k-table-delta[data-dir="flat"] {
+  color: var(--k-muted);
+}
+.k-table-grid td[data-type="sparkline"] {
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 0;
+}
+.k-table-spark {
+  display: inline-block;
+  vertical-align: middle;
+  overflow: visible;
+}
+.k-table-spark path {
+  fill: none;
+  stroke: var(--k-muted);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.k-table-spark[data-hi] path {
+  stroke: var(--k-accent);
+  stroke-width: 1.75;
+}
+.k-table-spark-pt {
+  fill: var(--k-muted);
+}
+.k-table-spark-last {
+  fill: var(--k-accent);
+}
+.k-table-spark-none {
+  font: 13px var(--k-font-mono);
+  color: var(--k-muted);
+}
+
+/* ------------------------------ row states ----------------------------- */
+.k-table-grid tbody tr:hover > * {
+  background: color-mix(in oklch, var(--k-paper) 60%, var(--k-rule));
+}
+.k-table-grid tbody tr[data-match] > * {
+  background: var(--k-accent-soft);
+}
+.k-table-grid tbody tr[data-match] > th {
+  font-weight: 700;
+  box-shadow:
+    inset 3px 0 var(--k-accent),
+    inset 0 -1px var(--k-rule),
+    inset -1px 0 var(--k-rule);
+}
+.k-table-pad > td {
+  height: auto;
+  padding: 0;
+  box-shadow: none;
+  background: var(--k-surface);
+}
+.k-table-grid tbody tr.k-table-pad:hover > * {
+  background: var(--k-surface);
+}
+.k-table-empty {
+  color: var(--k-muted);
+}
+
+/* ------------------------------- narrow -------------------------------- */
+@container (max-width: 639px) {
+  .k-table-grid [data-p="3"] {
+    display: none;
+  }
+  /* a narrower sticky first column leaves room for the next priority columns */
+  .k-table-grid {
+    --k-table-first: min(var(--k-table-c0), 128px);
+    min-width: calc(var(--k-table-w-core) - var(--k-table-c0) + var(--k-table-first));
+  }
+  .k-table-grid :is(th, td) {
+    padding: 0 8px;
+  }
+  .k-table-sort {
+    padding: 8px 8px 6px;
+  }
+}
