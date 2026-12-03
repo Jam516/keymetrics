@@ -13,10 +13,11 @@ export type WaterfallStep = {
 }
 
 /**
- * Waterfall: a starting level, steps up (--k-up) and down (--k-down) that
- * float from the running total, and the end total in accent. Every step is
- * labelled with its change; start and total levels sit under their axis
- * labels, so the y grid needs no labels. Dotted
+ * Waterfall: a starting level in ink-2, steps in grey that float from the
+ * running total, and the end total in accent. Colour never carries
+ * direction: every step is labelled with its signed change (+/−) in ink.
+ * Pass `better` to colour steps --k-good / --k-bad instead. Start and total
+ * levels sit under their axis labels, so the y grid needs no labels. Dotted
  * connectors carry the running total from bar to bar.
  */
 export function Waterfall({
@@ -26,10 +27,13 @@ export function Waterfall({
   format,
   tickFormat,
   formatDelta,
+  better,
   height = 260,
   domain,
   caption,
 }: {
+  /** Which direction is good. Omit to keep every step grey (the default). */
+  better?: "up" | "down"
   start: { label: string; short?: string; value: number }
   steps: WaterfallStep[]
   total: { label: string; short?: string }
@@ -96,6 +100,13 @@ export function Waterfall({
                 <rect
                   className="k-ch-wf-bar"
                   data-kind={b.kind}
+                  data-tone={
+                    better && (b.kind === "up" || b.kind === "down")
+                      ? b.kind === better
+                        ? "good"
+                        : "bad"
+                      : undefined
+                  }
                   x={x(b.key)}
                   width={bw}
                   y={top}

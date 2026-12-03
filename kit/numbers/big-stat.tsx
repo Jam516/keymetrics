@@ -23,7 +23,14 @@ export function BigStat({
   value: number
   /** One line that says what the number is. */
   context: ReactNode
-  delta?: { value: number; period: string; suffix?: string; decimals?: number }
+  delta?: {
+    value: number
+    period: string
+    suffix?: string
+    decimals?: number
+    /** Which direction is good; omit for neutral ink. */
+    better?: "up" | "down"
+  }
   /** Short source line, e.g. "US Treasury, FY2026". */
   source?: ReactNode
   /** Count up once when scrolled into view (an island). Default false. */

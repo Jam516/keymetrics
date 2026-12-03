@@ -22,11 +22,23 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
 - Skeleton (never per-project): grid, spacing, type scale, chart grammar,
   byline, source block, Day N/20 mark. Tokens: `--k-paper`, `--k-ink*`,
   `--k-muted`, `--k-rule`, `--k-grey`, `--k-text-*`, `--k-1..8`, `--k-measure`,
-  `--k-column`, `--k-wide`, `--k-cat-*`, `--k-seq-*`, `--k-div-*`.
+  `--k-column`, `--k-wide`, `--k-cat-*`, `--k-seq-*`, `--k-div-*`,
+  `--k-good`, `--k-bad`.
 - Skin tokens (per project, set under `[data-skin]`): `--k-accent`,
-  `--k-accent-ink`, `--k-accent-soft`, `--k-up`, `--k-down`,
-  `--k-font-display`, `--k-display-weight`, `--k-display-track`,
-  `--k-display-scale`, plus the hero and motif slots the skins work adds.
+  `--k-accent-ink`, `--k-accent-soft`, `--k-font-display`,
+  `--k-display-weight`, `--k-display-track`, `--k-display-scale`, the hero
+  and motif slots (`--k-hero-*`, `--k-motif*`, `--k-stat-*`), and the
+  below-the-hero motif slots `--k-frame-rule` / `--k-frame-rule-width` /
+  `--k-frame-rule-image` (chart frame top rule, default 2px ink) and
+  `--k-card-bar` (social card bar, default the accent). Each skin's accent
+  must be clearly distinct from every other skin's, from good/bad and from
+  the chart ramps.
+- Change colour means good or bad, never direction. `--k-good` (green) and
+  `--k-bad` (brick crimson) are skeleton tokens; skins never override them.
+  A change is coloured only when the caller states which direction is
+  better (`better: "up" | "down"` on DeltaBadge, Ticker items and
+  Waterfall); otherwise ▲/▼ and the text stay ink. `--k-up` / `--k-down`
+  are deprecated aliases of good/bad, kept for one release; don't use them.
 - Components read tokens only. Never hard-code a colour or a font in a
   component. Highlight = `--k-accent`, context = `--k-grey`, text inks for
   all labels and values (never the series colour for text, except

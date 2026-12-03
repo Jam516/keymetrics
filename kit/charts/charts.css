@@ -45,6 +45,19 @@
   color: var(--k-muted);
   white-space: nowrap;
 }
+/* y labels in a left gutter (data-gut on the chart root, --k-ch-gut its
+   width): centred on their gridline, outside the plot, so no mark crosses them */
+.k-ch[data-gut] .k-ch-plot,
+.k-ch[data-gut] .k-ch-xl {
+  margin-left: var(--k-ch-gut);
+}
+.k-ch-yl[data-gut] span {
+  left: auto;
+  right: 100%;
+  transform: translateY(-50%);
+  padding: 0 6px 0 0;
+  background: none;
+}
 .k-ch-xl {
   position: relative;
   height: 16px;
@@ -224,14 +237,22 @@
   color: var(--k-accent-ink);
   font-weight: 600;
 }
-.k-ch-wf-bar[data-kind="start"] {
+/* steps grey, start ink-2, total accent; the sign is in the label text.
+   Steps take --k-good / --k-bad only when the caller says which way is better. */
+.k-ch-wf-bar {
   fill: var(--k-grey);
 }
-.k-ch-wf-bar[data-kind="up"] {
-  fill: var(--k-up);
+.k-ch-wf-bar[data-kind="start"] {
+  fill: var(--k-ink-2);
 }
-.k-ch-wf-bar[data-kind="down"] {
-  fill: var(--k-down);
+.k-ch-wf-bar[data-tone="good"] {
+  fill: var(--k-good);
+}
+.k-ch-wf-bar[data-tone="bad"] {
+  fill: var(--k-bad);
+}
+.k-ch-wf .k-ch-val {
+  color: var(--k-ink);
 }
 .k-ch-wf-bar[data-kind="total"] {
   fill: var(--k-accent);
@@ -385,6 +406,7 @@
   z-index: 2;
   transform: translate(-30%, 8px);
   padding: 1px 3px;
+  background: var(--k-paper);
   font: 12px/1.2 var(--k-font-text);
   color: var(--k-ink-2);
   white-space: nowrap;
@@ -400,7 +422,7 @@
   align-items: flex-start;
   transform: translate(10px, -50%);
   padding: 1px 3px;
-  background: color-mix(in oklch, var(--k-paper) 88%, transparent);
+  background: var(--k-paper); /* solid halo: no line shows through */
   font: 600 12.5px/1.25 var(--k-font-text);
   color: var(--k-accent-ink);
   white-space: nowrap;
@@ -461,6 +483,19 @@
   }
   .k-ch-short {
     display: inline;
+  }
+  /* line: end labels stack name over value in a narrow gutter, so the plot
+     fills most of the column */
+  .k-ch-line .k-ch-grid2 {
+    grid-template-columns: minmax(0, 1fr) min(var(--ends), 64px);
+    column-gap: 8px;
+  }
+  .k-ch-line .k-ch-end {
+    top: var(--top-sm) !important;
+    line-height: 1.15;
+  }
+  .k-ch-line .k-ch-end > * {
+    display: block;
   }
   .k-ch-col[data-dense] .k-ch-val:not([data-hi]) {
     display: none;

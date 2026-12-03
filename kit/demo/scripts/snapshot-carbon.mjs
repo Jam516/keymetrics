@@ -24,12 +24,12 @@ const API = "https://api.carbonintensity.org.uk"
 const out = resolve(process.argv[2] ?? "public/kit-data/live/carbon.json")
 
 const FUELS = {
-  gas: { label: "Gas", better: "lower" },
-  coal: { label: "Coal", better: "lower" },
-  wind: { label: "Wind", better: "higher" },
-  solar: { label: "Solar", better: "higher" },
+  gas: { label: "Gas", better: "down" },
+  coal: { label: "Coal", better: "down" },
+  wind: { label: "Wind", better: "up" },
+  solar: { label: "Solar", better: "up" },
   nuclear: { label: "Nuclear", better: null },
-  hydro: { label: "Hydro", better: "higher" },
+  hydro: { label: "Hydro", better: "up" },
   biomass: { label: "Biomass", better: null },
   imports: { label: "Imports", better: null },
   other: { label: "Other", better: null },
@@ -88,7 +88,7 @@ const snapshot = {
     to: cur.to,
     index: cur.intensity.index,
     estimate: cur.intensity.actual == null,
-    better: "lower",
+    better: "down",
   },
   mix: {
     from: mixNow.from,

@@ -124,6 +124,15 @@ function Specimen({ skin }: { skin: SkinId }) {
               value: londonRent.londonMedian,
               label: `London median ${gbp(londonRent.londonMedian)}`,
             }}
+            bracket={{
+              from: low.value,
+              to: top.value,
+              label: (
+                <>
+                  <b>{ratio}×</b> +{gbp(top.value - low.value)} a month
+                </>
+              ),
+            }}
           />
         </ChartFrame>
         <div className="d-row">

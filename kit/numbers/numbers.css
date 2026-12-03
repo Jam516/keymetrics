@@ -63,7 +63,7 @@
   align-items: baseline;
   font-size: 15px;
   line-height: 1.3;
-  color: var(--k-ink-2);
+  color: var(--k-ink);
 }
 .k-numbers-delta-arrow {
   margin-right: 0.3em;
@@ -74,14 +74,15 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+/* colour means good/bad, never direction: neutral changes stay ink */
 .k-numbers-delta[data-tone="good"] :is(.k-numbers-delta-arrow, .k-numbers-delta-val) {
-  color: var(--k-up);
+  color: var(--k-good);
 }
 .k-numbers-delta[data-tone="bad"] :is(.k-numbers-delta-arrow, .k-numbers-delta-val) {
-  color: var(--k-down);
+  color: var(--k-bad);
 }
 .k-numbers-delta[data-tone="neutral"] :is(.k-numbers-delta-arrow, .k-numbers-delta-val) {
-  color: var(--k-ink-2);
+  color: var(--k-ink);
 }
 .k-numbers-delta[data-tone="flat"] :is(.k-numbers-delta-arrow, .k-numbers-delta-val) {
   color: var(--k-muted);
@@ -114,6 +115,21 @@
   font-size: var(--k-text-base);
   font-weight: 600;
   line-height: 1.35;
+}
+.k-numbers-live-run {
+  margin-top: var(--k-3);
+  padding-top: var(--k-3);
+  border-top: 1px solid var(--k-rule);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.k-numbers-live-run[hidden] {
+  display: none;
+}
+.k-numbers-live-run b {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--k-ink);
 }
 .k-numbers-live-basis {
   margin-top: var(--k-2);
@@ -266,10 +282,13 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: calc((var(--rows) - 1) * var(--pitch));
+  top: calc(var(--pin) * var(--pitch));
 }
+/* the gap marker sits on the cut, above the neighbour and pinned rows */
 .k-numbers-race-pinrule {
-  border-top: 1px dashed var(--k-rule);
+  top: calc((var(--rows) - 2) * var(--pitch));
+  z-index: 2; /* over the pinned rows' paper */
+  border-top: 1px dashed var(--k-muted);
 }
 .k-numbers-race-missing {
   display: flex;

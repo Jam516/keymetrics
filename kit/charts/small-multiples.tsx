@@ -1,8 +1,16 @@
 import { scaleBand } from "d3-scale"
 import { line } from "d3-shape"
+import type { CSSProperties } from "react"
 
 import { pct } from "@/kit/charts/layout"
-import { ChartTable, Layer, Plot, XTicks, YGrid } from "@/kit/charts/primitives"
+import {
+  ChartTable,
+  Layer,
+  Plot,
+  XTicks,
+  YGrid,
+  gutterWidth,
+} from "@/kit/charts/primitives"
 import { valueScale } from "@/kit/charts/scales"
 
 export type Panel = {
@@ -14,7 +22,8 @@ export type Panel = {
 /**
  * A grid of mini line or column panels on one shared scale. Each panel has a
  * title and its latest value; the highlight panel is drawn in accent. Panels
- * wrap: 2 across at 375px, up to 5 across on wide screens.
+ * wrap: 2 across at 375px, up to 5 across on wide screens. Grid labels sit
+ * in a left gutter on every panel, so the line never runs through them.
  */
 export function SmallMultiples({
   panels,
@@ -64,7 +73,11 @@ export function SmallMultiples({
   const zero = ys.zero
 
   return (
-    <div className="k-ch k-ch-sm">
+    <div
+      className="k-ch k-ch-sm"
+      data-gut=""
+      style={{ "--k-ch-gut": `${gutterWidth(ys.ticks)}px` } as CSSProperties}
+    >
       <ul className="k-ch-sm-grid">
         {panels.map((p) => {
           const isHi = p.name === highlight
@@ -79,7 +92,7 @@ export function SmallMultiples({
                 ) : null}
               </p>
               <Plot height={height}>
-                <YGrid ticks={ys.ticks} y={ys.at} baseline={zero} />
+                <YGrid ticks={ys.ticks} y={ys.at} baseline={zero} gutter />
                 <Layer>
                   {kind === "line" ? (
                     <path

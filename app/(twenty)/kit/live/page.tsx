@@ -230,10 +230,13 @@ export default function KitLivePage() {
           Server-safe, laid out as an even grid. Changes use the shared numbers{" "}
           <code>{"<DeltaBadge value better? period? context? suffix? decimals? />"}</code>{" "}
           (<code>@/kit/numbers/delta-badge</code>):
-          ▲/▼ plus the change as text; <code>--k-up</code> for a good move,{" "}
-          <code>--k-down</code> for a bad one, ink when{" "}
-          <code>better</code> is null. Here: gas (lower is better), wind
-          (higher is better), the rest neutral.
+          ▲/▼ plus the change as text. Colour means good or bad, never
+          direction: <code>--k-good</code> for a move in the{" "}
+          <code>better</code> direction (<code>&quot;up&quot;</code> or{" "}
+          <code>&quot;down&quot;</code>), <code>--k-bad</code> against it, and
+          ink when <code>better</code> is omitted or null. Here: gas and coal
+          (down is better), wind, solar and hydro (up is better); imports,
+          nuclear, biomass and other stay ink.
         </p>
         {skinIds.map((id) => (
           <SkinScope key={id} skin={id} className="d-live-part">
@@ -244,9 +247,9 @@ export default function KitLivePage() {
               since="since the previous half-hour"
             />
             <p className="d-live-badges">
-              <DeltaBadge value={-6} decimals={0} suffix="g" better="lower" /> fall, lower is
-              better · <DeltaBadge value={6} decimals={0} suffix="g" better="lower" /> rise,
-              lower is better · <DeltaBadge value={0.4} suffix=" pts" better={null} />{" "}
+              <DeltaBadge value={-6} decimals={0} suffix="g" better="down" /> fall, down is
+              better · <DeltaBadge value={6} decimals={0} suffix="g" better="down" /> rise,
+              down is better · <DeltaBadge value={0.4} suffix=" pts" />{" "}
               neutral · <DeltaBadge value={0} decimals={0} suffix="g" />
             </p>
           </SkinScope>
@@ -261,7 +264,7 @@ export default function KitLivePage() {
           <code>{"<HistoryLine points unit format? timeZone? />"}</code> with{" "}
           <code>{"points: {t, v, e?}[]"}</code>. One line, no d3, server-safe.
           The SVG stretches; ticks, dots and callouts are HTML, so text stays
-          12 px or more at 375 px. Calls out the 24-hour high and “now”;
+          12 px or more at 375 px. Calls out the 24-hour high, the low and “now”;
           dashed where values are forecasts (<code>e: true</code>).
         </p>
         <div className="d-live-grid">

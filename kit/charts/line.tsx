@@ -89,17 +89,18 @@ export function LineChart({
     for (let i = s.values.length - 1; i >= 0; i--) if (s.values[i] != null) return i
     return -1
   }
-  const ends = spread(
-    series
-      .map((s) => ({ s, i: lastIndex(s) }))
-      .filter((e) => e.i >= 0)
-      .map((e) => ({
-        ...e,
-        pos: (ys.at(e.s.values[e.i] as number) / 100) * height,
-      })),
-    17,
-    7,
-    height - 7
+  const endItems = series
+    .map((s) => ({ s, i: lastIndex(s) }))
+    .filter((e) => e.i >= 0)
+    .map((e) => ({
+      ...e,
+      pos: (ys.at(e.s.values[e.i] as number) / 100) * height,
+    }))
+  const ends = spread(endItems, 17, 7, height - 7)
+  // under 480px each end label stacks name over value in a narrow gutter, so
+  // the plot keeps most of the column; those two-line labels need more room
+  const endsSm = new Map(
+    spread(endItems, 30, 14, height - 14).map((e) => [e.s.name, e.pos])
   )
 
   const ann =
@@ -149,9 +150,11 @@ export function LineChart({
               key={e.s.name}
               className="k-ch-end"
               data-hi={e.s.name === highlight ? "" : undefined}
-              style={{ top: e.pos }}
+              style={
+                { top: e.pos, "--top-sm": `${endsSm.get(e.s.name)}px` } as CSSProperties
+              }
             >
-              {e.s.label ?? e.s.name}{" "}
+              <span>{e.s.label ?? e.s.name}</span>{" "}
               <b className="k-num">{format(e.s.values[e.i] as number)}</b>
             </span>
           ))}

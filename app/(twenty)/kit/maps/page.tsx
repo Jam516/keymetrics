@@ -127,6 +127,7 @@ export default function MapsKitPage() {
       <MapStory
         id="rent-story"
         label="Map: median one-bed rent by London borough"
+        source={`${londonRent.source}. ${geoCredit}.`}
         fallback={
           <Choropleth
             id="rent-story"
@@ -182,12 +183,8 @@ export default function MapsKitPage() {
           less than half of Kensington and Chelsea&apos;s {gbp(top.value)}.
         </MapStep>
         <MapStep title={`The middle borough pays ${gbp(londonRent.londonMedian)}`} focus={atMedian}>
-          {atMedian.join(", ").replace(/, ([^,]*)$/, " and $1")} sit exactly on
-          London&apos;s median.
+          {`${atMedian.join(", ").replace(/, ([^,]*)$/, " and $1")} sit exactly on London’s median.`}
         </MapStep>
-        <p className="m-panel-source">
-          Source: {londonRent.source}. {geoCredit}.
-        </p>
       </MapStory>
 
       <section className="d-section" aria-labelledby="mapstory-props">
@@ -198,6 +195,7 @@ export default function MapsKitPage() {
   id="rent-story"            // = fallback Choropleth id = Lookup chartId
   label="Map: …"             // accessible name of the map region
   fallback={<Choropleth plateOnly id="rent-story" … />}
+  source="ONS, … Boundaries: …"  // pinned to the panel foot with the credit
   map={{                     // serialisable: crosses into the client island
     dataUrl, object,         // TopoJSON in public/ (R2 later)
     data, thresholds, labels, highlight,

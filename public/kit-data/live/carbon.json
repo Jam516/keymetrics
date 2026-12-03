@@ -19,7 +19,7 @@
   "to": "2026-12-03T18:00Z",
   "index": "very high",
   "estimate": true,
-  "better": "lower"
+  "better": "down"
  },
  "mix": {
   "from": "2026-12-03T17:30Z",
@@ -31,14 +31,14 @@
     "label": "Gas",
     "value": 55.7,
     "prev": 56.3,
-    "better": "lower"
+    "better": "down"
    },
    {
     "key": "wind",
     "label": "Wind",
     "value": 14.4,
     "prev": 13.7,
-    "better": "higher"
+    "better": "up"
    },
    {
     "key": "imports",
@@ -66,7 +66,7 @@
     "label": "Coal",
     "value": 0,
     "prev": 0,
-    "better": "lower"
+    "better": "down"
    },
    {
     "key": "other",
@@ -80,14 +80,14 @@
     "label": "Hydro",
     "value": 0,
     "prev": 0,
-    "better": "higher"
+    "better": "up"
    },
    {
     "key": "solar",
     "label": "Solar",
     "value": 0,
     "prev": 0,
-    "better": "higher"
+    "better": "up"
    }
   ]
  },

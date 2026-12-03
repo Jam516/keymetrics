@@ -7,6 +7,7 @@ import "./live.css"
  * (no hooks), so it renders in static HTML and re-renders when a live parent
  * receives a new snapshot. The SVG stretches to the box; every label, dot and
  * tick is HTML on top, so text stays at real pixel sizes at 375 px.
+ * Marks the window's high and low and "now", so a title may cite any of them.
  */
 
 type Point = { t: string; v: number; e?: boolean }
@@ -50,8 +51,16 @@ export function HistoryLine({
   const last = points.at(-1)!
   let peak = points[0]
   for (const p of points) if (p.v >= peak.v) peak = p
+  let low = points[0]
+  for (const p of points) if (p.v <= low.v) low = p
   const peakIsLast = peak === last
-  // Keep the two callouts apart: the high sits above its dot, "now" below its own.
+  const lowIsLast = low === last
+  // Keep the callouts apart: the high sits above its dot and the low below
+  // its own. "Now" goes below its dot, unless the low's callout is near it
+  // (or now is the high), then above.
+  const lowNearNow = !lowIsLast && x(low) > W * 0.7
+  const nowBelow = !peakIsLast && !lowNearNow
+  const hhmm = (p: Point) => clockTime(p.t, timeZone).split(" ")[0]
 
   const ticks = [0, max / 2, max]
   const timeTicks = [0, 1, 2, 3, 4].map(
@@ -88,7 +97,22 @@ export function HistoryLine({
               className="k-live-line-call"
               data-side={x(peak) > W * 0.5 ? "left" : "right"}
             >
-              High <b>{format(peak.v)}</b> · {clockTime(peak.t, timeZone).split(" ")[0]}
+              High <b>{format(peak.v)}</b> · {hhmm(peak)}
+            </span>
+          </span>
+        ) : null}
+        {!lowIsLast ? (
+          <span
+            className="k-live-line-dot"
+            data-low=""
+            style={{ left: pct(low), top: pctY(low.v) }}
+          >
+            <span
+              className="k-live-line-call"
+              data-side={x(low) > W * 0.5 ? "left" : "right"}
+              data-below=""
+            >
+              Low <b>{format(low.v)}</b> · {hhmm(low)}
             </span>
           </span>
         ) : null}
@@ -100,9 +124,10 @@ export function HistoryLine({
           <span
             className="k-live-line-call"
             data-side="left"
-            data-below={peakIsLast ? undefined : ""}
+            data-below={nowBelow ? "" : undefined}
           >
-            {peakIsLast ? "Now, 24h high" : "Now"} <b>{format(last.v)}</b>
+            {peakIsLast ? "Now, 24h high" : lowIsLast ? "Now, 24h low" : "Now"}{" "}
+            <b>{format(last.v)}</b>
           </span>
         </span>
       </div>

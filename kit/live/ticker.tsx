@@ -13,7 +13,7 @@ export type TickerItem = {
   deltaSuffix?: string
   /** Decimal places for the change. Default 1. */
   deltaDecimals?: number
-  /** Which direction is good. null: colour stays neutral (arrow + text only). */
+  /** Which direction is good. Omit or null: the change stays ink (arrow + text). */
   better?: Better
 }
 
@@ -44,7 +44,7 @@ export function Ticker({
               value={it.delta}
               suffix={it.deltaSuffix ?? " pts"}
               decimals={it.deltaDecimals ?? 1}
-              better={it.better ?? "higher"}
+              better={it.better}
               context={since}
             />
           ) : null}
