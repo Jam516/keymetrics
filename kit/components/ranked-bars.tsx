@@ -22,7 +22,9 @@ const COLLAPSE_OVER = 12
 
 /**
  * Ranked horizontal bars, rendered on the server as HTML (no JS).
- * Grammar: one highlight colour against grey, direct value labels at the bar
+ * Grammar: one highlight in the accent against grey (`highlight`), an
+ * optional comparison set in dark ink (`compare`, e.g. the cheapest rows the
+ * title measures against: never a second accent), direct value labels at the bar
  * end, an optional reference line, and an optional bracket that annotates the
  * gap that matters. Both ends of the bracket carry their own small label
  * (default: the values it measures from and to), so it never reads as
@@ -30,7 +32,7 @@ const COLLAPSE_OVER = 12
  *
  * Phones (under 480px): a chart with more than 12 rows shows the top 5, the
  * reader's row (`you`, or the row a Lookup marks later) and the bottom 3,
- * with a gap marker between groups and a "Show all N" toggle. The toggle is
+ * with a gap marker between groups and a "Show all N <noun>" toggle. The toggle is
  * a native <details> read by CSS :has(), so it works with JS off. There the
  * bracket would float above rows that are cut, so it is dropped and the bar
  * it ends on is annotated directly instead (`bracket.note`, e.g. "2.1× the
@@ -40,18 +42,22 @@ export function RankedBars({
   id,
   data,
   highlight = [],
+  compare = [],
   format,
   reference,
   bracket,
   max,
   you,
   collapse = true,
-  noun = "rows",
+  noun,
 }: {
   /** Lets a Lookup on the page mark the reader's row. */
   id: string
   data: BarDatum[]
+  /** Rows in the accent: the one thing the chart is about. */
   highlight?: string[]
+  /** Comparison rows (what the highlight is measured against): dark ink bars and ink labels, not the accent. */
+  compare?: string[]
   format: (v: number) => string
   reference?: { value: number; label: string }
   bracket?: {
@@ -71,14 +77,15 @@ export function RankedBars({
   you?: string
   /** Collapse long charts on phones. Default true. */
   collapse?: boolean
-  /** Plural noun for the toggle, e.g. "boroughs" → "Show all 33 boroughs". */
-  noun?: string
+  /** Plural noun for what a row is, e.g. "boroughs" → "Show all 33 boroughs". */
+  noun: string
 }) {
   const rows = [...data].sort(
     (a, b) => b.value - a.value || a.name.localeCompare(b.name)
   )
   const scale = max ?? Math.max(...rows.map((r) => r.value)) * 1.36
   const hi = new Set(highlight)
+  const cmp = new Set(compare.filter((n) => !hi.has(n)))
   const folds = collapse && rows.length > COLLAPSE_OVER
   // the bar the bracket ends on: annotated directly on collapsed phone charts
   const noteAt = bracket ? rows.findIndex((r) => r.value === bracket.to) : -1
@@ -91,6 +98,7 @@ export function RankedBars({
       data-chart={id}
       data-bracket={bracket ? "" : undefined}
       data-folds={folds ? "" : undefined}
+      data-compare={cmp.size ? "" : undefined}
     >
       <div className="k-bars-overlay" aria-hidden="true">
         {reference ? (
@@ -143,6 +151,7 @@ export function RankedBars({
               data-key={r.key}
               data-band={band(i)}
               data-hi={hi.has(r.name) ? "" : undefined}
+              data-compare={cmp.has(r.name) ? "" : undefined}
               data-note={folds && i === noteAt ? "" : undefined}
               data-you={
                 you !== undefined && (you === r.key || you === r.name) ? "" : undefined

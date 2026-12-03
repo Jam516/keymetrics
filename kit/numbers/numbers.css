@@ -205,10 +205,10 @@
 .k-numbers-race-plot .k-numbers-race-row {
   position: absolute;
   inset: 0 0 auto 0;
+  /* opaque, so an overtaking row covers the one it passes */
+  background: var(--k-paper);
   transform: translateY(calc(var(--slot) * var(--pitch)));
-  transition:
-    transform 200ms var(--k-ease),
-    opacity 110ms linear 90ms; /* entering: after the leaver has gone */
+  transition: transform 200ms var(--k-ease);
   will-change: transform;
 }
 .k-numbers-race-row {
@@ -220,41 +220,42 @@
   font-size: 13px;
   line-height: 1;
 }
-.k-numbers-race-plot .k-numbers-race-row[data-off] {
+/* Only rows entering or leaving the top N fade: the content fades, the
+   opaque row keeps covering what it slides over. */
+.k-numbers-race-plot .k-numbers-race-row > * {
+  transition: opacity 200ms var(--k-ease);
+}
+.k-numbers-race-plot .k-numbers-race-row:is([data-state="leave"], [data-state="off"]) > * {
   opacity: 0;
-  /* leave first, before the next row fades in */
-  transition:
-    transform 200ms var(--k-ease),
-    opacity 90ms linear;
 }
-/* lost places: out of the way while the row overtaking it passes */
-.k-numbers-race-row[data-dip="a"] {
-  animation: k-race-dip-a 220ms linear;
-}
-.k-numbers-race-row[data-dip="b"] {
-  animation: k-race-dip-b 220ms linear;
-}
-@keyframes k-race-dip-a {
-  0% { opacity: 1; }
-  15%, 70% { opacity: 0.06; }
-  100% { opacity: 1; }
-}
-@keyframes k-race-dip-b {
-  0% { opacity: 1; }
-  15%, 70% { opacity: 0.06; }
-  100% { opacity: 1; }
-}
-/* Pinned area: the neighbour and the highlight under a dashed gap marker. */
+/* Pinned area: the neighbour and the highlight under a dashed gap marker.
+   It stays put; a row newly pinned fades in where it sits. */
 .k-numbers-race-pin {
   position: relative;
   height: calc(2 * var(--pitch));
   border-top: 1px dashed var(--k-muted);
 }
-.k-numbers-race-pin .k-numbers-race-row[data-pinned] {
+.k-numbers-race-pin .k-numbers-race-row[data-in] {
   animation: k-race-in 200ms var(--k-ease);
 }
 @keyframes k-race-in {
   from { opacity: 0; }
+}
+/* off-screen copy of every label, measured to size the label column */
+.k-numbers-race-measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+.k-numbers-race-measure > span {
+  display: block;
+  width: max-content;
 }
 .k-numbers-race-rank {
   font: 12px/1 var(--k-font-mono);
@@ -338,8 +339,15 @@
     --gap: 6px;
   }
 }
+/* A jump of more than one period, and every step under reduced motion,
+   snaps: no transition, no fade. */
+.k-numbers-race[data-snap] :is(.k-numbers-race-row, .k-numbers-race-row > *, .k-numbers-race-bar, .k-numbers-race-at) {
+  transition: none;
+  animation: none;
+}
 @media (prefers-reduced-motion: reduce) {
-  .k-numbers-race-plot .k-numbers-race-row {
-    transition-delay: 0s !important;
+  .k-numbers-race :is(.k-numbers-race-row, .k-numbers-race-row > *, .k-numbers-race-bar, .k-numbers-race-at) {
+    transition: none !important;
+    animation: none !important;
   }
 }

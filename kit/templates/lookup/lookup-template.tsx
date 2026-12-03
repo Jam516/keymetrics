@@ -26,10 +26,13 @@ export type LookupTemplateProps = LookupIslandProps & {
     note?: ReactNode
     /** Rows with `key` set, so the island can mark the reader's row. */
     rows: BarDatum[]
+    /** The one row in the accent. */
     highlight?: string[]
+    /** Comparison rows, in dark ink (e.g. the cheapest). */
+    compare?: string[]
     reference?: { value: number; label: string }
     bracket?: { from: number; to: number; label: ReactNode; fromLabel?: ReactNode; toLabel?: ReactNode; note?: ReactNode }
-    /** Plural noun for the phone "Show all N …" toggle. */
+    /** Plural noun for the phone "Show all N …" toggle. Default: the lookup's noun + "s". */
     noun?: string
   }
   sources: Source[]
@@ -94,11 +97,12 @@ export function LookupTemplate({
               id={island.chartId}
               data={chart.rows}
               highlight={chart.highlight}
+              compare={chart.compare}
               format={format}
               reference={chart.reference}
               bracket={chart.bracket}
               you={island.initial?.key}
-              noun={chart.noun}
+              noun={chart.noun ?? `${island.noun}s`}
             />
           </ChartFrame>
         </section>

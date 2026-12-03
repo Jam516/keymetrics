@@ -147,7 +147,8 @@ export function RentLookupPage({
         source: `${rentLookup.source}. Agreed rents, not asking prices. ${rentLookup.licence}.`,
         alt: `Ranked bar chart of median one-bed rent in London's 33 boroughs. ${top.name} is highest at ${gbp(top.value)} a month, ${ratio} times the ${gbp(min)} paid in ${cheapest.map((c) => c.name).join(", ").replace(/, ([^,]*)$/, " and $1")}. The London median is ${gbp(rentLookup.median)}.`,
         rows: chartRows,
-        highlight: [top.name, ...cheapest.map((c) => c.name)],
+        highlight: [top.name],
+        compare: cheapest.map((c) => c.name),
         reference: { value: rentLookup.median, label: `London median ${gbp(rentLookup.median)}` },
         bracket: {
           from: min,
@@ -210,7 +211,7 @@ function TemplateNotes({ mode }: { mode: "inline" | "partitioned" }) {
 format: NumFormat, median: { value, label }, text: { context, post, cardAlt },
 resolve: { mode: "inline", rows } | { mode: "partitioned", index, partition, total },
 chartId, initial?: LookupRow, card: "/…/{key}/card",
-chart: { title, subtitle, source, alt, rows, highlight?, reference?, bracket?, noun? },
+chart: { title, subtitle, source, alt, rows, highlight?, compare?, reference?, bracket?, noun? },
 sources, methods, build, children (story), footer?`}
         </code>
         <p className="d-note">

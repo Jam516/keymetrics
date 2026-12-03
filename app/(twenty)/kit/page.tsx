@@ -119,7 +119,9 @@ function Specimen({ skin, day }: { skin: SkinId; day: number }) {
           <RankedBars
             id={chartId}
             data={rent}
-            highlight={[top.name, ...cheapest]}
+            highlight={[top.name]}
+            compare={cheapest}
+            noun="boroughs"
             format={gbp}
             reference={{
               value: londonRent.londonMedian,

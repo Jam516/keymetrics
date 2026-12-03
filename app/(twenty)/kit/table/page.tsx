@@ -37,6 +37,7 @@ export default async function TablePage() {
   const file = await loadTableFile(londonStreets.src)
   const rows = decodeRows(file, londonStreetColumns)
   const iMedian = londonStreetColumns.findIndex((c) => c.key === "median")
+  const iArea = londonStreetColumns.findIndex((c) => c.key === "area")
   const iTrend = londonStreetColumns.findIndex((c) => c.key === "trend")
   const medians = rows.map((r) => r.c[iMedian] as number)
   const millionPlus = medians.filter((m) => m >= 1_000_000).length
@@ -46,7 +47,7 @@ export default async function TablePage() {
   const sales = (r: (typeof rows)[number]) => r.c[iSales] as number
   const busiest = rows.reduce((a, b) => (sales(b) > sales(a) ? b : a))
   const runnerUp = rows.filter((r) => r !== busiest).reduce((a, b) => (sales(b) > sales(a) ? b : a))
-  const sample = rows.find((r) => r.c[0] === "Abbey Road" && r.c[1] === "NW8") ?? rows[0]
+  const sample = rows.find((r) => r.c[0] === "Abbey Road" && r.c[iArea] === "NW8") ?? rows[0]
 
   return (
     <main className="d-page">
@@ -70,11 +71,11 @@ export default async function TablePage() {
           <SkinScope skin={id}>
             <ChartFrame
               day={skinDay[id]}
-              title={`${busiest.c[0]}, ${busiest.c[1]}, had more property sales than any other London street in the year to October: ${sales(busiest)}`}
-              subtitle={`Standard-price sales and median price paid by street, Nov 2025–Oct 2026, busiest first. Next: ${runnerUp.c[0]}, ${runnerUp.c[1]}, with ${sales(runnerUp)}. Streets with two or more sales.`}
+              title={`${busiest.c[0]}, ${busiest.c[iArea]}, had more property sales than any other London street in the year to October: ${sales(busiest)}`}
+              subtitle={`Standard-price sales and median price paid by street, Nov 2025–Oct 2026, busiest first. Next: ${runnerUp.c[0]}, ${runnerUp.c[iArea]}, with ${sales(runnerUp)}. Streets with two or more sales.`}
               note={`Search any street, postcode district or borough. ${vsAreaFootnote}`}
               source={`${londonStreets.source}, ${londonStreets.period}. OGL v3.0.`}
-              alt={`Table of ${nf.format(file.rows)} London streets by number of sales in the 12 months to October 2026. ${busiest.c[0]}, ${busiest.c[1]}, had the most, ${sales(busiest)}. ${nf.format(millionPlus)} had a median above £1m; the highest was ${top.c[0]}, ${top.c[1]}, at ${gbp(top.c[iMedian] as number)}.`}
+              alt={`Table of ${nf.format(file.rows)} London streets by number of sales in the 12 months to October 2026. ${busiest.c[0]}, ${busiest.c[iArea]}, had the most, ${sales(busiest)}. ${nf.format(millionPlus)} had a median above £1m; the highest was ${top.c[0]}, ${top.c[iArea]}, at ${gbp(top.c[iMedian] as number)}.`}
             >
               <DataTable
                 src={londonStreets.src}
@@ -99,7 +100,7 @@ export default async function TablePage() {
           Server-rendered SVG, scaled to its own range: it shows shape, not
           level. Gaps break the line; the last point is marked in the accent,
           and the reader&apos;s match draws the whole line in it.{" "}
-          {String(sample.c[0])}, {String(sample.c[1])}:
+          {String(sample.c[0])}, {String(sample.c[iArea])}:
         </p>
         <div className="d-marks">
           {houseSkinIds.map((id) => (

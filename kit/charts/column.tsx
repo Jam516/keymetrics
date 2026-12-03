@@ -24,11 +24,13 @@ export type ColumnDatum = {
 /**
  * Vertical columns from a zero baseline; negative values hang below it.
  * Highlighted columns in accent, the rest grey. Value labels sit at the bar
- * end (above positives, below negatives); the annotated column's note
+ * end (above positives, below negatives); an annotated column's note
  * replaces its value label, so include the value in the note. With more than
  * 8 columns, only highlighted values are labelled under 480px; the grid
  * carries the rest.
  */
+type ColumnAnnotation = AnnotationSpec & { label: string; note: AnnotationSpec["label"] }
+
 export function ColumnChart({
   data,
   highlight = [],
@@ -44,8 +46,8 @@ export function ColumnChart({
   format: (v: number) => string
   /** Grid label format. Defaults to format. */
   tickFormat?: (v: number) => string
-  /** Callout on one column, by label. */
-  annotation?: AnnotationSpec & { label: string; note: AnnotationSpec["label"] }
+  /** Callout on a column, by label. Usually one; an array when the title names several columns too small to read at 375px. */
+  annotation?: ColumnAnnotation | ColumnAnnotation[]
   height?: number
   domain?: [number, number]
   caption?: string
@@ -60,7 +62,10 @@ export function ColumnChart({
   const bw = x.bandwidth()
   const zero = ys.at(0)
   const dense = data.length > 8
-  const annD = annotation ? data.find((d) => d.label === annotation.label) : undefined
+  const anns = (annotation ? [annotation].flat() : [])
+    .map((a) => ({ a, d: data.find((d) => d.label === a.label) }))
+    .filter((x): x is { a: ColumnAnnotation; d: ColumnDatum } => !!x.d)
+  const annotated = new Set(anns.map((x) => x.d))
 
   return (
     <div
@@ -96,7 +101,7 @@ export function ColumnChart({
           />
         </Layer>
         {/* the annotated column's note carries its value */}
-        {data.filter((d) => d !== annD).map((d) => (
+        {data.filter((d) => !annotated.has(d)).map((d) => (
           <span
             key={d.label}
             className="k-ch-val"
@@ -107,16 +112,17 @@ export function ColumnChart({
             {format(d.value)}
           </span>
         ))}
-        {annD && annotation ? (
+        {anns.map(({ a, d }) => (
           <Annotation
-            x={(x(annD.label) ?? 0) + bw / 2}
-            y={ys.at(annD.value)}
-            dx={annotation.dx}
-            dy={annotation.dy}
-            label={annotation.note}
+            key={d.label}
+            x={(x(d.label) ?? 0) + bw / 2}
+            y={ys.at(d.value)}
+            dx={a.dx}
+            dy={a.dy}
+            label={a.note}
             marker={false}
           />
-        ) : null}
+        ))}
       </Plot>
       <XTicks
         ticks={data.map((d) => ({

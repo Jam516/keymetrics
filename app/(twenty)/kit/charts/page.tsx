@@ -177,13 +177,13 @@ const charts: {
       ["data", "{ label, short?, value }[]"],
       ["highlight?", "labels drawn in accent"],
       ["format · tickFormat?", "value labels · grid labels"],
-      ["annotation?", "{ label, note, dx?, dy? }: leader from the column end"],
+      ["annotation?", "{ label, note, dx?, dy? } or an array of them: leader from the column end. Annotate every column the title names that is too small to read at 375px"],
       ["height? · domain?", "240 · auto, always includes zero"],
     ],
     render: (skin) => (
       <ChartFrame
         day={day[skin]}
-        title={`London rents fell over ${decFalls.map((d) => d.label).join(" and ")}, then rose ${pct1(decMax.value)} in ${decMax.label}`}
+        title={`London rents fell in ${decFalls.map((d) => d.label).join(" and ")}, then rose ${pct1(decMax.value)} in ${decMax.label}`}
         subtitle="Annual change in London’s average private rent to December of each year, %"
         source={`${rentIndex.source}. ${rentIndex.licence}.`}
         alt={`Column chart of London's annual rent change each December from 2016 to 2025. Rents fell in ${decFalls.map((d) => `${d.label} (${pct1(d.value)})`).join(" and ")}, and rose most in ${decMax.label} (${pct1(decMax.value)}).`}
@@ -194,12 +194,14 @@ const charts: {
           format={pct1}
           tickFormat={pct0}
           domain={[-4, 12]}
-          annotation={{
-            label: decFalls.at(-1)!.label,
-            note: <>Fell <b>{pct1(Math.abs(decFalls.at(-1)!.value))}</b> in {decFalls.at(-1)!.label}</>,
-            dx: 18,
+          // both falls are a few pixels tall at 375px, and value labels
+          // are dropped there, so each one the title names gets a note
+          annotation={decFalls.map((d) => ({
+            label: d.label,
+            note: <><b>{pct1(d.value)}</b> in {d.label}</>,
+            dx: 14,
             dy: 30,
-          }}
+          }))}
           caption="London annual rent change to December"
         />
       </ChartFrame>

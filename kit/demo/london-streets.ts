@@ -30,6 +30,8 @@ const years = Array.from({ length: 10 }, (_, i) => `the year to Oct ${2017 + i}`
 
 export const londonStreetColumns: Column[] = [
   { key: "street", label: "Street", type: "text", width: 172, priority: 1 },
+  // second, and kept on phones: it is the default sort
+  { key: "sales", label: "Sales", sub: "12 months", type: "number", width: 76, priority: 1 },
   { key: "area", label: "Area", sub: "Postcode", type: "text", width: 72, priority: 1 },
   { key: "borough", label: "Borough", type: "text", width: 168, priority: 3 },
   {
@@ -51,7 +53,6 @@ export const londonStreetColumns: Column[] = [
     format: { minimumFractionDigits: 1, maximumFractionDigits: 1 },
     suffix: "%",
   },
-  { key: "sales", label: "Sales", sub: "12 months", type: "number", width: 76, priority: 2 },
   {
     key: "trend",
     label: "10-year median",

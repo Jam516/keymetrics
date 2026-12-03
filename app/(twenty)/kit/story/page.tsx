@@ -118,7 +118,9 @@ function Specimen({ skin }: { skin: SkinId }) {
           <RankedBars
             id={chartId}
             data={rent}
-            highlight={[top.name, "Bexley", "Croydon", "Havering"]}
+            highlight={[top.name]}
+            compare={["Bexley", "Croydon", "Havering"]}
+            noun="boroughs"
             format={gbp}
             reference={{
               value: londonRent.londonMedian,

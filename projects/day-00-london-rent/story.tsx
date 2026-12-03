@@ -40,7 +40,9 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
           <RankedBars
             id={chartId}
             data={rows}
-            highlight={[top.name, ...cheapest]}
+            highlight={[top.name]}
+            compare={cheapest}
+            noun="boroughs"
             format={gbp}
             reference={{ value: median, label: `London median ${gbp(median)}` }}
           />

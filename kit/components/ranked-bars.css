@@ -3,6 +3,21 @@
  * Tokens only.
  */
 
+/* ----------------------------- comparison ------------------------------ */
+/* One highlight per chart: the rows it is measured against are dark ink,
+   with ink labels, never a second accent. */
+.k-bar-row[data-compare] .k-bar {
+  background: var(--k-ink-2);
+}
+.k-bar-row[data-compare] .k-bar-name {
+  color: var(--k-ink);
+  font-weight: 600;
+}
+.k-bar-row[data-compare] .k-bar-val {
+  color: var(--k-ink);
+  font-weight: 600;
+}
+
 /* ------------------------------ bracket -------------------------------- */
 /* Three stacked lines above the rows, so nothing collides at 375px:
      0–14   bracket label, right-aligned at the bracket's right end
@@ -33,6 +48,12 @@
   font-variant-numeric: tabular-nums;
   color: var(--k-accent-ink);
   white-space: nowrap;
+}
+
+/* the bracket starts on a comparison bar: that end's value is ink, like the
+   bar's own label (the tick stays the bracket's accent leg) */
+.k-bars[data-compare] .k-bracket-from {
+  color: var(--k-ink);
 }
 
 /* the right end's label mirrors the left: its right border is the
