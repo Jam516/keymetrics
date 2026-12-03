@@ -1,7 +1,7 @@
 # keymetrics.world — Implementation Plan
 
 **Date:** 2026-07-04
-**Repo:** `C:\Users\kufuo\Documents\Claude Projects\keymetrics\keymetrics`
+**Repo:** `C:\Users\kufuo\Documents\Claude Projects\keymetrics-hub\keymetrics`
 **Status:** ✅ BUILT 2026-07-04 (factory run, HEAD `1e118b1`; tracker with per-task results: `keymetrics-todo.md`). Plan retained as reference; **"Lesson (2026-07-04)" notes below record where the build had to deviate** — follow the lessons, not the original text, on any re-run.
 
 ---
