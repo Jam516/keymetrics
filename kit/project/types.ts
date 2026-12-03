@@ -83,4 +83,10 @@ export type Project = {
   card: CardSpec
   /** Link to the analysis code. */
   code?: string
+  /**
+   * Tools named in "How I built this". Added in kit/day0-core: the footer
+   * needs them and nothing else in the contract carries them. Build time,
+   * tokens and dollars come from the project's cost.json (BuildCost shape).
+   */
+  tools?: { name: string; url?: string }[]
 }

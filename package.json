@@ -4,7 +4,9 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "predev": "node kit/project/gen-registry.mjs",
     "dev": "next dev",
+    "prebuild": "node kit/project/gen-registry.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

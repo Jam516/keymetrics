@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 
 import type { CardBar } from "@/kit/components/social-card"
+import type { CardSpec } from "@/kit/project/types"
+import type { SkinId } from "@/kit/skins"
 
 /*
  * Satori drawings for ImageResponse (next/og). Server-only: route handlers
@@ -28,6 +30,27 @@ export const ink = {
   accent: "#df2321",
   accentInk: "#bb0a10",
 } as const
+
+export type OgAccent = { accent: string; accentInk: string }
+
+/**
+ * Each skin's --k-accent and --k-accent-ink as sRGB hex (converted from the
+ * OKLCH values in kit/kit.css; keep in step). The card body stays on paper in
+ * every skin, so only the accent changes.
+ */
+export const skinOgAccent: Record<SkinId, OgAccent> = {
+  instrument: { accent: ink.accent, accentInk: ink.accentInk },
+  terminal: { accent: "#cc7d1b", accentInk: "#934f00" },
+  "after-dark": { accent: "#d76f04", accentInk: "#ac5107" },
+  storefront: { accent: "#c32e85", accentInk: "#a82571" },
+  kente: { accent: "#b47d19", accentInk: "#80521f" },
+}
+
+/**
+ * Glue the last two words with a non-breaking space so a wrapped sentence
+ * line never ends on a lone word ("costs" alone on the last line).
+ */
+export const noWidow = (s: string) => s.replace(/ (\S+)\s*$/, " $1")
 
 const files = [
   ["Geist", 400, "Geist-Regular.ttf"],
@@ -70,18 +93,32 @@ function Globe({ size, color }: { size: number; color: string }) {
   )
 }
 
-function DayMark({ day, h, seg, gap, size }: { day: number; h: number; seg: number; gap: number; size: number }) {
+function DayMark({
+  day,
+  h,
+  seg,
+  gap,
+  size,
+  accent = skinOgAccent.instrument,
+}: {
+  day: number
+  h: number
+  seg: number
+  gap: number
+  size: number
+  accent?: OgAccent
+}) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: h * 0.4 }}>
       <div style={{ display: "flex", gap }}>
         {Array.from({ length: 20 }, (_, i) => (
           <div
             key={i}
-            style={{ width: seg, height: h, background: i < day ? ink.accent : ink.grey }}
+            style={{ width: seg, height: h, background: i < day ? accent.accent : ink.grey }}
           />
         ))}
       </div>
-      <div style={{ display: "flex", fontSize: size, fontFamily: MONO, fontWeight: 600, color: ink.accentInk }}>
+      <div style={{ display: "flex", fontSize: size, fontFamily: MONO, fontWeight: 600, color: accent.accentInk }}>
         {`Day ${day}/20`}
       </div>
     </div>
@@ -91,7 +128,9 @@ function DayMark({ day, h, seg, gap, size }: { day: number; h: number; seg: numb
 /**
  * The 1200×630 social card, same layout as kit/components/social-card.tsx
  * (1cqw there = 12px here): Day mark, sentence around one big number, two
- * bars, source line and @0xKofi.
+ * bars, source line and @0xKofi. Takes a project's CardSpec
+ * (kit/project/types.ts) plus its day and skin accent; bars are optional
+ * (none = a text-only card). Sentence lines never end on a lone word.
  */
 export function SocialCardImage({
   day,
@@ -99,18 +138,17 @@ export function SocialCardImage({
   big,
   suffix,
   after,
-  bars,
+  bars = [],
   source,
-}: {
+  accent = skinOgAccent.instrument,
+}: Omit<CardSpec, "alt" | "bars"> & {
   day: number
-  before: string
-  big: string
-  suffix?: string
-  after: string
-  bars: CardBar[]
-  source: string
+  /** Two (at most three) values the number compares. */
+  bars?: CardBar[]
+  /** The skin's accent pair, skinOgAccent[skin]; defaults to Instrument. */
+  accent?: OgAccent
 }) {
-  const top = Math.max(...bars.map((b) => b.value))
+  const top = Math.max(1, ...bars.map((b) => b.value))
   // A sentence that wraps to three lines (long borough names) gets a slightly
   // smaller numeral and less padding, so the card keeps its margins. A money
   // figure ("£1,250") is wider than a ratio ("2.1×").
@@ -133,9 +171,9 @@ export function SocialCardImage({
         position: "relative",
       }}
     >
-      <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 24, background: ink.accent }} />
+      <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 24, background: accent.accent }} />
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <DayMark day={day} h={41} seg={13} gap={4} size={41} />
+        <DayMark day={day} h={41} seg={13} gap={4} size={41} accent={accent} />
         <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 41, fontFamily: MONO, fontWeight: 600, color: ink.ink }}>
           <Globe size={36} color={ink.ink} />
           keymetrics.world
@@ -143,7 +181,7 @@ export function SocialCardImage({
       </div>
       <div style={{ display: "flex", flex: 1, minHeight: 0, alignItems: "flex-end", gap: 48, padding: long ? "14px 0 18px" : "24px 0" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: long ? 8 : 14, flex: 1, alignSelf: "center" }}>
-          <div style={{ display: "flex", fontSize: lineSize, lineHeight: 1.08, fontWeight: 700 }}>{before}</div>
+          <div style={{ display: "flex", fontSize: lineSize, lineHeight: 1.08, fontWeight: 700 }}>{noWidow(before)}</div>
           <div
             style={{
               display: "flex",
@@ -152,14 +190,15 @@ export function SocialCardImage({
               lineHeight: 0.82,
               letterSpacing: "-0.03em",
               fontWeight: 800,
-              color: ink.accent,
+              color: accent.accent,
             }}
           >
             {big}
             {suffix ? <span style={{ fontSize: bigSize * 0.6, marginLeft: 2 }}>{suffix}</span> : null}
           </div>
-          <div style={{ display: "flex", fontSize: lineSize, lineHeight: 1.08, fontWeight: 700 }}>{after}</div>
+          <div style={{ display: "flex", fontSize: lineSize, lineHeight: 1.08, fontWeight: 700 }}>{noWidow(after)}</div>
         </div>
+        {bars.length ? (
         <div style={{ display: "flex", alignItems: "flex-end", gap: 29 }}>
           {bars.map((b) => (
             <div
@@ -176,14 +215,15 @@ export function SocialCardImage({
                 textAlign: "center",
               }}
             >
-              <div style={{ display: "flex", justifyContent: "center", fontWeight: 600, color: b.hi ? ink.accentInk : ink.ink2 }}>
+              <div style={{ display: "flex", justifyContent: "center", fontWeight: 600, color: b.hi ? accent.accentInk : ink.ink2 }}>
                 {b.display}
               </div>
-              <div style={{ height: Math.round((barMax * b.value) / top), background: b.hi ? ink.accent : ink.grey }} />
+              <div style={{ height: Math.round((barMax * b.value) / top), background: b.hi ? accent.accent : ink.grey }} />
               <div style={{ display: "flex", justifyContent: "center", color: ink.muted }}>{b.label}</div>
             </div>
           ))}
         </div>
+        ) : null}
       </div>
       {/* Full-width credit band under both columns, as on the HTML card. */}
       <div

@@ -1,0 +1,83 @@
+import type { Metadata } from "next"
+
+import type { TemplateId } from "@/kit/project/types"
+
+import "../kit-docs.css"
+import "./templates.css"
+
+export const metadata: Metadata = {
+  title: "Templates · Kit · 20 Days, 20 Data Stories",
+  description:
+    "The story templates for /20 pages: chart story, scrolly, lookup, live and map story, with live examples where they exist.",
+  robots: { index: false },
+}
+
+/** One line per template; `href` only where a working example exists. */
+const templates: { id: TemplateId; name: string; line: string; href?: string; example?: string }[] = [
+  {
+    id: "chart-story",
+    name: "Chart story",
+    line: "One hero chart above the fold, the finding, a few short paragraphs, sources and caveat. Days 5 and 20.",
+    href: "/20/london-rent",
+    example: "Day 0 kit example: London one-bed rents",
+  },
+  {
+    id: "scrolly",
+    name: "Scrolly",
+    line: "A sticky chart that changes step by step as the reader scrolls through the text.",
+  },
+  {
+    id: "lookup",
+    name: "Lookup",
+    line: "The reader finds their own row first (borough, product, country), then the wider picture.",
+  },
+  {
+    id: "live",
+    name: "Live",
+    line: "A snapshot-fed ticker, status banner and history line that refresh without a rebuild.",
+    href: "/kit/live",
+    example: "LiveDashboard on /kit/live",
+  },
+  {
+    id: "map-story",
+    name: "Map story",
+    line: "A full-bleed map that the story moves across, with a static choropleth for JS-off readers.",
+    href: "/kit/maps",
+    example: "MapStory on /kit/maps",
+  },
+]
+
+export default function TemplatesPage() {
+  return (
+    <main className="d-page">
+      <header className="d-intro">
+        <p className="d-eyebrow">keymetrics.world /20 · kit / templates</p>
+        <h1 className="d-title">Templates</h1>
+        <p className="d-lede">
+          Each project names one in the <code>template</code>{" "}
+          field of its project.json. Pages are served at /20/&lt;slug&gt;; templates without
+          their own layout yet render the story inside the shared StoryShell.
+        </p>
+      </header>
+      <ul className="t-list" aria-label="Templates">
+        {templates.map((t) => (
+          <li key={t.id}>
+            <p className="t-name">
+              {t.name} <code>{t.id}</code>
+            </p>
+            <p className="t-line">{t.line}</p>
+            <p className="t-ex">
+              {t.href ? (
+                <>
+                  Example: <a href={t.href}>{t.example}</a>
+                </>
+              ) : (
+                "In progress"
+              )}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}

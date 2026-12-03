@@ -1,0 +1,90 @@
+{
+  "day": 0,
+  "slug": "london-rent",
+  "title": "A one-bed in Kensington and Chelsea costs 2.1× the rent in London's cheapest boroughs",
+  "hook": "Median one-bed rent runs from £1,250 a month in Bexley, Croydon and Havering to £2,578 in Kensington and Chelsea.",
+  "topic": "Housing",
+  "template": "chart-story",
+  "skin": "instrument",
+  "status": "draft",
+  "readingMinutes": 2,
+  "sources": [
+    {
+      "name": "ONS, Private rental market in London: April 2025 to March 2026",
+      "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/adhocs/3389privaterentalmarketinlondonapril2025tomarch2026",
+      "period": "Apr 2025–Mar 2026",
+      "retrieved": "2026-11-29",
+      "licence": "Open Government Licence v3.0",
+      "note": "Published 27 April 2026. Median of agreed one-bedroom rents by borough."
+    }
+  ],
+  "methods": "This is the kit's own example project (Day 0), built to exercise the /20 routes and the Chart story template. It is not one of the 20 stories. The figures are agreed rents that Valuation Office Agency rent officers collected from letting agents and landlords, not asking prices from listing sites. Housing Benefit tenancies are left out. Each borough's figure is the median one-bedroom rent for the twelve months; the London figure is the median across all of London's records, not the middle of the 33 borough medians.",
+  "claims": [
+    {
+      "id": "top-rent",
+      "text": "Kensington and Chelsea has the highest median one-bed rent in London, £2,578 a month.",
+      "value": 2578,
+      "unit": "GBP/month",
+      "derivation": "Largest of the 33 borough medians in the one-bedroom table.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "cheapest-rent",
+      "text": "Bexley, Croydon and Havering are joint cheapest at £1,250 a month.",
+      "value": 1250,
+      "unit": "GBP/month",
+      "derivation": "Smallest of the 33 borough medians; three boroughs share it.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "ratio",
+      "text": "A one-bed in Kensington and Chelsea costs 2.1× the rent in London's cheapest boroughs.",
+      "value": 2.1,
+      "unit": "ratio",
+      "derivation": "2,578 ÷ 1,250 = 2.062, rounded to one decimal place.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "gap-year",
+      "text": "The gap is £1,328 a month, £15,936 over a year.",
+      "value": 15936,
+      "unit": "GBP/year",
+      "derivation": "(2,578 − 1,250) × 12.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "over-2000",
+      "text": "Five boroughs have a median of £2,000 or more.",
+      "value": 5,
+      "unit": "boroughs",
+      "derivation": "Count of borough medians ≥ 2,000: City of London, Hackney, Islington, Kensington and Chelsea, Westminster.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "above-median",
+      "text": "14 boroughs sit above the London median of £1,600, 15 below and 4 exactly on it.",
+      "value": 14,
+      "unit": "boroughs",
+      "derivation": "Compare each borough median with the all-London median (1,600): 14 above, 4 equal (Ealing, Greenwich, Haringey, Merton), 15 below.",
+      "sourceIndex": 0
+    }
+  ],
+  "card": {
+    "before": "A one-bed in Kensington & Chelsea costs",
+    "big": "2.1",
+    "suffix": "×",
+    "after": "London's cheapest rent",
+    "bars": [
+      { "label": "K&C", "value": 2578, "display": "£2,578", "hi": true },
+      { "label": "Cheapest", "value": 1250, "display": "£1,250" }
+    ],
+    "source": "ONS · Apr 2025–Mar 2026",
+    "alt": "A one-bed in Kensington and Chelsea costs 2.1 times the rent in Bexley, Croydon or Havering: £2,578 against £1,250 a month."
+  },
+  "code": "https://github.com/Jam516/keymetrics/tree/master/projects/day-00-london-rent",
+  "tools": [
+    { "name": "Next.js 16", "url": "https://nextjs.org" },
+    { "name": "next/og" },
+    { "name": "Claude Code", "url": "https://claude.com/claude-code" }
+  ]
+}
