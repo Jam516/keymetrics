@@ -1,0 +1,88 @@
+import type { CSSProperties } from "react"
+
+import { DayMark, Globe } from "@/kit/components/marks"
+
+export type CardBar = {
+  /** Short name under the bar, e.g. "K&C". */
+  label: string
+  value: number
+  /** Formatted value above the bar, e.g. "£2,578". */
+  display: string
+  hi?: boolean
+}
+
+/**
+ * HTML preview of the 1200×630 social card: one sentence built around one
+ * big number, with the two values it compares drawn as bars on the right, the
+ * Day bar and the wordmark, so it makes its point on a phone in about a
+ * second. The PNG is rendered from the same fields with next/og (pnpm assets).
+ */
+export function SocialCard({
+  day,
+  before,
+  big,
+  suffix,
+  after,
+  bars,
+  source,
+  alt,
+}: {
+  day: number
+  before: string
+  /** The number, e.g. "2.1". Always set in the text face so the point survives at feed size. */
+  big: string
+  suffix?: string
+  after: string
+  /** Two (at most three) values the number compares. */
+  bars?: CardBar[]
+  source: string
+  alt: string
+}) {
+  const top = bars ? Math.max(...bars.map((b) => b.value)) : 0
+  return (
+    <div className="k-og-wrap">
+      <div className="k-og" role="img" aria-label={alt}>
+        <div className="k-og-top">
+          <DayMark day={day} />
+          <span className="k-og-mark">
+            <Globe />
+            keymetrics.world
+          </span>
+        </div>
+        <div className="k-og-body">
+          <div className="k-og-text">
+            <p className="k-og-line">{before}</p>
+            <p className="k-og-big">
+              {big}
+              {suffix ? <span className="k-og-x">{suffix}</span> : null}
+            </p>
+            <p className="k-og-line">{after}</p>
+          </div>
+          {bars ? (
+            <div className="k-og-bars">
+              {bars.map((b) => (
+                <div
+                  key={b.label}
+                  className="k-og-bar"
+                  data-hi={b.hi ? "" : undefined}
+                >
+                  <b>{b.display}</b>
+                  <i
+                    style={
+                      { "--h": `${((19 * b.value) / top).toFixed(2)}cqw` } as CSSProperties
+                    }
+                  />
+                  <span>{b.label}</span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+        <div className="k-og-bot">
+          <span>{source}</span>
+          <span>@0xKofi</span>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,175 @@
+/* Styles for the /kit documentation page only (not part of the story kit). */
+.d-page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--k-7) var(--k-gutter) var(--k-8);
+}
+.d-eyebrow {
+  font: 500 var(--k-text-sm) / 1 var(--k-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--k-muted);
+}
+.d-title {
+  margin-top: var(--k-3);
+  font-weight: 700;
+  font-size: var(--k-text-hero);
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.d-lede {
+  margin-top: var(--k-4);
+  max-width: var(--k-measure);
+  font-size: var(--k-text-lg);
+  color: var(--k-ink-2);
+}
+.d-section {
+  margin-top: var(--k-8);
+  padding-top: var(--k-4);
+  border-top: 2px solid var(--k-ink);
+}
+.d-h2 {
+  font-size: var(--k-text-2xl);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.d-h3 {
+  margin: var(--k-6) 0 var(--k-3);
+  font: 600 var(--k-text-sm) / 1 var(--k-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--k-muted);
+}
+.d-note {
+  margin-top: var(--k-3);
+  max-width: var(--k-measure);
+  font-size: 15px;
+  color: var(--k-ink-2);
+}
+.d-note code,
+.d-swatch code,
+.d-type-row code {
+  font: 12px var(--k-font-mono);
+  color: var(--k-muted);
+}
+.d-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--k-3);
+  padding: 0;
+  list-style: none;
+}
+.d-swatch {
+  display: grid;
+  gap: 4px;
+  font-size: var(--k-text-sm);
+}
+.d-chip {
+  height: 48px;
+  border: 1px solid var(--k-rule);
+}
+.d-skin-cols {
+  display: grid;
+  gap: var(--k-6);
+}
+.d-skin-name {
+  margin-bottom: var(--k-3);
+  font-weight: 600;
+}
+.d-skin-name span {
+  font: 400 var(--k-text-sm) var(--k-font-mono);
+  color: var(--k-muted);
+}
+.d-type {
+  display: grid;
+  gap: var(--k-3);
+  padding: 0;
+  list-style: none;
+}
+.d-type-row {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  align-items: baseline;
+  gap: var(--k-4);
+  padding-bottom: var(--k-3);
+  border-bottom: 1px solid var(--k-rule);
+}
+.d-type-sample {
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.d-type-display {
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  letter-spacing: var(--k-display-track);
+}
+.d-type-mono {
+  font-family: var(--k-font-mono);
+}
+.d-ramp {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 0;
+  list-style: none;
+}
+.d-ramp li {
+  display: grid;
+  gap: 6px;
+}
+.d-ramp span {
+  height: 48px;
+}
+.d-ramp code {
+  font: 11px var(--k-font-mono);
+  color: var(--k-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+.d-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-5);
+  margin-top: var(--k-4);
+}
+.d-specimen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--k-7);
+  margin-top: var(--k-6);
+}
+.d-story,
+.d-side {
+  min-width: 0;
+}
+.d-story {
+  max-width: var(--k-column);
+}
+.d-label {
+  margin: var(--k-6) 0 var(--k-2);
+  font: 12px var(--k-font-mono);
+  color: var(--k-muted);
+}
+@media (min-width: 1100px) {
+  .d-specimen {
+    grid-template-columns: minmax(0, 1fr) 440px;
+    gap: var(--k-8);
+    align-items: start;
+  }
+  .d-skin-cols {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .d-ramp code {
+    font-size: 9px;
+    letter-spacing: -0.03em;
+  }
+  .d-type-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

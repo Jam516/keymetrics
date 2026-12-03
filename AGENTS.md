@@ -16,6 +16,9 @@ Use this file as the first stop for future coding agents working in the repo.
 
 ```text
 app/             Next.js App Router routes, layout, global CSS, icon
+  (site)/        Portfolio routes (/, /projects, /writing) and their shell
+  (twenty)/      "20 Days, 20 Data Stories" routes (/kit, later /20/*) and their shell
+kit/             /20 design system: tokens (kit.css), skins, palettes, components
 components/      Site components and shadcn/base-ui component files
 content/         JSON data for projects and writing
 lib/             Typed content loading, sorting, and date formatting
@@ -26,10 +29,13 @@ public/images/   Static project screenshots/assets
 Important files:
 
 ```text
-app/layout.tsx                 Root metadata, Inter + Fraunces fonts, shell wrapper
-app/page.tsx                   Homepage: intro cell + interleaved project/writing feed
-app/projects/page.tsx          Projects listing route
-app/writing/page.tsx           Writing listing route
+app/layout.tsx                 Minimal root layout: <html>/<body>, default metadata, globals.css
+app/(site)/layout.tsx          Portfolio shell: Inter + Fraunces fonts, nav, footer
+app/(site)/page.tsx            Homepage: intro cell + interleaved project/writing feed
+app/(site)/projects/page.tsx   Projects listing route
+app/(site)/writing/page.tsx    Writing listing route
+app/(twenty)/layout.tsx        /20 shell: Geist + Geist Mono, kit/kit.css (Instrument brand)
+app/(twenty)/kit/page.tsx      /kit: living documentation of the /20 design system
 app/globals.css                Tailwind v4 CSS-first theme tokens and global styles
 app/icon.svg                   SVG globe favicon; no favicon.ico is intended
 components/site-nav.tsx        Chester-style pill nav + social links
@@ -67,7 +73,8 @@ Design changes need Kofi's sign-off. Bug fixes and content additions are fair ga
 - Homepage: intro cell first, then projects + posts interleaved newest-first
 - Projects page: project card grid
 - Writing page: writing/blog card grid
-- Theme: light-only; no `next-themes`, no dark-mode hotkey
+- Theme: light-only; no `next-themes`, no dark-mode hotkey (also applies to /20, confirmed by Kofi 2026-12-03)
+- /20 brand: the portfolio's chester.how look does not apply under `app/(twenty)/`; those pages use the Instrument system in `kit/` (picked by Kofi 2026-12-03)
 - Fonts: Inter (`--font-sans`) + Fraunces (`--font-serif`) via `next/font/google`
 - Tailwind: v4 CSS-first; tokens live in `app/globals.css` under `@theme inline`
 - Content source: `content/*.json`, typed through `lib/content.ts`
@@ -134,7 +141,7 @@ type BlogPost = {
 } & ({ url: string } | { report: string }) // exactly one
 ```
 
-For a new post, add an object to `content/blog.json`. Posts with `report` point at a self-contained HTML file in `content/reports/`; they are statically generated at `/writing/<slug>` (`app/writing/[slug]/page.tsx`) and rendered through `components/report-frame.tsx`, a borderless auto-height `srcDoc` iframe that isolates the report's CSS/JS and passes in the site's Inter font. Their cards link internally (same tab, `→` icon, "Writing · Report" label). The `url` can point to BundleBear, a personal blog, a third-party publication, GitHub, Mirror, Substack, or any other external destination.
+For a new post, add an object to `content/blog.json`. Posts with `report` point at a self-contained HTML file in `content/reports/`; they are statically generated at `/writing/<slug>` (`app/(site)/writing/[slug]/page.tsx`) and rendered through `components/report-frame.tsx`, a borderless auto-height `srcDoc` iframe that isolates the report's CSS/JS and passes in the site's Inter font. Their cards link internally (same tab, `→` icon, "Writing · Report" label). The `url` can point to BundleBear, a personal blog, a third-party publication, GitHub, Mirror, Substack, or any other external destination.
 
 ### Feed ordering
 
@@ -151,7 +158,7 @@ All lists are sorted newest-first by ISO date string. `formatDate()` parses with
 
 ## Architecture notes
 
-`app/layout.tsx` loads Inter and Fraunces, sets metadata, and wraps routes with the shared page shell:
+`app/(site)/layout.tsx` loads Inter and Fraunces and wraps portfolio routes with the shared page shell (route groups keep the portfolio and /20 fonts separate, so neither preloads the other's):
 
 ```text
 mx-auto w-full max-w-screen-sm px-8 font-sans md:max-w-screen-md lg:max-w-screen-lg xl:max-w-screen-2xl

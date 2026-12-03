@@ -1,0 +1,579 @@
+/*
+ * keymetrics /20 kit: "Instrument" design system (picked 2026-12-03).
+ *
+ * One skeleton, many skins. Everything in SKELETON is fixed for the series;
+ * a skin ([data-skin="..."]) may only override the tokens listed under SKIN.
+ * Light theme only (dark mode is out of scope by Kofi's decision).
+ * Colours are OKLCH; chart palettes are validated with the dataviz skill's
+ * validate_palette.js against --k-paper (see kit/palettes.ts).
+ */
+
+/* ============================== SKELETON =============================== */
+.kit {
+  /* neutrals: cool grey ramp */
+  --k-paper: oklch(0.985 0.002 250);
+  --k-surface: oklch(1 0 0);
+  --k-ink: oklch(0.18 0.01 260);
+  --k-ink-2: oklch(0.36 0.012 260);
+  --k-muted: oklch(0.5 0.015 260); /* 4.6:1 on paper: smallest text colour allowed */
+  --k-rule: oklch(0.915 0.004 260);
+  --k-grey: oklch(0.84 0.007 260); /* context marks in charts */
+
+  /* type families: text and mono are fixed; display is a skin slot */
+  --k-font-text: var(--kit-font-sans), ui-sans-serif, system-ui, sans-serif;
+  --k-font-mono: var(--kit-font-mono), ui-monospace, monospace;
+
+  /* type scale (px at 375 → 1440), tabular figures for every number */
+  --k-text-xs: 12px; /* floor for any text in the kit */
+  --k-text-sm: 13px;
+  --k-text-base: 17px;
+  --k-text-lg: 19px;
+  --k-text-xl: 22px;
+  --k-text-2xl: clamp(26px, 4vw, 32px);
+  --k-text-hero: clamp(34px, 7.6vw, 56px);
+
+  /* spacing: 4px base */
+  --k-1: 4px;
+  --k-2: 8px;
+  --k-3: 12px;
+  --k-4: 16px;
+  --k-5: 24px;
+  --k-6: 32px;
+  --k-7: 48px;
+  --k-8: 64px;
+
+  /* layout: ~65-character reading column; charts may break out */
+  --k-measure: 32em; /* ~65 characters at body and dek sizes */
+  --k-column: 680px;
+  --k-wide: 1040px;
+  --k-gutter: 20px;
+
+  /* motion: 150–250 ms ease-out, never decorative */
+  --k-dur: 180ms;
+  --k-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* chart palettes (validated; see kit/palettes.ts) */
+  --k-cat-1: var(--k-accent);
+  --k-cat-2: #17559b;
+  --k-cat-3: #009589;
+  --k-cat-4: #cc7d1b;
+  --k-seq-1: #8fb4e4;
+  --k-seq-2: #6a98d2;
+  --k-seq-3: #467cc0;
+  --k-seq-4: #2460a8;
+  --k-seq-5: #184687;
+  --k-seq-6: #0e2e62;
+  --k-div-neg-3: #17559b;
+  --k-div-neg-2: #5c88c1;
+  --k-div-neg-1: #a2bad8;
+  --k-div-mid: #d6d7da;
+  --k-div-pos-1: #e1a79f;
+  --k-div-pos-2: #d86357;
+  --k-div-pos-3: #be241f;
+
+  /* ================================ SKIN ================================ */
+  /* default skin: instrument */
+  --k-accent: oklch(0.58 0.22 28); /* signal red: marks, ≥3:1 on paper */
+  --k-accent-ink: oklch(0.5 0.2 28); /* accent for text, ≥4.5:1 on paper */
+  --k-accent-soft: oklch(0.94 0.04 28); /* focus rings, tints */
+  --k-up: oklch(0.52 0.14 150);
+  --k-down: oklch(0.45 0.13 255); /* deep blue: a fall must never read as the red highlight */
+  --k-font-display: var(--k-font-text);
+  --k-display-weight: 700;
+  --k-display-track: -0.035em;
+  --k-kicker-case: uppercase;
+  --k-display-scale: 1;
+
+  background: var(--k-paper);
+  color: var(--k-ink);
+  font-family: var(--k-font-text);
+  font-size: var(--k-text-base);
+  line-height: 1.5;
+  min-height: 100dvh;
+}
+
+/* ================================ SKINS ================================ */
+/* terminal: Street Ticker. Mono numerals and headlines, green up / red down. */
+.kit [data-skin="terminal"],
+.kit[data-skin="terminal"] {
+  --k-accent: oklch(0.66 0.14 65); /* amber: highlight only, never means up or down */
+  --k-accent-ink: oklch(0.5 0.12 60);
+  --k-accent-soft: oklch(0.94 0.05 75);
+  --k-up: oklch(0.5 0.14 150);
+  --k-down: oklch(0.52 0.2 25);
+  --k-font-display: var(--k-font-mono);
+  --k-display-weight: 600;
+  --k-display-track: -0.03em;
+  --k-display-scale: 0.78;
+}
+
+/* ================================ BASE ================================= */
+.kit *,
+.kit *::before,
+.kit *::after {
+  box-sizing: border-box;
+}
+.kit :where(h1, h2, h3, h4, p, figure, ol, ul) {
+  margin: 0;
+}
+.kit :focus-visible {
+  outline: 2px solid var(--k-accent);
+  outline-offset: 2px;
+}
+.k-num {
+  font-family: var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.k-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit *,
+  .kit *::before,
+  .kit *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
+
+/* ============================ SERIES MARKS ============================= */
+.k-globe {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+.k-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 var(--k-text-sm) / 1 var(--k-font-mono);
+  color: var(--k-ink);
+  text-decoration: none;
+}
+.k-day {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-2);
+  font: 600 12px/1 var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-accent-ink);
+  white-space: nowrap;
+}
+.k-day-segs {
+  display: inline-grid;
+  grid-template-columns: repeat(20, 5px);
+  gap: 2px;
+}
+.k-day-segs i {
+  height: 12px;
+  background: var(--k-grey);
+}
+.k-day-segs i[data-on] {
+  background: var(--k-accent);
+}
+
+/* ============================ STORY HEADER ============================= */
+.k-kicker {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--k-3);
+  padding-bottom: var(--k-3);
+  border-bottom: 2px solid var(--k-ink);
+  font: 500 var(--k-text-sm) / 1.2 var(--k-font-mono);
+  text-transform: var(--k-kicker-case);
+  letter-spacing: 0.02em;
+}
+.k-headline {
+  margin-top: var(--k-5);
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  letter-spacing: var(--k-display-track);
+  font-size: calc(var(--k-text-hero) * var(--k-display-scale));
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.k-dek {
+  margin-top: var(--k-4);
+  max-width: var(--k-measure);
+  font-size: var(--k-text-lg);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.k-byline {
+  margin-top: var(--k-3);
+  font: var(--k-text-sm) / 1.4 var(--k-font-mono);
+  color: var(--k-muted);
+}
+
+/* ============================ CHART FRAME ============================== */
+.k-chart {
+  margin-top: var(--k-6);
+  padding-top: var(--k-3);
+  border-top: 2px solid var(--k-ink);
+}
+.k-chart-title {
+  margin-top: var(--k-3);
+  font: 700 18px/1.3 var(--k-font-text);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.k-chart-sub {
+  margin-top: var(--k-1);
+  font-size: var(--k-text-sm);
+  line-height: 1.4;
+  color: var(--k-muted);
+}
+.k-chart-note {
+  margin-top: var(--k-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--k-muted);
+}
+.k-chart-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px var(--k-4);
+  margin-top: var(--k-3);
+  padding-top: 10px;
+  border-top: 1px solid var(--k-rule);
+  font-size: var(--k-text-xs);
+  line-height: 1.4;
+  color: var(--k-muted);
+}
+
+/* ============================ RANKED BARS ============================== */
+.k-bars {
+  --name: 190px;
+  --gap: 8px;
+  --rowh: 12px;
+  --rowgap: 3px;
+  position: relative;
+  margin-top: var(--k-4);
+  padding: 52px 0 8px;
+}
+.k-bars-rows {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: var(--rowgap);
+  padding: 0;
+  list-style: none;
+}
+.k-bar-row {
+  display: grid;
+  grid-template-columns: var(--name) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gap);
+  height: var(--rowh);
+  font-size: 13px;
+  line-height: 1;
+}
+.k-bar-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--k-muted);
+}
+.k-bar-track {
+  position: relative;
+  height: 100%;
+}
+.k-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--k-grey);
+}
+.k-bar-val {
+  position: absolute;
+  top: calc(var(--rowgap) / -2);
+  height: calc(var(--rowh) + var(--rowgap));
+  display: flex;
+  align-items: center;
+  padding: 0 3px 0 5px;
+  background: var(--k-paper);
+  font: 12px/1 var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-muted);
+  white-space: nowrap;
+}
+.k-bar-row[data-hi] .k-bar-name {
+  color: var(--k-ink);
+  font-weight: 600;
+}
+.k-bar-row[data-hi] .k-bar {
+  background: var(--k-accent);
+}
+.k-bar-row[data-hi] .k-bar-val {
+  color: var(--k-accent-ink);
+  font-weight: 600;
+}
+.k-bar-row[data-you] .k-bar {
+  box-shadow: inset 0 0 0 1.5px var(--k-ink);
+}
+.k-bar-row[data-you] .k-bar-name {
+  color: var(--k-ink);
+  font-weight: 600;
+}
+.k-bar-row[data-you] .k-bar-name::after {
+  content: " ← you";
+  font-weight: 400;
+  color: var(--k-muted);
+}
+.k-bars-overlay {
+  position: absolute;
+  inset: 0 0 0 calc(var(--name) + var(--gap));
+  z-index: 1;
+  pointer-events: none;
+}
+.k-ref {
+  position: absolute;
+  top: 34px;
+  bottom: 0;
+  border-left: 1px dashed var(--k-ink);
+  opacity: 0.6;
+}
+.k-ref-top {
+  position: absolute;
+  font: 12px/1 var(--k-font-mono);
+  color: var(--k-ink);
+  white-space: nowrap;
+}
+/* sits under the bracket and above the first row, so the two never collide */
+.k-ref-top {
+  top: 0;
+  right: 5px;
+}
+.k-bracket {
+  position: absolute;
+  top: 18px;
+  height: 8px;
+  border: 1.5px solid var(--k-accent);
+  border-bottom: none;
+}
+.k-bracket-label {
+  position: absolute;
+  bottom: 12px;
+  right: 0;
+  font: 12px/1 var(--k-font-mono);
+  color: var(--k-accent-ink);
+  white-space: nowrap;
+}
+.k-bracket-label b {
+  font-size: 14px;
+}
+@media (max-width: 480px) {
+  .k-bars {
+    --name: 40%;
+    --rowh: 16px;
+    --rowgap: 5px;
+  }
+  .k-bar-row {
+    font-size: 13px;
+  }
+  .k-bar-name {
+    font-size: 12.5px;
+  }
+}
+
+/* =============================== LOOKUP ================================ */
+.k-lookup {
+  margin-top: var(--k-6);
+  padding: 20px;
+  border: 1.5px solid var(--k-ink);
+  background: var(--k-surface);
+}
+.k-lookup-label {
+  display: block;
+  font: 600 15px/1.3 var(--k-font-text);
+}
+.k-lookup-input {
+  width: 100%;
+  margin-top: var(--k-3);
+  padding: 14px;
+  border: 1.5px solid var(--k-ink);
+  border-radius: 0;
+  background: var(--k-surface);
+  color: var(--k-ink);
+  font: 500 20px/1 var(--k-font-text);
+  outline: none;
+  transition: box-shadow var(--k-dur) var(--k-ease);
+}
+.k-lookup-input:focus {
+  box-shadow: 0 0 0 4px var(--k-accent-soft);
+}
+.k-lookup-result {
+  margin-top: var(--k-4);
+  min-height: 108px;
+}
+.k-lookup-hint {
+  font-size: 14px;
+  color: var(--k-muted);
+}
+.k-lookup-num {
+  /* hero numerals use the text face in every skin: mono puts the comma and
+     decimal point in full-width cells, so "2.1" reads as "21" when small */
+  font-family: var(--k-font-text);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  font-size: 44px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--k-accent-ink);
+}
+.k-lookup-num small {
+  margin-left: 4px;
+  font: 14px var(--k-font-mono);
+  letter-spacing: 0;
+  color: var(--k-muted);
+}
+.k-lookup-line {
+  margin-top: var(--k-2);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.k-lookup-url {
+  margin-top: 10px;
+  font: 12px/1.3 var(--k-font-mono);
+  color: var(--k-muted);
+  overflow-wrap: anywhere;
+}
+
+/* ============================ SOCIAL CARD ============================== */
+/*
+ * HTML preview of the 1200×630 card; container units scale it like the PNG
+ * (1cqw = 12px at 1200). Minimums at 1200: 36px for any text, 56px for the
+ * sentence lines, 228px for the numeral. On X it shows at ~350px wide.
+ * Left: one sentence around one number. Right: the two values it compares.
+ */
+.k-og-wrap {
+  container-type: inline-size;
+}
+.k-og {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2cqw;
+  aspect-ratio: 1200 / 630;
+  padding: 4cqw 4.5cqw 3.6cqw 7cqw;
+  overflow: hidden;
+  border: 1px solid var(--k-rule);
+  background: var(--k-paper);
+  color: var(--k-ink);
+}
+.k-og::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2cqw;
+  background: var(--k-accent);
+}
+.k-og-top,
+.k-og-bot {
+  display: flex;
+  gap: 3cqw;
+  justify-content: space-between;
+  align-items: center;
+  font: 600 3.4cqw/1 var(--k-font-mono);
+  color: var(--k-ink);
+}
+.k-og .k-day {
+  gap: 1.4cqw;
+  font-size: 3.4cqw;
+}
+.k-og .k-day-segs {
+  grid-template-columns: repeat(20, 1.1cqw);
+  gap: 0.35cqw;
+}
+.k-og .k-day-segs i {
+  height: 3.4cqw;
+}
+.k-og .k-globe {
+  width: 3cqw;
+  height: 3cqw;
+  margin-right: 1cqw;
+}
+.k-og-mark {
+  display: inline-flex;
+  align-items: center;
+}
+.k-og-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 4cqw;
+  min-height: 0;
+}
+.k-og-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.2cqw;
+  align-self: center;
+}
+.k-og-line {
+  font: 650 4.7cqw/1.08 var(--k-font-text);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.k-og-big {
+  font-family: var(--k-font-text); /* text face in every skin; see .k-lookup-num */
+  font-weight: 800;
+  font-size: 19cqw;
+  line-height: 0.8;
+  letter-spacing: -0.045em;
+  font-variant-numeric: lining-nums;
+  color: var(--k-accent);
+  white-space: nowrap;
+}
+.k-og-x {
+  margin-left: 0.04em;
+  font-size: 0.6em;
+}
+.k-og-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2.4cqw;
+}
+.k-og-bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: 1cqw;
+  width: 11.5cqw;
+  font: 600 3cqw/1.05 var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.k-og-bar i {
+  display: block;
+  height: var(--h); /* set in cqw by SocialCard: tallest bar is 19cqw */
+  background: var(--k-grey);
+}
+.k-og-bar[data-hi] i {
+  background: var(--k-accent);
+}
+.k-og-bar span {
+  font-weight: 500;
+  color: var(--k-muted);
+}
+.k-og-bar[data-hi] b {
+  color: var(--k-accent-ink);
+}
+.k-og-bot {
+  font-weight: 500;
+  color: var(--k-muted);
+}
