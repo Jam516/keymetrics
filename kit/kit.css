@@ -84,6 +84,28 @@
   --k-kicker-case: uppercase;
   --k-display-scale: 1;
 
+  /* hero band and motif (read by <StoryHero>, kit/components/hero.tsx).
+     Defaults = plain paper hero, no motif, no hero stat. Only the hero band
+     may go dark; the body, charts and cards always stay on --k-paper. */
+  --k-hero-bg: transparent; /* any solid colour; text inks below must be ≥4.5:1 on it */
+  --k-hero-pad: 0px; /* padding inside the band; 0 = flush, as a plain header */
+  --k-hero-rule-width: 2px; /* the kicker rule */
+  --k-motif: none; /* ONE CSS/SVG image (gradients or data-URI SVG, never raster) */
+  --k-motif-size: auto;
+  --k-motif-position: 0 0;
+  --k-motif-repeat: repeat;
+  --k-hero-texture: none; /* set to var(--k-motif) to put the motif behind the band… */
+  --k-hero-rule-image: none; /* …or here, to weave it into the kicker rule only */
+  --k-hero-stat: none; /* display of the hero stat: none | flex */
+  --k-stat-bg: transparent;
+  --k-stat-edge: 0 solid transparent; /* border shorthand */
+  --k-stat-pad: 0px;
+  --k-stat-hole: none; /* none | block: punched hole, for a price-tag stat */
+  --k-radius: 0px; /* corners of hero furniture only; the skeleton stays square */
+  --k-now-bg: transparent; /* behind the hero stat's number */
+  --k-was-line: none; /* none | line-through, on the comparison value */
+  --k-was-prefix: "vs ";
+
   background: var(--k-paper);
   color: var(--k-ink);
   font-family: var(--k-font-text);
@@ -91,8 +113,26 @@
   line-height: 1.5;
   min-height: 100dvh;
 }
+/* Hero slots that default to other skin tokens. Declared on every skin scope
+   too, so they resolve against that skin's accent and inks, not the house
+   default's. A skin overrides them in its own block (same specificity, later). */
+.kit,
+.kit [data-skin],
+.kit[data-skin] {
+  --k-hero-ink: var(--k-ink); /* ≥4.5:1 on --k-hero-bg */
+  --k-hero-muted: var(--k-muted); /* byline; ≥4.5:1 on --k-hero-bg */
+  --k-hero-rule: var(--k-ink);
+  --k-hero-accent: var(--k-accent-ink); /* accent text in the band; ≥4.5:1 */
+  --k-now-ink: var(--k-hero-accent);
+}
 
 /* ================================ SKINS ================================ */
+/*
+ * A skin block may set only SKIN tokens (accent, up/down, display face, hero
+ * and motif slots). Contrast ratios are WCAG 2.x against --k-paper
+ * oklch(0.985 0.002 250) unless noted; marks need ≥3:1, text ≥4.5:1.
+ * instrument (default, in .kit above): accent 4.58, accent-ink 6.38.
+ */
 /* terminal: Street Ticker. Mono numerals and headlines, green up / red down. */
 .kit [data-skin="terminal"],
 .kit[data-skin="terminal"] {
@@ -105,6 +145,244 @@
   --k-display-weight: 600;
   --k-display-track: -0.03em;
   --k-display-scale: 0.78;
+}
+
+/* after-dark: Accra After Dark. A city at night: near-black hero band lit by
+   sodium-orange streetlight; condensed grotesk headlines. Needs
+   --kit-font-condensed (kit/fonts.ts) on an ancestor; falls back to the text face. */
+.kit [data-skin="after-dark"],
+.kit[data-skin="after-dark"] {
+  --k-accent: oklch(0.65 0.16 55); /* sodium orange: 3.2:1 */
+  --k-accent-ink: oklch(0.54 0.14 50); /* 5.1:1 */
+  --k-accent-soft: oklch(0.94 0.045 65);
+  --k-up: oklch(0.52 0.11 165); /* teal green, 5.0:1: never reads as the orange */
+  --k-down: oklch(0.45 0.13 255); /* deep blue, 7.2:1 */
+  --k-font-display: var(--kit-font-condensed, var(--k-font-text));
+  --k-display-weight: 600;
+  --k-display-track: -0.005em;
+  --k-display-scale: 1.14; /* condensed: set larger for the same colour */
+
+  --k-hero-bg: oklch(0.17 0.012 265); /* night */
+  --k-hero-ink: oklch(0.96 0.012 80); /* 17.0:1 on hero bg; 12.1:1 inside the glow */
+  --k-hero-muted: oklch(0.72 0.03 70); /* 7.7:1; 5.9:1 inside the glow */
+  --k-hero-rule: oklch(0.72 0.17 58); /* lamp-lit rule, 7.4:1 */
+  --k-hero-accent: oklch(0.8 0.15 65); /* 9.9:1 */
+  --k-hero-pad: clamp(28px, 6vw, 56px) clamp(20px, 5vw, 48px);
+  /* motif: one streetlamp's glow from the top right, and a low skyline of lit
+     windows along the bottom edge (SVG, 3px squares, 40% opacity) */
+  --k-motif:
+    radial-gradient(
+      ellipse 70% 90% at 100% 0%,
+      oklch(0.72 0.17 58 / 0.22),
+      transparent 70%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='44'%3E%3Cg fill='%23f1840b' fill-opacity='.4'%3E%3Crect x='6' y='30' width='3' height='3'/%3E%3Crect x='12' y='30' width='3' height='3'/%3E%3Crect x='12' y='36' width='3' height='3'/%3E%3Crect x='31' y='18' width='3' height='3'/%3E%3Crect x='31' y='36' width='3' height='3'/%3E%3Crect x='37' y='24' width='3' height='3'/%3E%3Crect x='58' y='33' width='3' height='3'/%3E%3Crect x='80' y='12' width='3' height='3'/%3E%3Crect x='86' y='12' width='3' height='3'/%3E%3Crect x='86' y='24' width='3' height='3'/%3E%3Crect x='80' y='36' width='3' height='3'/%3E%3Crect x='109' y='30' width='3' height='3'/%3E%3Crect x='131' y='21' width='3' height='3'/%3E%3Crect x='137' y='33' width='3' height='3'/%3E%3Crect x='131' y='39' width='3' height='3'/%3E%3C/g%3E%3C/svg%3E");
+  --k-motif-size: 100% 100%, 160px 44px;
+  --k-motif-position: 0 0, 0 100%;
+  --k-motif-repeat: no-repeat, repeat-x;
+  --k-hero-texture: var(--k-motif);
+  --k-hero-stat: flex;
+}
+
+/* storefront: Uncle Sam's Shopping Spree. A deadpan, generic product page:
+   white shelf, sentence-case breadcrumb kicker, a manila price tag with a
+   struck-through comparison price and a pill-shaped price chip. Clearance
+   magenta is generic on purpose: no retailer's colours, marks or names. */
+.kit [data-skin="storefront"],
+.kit[data-skin="storefront"] {
+  --k-accent: oklch(0.56 0.2 350); /* clearance magenta: 5.0:1 */
+  --k-accent-ink: oklch(0.5 0.18 350); /* 6.4:1; white on it 6.7:1 */
+  --k-accent-soft: oklch(0.95 0.03 350);
+  --k-up: oklch(0.5 0.13 150); /* green, 5.4:1 */
+  --k-down: oklch(0.45 0.13 255); /* deep blue, 7.2:1 */
+  --k-display-weight: 600;
+  --k-display-track: -0.025em;
+  --k-display-scale: 0.88;
+  --k-kicker-case: none;
+
+  --k-hero-bg: oklch(1 0 0); /* the shelf; ink 17.9:1, muted 6.0:1 on it */
+  --k-hero-rule: oklch(0.36 0.012 260);
+  --k-hero-rule-width: 1px;
+  --k-hero-pad: clamp(24px, 4vw, 40px) clamp(20px, 4vw, 40px);
+  /* motif: a tear-off perforation along the bottom of the band */
+  --k-motif: repeating-linear-gradient(
+    90deg,
+    oklch(0.5 0.015 260) 0 6px,
+    transparent 6px 11px
+  );
+  --k-motif-size: 100% 1.5px;
+  --k-motif-position: 0 100%;
+  --k-motif-repeat: no-repeat;
+  --k-hero-texture: var(--k-motif);
+  --k-hero-stat: flex;
+  --k-stat-bg: oklch(0.95 0.035 85); /* manila tag; ink 16.3:1, muted 5.0:1 */
+  --k-stat-edge: 1px solid oklch(0.82 0.05 80);
+  --k-stat-pad: 16px 20px 18px 44px;
+  --k-stat-hole: block;
+  --k-radius: 6px;
+  --k-now-bg: var(--k-accent-ink);
+  --k-now-ink: oklch(1 0 0); /* 6.7:1 on the chip */
+  --k-was-line: line-through;
+  --k-was-prefix: "RRP ";
+}
+
+/* kente: The Remittance Tax. A warm palette from West African strip-woven
+   cloth, used sparingly: ochre-gold accent, an editorial serif, and one thin
+   woven stripe in the hero rule (gold, green, madder, black). Needs
+   --kit-font-serif (kit/fonts.ts) on an ancestor; falls back to the text face. */
+.kit [data-skin="kente"],
+.kit[data-skin="kente"] {
+  --k-accent: oklch(0.63 0.125 76); /* ochre gold: 3.4:1 */
+  --k-accent-ink: oklch(0.48 0.09 65); /* bronze: 6.4:1; 6.0:1 on the hero bg */
+  --k-accent-soft: oklch(0.95 0.04 85);
+  --k-up: oklch(0.46 0.1 155); /* cloth green, 6.5:1 */
+  --k-down: oklch(0.5 0.15 32); /* madder, 6.2:1: a different hue and value from the ochre */
+  --k-font-display: var(--kit-font-serif, var(--k-font-text));
+  --k-display-weight: 560;
+  --k-display-track: -0.012em;
+  --k-display-scale: 1.02;
+
+  --k-hero-bg: oklch(0.965 0.014 80); /* warm paper; ink 17.0:1 */
+  --k-hero-muted: oklch(0.48 0.02 60); /* 5.9:1 on hero bg */
+  --k-hero-pad: clamp(24px, 5vw, 44px) clamp(20px, 4vw, 40px) clamp(24px, 4vw, 36px);
+  --k-hero-rule-width: 6px;
+  /* motif: two 3px rows of a 24px repeat, the second offset by half a
+     repeat, so the blocks interlace like warp and weft */
+  --k-motif:
+    repeating-linear-gradient(
+      90deg,
+      oklch(0.76 0.14 82) 0 10px,
+      oklch(0.2 0.01 60) 10px 11px,
+      oklch(0.46 0.1 155) 11px 17px,
+      oklch(0.2 0.01 60) 17px 18px,
+      oklch(0.5 0.15 32) 18px 23px,
+      oklch(0.2 0.01 60) 23px 24px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      oklch(0.76 0.14 82) 0 10px,
+      oklch(0.2 0.01 60) 10px 11px,
+      oklch(0.46 0.1 155) 11px 17px,
+      oklch(0.2 0.01 60) 17px 18px,
+      oklch(0.5 0.15 32) 18px 23px,
+      oklch(0.2 0.01 60) 23px 24px
+    );
+  --k-motif-size: 24px 50%, 24px 50%;
+  --k-motif-position: 0 0, 12px 100%;
+  --k-motif-repeat: repeat-x, repeat-x;
+  --k-hero-rule-image: var(--k-motif);
+}
+
+/* ============================ HERO AND MOTIF =========================== */
+/* <StoryHero>: a band around <StoryHeader>. Inside the band the skeleton
+   inks are re-pointed at the hero inks, so the header needs no changes. */
+.k-hero {
+  --k-ink: var(--k-hero-ink);
+  --k-ink-2: var(--k-hero-ink);
+  --k-muted: var(--k-hero-muted);
+  --k-accent-ink: var(--k-hero-accent);
+  position: relative;
+  padding: var(--k-hero-pad);
+  background-color: var(--k-hero-bg);
+  background-image: var(--k-hero-texture);
+  background-size: var(--k-motif-size);
+  background-position: var(--k-motif-position);
+  background-repeat: var(--k-motif-repeat);
+  color: var(--k-ink);
+}
+.k-hero-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--k-6) var(--k-7);
+}
+.k-hero-head {
+  flex: 1 1 20em;
+  min-width: 0;
+  max-width: var(--k-column);
+}
+.k-hero .k-kicker {
+  position: relative;
+  border-bottom: var(--k-hero-rule-width) solid var(--k-hero-rule);
+}
+.k-hero .k-kicker::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(-1 * var(--k-hero-rule-width));
+  height: var(--k-hero-rule-width);
+  background-image: var(--k-hero-rule-image);
+  background-size: var(--k-motif-size);
+  background-position: var(--k-motif-position);
+  background-repeat: var(--k-motif-repeat);
+}
+.k-hero-stat {
+  position: relative;
+  display: var(--k-hero-stat);
+  flex-direction: column;
+  gap: var(--k-2);
+  flex: 0 1 auto;
+  padding: var(--k-stat-pad);
+  border: var(--k-stat-edge);
+  border-radius: var(--k-radius);
+  background: var(--k-stat-bg);
+  color: var(--k-ink);
+}
+@media (min-width: 900px) {
+  .k-hero-stat {
+    margin-left: auto; /* beside the headline: hug the band's right edge */
+  }
+}
+.k-hero-stat::before {
+  /* the punched hole of a price tag */
+  content: "";
+  display: var(--k-stat-hole);
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--k-hero-bg);
+  border: var(--k-stat-edge);
+}
+.k-hero-stat-label {
+  font: 500 var(--k-text-sm) / 1.3 var(--k-font-mono);
+  color: var(--k-muted);
+}
+.k-hero-stat-now {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: var(--k-radius) calc(var(--k-radius) * 2);
+  border-radius: calc(var(--k-radius) * 2);
+  background: var(--k-now-bg);
+  color: var(--k-now-ink);
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  font-size: calc(48px * var(--k-display-scale));
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+.k-hero-stat-now small {
+  font: 500 var(--k-text-sm) / 1 var(--k-font-mono);
+  letter-spacing: 0;
+}
+.k-hero-stat-was {
+  font: var(--k-text-sm) / 1.3 var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-muted);
+}
+.k-hero-stat-was::before {
+  content: var(--k-was-prefix);
+}
+.k-hero-stat-was span {
+  text-decoration-line: var(--k-was-line);
+  text-decoration-thickness: 1.5px;
+  color: var(--k-ink);
 }
 
 /* ================================ BASE ================================= */
