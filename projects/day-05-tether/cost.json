@@ -1,8 +1,8 @@
 {
   "started": "2026-12-04T14:28:10Z",
   "minutes": 0,
-  "tokens": 16464167,
-  "usd": 6.7974,
+  "tokens": 34585726,
+  "usd": 31.3734,
   "ambition": [
     {
       "command": "aim",
@@ -151,6 +151,15 @@
       "usd": 6.7974,
       "seconds": 357,
       "verdict": "FAIL"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-04",
+      "model": "claude-haiku-5-5",
+      "tokens": 18121559,
+      "usd": 24.576,
+      "seconds": 748,
+      "verdict": "PASS"
     }
   ]
 }
