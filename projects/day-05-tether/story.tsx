@@ -181,12 +181,11 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
         subtitle={`Short-term US Treasury holdings (bills), US$ billion, every country in TIC Table 3 against Tether’s directly held T-bills, quarter-ends, ${frames[0].label} to ${frames[frames.length - 1].label}`}
         note={
           <>
-            Circle (dark grey, no rank) is a US company, so the Treasury never
-            counts its holdings as foreign: it is shown for comparison only. British Virgin
-            Islands, {quarterLabel("2024-06")} to {quarterLabel("2024-12")}:
-            Tether’s part is taken out so it is not counted twice (the annual
-            survey does not confirm it, and it changes no rank of Tether’s). From{" "}
-            {quarterLabel(moveFrame)} Tether’s bills appear to sit in TIC’s
+            Circle (dark grey, no rank) is a US company, shown for comparison
+            only. Tether’s bills appear to sit in the British Virgin Islands
+            line from {quarterLabel("2024-06")} to {quarterLabel("2024-12")}
+            (taken out there so they are not counted twice; no rank of
+            Tether’s changes) and from {quarterLabel(moveFrame)} in TIC’s
             unlisted Latin America line, which is not a country and is not
             ranked.
           </>
@@ -209,7 +208,7 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
             {
               at: quarterLabel(moveFrame),
               name: TETHER,
-              text: "Tether moves to El Salvador; TIC’s unlisted Latin America line jumps",
+              text: `${quarterLabel(moveFrame)}: Tether moves to El Salvador; TIC’s unlisted Latin America line jumps`,
             },
           ]}
           holdMs={550}
@@ -221,7 +220,7 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
     ),
     finding: (
       <>
-        Tether held {bnLong(tetherNow.value)} of US Treasury bills directly in{" "}
+        Tether reported holding {bnLong(tetherNow.value)} of US Treasury bills directly in{" "}
         {month(headline)}. Among foreign holders of short-term Treasuries, only
         the Cayman Islands holds more. On total holdings (bills, notes and
         bonds) it would rank {ordinal(totalRank)}.
@@ -294,8 +293,7 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
         </p>
         <p>
           The bigger finding is that Tether appears to be in the Treasury’s
-          table already, without its name on it. TIC records a holding under the country of the
-          holder a US custodian reports. Tether’s reports say its group moved
+          table already, without its name on it. Tether’s reports say its group moved
           from the British Virgin Islands to El Salvador in January 2025. Two
           months later, in {month(moveFrame)}, the British Virgin Islands’
           short-term holdings fell by {bnLong(-breakMar.bviBillsChange)}, and the
@@ -305,7 +303,7 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
           line has equalled {range(shareSince)} of Tether’s bills.
         </p>
         <p>
-          The Treasury’s own annual survey, which does name every country,
+          The Treasury’s own annual survey, which names El Salvador separately,
           points the same way: in {month("2025-06")} it counts{" "}
           {bnSurvey(shl25.shortTermBn["El Salvador"]!)} of short-term Treasuries
           held in El Salvador, up from under $0.5 billion a year earlier.
@@ -355,8 +353,11 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
           whole quarter, and the annual survey for that month counts just{" "}
           {bnSurvey(shl24.shortTermBn["British Virgin Islands"]!)} of short-term
           Treasuries in the British Virgin Islands against the monthly line’s{" "}
-          {bnLong(shl24.monthly["British Virgin Islands"])}. So that jump looks
-          like a change in what a custodian reported, not Tether arriving.
+          {bnLong(shl24.monthly["British Virgin Islands"])}. So the jump looks
+          like a custodian starting to report, under the British Virgin
+          Islands, bills Tether already owned, not new buying: from then on
+          the line tracks Tether’s bills, until they move to the Latin America
+          line in {month(moveFrame)}. The survey does not confirm that step.
           Earlier, the Bahamas line moved with Tether’s bills: it rose{" "}
           {bnLong(bahQ4.bahamasBillsChange)} against Tether’s{" "}
           {bnLong(bahQ4.tetherBillsChange)} in the last quarter of 2021, and{" "}
@@ -378,7 +379,8 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
     caveat: (
       <Caveat>
         TIC records where a custodian says the holder is, not who ultimately owns
-        the bills, so a line can hold more than one owner. The ranking compares
+        the bills, so a line can hold more than one owner, and TIC revises past
+        months: these are the figures as published when retrieved. The ranking compares
         Tether only with foreign holders: US money funds and the Federal Reserve
         are not in TIC. Tether’s figures are its own quarterly reports, each with
         an accountant’s reasonable-assurance opinion on one day’s reserves

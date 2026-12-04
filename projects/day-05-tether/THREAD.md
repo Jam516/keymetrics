@@ -12,7 +12,7 @@ Tether held $122.8 billion of US Treasury bills at the end of September 2026.
 
 Among foreign holders of short-term Treasuries, that is 2nd, behind only the Cayman Islands.
 
-Its Treasuries are all bills, so it is ranked on bills (TIC Table 3). On total holdings it would be 19th.
+Its Treasuries are all bills, so it is ranked on bills. On total holdings it would be 19th.
 
 ## 2/6
 
@@ -22,15 +22,15 @@ The last, Japan, fell behind in June 2026 as its bills dropped: from $151.8 bill
 
 ## 3/6
 
-The twist: Tether appears to be in the Treasury's data already, unnamed.
+Tether appears to be in the Treasury's data already, unnamed.
 
-Its reports say it moved to El Salvador in January 2025. Two months later, British Virgin Islands bills fell $80.9 billion, and unnamed Latin American holders went from $1.7 billion to $85.5 billion.
+Its reports say it moved to El Salvador in January 2025. Two months later, bills held from the British Virgin Islands fell $80.9 billion, and unnamed Latin American holders went from $1.7 billion to $85.5 billion.
 
 ## 4/6
 
-At every quarter-end since, that unnamed Latin American line has equalled 76% to 87% of Tether's bills.
+Since then, at every quarter-end, that unnamed line has equalled 76% to 87% of Tether's bills: a match in size, not proof.
 
-The Treasury's annual survey points the same way: in June 2025 it names El Salvador with $88 billion of short-term Treasuries, up from under $0.5 billion a year earlier.
+The Treasury's annual survey agrees: in June 2025 it names El Salvador with $88 billion of short-term Treasuries, up from under $0.5 billion in 2024.
 
 ## 5/6
 
