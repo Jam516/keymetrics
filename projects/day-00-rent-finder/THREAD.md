@@ -8,7 +8,7 @@
 
 A one-bed in London costs £1,600 a month at the median.
 
-Type your borough to see its median one-bed rent, where it ranks of 33, and how far it sits from London's £1,600 median.
+Type your borough to see its median one-bed rent, where it ranks of 33, and how far it sits from London’s £1,600 median.
 
 ## 2/6 (85 chars)
 
@@ -20,7 +20,7 @@ Bexley, Croydon and Havering are joint cheapest at £1,250 a month.
 
 ## 4/6 (96 chars)
 
-How: The kit's example of the Lookup template wired to a /20 project (Day 0, not one of the 20).
+How: The kit’s example of the Lookup template wired to a /20 project (Day 0, not one of the 20).
 
 ## 5/6 (119 chars)
 
