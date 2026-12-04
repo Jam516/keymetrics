@@ -5,8 +5,12 @@
 
 /* ----------------------------- comparison ------------------------------ */
 /* One highlight per chart: the rows it is measured against are dark ink,
-   with ink labels, never a second accent. */
+   with ink labels, never a second accent. The bar is half the row's height
+   (as the race's comparison, kit/numbers/numbers.css): a second cue besides
+   colour, so it never reads as the highlight when a skin's accent is itself
+   dark (Treasury's engraving ink). */
 .k-bar-row[data-compare] .k-bar {
+  inset: 25% auto 25% 0;
   background: var(--k-ink-2);
 }
 .k-bar-row[data-compare] .k-bar-name {

@@ -1,11 +1,11 @@
 {
   "day": 5,
   "slug": "tether",
-  "title": "DRAFT: the headline states the finding, with its number",
-  "hook": "DRAFT: one line for the hub, the card and the thread",
-  "topic": "DRAFT: topic",
+  "title": "Tether’s $122.8 billion of US Treasury bills is more than any country holds except the Cayman Islands",
+  "hook": "Ranked like for like, on bills, Tether is the 2nd-largest foreign holder of US Treasuries (19th on total holdings). And the Treasury’s own data already counts most of it, unnamed, under Latin America.",
+  "topic": "Money",
   "template": "chart-story",
-  "skin": "instrument",
+  "skin": "treasury",
   "status": "draft",
   "sources": [
     {
@@ -168,14 +168,89 @@
       "unit": "US$ billion",
       "derivation": "Tether reserves report 30 Sep 2026, PDF page 9: U.S. Treasury Bills 122,839,738,995 + Overnight Reverse Repurchase Agreements 9,518,706,336 = 132,358,445,331, i.e. 132.4 billion.",
       "sourceIndex": 1
+    },
+    {
+      "id": "cayman-ireland-bills-2026-09",
+      "text": "In September 2026 the Cayman Islands held $225.5 billion of short-term Treasuries and Ireland $105.9 billion.",
+      "value": 225.49,
+      "unit": "US$ billion",
+      "derivation": "TIC Table 3, date 2026-09, column for_st_treas_pos: Cayman Islands 225,492 and Ireland 105,915 ($ millions); divided by 1000 and rounded to one decimal.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "tether-rank-bills-2021q2",
+      "text": "In June 2021, at its first figure, Tether would have ranked 14th among holders of short-term Treasuries: 13 countries held more.",
+      "value": 14,
+      "unit": "rank",
+      "derivation": "TIC Table 3, date 2021-06, for_st_treas_pos, individual countries only (as tether-rank-bills). Countries above Tether's 15,280 million (tether-tbills-2021q2), $ millions: Ireland 130,042; Cayman Islands 118,798; Luxembourg 101,523; United Kingdom 66,846; Japan 65,311; Bermuda 32,624; Belgium 31,523; Switzerland 31,184; United Arab Emirates 26,508; Saudi Arabia 23,946; Hong Kong 21,468; France 19,180; Canada 17,754. Next below: Mexico 13,437. 13 countries above, so Tether is 14th.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "tether-passed-countries",
+      "text": "Of the 13 countries ahead of Tether in June 2021, it had passed 12 by September 2026; only the Cayman Islands is still ahead.",
+      "value": 12,
+      "unit": "countries",
+      "derivation": "The 13 countries in tether-rank-bills-2021q2, compared with Tether's 122,840 million at 2026-09 (TIC Table 3, for_st_treas_pos 2026-09, $ millions): Cayman Islands 225,492 (still ahead); below Tether: Ireland 105,915, United Kingdom 105,567, Luxembourg 87,333, Belgium 79,911, Switzerland 59,590, United Arab Emirates 58,387, Bermuda 47,348, Canada 37,427, Japan 32,373, Hong Kong 30,972, Saudi Arabia 23,114, France 21,421. The quarter shown next to each country on the page is the first quarter-end from which Tether's bills stayed above that country's short-term holdings at every later quarter-end (Tether's quarterly reports against TIC Table 3 at the same month): Canada and France Q3 2021; United Arab Emirates and Saudi Arabia Q4 2021; Bermuda and Hong Kong Q1 2023; Switzerland Q3 2023; Belgium Q4 2023; United Kingdom Q3 2024; Luxembourg Q1 2025; Ireland Q2 2025; Japan Q2 2026.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "latam-unlisted-share-range",
+      "text": "At every quarter-end from March 2025 to September 2026, short-term Treasuries held in unlisted Latin America equalled between 76% and 87% of Tether's attested T-bills.",
+      "value": 76,
+      "unit": "%",
+      "derivation": "Latin America unlisted remainder (as latam-unlisted-2026-09: Total Latin America minus the 12 listed countries, for_st_treas_pos) divided by Tether's U.S. Treasury Bills for the same quarter-end, $ millions: 2025-03 85,539 / 98,524 = 86.82%; 2025-06 90,215 / 105,519 = 85.5%; 2025-09 89,155 / 112,417 = 79.3%; 2025-12 94,244 / 122,326 = 77.0%; 2026-03 91,422 / 117,036 = 78.1%; 2026-06 87,918 / 114,961 = 76.48%; 2026-09 104,362 / 122,840 = 85.0%. Range 76.48% to 86.82%, rounded to whole percent: 76% to 87%. Tether figures: each quarter's reserves report (data/public/stablecoin_tbills.json lists PDF and page).",
+      "sourceIndex": 0
+    },
+    {
+      "id": "bvi-share-2024",
+      "text": "At the three quarter-ends from June to December 2024, the British Virgin Islands' short-term Treasuries equalled between 80% and 88% of Tether's attested T-bills.",
+      "value": 80,
+      "unit": "%",
+      "derivation": "TIC Table 3, British Virgin Islands (35807), for_st_treas_pos, divided by Tether's U.S. Treasury Bills, $ millions: 2024-06 70,863 / 80,949 = 87.5%; 2024-09 68,483 / 84,548 = 81.0%; 2024-12 75,836 / 94,472 = 80.3%. Range 80.3% to 87.5%.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "bvi-share-pre-2024",
+      "text": "At every quarter-end from June 2021 to March 2024, the British Virgin Islands' short-term Treasuries were at most 41% of Tether's attested T-bills.",
+      "value": 41,
+      "unit": "%",
+      "derivation": "As bvi-share-2024, for 2021-06 to 2024-03 (12 quarter-ends): the largest ratio is 2023-03, BVI 21,801 / Tether 53,045 = 41.1%; the smallest is 2021-12, 4,823 / 34,528 = 14.0%.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "latam-unlisted-gap-2026-09",
+      "text": "In September 2026 the unlisted Latin America remainder was $18.5 billion smaller than Tether's T-bills.",
+      "value": 18.5,
+      "unit": "US$ billion",
+      "derivation": "tether-tbills-2026q3 (122,840 million) minus latam-unlisted-2026-09 (104,362 million) = 18,478 million; divided by 1000.",
+      "sourceIndex": 0
     }
   ],
   "card": {
-    "before": "DRAFT: card line before the number",
-    "big": "?",
-    "after": "DRAFT: card line after the number",
-    "source": "DRAFT: short source line",
-    "alt": "DRAFT: card alt text stating the finding"
+    "before": "On T-bills, Tether ranks",
+    "big": "2",
+    "suffix": "nd",
+    "after": "behind only the Cayman Islands",
+    "bars": [
+      {
+        "label": "Cayman Is.",
+        "value": 225.5,
+        "display": "$225.5bn"
+      },
+      {
+        "label": "Tether",
+        "value": 122.8,
+        "display": "$122.8bn",
+        "hi": true
+      },
+      {
+        "label": "Ireland",
+        "value": 105.9,
+        "display": "$105.9bn"
+      }
+    ],
+    "source": "US Treasury TIC · Tether · Sep 2026",
+    "alt": "Ranked against every country's holdings of short-term US Treasuries in September 2026, Tether's $122.8 billion of T-bills comes 2nd, behind the Cayman Islands at $225.5 billion and ahead of Ireland at $105.9 billion."
   },
   "tools": [
     {

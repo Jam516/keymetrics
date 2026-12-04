@@ -315,6 +315,8 @@
 }
 .k-numbers-race-track {
   position: relative;
+  /* room for the value label at the end of the longest bar (set from the data) */
+  margin-right: var(--valw, 0px);
   height: var(--barh);
 }
 .k-numbers-race-bar {

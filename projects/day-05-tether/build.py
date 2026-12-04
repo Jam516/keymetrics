@@ -134,14 +134,18 @@ def build_race(names, data, teth, circ):
         frames.append({"label": q, "rows": rows, "ranks": ranks})
         keep |= {r["name"] for r in rows if r["kind"] == "country" and r["rank"] <= RACE_KEEP}
     for f in frames:
-        f["rows"] = [r for r in f["rows"] if r["kind"] != "country" or r["name"] in keep]
+        # also every country ranked above Tether or Circle in that frame, so a
+        # pinned entity's rank in the race is its true rank among all countries
+        cut = max([r["rank"] for r in f["rows"] if r["kind"] != "country"], default=0)
+        f["rows"] = [r for r in f["rows"]
+                     if r["kind"] != "country" or r["name"] in keep or r["rank"] < cut]
     return {
         "basis": "short-term (bills)",
         "unit": "US$ billion",
         "note": ("TIC Table 3 short-term holdings (for_st_treas_pos) at each quarter-end month, every individual "
                  "country; region totals, memo lines and international organisations excluded. Ranks are over all "
                  f"{frames[-1]['ranks']['countries']} countries plus Tether and Circle; the file keeps countries ever in "
-                 f"the top {RACE_KEEP}. Tether: directly held US T-bills from its BDO-assured reserves reports, from "
+                 f"the top {RACE_KEEP}, and in each frame every country ranked above Tether or Circle. Tether: directly held US T-bills from its BDO-assured reserves reports, from "
                  "Q2 2021 (no earlier figure). Circle: US Treasury securities owned in the Circle Reserve Fund and "
                  "outside it, from Q3 2022 (the first itemised report). British Virgin Islands Jun 2024 to Feb 2025: "
                  "Tether's part removed (field tetherRemoved). From Mar 2025 Tether sits in the unlisted remainder "

@@ -219,7 +219,9 @@ export function BarChartRace({
   const rank = new Map(ranked.map((r, i) => [r.name, i]))
   const value = new Map(ranked.map((r) => [r.name, r.value]))
   const prevRank = new Map(sorted(frames[from]).map((r, i) => [r.name, i]))
-  const scale = (ranked[0]?.value ?? 1) * 1.3
+  // the leader's bar fills the track; the track stops short of the row's
+  // end by the widest value label (--valw), so no value is ever clipped
+  const scale = (ranked[0]?.value ?? 1) * 1.04
   const pins = pinsOf(frame)
   const wasPinned = new Set(pinsOf(frames[from]).map((p) => `${p.kind}-${p.name}`))
   // reserve the pinned area for the most rows any period pins: no jumps
@@ -280,6 +282,10 @@ export function BarChartRace({
 
   const visible = ranked.slice(0, top)
   const fmt = (v: number) => formatNum(v, format)
+  // widest value label any period shows: 12px mono (0.6em a glyph), 6px
+  // padding, 2px for the bold weight
+  const valChars = Math.max(0, ...frames.flatMap((f) => f.rows.map((r) => fmt(r.value).length)))
+  const valw = Math.ceil(valChars * 7.2 + 8)
 
   const toggle = () => {
     if (playing) return setPlaying(false)
@@ -331,7 +337,7 @@ export function BarChartRace({
       data-race-frame={index}
       data-race-frames={frames.length}
       data-hold-ms={holdMs}
-      style={{ "--top": top, "--pins": pinSlots } as CSSProperties}
+      style={{ "--top": top, "--pins": pinSlots, "--valw": `${valw}px` } as CSSProperties}
     >
       <div className="k-numbers-race-head">
         <button
