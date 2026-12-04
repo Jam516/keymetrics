@@ -151,6 +151,12 @@
       "lever": "outside-judge",
       "change": "FAIL: numbers 29/29 PASS (reused), perf PASS (LCP 929 ms); copy overclaim in hook (2nd-largest holder of Treasuries vs bills) and BVI-line contradiction; design must-fix on dumbbell overlapping dots/labels (Saudi Arabia, France)",
       "date": "2026-12-04"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: numbers 31/31 PASS (reused), copy PASS (0 overclaims), perf PASS (LCP 921 ms, JS 152.2 KB); design must-fix: dumbbell ▲/▼ glyphs on only 5 of 14 rows, undefined and 9 px at 375 px",
+      "date": "2026-12-04"
     }
   ],
   "overrides": [],
