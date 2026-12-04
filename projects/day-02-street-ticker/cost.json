@@ -165,8 +165,44 @@
       "raised_by": "editor",
       "status": "proposed",
       "date": "2026-12-04"
+    },
+    {
+      "command": "crew-apply",
+      "lever": "depth",
+      "change": "v3 data: robust street fit (price-level noise multiplier, per-street overdispersion, first price < 0.3x district median dropped) with split-half band calibration (k 3.45 houses, 1.83 flats; coverage 69/70% -> 80/79%)",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew-apply",
+      "lever": "depth",
+      "change": "v3 leaderboard: rank on corrected estimate with joint first/last (overlap with the highest lower / lowest upper bound)",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew-apply",
+      "lever": "depth",
+      "change": "v3 neighbours: stock-continuity rule removes rebuilt series (e.g. King Street M7); neighbour-separation share added",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew-apply",
+      "lever": "depth",
+      "change": "v3 district files: series from 1995 when first sale < 2002, own first-sale period, page-span intervals and excess intervals, stable locality-suffixed keys, LA + locality place labels",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew-apply",
+      "lever": "depth",
+      "change": "Claims rebuilt from v3 data (holdout, regional counts, E&W annual rates, flats caveat, Dixons Bank Price Paid facts)",
+      "date": "2026-12-04"
     }
   ],
   "overrides": [],
-  "runs": []
+  "runs": [
+    {
+      "date": "2026-12-04",
+      "step": "crew-apply data v3",
+      "what": "build.py (3 runs, ~3 min each) and upload.py v3/ (2,323 objects)"
+    }
+  ]
 }

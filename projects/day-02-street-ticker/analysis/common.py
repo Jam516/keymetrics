@@ -8,7 +8,7 @@ RAW = PROJECT / "data" / "raw"
 WORK = RAW / "work"            # intermediate parquet (gitignored with data/raw)
 PUBLIC = PROJECT / "data" / "public"
 # R2 object prefix and local mirror: bump on any schema or data change; never overwrite a published prefix.
-VERSION = "v2"
+VERSION = "v3"
 R2DIR = RAW / "r2" / VERSION
 
 MEMORY_LIMIT = "12GB"

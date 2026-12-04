@@ -48,11 +48,19 @@
       "sourceIndex": 0
     },
     {
+      "id": "street-low-price-pairs",
+      "text": "28,496 pairs whose first price was under 0.3 times the local median are left out of the street lines (24,351 houses, 4,145 flats).",
+      "value": 28496,
+      "unit": "pairs",
+      "derivation": "Of the pairs in pairs-total on a named street: q = first price / median first price of all pairs in the same postcode district x group (houses D/S/T, flats F) x first-sale year (median of log prices); count pairs with q < 0.3. They stay in the district, LA and E&W indices.",
+      "sourceIndex": 0
+    },
+    {
       "id": "streets-indexed",
-      "text": "323,024 street indices (276,535 for houses, 46,489 for flats) on 299,214 streets with at least 10 repeat sales.",
-      "value": 323024,
+      "text": "322,319 street indices (275,899 for houses, 46,420 for flats) on 298,585 streets with at least 10 repeat sales.",
+      "value": 322319,
       "unit": "street series",
-      "derivation": "From the pairs above: street = normalised street name within a postcode district, split into separate streets where its postcodes (ONSPD Nov 2026 coordinates) are more than 1 km apart (single linkage); group flats (F) and houses (D/S/T); count street-group combinations with 10 or more pairs.",
+      "derivation": "From the pairs in pairs-total minus street-low-price-pairs: street = normalised street name within a postcode district, split into separate streets where its postcodes (ONSPD Nov 2026 coordinates) are more than 1 km apart (single linkage); group flats (F) and houses (D/S/T); count street-group combinations with 10 or more pairs.",
       "sourceIndex": 0
     },
     {
@@ -72,33 +80,97 @@
       "sourceIndex": 1
     },
     {
-      "id": "best-street-return",
-      "text": "The best-performing street since 1995, Bosworth Street in M11 (Manchester), houses, rose 2,110%, 10.6% a year (80% interval 9.8% to 11.5%), on 12 repeat sales.",
-      "value": 2110,
-      "unit": "%",
-      "derivation": "Street index = district index (Case-Shiller, as a shrunk deviation from its local authority, itself a deviation from E&W) plus the street's own piecewise-linear trend over 1995-2001, 2002-2007, 2008-2015, 2016-2026, ridge-shrunk with prior variances estimated per region and group by a Paule-Mandel moment estimator. Eligible: >= 10 pairs, at least one pair with a first sale before 2002 and one with a resale in 2016 or later. Rank by annualised change 1995 to 2026 (period midpoints, 30.67 years); total return = index 2026 / index 1995 - 1. Top street across flats and houses (a house street). Its 1995-2000 sales were £5,500-£7,000 terraces; 6 of its 18 pairs spanned the 2009-2012 new-build sales on its postcode (M11 3AW) and are excluded by the redevelopment rule.",
+      "id": "ew-annualised",
+      "text": "That is 5.8% a year for all homes (5.9% houses, 5.5% flats).",
+      "value": 5.82,
+      "unit": "% a year",
+      "derivation": "(index 2026 / index 1995) ^ (1 / 30.6667) - 1 from the ew-return and ew-houses-flats fits; 30.6667 years = from mid-1995 to the midpoint of January-April 2026 (2026 + 4/24). Street pages show the same E&W annualised figure over each street's own span (from 1995, or from its first-sale year if after 2001).",
       "sourceIndex": 0
     },
     {
-      "id": "best-street-excess",
-      "text": "Bosworth Street beat Manchester as a whole by 3.8 percentage points a year.",
-      "value": 3.8,
-      "unit": "pp a year",
-      "derivation": "Top street's annualised change 1995-2026 minus its local authority's (houses) annualised change over the same span; local authority = the majority ONSPD lad26cd of the district's sales.",
+      "id": "best-house-street",
+      "text": "The top house street since 1995 on the estimate, Glyn Road in E5 (Hackney), rose 1,538%, 9.6% a year (80% interval 9.2% to 9.8%), on 109 repeat sales; it is joint first with 693 other house streets.",
+      "value": 1538,
+      "unit": "%",
+      "derivation": "Street index = district index (Case-Shiller, a shrunk deviation from its local authority, itself a deviation from E&W) plus the street's own piecewise-linear trend over 1995-2001, 2002-2007, 2008-2015, 2016-2026, ridge-shrunk (empirical Bayes, Paule-Mandel prior variance per region x group x period) under a noise model that multiplies each pair's Case-Shiller variance by a national price-level factor (by first price relative to its district-group-year median) and a per-street overdispersion factor; pairs with a first price under 0.3 x that median are left out of street fits. 80% interval = 1.2816 x posterior sd, with the street deviation's sd multiplied by the split-half band scale (3.45 houses, 1.83 flats; see band-calibration). Eligible: >= 10 such pairs, one with a first sale before 2002, one with a resale in 2016 or later, and not rebuilt (see rebuilt-series). Annualised change 1995 to 2026 over period midpoints (30.67 years); total = index 2026 / index 1995 - 1. Highest annualised change among eligible house streets; joint first as in joint-first.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "best-flat-street",
+      "text": "The top flat street, Cricketfield Road in E5 (Hackney), rose 1,382%, 9.2% a year (80% interval 8.6% to 9.8%), on 92 repeat sales.",
+      "value": 1382,
+      "unit": "%",
+      "derivation": "As best-house-street, flats.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "joint-first",
+      "text": "694 house streets and 771 flat streets cannot be told apart from first place; 22,566 house and 277 flat streets from last.",
+      "value": 694,
+      "unit": "street series",
+      "derivation": "Among eligible streets of a group (see best-house-street), joint first = streets whose 80% upper bound of annualised change 1995-2026 is at or above the highest 80% lower bound in the group; joint last = streets whose lower bound is at or below the lowest upper bound. Regional boards use the same rule within the region.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "worst-house-street",
+      "text": "The bottom house street on the estimate, Cornwall Street in TS25 (Hartlepool), rose 105.6%, 2.4% a year (80% interval 1.4% to 3.4%), on 110 repeat sales.",
+      "value": 105.6,
+      "unit": "%",
+      "derivation": "As best-house-street, lowest annualised change among eligible house streets.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "worst-flat-street",
+      "text": "The bottom flat street, Dixons Bank in TS7 (Marton in Cleveland, Middlesbrough), rose 7.5%, 0.2% a year (80% interval -1.0% to 1.5%), on 48 repeat sales; its own repeat sales start in July 2001, so its 1995-2001 movement is its district's.",
+      "value": 7.5,
+      "unit": "%",
+      "derivation": "As worst-house-street, flats. First repeat sale = earliest first-sale month among its pairs (2001-07); before its first sale the street line is the TS7 flats district index (the street deviation has no data there).",
+      "sourceIndex": 0
+    },
+    {
+      "id": "dixons-bank-sales",
+      "text": "Price Paid shows 43 flats at Marton Dale Court on Dixons Bank, all leasehold, 23 sold new in 1999-2001 for £58,950 to £87,950; the 4 sales in 2025 had a median of £60,500. 8 more flats (Willowdene) sold new in 2008-2010 for £130,000 to £153,900.",
+      "value": 43,
+      "unit": "flats",
+      "derivation": "Price Paid complete file, category A, property type F, street = DIXONS BANK, postcodes TS7 8NT, TS7 8NU, TS7 8NX, TS7 8NY, TS7 8PA; grouped by PAON: distinct SAON+PAON, count of old/new = Y sales with their years and price range, distinct duration (L = leasehold), median price of 2025 sales.",
       "sourceIndex": 0
     },
     {
       "id": "neighbour-gap",
-      "text": "Norton Street and King Street in M7 (Salford), 166 m apart, differ by 5.4 percentage points a year since 1995 (9.0% vs 3.6% a year; 0.0899 and 0.0355 in leaderboard.json).",
-      "value": 5.4,
+      "text": "The biggest gap between neighbouring streets: Oak Street and Ellerthwaite Road in LA23 (Westmorland and Furness), flats, 337 m apart, 3.6 points a year since 1995 (5.9% vs 2.4%). For houses: Trevose Road and Frinton Drive in E17, 398 m, 1.9 points.",
+      "value": 3.6,
       "unit": "pp a year",
-      "derivation": "Street centre = mean ONSPD lat/long of the street's postcodes; among leaderboard-eligible streets of the same group whose centres are within 400 m and whose 80% intervals of annualised change 1995-2026 do not overlap, the largest difference in annualised change.",
+      "derivation": "Street centre = mean ONSPD lat/long of the street's postcodes; among eligible streets of the same group (see best-house-street) whose centres are within 400 m and whose 80% intervals of annualised change 1995-2026 do not overlap, the largest difference in annualised change.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "neighbour-separation",
+      "text": "Such clear gaps are rare: 2,094 of 1,421,566 pairs of house streets within 400 m (0.15%) and 1,418 of 130,229 pairs of flat streets (1.1%) have 80% ranges that do not overlap.",
+      "value": 0.15,
+      "unit": "%",
+      "derivation": "As neighbour-gap: all pairs of eligible same-group streets with centres within 400 m, and those whose 80% intervals do not overlap.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "rebuilt-series",
+      "text": "3,886 street lines (2,049 houses, 1,837 flats) mix two different sets of homes (no recent resale is in a postcode with an early sale, as when old homes are cleared and new ones built); they keep a flagged line, and 163 of them leave the leaderboard.",
+      "value": 3886,
+      "unit": "street series",
+      "derivation": "A street series is rebuilt when none of its pairs with a resale in 2016 or later is in a full postcode that also has one of its pairs with a first sale before 2008 (its early and late sales are different homes, e.g. King Street, M7: terraces in M7 4AX/4AY sold to 2006, then a new estate in M7 4PU). Rebuilt series keep a flagged line but are not eligible for the leaderboard or neighbour lists; the second count is rebuilt series that otherwise meet the eligibility rule.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "band-calibration",
+      "text": "The 80% ranges were checked on held-out sales: before the fix they held the street's held-out estimate 69% of the time for houses and 70% for flats; after widening, 80% and 79%.",
+      "value": 80,
+      "unit": "% coverage",
+      "derivation": "Split-half test: randomly split each street's pairs in two; fit the street model on half A; on half B estimate the street's 1995-2026 deviation from its district by unshrunk weighted least squares with a sandwich variance vB. Coverage = share of streets with |cB - cA| < 1.2816 sqrt(k^2 vA + vB). Streets: leaderboard-eligible before the rebuilt rule, >= 10 pairs in half A, >= 25 in half B (31,835 house, 8,596 flat streets). Before: the v1 model on all pairs (k = 1; /crew statistician, 68.7% / 70.4%); the robust model unwidened gives 65.7% / 66.7%. k chosen for 80% on one random split (3.45 houses, 1.83 flats), checked on a second split: 79.5% / 78.6%. Including streets with only 8-24 held-out pairs (noisier vB): 75.5% / 75.5%.",
       "sourceIndex": 0
     },
     {
       "id": "below-cpi-share",
-      "text": "6,991 street indices (2.2%) did not beat CPI inflation over the years they cover (4,805 for flats, 2,186 for houses).",
-      "value": 2.2,
+      "text": "6,750 street indices (2.1%) did not beat CPI inflation over the years they cover (4,757 for flats, 1,993 for houses).",
+      "value": 2.1,
       "unit": "%",
       "derivation": "For each street index, its change from the year of its first sale to the year of its last resale, against the change in calendar-year mean D7BT CPI over the same years (2026 = January-April mean); share whose real change is below zero.",
       "sourceIndex": 0
@@ -112,11 +184,27 @@
       "sourceIndex": 3
     },
     {
+      "id": "flats-caveat",
+      "text": "Flat indices are less validated: across 317 local authorities ours rose a median 35.8% from 2005 to 2025 against 44.9% in the UK HPI flats index (Manchester since 1995: 302% vs 546%).",
+      "value": -7.94,
+      "unit": "pp",
+      "derivation": "As hpi-reconciliation, flats: our LA flats index (deviation from E&W flats) growth 2005 mean to 2025 mean vs UK HPI FlatIndex annual means; median gap -7.94 points, correlation 0.9036. Manchester (E08000003) flats 1995 to 2025 annual means: ours 302.0%, UK HPI 545.5%.",
+      "sourceIndex": 3
+    },
+    {
+      "id": "holdout-pairs",
+      "text": "The holdout test predicts 445,602 resales from 2025-26 on streets with an index.",
+      "value": 445602,
+      "unit": "pairs",
+      "derivation": "Pairs (as pairs-total) with a first sale before 2025 and a resale January 2025-April 2026: 597,953; of these, on a street that has a street index when every index is refit on pairs resold before 2025: 445,602.",
+      "sourceIndex": 0
+    },
+    {
       "id": "holdout-error-street",
-      "text": "Street index: median error 9.3% predicting 2025-26 resale prices.",
-      "value": 9.3,
+      "text": "Street index: median error 9.4% predicting 2025-26 resale prices.",
+      "value": 9.4,
       "unit": "%",
-      "derivation": "Refit every index on pairs whose resale was before 2025; for the 445,965 pairs with a first sale before 2025 and a resale in January 2025-April 2026 on a street with an index, predict log(resale price) = log(first price) + street index change from the first sale's year to 2024 + E&W full-sample change from 2024 to the resale year (the same for every method); median absolute log error x 100.",
+      "derivation": "Refit every index on pairs whose resale was before 2025; for the 445,602 pairs with a first sale before 2025 and a resale in January 2025-April 2026 on a street with an index, predict log(resale price) = log(first price) + street index change from the first sale's year to 2024 + E&W full-sample change from 2024 to the resale year (the same for every method); median absolute log error x 100. The street index is the v3 robust street model refit on the training pairs. The street index is the v3 robust street model refit on the training pairs.",
       "sourceIndex": 0
     },
     {
@@ -136,35 +224,27 @@
       "sourceIndex": 0
     },
     {
+      "id": "holdout-street-closer",
+      "text": "The street index was closer than the district index for 53.5% of those resales.",
+      "value": 53.5,
+      "unit": "%",
+      "derivation": "As holdout-error-street: share of the test pairs whose absolute log error with the street index is smaller than with the district index.",
+      "sourceIndex": 0
+    },
+    {
       "id": "leaderboard-eligible",
-      "text": "265,109 house streets and 40,418 flat streets qualify for the leaderboard.",
-      "value": 305527,
+      "text": "264,426 house streets and 40,252 flat streets qualify for the leaderboard.",
+      "value": 304678,
       "unit": "street series",
-      "derivation": "Street series (see streets-indexed) with >= 10 repeat sales, at least one pair whose first sale was before 2002 and one whose resale was in 2016 or later; counted per group: houses 265,109, flats 40,418.",
+      "derivation": "Street series (see streets-indexed) eligible as in best-house-street; counted per group: houses 264,426, flats 40,252.",
       "sourceIndex": 0
     },
     {
-      "id": "best-flat-street",
-      "text": "The best flat street since 1995, Broke Walk in E8 (Hackney), rose 1,484%, 9.4% a year (80% interval 8.9% to 9.9%), on 20 repeat sales.",
-      "value": 1484,
-      "unit": "%",
-      "derivation": "As best-street-return, flats only.",
-      "sourceIndex": 0
-    },
-    {
-      "id": "worst-house-street",
-      "text": "The worst house street since 1995, Limetrees Close in TS2 (Stockton-on-Tees), rose 57.6%, 1.5% a year, on 72 repeat sales.",
-      "value": 57.6,
-      "unit": "%",
-      "derivation": "As best-street-return, houses, lowest shrunk annualised change among leaderboard-eligible streets.",
-      "sourceIndex": 0
-    },
-    {
-      "id": "worst-flat-street",
-      "text": "The worst flat street since 1995, Dixons Bank in TS7 (Middlesbrough), rose 2.5%, 0.1% a year, on 48 repeat sales.",
-      "value": 2.5,
-      "unit": "%",
-      "derivation": "As worst-house-street, flats.",
+      "id": "regional-eligible",
+      "text": "Eligible streets by region (houses / flats): North East 12,112 / 1,348; North West 35,080 / 2,057; Yorkshire and The Humber 27,557 / 1,355; East Midlands 25,717 / 823; West Midlands 24,321 / 2,082; East of England 31,356 / 4,666; London 20,172 / 13,603; South East 45,844 / 9,289; South West 29,226 / 4,383; Wales 13,041 / 646.",
+      "value": 264426,
+      "unit": "house street series",
+      "derivation": "As leaderboard-eligible, split by the ONSPD region (rgn26cd; Wales = W99999999) of the street's postcode district's majority local authority.",
       "sourceIndex": 0
     },
     {
@@ -193,18 +273,18 @@
     },
     {
       "id": "leaderboard-tables",
-      "text": "The leaderboard tables (best and worst 10 streets nationally and 3 per region, houses and flats) and the 5 closest-neighbour pairs per group show each street's shrunk annualised change 1995-2026 with its 80% interval, total change and repeat-sale count.",
+      "text": "The leaderboard tables (best and worst 10 streets nationally and 3 per region, houses and flats, with joint first and joint last marked) and the 5 closest-neighbour pairs per group show each street's shrunk annualised change 1995-2026 with its 80% interval, total change and repeat-sale count.",
       "value": 10,
       "unit": "streets per national list",
-      "derivation": "leaderboard.json from build.py: eligible streets as in leaderboard-eligible, sorted by shrunk annualised change over the common span (see best-street-return); neighbour pairs as in neighbour-gap, greedily taking each street once, top 5 shown per group.",
+      "derivation": "leaderboard.json from build.py: eligible streets as in best-house-street, sorted by annualised change; rank = position, joint_rank = 1 for joint first/last as in joint-first; neighbour pairs as in neighbour-gap, greedily taking each street once.",
       "sourceIndex": 0
     },
     {
       "id": "street-page-figures",
-      "text": "Each street page shows the street's change to January-April 2026 from 1995 (if it has a sale before 2002) or from its first sale year, the annualised change with its 80% interval, and the gap a year to its postcode district and local authority over the same years, nominal or deflated by CPI.",
+      "text": "Each street page shows the street's change to January-April 2026 from 1995 (if its own first sale is before 2002) or from its first-sale year, the annualised change with its 80% interval, and the gap a year to its postcode district and local authority over the same years with its 80% interval ('in line with' when that interval includes zero), nominal or deflated by CPI.",
       "value": 80,
       "unit": "% interval",
-      "derivation": "From the street's v2 district file: index = cumulative sum of the stored deltas; total = index(2026) / index(start) - 1 with start = 1995 (index 100) when the first sale is before 2002; annualised over period midpoints (2026 at its January-April midpoint); interval from the 80% log half-width at 2026; excess = street annualised minus district (or LA) annualised over the same years; leaderboard streets use leaderboard.json's unrounded values. Real: every series divided by calendar-year mean CPI D7BT.",
+      "derivation": "From the street's v3 district file: index = cumulative sum of the stored deltas (stored from 1995 = 100 when the first sale is before 2002); total = index(2026) / index(start) - 1; annualised over period midpoints; lo/hi = 80% interval of the annualised change using the variance of the change over the span (street deviation, district, LA and E&W levels); excess = street annualised minus district (or LA) annualised over the same years, interval from the street deviation's variance (plus the district's own variance vs the LA). Real: every series divided by calendar-year mean CPI D7BT.",
       "sourceIndex": 0
     }
   ],

@@ -192,3 +192,147 @@ def street_fit(sid, n_streets, t1, t2, w, r, sgroup, n_groups, last_end, min_eb_
     Sigma = np.linalg.inv(Ap)
     gamma = np.einsum("nij,nj->ni", Sigma, v)
     return gamma, Sigma, tau2, npairs
+
+
+# ---------------------------------------------------------------- robust street fit (v3)
+# From the /crew statistician's replacement (.crew/statistician/street_fit_robust.py, CREW.md #1).
+# Same piecewise-linear empirical-Bayes ridge as street_fit, with two changes to the pair noise model:
+#  (1) price-level heteroskedasticity: Case-Shiller stage 2 extended to var = (a + b*h) * m(q), where
+#      q = first price / median first price of the pair's district x group x first-sale year, and m(q) is
+#      estimated nationally by q bin from the street residuals (floor 1: never narrower than Case-Shiller);
+#  (2) per-street overdispersion phi_s = (NU0 + sum w e^2) / (NU0 + n - 2), floored at 1 (a scaled
+#      inverse-chi-square shrinkage toward 1 with NU0 prior degrees of freedom), so a street whose pairs
+#      scatter more than its district's noise model gets wider bands and more shrinkage.
+# Pairs with q < DROP_Q are excluded from street fits before this is called (build.py).
+
+QEDGES = np.array([0, .2, .3, .4, .5, .7, 1, 1.5, 2.5, np.inf])
+NU0 = 10.0
+DROP_Q = 0.3
+
+
+def rel_price(p1, du, y1):
+    """First price relative to the median first price of its district unit x first-sale year."""
+    key = du.astype(np.int64) * 64 + y1
+    o = np.argsort(key, kind="stable")
+    ks = key[o]
+    lp = np.log(p1[o])
+    starts = np.r_[0, np.nonzero(np.diff(ks))[0] + 1]
+    ends = np.r_[starts[1:], len(ks)]
+    med = np.empty(len(ks))
+    for a, b in zip(starts, ends):
+        med[a:b] = np.median(lp[a:b])
+    out = np.empty(len(ks))
+    out[o] = np.exp(lp - med)
+    return out
+
+
+def _moments(sid, n, X, w, r):
+    K = X.shape[1]
+    M = np.zeros((n, K, K))
+    v = np.zeros((n, K))
+    for i in range(K):
+        v[:, i] = np.bincount(sid, w * X[:, i] * r, n)
+        for j in range(i, K):
+            m = np.bincount(sid, w * X[:, i] * X[:, j], n)
+            M[:, i, j] = m
+            M[:, j, i] = m
+    return M, v
+
+
+def _eb(M, v, sgroup, n_groups, npairs, min_eb_pairs=10):
+    K = M.shape[1]
+    Minv = np.linalg.inv(M + 1e-6 * np.eye(K)[None])
+    g0 = np.einsum("nij,nj->ni", Minv, v)
+    V0 = np.diagonal(Minv, axis1=1, axis2=2)
+    tau2 = np.full((n_groups, K), np.nan)
+    for g in range(n_groups):
+        sel = (sgroup == g) & (npairs >= min_eb_pairs)
+        for k in range(K):
+            ok = sel & (V0[:, k] < 1.0)
+            if ok.sum() >= 20:
+                tau2[g, k] = pm_tau2(g0[ok, k], V0[ok, k])
+    for k in range(K):
+        col = tau2[:, k]
+        col[np.isnan(col)] = np.nanmedian(col) if np.isfinite(col).any() else 1e-4
+    Sigma = np.linalg.inv(M + (1.0 / tau2[sgroup])[:, :, None] * np.eye(K)[None])
+    return np.einsum("nij,nj->ni", Sigma, v), Sigma, tau2
+
+
+def fit_streets(sid, n, X, w, r, sgroup, n_groups, q=None, robust=True, iters=2):
+    """Robust street fit. Returns gamma (n,K), Sigma (n,K,K), tau2, npairs, phi, qmult (by q bin)."""
+    npairs = np.bincount(sid, minlength=n)
+    M, v = _moments(sid, n, X, w, r)
+    gamma, Sigma, tau2 = _eb(M, v, sgroup, n_groups, npairs)
+    phi = np.ones(n)
+    ratio = np.ones(len(QEDGES) - 1)
+    if not robust:
+        return dict(gamma=gamma, Sigma=Sigma, tau2=tau2, npairs=npairs, phi=phi, qmult=ratio)
+    nb = len(QEDGES) - 1
+    for _ in range(iters):
+        e = r - np.einsum("nk,nk->n", X, gamma[sid])
+        mult = np.ones(len(r))
+        if q is not None:
+            b = np.clip(np.searchsorted(QEDGES, q, side="right") - 1, 0, nb - 1)
+            cnt = np.bincount(b, minlength=nb)
+            ratio = np.bincount(b, e**2 * w, nb) / np.maximum(cnt, 1)
+            ratio = ratio / np.median(ratio[cnt > 0])
+            mult = np.maximum(ratio[b], 1.0)
+        w2 = w / mult
+        ss = np.bincount(sid, e**2 * w2, n)
+        phi = np.maximum((NU0 + ss) / (NU0 + np.maximum(npairs - 2, 0)), 1.0)
+        w3 = w2 / phi[sid]
+        M, v = _moments(sid, n, X, w3, r)
+        gamma, Sigma, tau2 = _eb(M, v, sgroup, n_groups, npairs)
+    return dict(gamma=gamma, Sigma=Sigma, tau2=tau2, npairs=npairs, phi=phi, qmult=ratio)
+
+
+def split_half(sid, n, X, w, r, q, sgroup, n_groups, Bl, elig, grp, seed, robust=True):
+    """Split-half check of street bands (the statistician's design, CREW.md #1).
+
+    Fit streets on a random half A of pairs; on the held-out half B compute each street's unshrunk
+    deviation (weighted least squares, sandwich variance). For a street, d = cB - cA should satisfy
+    |d| < Z80 * sqrt(k^2 vA + vB) for 80% of streets when the band scale k is right.
+    Returns {group: (d, vA, vB, nB)} for streets eligible for the leaderboard with >= 10 half-A pairs,
+    >= 8 half-B pairs and a finite half-B variance.
+    """
+    rng = np.random.default_rng(seed)
+    half = rng.random(len(r)) < 0.5
+    fA = fit_streets(sid[half], n, X[half], w[half], r[half], sgroup, n_groups,
+                     q=None if q is None else q[half], robust=robust)
+    cA = fA["gamma"] @ Bl
+    vA = np.einsum("k,nkl,l->n", Bl, fA["Sigma"], Bl)
+    sel = ~half
+    s, Xs, ws, rs = sid[sel], X[sel], w[sel], r[sel]
+    K = X.shape[1]
+    M, v = _moments(s, n, Xs, ws, rs)
+    Mi = np.linalg.inv(M + 1e-6 * np.eye(K))
+    g = np.einsum("nij,nj->ni", Mi, v)
+    e = rs - np.einsum("nk,nk->n", Xs, g[s])
+    Mm = np.zeros((n, K, K))
+    for i in range(K):
+        for j in range(K):
+            Mm[:, i, j] = np.bincount(s, (ws * e) ** 2 * Xs[:, i] * Xs[:, j], n)
+    nB = np.bincount(s, minlength=n)
+    V = np.einsum("nij,njk,nlk->nil", Mi, Mm, Mi) * (nB / np.maximum(nB - K, 1))[:, None, None]
+    cB = g @ Bl
+    vB = np.einsum("k,nkl,l->n", Bl, V, Bl)
+    vBm = np.einsum("k,nkl,l->n", Bl, Mi, Bl)
+    ok = elig & (fA["npairs"] >= 10) & (nB >= 8) & (vBm < 0.5) & np.isfinite(vB) & (vB > 0) & (vA > 0)
+    return {gi: (cB[ok & (grp == gi)] - cA[ok & (grp == gi)], vA[ok & (grp == gi)], vB[ok & (grp == gi)],
+                 nB[ok & (grp == gi)]) for gi in (0, 1)}
+
+
+def coverage(d, vA, vB, k=1.0):
+    return float(np.mean(np.abs(d) < Z80 * np.sqrt(k * k * vA + vB)))
+
+
+def calibrate(d, vA, vB, target=0.80):
+    """Band scale k (multiplies the street-deviation sd) giving `target` split-half coverage."""
+    lo, hi = 0.5, 6.0
+    for _ in range(50):
+        mid = (lo + hi) / 2
+        if coverage(d, vA, vB, mid) < target:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2

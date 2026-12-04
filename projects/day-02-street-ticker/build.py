@@ -11,7 +11,7 @@ here if their outputs are missing), then this file: Case-Shiller indices
 (analysis/model.py), street indices, the checks (UK HPI reconciliation, 2025-26
 holdout, Oct 2013 category B break, new-build pairs), and the outputs:
 
-- data/raw/r2/v1/districts/<district>.json (gzip bytes) + data/raw/r2/v1/manifest.json
+- data/raw/r2/<VERSION>/districts/<district>.json (gzip bytes) + data/raw/r2/<VERSION>/manifest.json
   (uploaded to R2 by upload.py; shape in day 0/step6-interfaces.md);
 - data/public/{cpi,leaderboard,national,summary,districts}.json (committed, each < 200 KB).
 """
@@ -32,7 +32,8 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "analysis"))
 from common import FIRST_YEAR, PUBLIC, R2DIR, RAW, VERSION, WORK, connect  # noqa: E402
-from model import Z80, cs_fit, overlaps, street_fit  # noqa: E402
+from model import (DROP_Q, NU0, QEDGES, Z80, calibrate, coverage, cs_fit, fit_streets,  # noqa: E402
+                   overlaps, rel_price, split_half)
 
 FILE_LIMIT = 200 * 1024
 BUDGET_BYTES = 1048576  # kit/cli/budgets.mjs, template "lookup"
@@ -42,6 +43,15 @@ SOURCE_LAST_MODIFIED = "2026-11-27"
 CLUSTER_KM = 1.0
 NEIGHBOUR_KM = 0.4
 REDEV_MIN = 3  # new-build sales in the pair's postcode between its two sales
+# Stock-continuity rule (CREW.md #3): a street series is "rebuilt" when none of its pairs with a resale in
+# STOCK_LATE or later is in a postcode that also has one of its pairs with a first sale before STOCK_EARLY.
+# Its early and late sales are then different homes (demolition and new estate, e.g. King Street M7).
+# Rebuilt series keep their line (flagged) but leave the leaderboard and the neighbour lists.
+STOCK_EARLY = 2008.0
+STOCK_LATE = 2016.0
+FROM_1995_BEFORE = 2002  # a street whose own first sale is before this year is measured (and stored) from 1995
+CAL_MIN_NB = 25  # held-out pairs a street needs to enter the band calibration
+CAL_SEEDS = (7, 11)  # split-half seeds: calibrate the band scale on the first, check it on the second
 GROUPS = ["houses", "flats"]
 REGIONS = {
     "E12000001": "North East", "E12000002": "North West", "E12000003": "Yorkshire and The Humber",
@@ -50,10 +60,16 @@ REGIONS = {
 }
 SAMPLE_LAS = ["E09000012", "E09000033", "E08000035", "E08000025", "E08000003", "E06000023",
               "E06000043", "E07000178", "E06000018", "W06000015", "E06000052", "E08000021"]
-ENCODING = ("streets[].types.<type>: start = index into periods of the street's first period; "
-            "index[0] is the value at periods[start] (whole points, base 100) and index[i] the change from "
-            "index[i-1]; band likewise (80% interval log half-width x 1000); value = cumulative sum; "
-            "lo = value * exp(-band / 1000), hi = value * exp(band / 1000)")
+ENCODING = ("streets[].types.<type>: start = index into periods where the stored series begins (0, i.e. 1995 = 100, "
+            "when the street's own first sale is before 2002; otherwise its first-sale period); first = period of "
+            "the street's own first repeat sale; index[0] is the value at periods[start] (whole points, base 100) "
+            "and index[i] the change from index[i-1]; band likewise (80% interval log half-width x 1000); "
+            "value = cumulative sum; lo = value * exp(-band / 1000), hi = value * exp(band / 1000). "
+            "total_return, annualised, lo, hi, excess_* are over the page span: periods[start] to the last period "
+            "(annualised over period midpoints; the last period at its own midpoint); lo/hi = 80% interval of "
+            "annualised (variance of the change over the span); excess_vs_x = street annualised - x annualised, "
+            "excess_vs_x_lo/hi its 80% interval (street deviation uncertainty; vs la also the district's). "
+            "rebuilt = 1 when the series fails the stock-continuity rule (early and late sales are different homes).")
 T0 = time.time()
 
 
@@ -67,6 +83,12 @@ def slug(s: str) -> str:
 
 def r1(x) -> float | None:
     return None if x is None or not np.isfinite(x) else round(float(x), 1)
+
+
+def title_case(s: str) -> str:
+    """Python twin of street.ts titleCase: 'MARTON IN CLEVELAND' -> 'Marton in Cleveland'."""
+    t = re.sub(r"(^|[\s'(-])([a-z])", lambda m: m[1] + m[2].upper(), s.lower())
+    return re.sub(r" (In|On|Upon|The|And|Of|By|Under|Le) ", lambda m: m[0].lower(), t)
 
 
 def r4(x) -> float | None:
@@ -127,7 +149,7 @@ def load(con):
     cols = con.execute("""
       SELECT dd.di, ld.li, (pr.grp = 'flats')::INT g, pr.y,
         year(d1) + (dayofyear(d1) - 0.5) / 365.25 t1, year(d2) + (dayofyear(d2) - 0.5) / 365.25 t2,
-        year(d1) - 1995 y1, year(d2) - 1995 y2, pr.newbuild::INT nb, coalesce(sp.spi, -1) spi, pc.pci,
+        year(d1) - 1995 y1, year(d2) - 1995 y2, pr.newbuild::INT nb, pr.p1::DOUBLE p1, coalesce(sp.spi, -1) spi, pc.pci,
         lc.lci, tc.tci, year(d1) * 12 + month(d1) - 1 m1, year(d2) * 12 + month(d2) - 1 m2,
         coalesce(nbspan.n, 0) nbspan
       FROM pr LEFT JOIN nbspan USING (pid) JOIN dd USING (district) JOIN ld ON ld.lad = pr.lad JOIN pc USING (postcode)
@@ -218,8 +240,13 @@ def fit_chain(A, sel, P, tc, dist_lad, dist_rgn_i, n_rgn, cluster_of_spi, n_lad,
     dist = cs_fit(du, y1, y2, y, h, n_dist * 2, P,
                   parent=la["logidx"][parent_units], parent_var=la["var"][parent_units])
     out.update(nat=nat, nat_all=nat_all, la=la, la_all=la_all, dist=dist)
-    # Streets: cluster x group with >= MIN_PAIRS_STREET pairs.
-    has = a["spi"] >= 0
+    # Streets: cluster x group with >= MIN_PAIRS_STREET pairs, counted after the low-price rule:
+    # pairs whose first price is under DROP_Q x the median first price of their district x group x
+    # first-sale year are left out of street fits (clearance-era, derelict and non-market sales).
+    q = rel_price(a["p1"], du, y1)
+    named = a["spi"] >= 0
+    has = named & (q >= DROP_Q)
+    out["low_price_dropped"] = {GROUPS[gi]: int((named & (q < DROP_Q) & (g == gi)).sum()) for gi in (0, 1)}
     skey = np.where(has, cluster_of_spi[np.where(has, a["spi"], 0)] * 2 + g, -1)
     n_keys = int(cluster_of_spi.max() + 1) * 2
     cnt = np.bincount(skey[has], minlength=n_keys)
@@ -236,11 +263,11 @@ def fit_chain(A, sel, P, tc, dist_lad, dist_rgn_i, n_rgn, cluster_of_spi, n_lad,
     s_du[sid[m]] = du[m]
     s_grp = s_du % 2
     s_rg = dist_rgn_i[s_du // 2] * 2 + s_grp
-    gamma, Sigma, tau2, npairs = street_fit(sid[m], n_s, a["t1"][m], a["t2"][m], dist["w"][m], r[m],
-                                            s_rg, n_rgn * 2, FIRST_YEAR + P)
+    X = overlaps(a["t1"][m], a["t2"][m], FIRST_YEAR + P)
+    f = fit_streets(sid[m], n_s, X, dist["w"][m], r[m], s_rg, n_rgn * 2, q=q[m], robust=True)
+    gamma, Sigma, tau2, npairs = f["gamma"], f["Sigma"], f["tau2"], f["npairs"]
     B = overlaps(np.full(P, FIRST_YEAR + 0.5), tc, FIRST_YEAR + P)  # (P, 4)
     S = D[s_du] + gamma @ B.T
-    Svar = dist["var"][s_du] + np.einsum("pk,nkl,pl->np", B, Sigma, B)
     # per-street spans and coverage
     first_m = np.full(n_s, 10**9)
     last_m = np.zeros(n_s, dtype=np.int64)
@@ -248,8 +275,19 @@ def fit_chain(A, sel, P, tc, dist_lad, dist_rgn_i, n_rgn, cluster_of_spi, n_lad,
     np.maximum.at(last_m, sid[m], a["m2"][m])
     early = np.bincount(sid[m], (a["t1"][m] < 2002.0).astype(float), n_s) > 0
     late = np.bincount(sid[m], (a["t2"][m] >= 2016.0).astype(float), n_s) > 0
-    out["streets"] = dict(compact=compact, n=n_s, du=s_du, grp=s_grp, S=S, Svar=Svar, pairs=npairs,
-                          first_m=first_m, last_m=last_m, eligible=early & late, tau2=tau2, gamma=gamma)
+    # stock continuity (see STOCK_EARLY): late pairs must share a postcode with an early pair
+    sm, pcm = sid[m], a["pci"][m]
+    NPC = int(pcm.max()) + 1
+    pre = np.unique(sm[a["t1"][m] < STOCK_EARLY] * NPC + pcm[a["t1"][m] < STOCK_EARLY])
+    lt = a["t2"][m] >= STOCK_LATE
+    hit = np.isin(sm[lt] * NPC + pcm[lt], pre)
+    continuous = np.bincount(sm[lt], hit.astype(float), n_s) > 0
+    rebuilt = late & ~continuous
+    out["streets"] = dict(compact=compact, n=n_s, du=s_du, grp=s_grp, S=S, Sigma=Sigma, B=B, pairs=npairs,
+                          first_m=first_m, last_m=last_m, eligible=early & late & ~rebuilt,
+                          eligible_before_rebuilt_rule=early & late, rebuilt=rebuilt, tau2=tau2, gamma=gamma,
+                          phi=f["phi"], qmult=f["qmult"], s_rg=s_rg)
+    out["street_pairs"] = dict(sid=sid[m], X=X, w=dist["w"][m], r=r[m], q=q[m])
     out["sid_of_pair_sel"] = sid
     return out
 
@@ -433,6 +471,50 @@ def main() -> None:
     log(f"full chain fitted: {st['n']:,} street series; district tau2 {full['dist']['tau2']:.2e}, "
         f"LA tau2 {full['la']['tau2']:.2e}")
 
+    # ---- band calibration: split-half on held-out pairs (CREW.md #1)
+    log("split-half band calibration")
+    spp = full["street_pairs"]
+    Bl = overlaps(np.array([FIRST_YEAR + 0.5]), np.array([tc[-1]]), FIRST_YEAR + P)[0]
+    sh_args = (spp["sid"], st["n"], spp["X"], spp["w"], spp["r"], spp["q"], st["s_rg"], len(rg_codes) * 2, Bl,
+               st["eligible_before_rebuilt_rule"], st["grp"])
+    sh_cal = split_half(*sh_args, seed=CAL_SEEDS[0])
+    sh_chk = split_half(*sh_args, seed=CAL_SEEDS[1])
+    sh_plain = split_half(*sh_args, seed=CAL_SEEDS[1], robust=False)
+    def sub(t, min_nb=0):
+        k = t[3] >= min_nb
+        return t[0][k], t[1][k], t[2][k]
+
+    # Calibrate on streets with >= CAL_MIN_NB pairs in the held-out half: below that the sandwich variance of
+    # the held-out estimate is itself too noisy (few degrees of freedom), which would inflate the scale.
+    band_cal = np.array([calibrate(*sub(sh_cal[gi], CAL_MIN_NB)) for gi in (0, 1)])
+    calib = {"method": "split-half: fit streets on a random half of their pairs (robust model), compare the "
+                       "1995-to-latest deviation with the unshrunk weighted-least-squares estimate from the held-out "
+                       "half (sandwich variance); band scale k solves 80% coverage of |cB - cA| < 1.2816 "
+                       f"sqrt(k^2 vA + vB) on seed {CAL_SEEDS[0]} among streets with >= {CAL_MIN_NB} held-out pairs, "
+                       f"checked on seed {CAL_SEEDS[1]}; streets with >= 10 pairs in half A (leaderboard rule); "
+                       "k multiplies the street-deviation sd only (district, LA and E&W variance unchanged)",
+             "min_heldout_pairs": CAL_MIN_NB,
+             "v1_published_coverage_statistician": {"houses": 0.687, "flats": 0.704}}
+    for gi, gname in enumerate(GROUPS):
+        k = band_cal[gi]
+        calib[gname] = {"band_scale": round(float(k), 4),
+                        "streets_checked": int((sh_chk[gi][3] >= CAL_MIN_NB).sum()),
+                        "coverage_nonrobust_same_pairs": round(coverage(*sub(sh_plain[gi], CAL_MIN_NB)), 4),
+                        "coverage_robust_uncalibrated": round(coverage(*sub(sh_chk[gi], CAL_MIN_NB)), 4),
+                        "coverage_robust_calibrated": round(coverage(*sub(sh_chk[gi], CAL_MIN_NB), k=k), 4),
+                        "coverage_calibration_split": round(coverage(*sub(sh_cal[gi], CAL_MIN_NB), k=k), 4),
+                        "all_streets_8plus_heldout": {
+                            "streets": int(len(sh_chk[gi][0])),
+                            "coverage_nonrobust": round(coverage(*sub(sh_plain[gi])), 4),
+                            "coverage_robust_uncalibrated": round(coverage(*sub(sh_chk[gi])), 4),
+                            "coverage_robust_calibrated": round(coverage(*sub(sh_chk[gi]), k=k), 4)}}
+    log(json.dumps(calib))
+    del sh_cal, sh_chk, sh_plain, spp
+    full.pop("street_pairs")
+    st["Sigma"] = st["Sigma"] * (band_cal[st["grp"]] ** 2)[:, None, None]
+    B = st["B"]
+    st["Svar"] = full["dist"]["var"][st["du"]] + np.einsum("pk,nkl,pl->np", B, st["Sigma"], B)
+
     # Names
     la_names = {}
     lad_file = next((RAW / "onspd").glob("LAD*names*.csv"))
@@ -484,7 +566,7 @@ def main() -> None:
     lcpi = np.log(cpi_a)
 
     # ---- per-street derived values
-    S, Svar = st["S"], st["Svar"]
+    S, Svar, Sigma = st["S"], st["Svar"], st["Sigma"]
     Dl, Dvar = full["dist"]["logidx"], full["dist"]["var"]
     Ll = full["la"]["logidx"]
     s_du = st["du"]
@@ -494,13 +576,43 @@ def main() -> None:
     idx = np.arange(st["n"])
     yrs = tc[pb] - tc[pa]
     span_log = S[idx, pb] - S[idx, pa]
-    with np.errstate(divide="ignore", invalid="ignore"):
-        ann = np.where(yrs > 0, np.exp(span_log / yrs) - 1, np.nan)
-        ann_d = np.where(yrs > 0, np.exp((Dl[s_du, pb] - Dl[s_du, pa]) / yrs) - 1, np.nan)
-        ann_l = np.where(yrs > 0, np.exp((Ll[s_la_unit, pb] - Ll[s_la_unit, pa]) / yrs) - 1, np.nan)
     real_span = span_log - (lcpi[pb] - lcpi[pa])
     below_cpi = real_span < 0
-    # common span (leaderboard): 1995 -> last period
+    # Page span (what the street page shows): from 1995 when the street's own first sale is before 2002,
+    # otherwise from its first-sale year; to the last period. Interval from the variance of the change.
+    a_pg = np.where(pa < FROM_1995_BEFORE - FIRST_YEAR, 0, pa)
+    b_pg = P - 1
+    y_pg = tc[b_pg] - tc[a_pg]
+
+    def cov_diff(C, u, a, b):
+        """Var(x_b - x_a) from a level's own period covariance C (n, P-1, P-1); period 0 is fixed at 0."""
+        v = C[u, b - 1, b - 1].copy()
+        nz = a > 0
+        ai = np.maximum(a - 1, 0)
+        v[nz] += C[u[nz], ai[nz], ai[nz]] - 2 * C[u[nz], ai[nz], b - 1]
+        return v
+
+    Bd = B[b_pg][None, :] - B[a_pg]  # (n, 4)
+    v_dev = np.einsum("nk,nkl,nl->n", Bd, Sigma, Bd)
+    v_dist_own = cov_diff(full["dist"]["cov"], s_du, a_pg, b_pg)
+    v_la_own = cov_diff(full["la"]["cov"], s_la_unit, a_pg, b_pg)
+    v_nat = cov_diff(full["nat"]["cov"], st["grp"], a_pg, b_pg)
+    pg_log = S[idx, b_pg] - S[idx, a_pg]
+    pg_sd = np.sqrt(v_dev + v_dist_own + v_la_own + v_nat)
+    d_log = Dl[s_du, b_pg] - Dl[s_du, a_pg]
+    l_log = Ll[s_la_unit, b_pg] - Ll[s_la_unit, a_pg]
+    pg_ann = np.exp(pg_log / y_pg) - 1
+    pg_lo = np.exp((pg_log - Z80 * pg_sd) / y_pg) - 1
+    pg_hi = np.exp((pg_log + Z80 * pg_sd) / y_pg) - 1
+    pg_d = np.exp(d_log / y_pg) - 1
+    pg_l = np.exp(l_log / y_pg) - 1
+    sd_xd = np.sqrt(v_dev)
+    sd_xl = np.sqrt(v_dev + v_dist_own)
+    xd_lo = np.exp((pg_log - Z80 * sd_xd) / y_pg) - 1 - pg_d
+    xd_hi = np.exp((pg_log + Z80 * sd_xd) / y_pg) - 1 - pg_d
+    xl_lo = np.exp((pg_log - Z80 * sd_xl) / y_pg) - 1 - pg_l
+    xl_hi = np.exp((pg_log + Z80 * sd_xl) / y_pg) - 1 - pg_l
+    # common span (leaderboard): 1995 -> last period (= the page span for every eligible street)
     Ycs = tc[-1] - tc[0]
     cs_log = S[:, -1]
     cs_sd = np.sqrt(Svar[:, -1])
@@ -509,6 +621,7 @@ def main() -> None:
     cs_hi = np.exp((cs_log + Z80 * cs_sd) / Ycs) - 1
     cs_la_ann = np.exp(Ll[s_la_unit, -1] / Ycs) - 1
     cs_d_ann = np.exp(Dl[s_du, -1] / Ycs) - 1
+    assert np.all(a_pg[st["eligible"]] == 0)
 
     # Street labels: cluster -> name, locality, town, coords
     sp = Dm["sp"]
@@ -539,7 +652,7 @@ def main() -> None:
         out[cl[order][first]] = cd[order][first]
         return out
 
-    cl_loc, cl_town = modal(A["lci"]), modal(A["tci"])
+    cl_loc, cl_town, cl_li = modal(A["lci"]), modal(A["tci"]), modal(A["li"])
     # postcodes of each cluster
     cl_pcs: dict[int, list[int]] = {}
     for s_, p_ in zip(cluster_of_spi[sp_spi], sp_pci):
@@ -550,7 +663,12 @@ def main() -> None:
     inv[st["compact"][keys_kept]] = keys_kept
     s_cl = inv // 2
 
-    # Street keys: district-street, disambiguated by locality / town / number when a name repeats.
+    # Street keys (stable, unique): "{district}-{street slug}" when the street name occurs once among the
+    # district's indexed streets. When it occurs more than once (a name split by the 1 km rule, e.g. two
+    # High Streets in AL3), every one of them gets a suffix: the slug of its modal Price Paid locality (else
+    # its town) when that is unique among them, otherwise the slug of the cluster's alphabetically first
+    # postcode (a postcode belongs to one cluster, so this is always unique). The key depends only on the
+    # street's own data, not on build order; it changes only if a same-named street gains or loses a line.
     district_code = [r[0] for r in dd]
     cl_dist = np.full(n_cl, -1, dtype=np.int64)
     sp_di = np.asarray(sp["di"]).astype(np.int64)
@@ -559,31 +677,46 @@ def main() -> None:
     by_name: dict[tuple, list[int]] = {}
     for c in used_clusters:
         by_name.setdefault((cl_dist[c], cl_name[c]), []).append(c)
+
+    def loc_or_town(c):
+        loc = Dm["lc"][cl_loc[c]] if cl_loc[c] >= 0 else ""
+        return loc or (Dm["tc"][cl_town[c]] if cl_town[c] >= 0 else "")
+
     cl_key: dict[int, str] = {}
-    taken: set[str] = set()
+    cl_dis: dict[int, str] = {}
     for (di_, name), cls in by_name.items():
         base = f"{district_code[di_].lower()}-{slug(name)}"
-        cls = sorted(cls, key=lambda c: -cl_cnt[c])
-        for j, c in enumerate(cls):
-            k = base
-            if j > 0:
-                loc = Dm["lc"][cl_loc[c]] if cl_loc[c] >= 0 else ""
-                town = Dm["tc"][cl_town[c]] if cl_town[c] >= 0 else ""
-                for cand in (loc, town):
-                    if cand and f"{base}-{slug(cand)}" not in taken:
-                        k = f"{base}-{slug(cand)}"
-                        break
-                n_ = 2
-                while k in taken:
-                    k = f"{base}-{n_}"
-                    n_ += 1
-            taken.add(k)
-            cl_key[c] = k
+        if len(cls) == 1:
+            cl_key[cls[0]] = base
+            continue
+        places = [loc_or_town(c) for c in cls]
+        for c, pl in zip(cls, places):
+            if pl and places.count(pl) == 1:
+                cl_key[c], cl_dis[c] = f"{base}-{slug(pl)}", title_case(pl)
+            else:
+                first_pc = min(Dm["pc"][p_][0] for p_ in cl_pcs[c])
+                cl_key[c], cl_dis[c] = f"{base}-{slug(first_pc)}", first_pc
+    assert len(set(cl_key.values())) == len(cl_key), "street keys not unique"
+    dup_names = sum(1 for v in by_name.values() if len(v) > 1)
+    dup_streets = sum(len(v) for v in by_name.values() if len(v) > 1)
 
     def place(c):
         loc = Dm["lc"][cl_loc[c]] if cl_loc[c] >= 0 else ""
         town = Dm["tc"][cl_town[c]] if cl_town[c] >= 0 else ""
         return loc, town
+
+    def street_la(c):
+        code = Dm["ld"][cl_li[c]]
+        return code, la_names.get(code, code)
+
+    def label(c):
+        """Place label (CREW.md #24): '{Locality}, {LA}' (ONSPD LA of the street's sales), or the LA alone
+        when there is no locality or it equals the LA name or the postal town, ignoring case."""
+        loc, town = place(c)
+        la = street_la(c)[1]
+        if loc and loc.lower() != la.lower() and loc.lower() != town.lower():
+            return title_case(loc), f"{title_case(loc)}, {la}"
+        return la, la
 
     # ---- district files
     log("writing district files")
@@ -617,27 +750,37 @@ def main() -> None:
             gname = GROUPS[st["grp"][s]]
             if c not in streets:
                 loc, town = place(c)
+                own_la = street_la(c)
                 streets[c] = {"key": cl_key[c], "street": cl_name[c], "town": town,
                               **({"locality": loc} if loc and loc != town else {}),
+                              **({"disambig": cl_dis[c]} if c in cl_dis else {}),
+                              "place": label(c)[1],
+                              **({"la": {"code": own_la[0], "name": own_la[1]}} if own_la[0] != lad else {}),
                               "lat": r4(cl_lat[c]), "lon": r4(cl_lon[c]), "types": {}}
                 for p_ in cl_pcs.get(c, []):
                     postcodes.setdefault(Dm["pc"][p_][0], set()).add(cl_key[c])
-            a0 = int(pa[s])
-            # v2 compact encoding (see ENCODING): from the street's first period only; index in whole
-            # points (base 100), band = 80% log half-width x 1000; both delta-coded.
+            a0 = int(a_pg[s])
+            # v3 compact encoding (see ENCODING): from 1995 when the street's own first sale is before 2002,
+            # else from its first period; index in whole points (base 100), band = 80% log half-width x 1000;
+            # both delta-coded.
             ix = np.rint(100 * np.exp(S[s][a0:])).astype(np.int64)
             bd = np.rint(1000 * Z80 * np.sqrt(Svar[s][a0:])).astype(np.int64)
             fm, lm = int(st["first_m"][s]), int(st["last_m"][s])
             streets[c]["types"][gname] = {
                 "pairs": int(st["pairs"][s]),
                 "start": a0,
+                "first": int(pa[s]),
                 "index": np.r_[ix[:1], np.diff(ix)].tolist(),
                 "band": np.r_[bd[:1], np.diff(bd)].tolist(),
-                "total_return": r4(np.exp(span_log[s]) - 1),
-                "annualised": r4(ann[s]),
-                "excess_vs_district": r4(ann[s] - ann_d[s]),
-                "excess_vs_la": r4(ann[s] - ann_l[s]),
+                "total_return": r4(np.exp(pg_log[s]) - 1),
+                "annualised": r4(pg_ann[s]),
+                "lo": r4(pg_lo[s]), "hi": r4(pg_hi[s]),
+                "excess_vs_district": r4(pg_ann[s] - pg_d[s]),
+                "excess_vs_district_lo": r4(xd_lo[s]), "excess_vs_district_hi": r4(xd_hi[s]),
+                "excess_vs_la": r4(pg_ann[s] - pg_l[s]),
+                "excess_vs_la_lo": r4(xl_lo[s]), "excess_vs_la_hi": r4(xl_hi[s]),
                 "span": [f"{fm // 12}-{fm % 12 + 1:02d}", f"{lm // 12}-{lm % 12 + 1:02d}"],
+                **({"rebuilt": 1} if st["rebuilt"][s] else {}),
             }
         doc = {
             "district": code,
@@ -646,6 +789,7 @@ def main() -> None:
             "encoding": ENCODING,
             "periods": periods,
             "district_index": d_idx,
+            "district_pairs": {GROUPS[g]: int(dist_pairs[di_ * 2 + g]) for g in range(2)},
             "la_index": l_idx,
             "national_index": nat_idx,
             "postcodes": {k: sorted(v) for k, v in sorted(postcodes.items())},
@@ -660,37 +804,64 @@ def main() -> None:
         f"max {sizes.max() / 1024:.1f} KB")
 
     # ---- leaderboard
-    def entry(s):
+    def entry(s, rank=None, joint=None):
         c = int(s_cl[s])
         loc, town = place(c)
         lad = dd[s_du[s] // 2][2]
-        return {"key": cl_key[c], "street": cl_name[c], "place": loc or town, "town": town,
-                "district": district_code[s_du[s] // 2], "la": la_names.get(lad, lad),
-                "region": REGIONS.get(dd[s_du[s] // 2][3], dd[s_du[s] // 2][3]),
-                "type": GROUPS[st["grp"][s]], "pairs": int(st["pairs"][s]),
-                "total_return": r4(np.exp(cs_log[s]) - 1), "annualised": r4(cs_ann[s]),
-                "lo": r4(cs_lo[s]), "hi": r4(cs_hi[s]), "excess_vs_la": r4(cs_ann[s] - cs_la_ann[s]),
-                "excess_vs_district": r4(cs_ann[s] - cs_d_ann[s])}
+        pl, lab = label(c)
+        own = street_la(c)
+        fm = int(st["first_m"][s])
+        e = {"key": cl_key[c], "street": cl_name[c], "place": pl, "label": lab, "town": town,
+             **({"disambig": cl_dis[c]} if c in cl_dis else {}),
+             "district": district_code[s_du[s] // 2], "la": la_names.get(lad, lad),
+             **({"street_la": own[1]} if own[0] != lad else {}),
+             "region": REGIONS.get(dd[s_du[s] // 2][3], dd[s_du[s] // 2][3]),
+             "type": GROUPS[st["grp"][s]], "pairs": int(st["pairs"][s]),
+             "first_sale": f"{fm // 12}-{fm % 12 + 1:02d}",
+             "total_return": r4(np.exp(cs_log[s]) - 1), "annualised": r4(cs_ann[s]),
+             "lo": r4(cs_lo[s]), "hi": r4(cs_hi[s]),
+             "excess_vs_la": r4(cs_ann[s] - cs_la_ann[s]),
+             "excess_vs_la_lo": r4(xl_lo[s]), "excess_vs_la_hi": r4(xl_hi[s]),
+             "excess_vs_district": r4(cs_ann[s] - cs_d_ann[s]),
+             "excess_vs_district_lo": r4(xd_lo[s]), "excess_vs_district_hi": r4(xd_hi[s])}
+        if rank is not None:
+            e["rank"] = rank
+            e["joint_rank"] = 1 if joint else rank
+        return e
+
+    def board(ids, n):
+        """Best and worst n of `ids`, ranked on the posterior mean. Joint first: every street whose 80% interval
+        reaches the highest lower bound among them (it overlaps the interval of the street that is most surely
+        high, so the data cannot say it is lower); joint last: every street whose interval reaches the lowest
+        upper bound. joint_rank 1 for those; joint_first/joint_last count them among all of `ids`."""
+        order = ids[np.argsort(-cs_ann[ids], kind="stable")]
+        jf = cs_hi[ids] >= cs_lo[ids].max()
+        jl = cs_lo[ids] <= cs_hi[ids].min()
+        jf_set, jl_set = set(ids[jf].tolist()), set(ids[jl].tolist())
+        return {"eligible": int(len(ids)), "joint_first": int(jf.sum()), "joint_last": int(jl.sum()),
+                "best": [entry(s, k + 1, s in jf_set) for k, s in enumerate(order[:n])],
+                "worst": [entry(s, k + 1, s in jl_set) for k, s in enumerate(order[::-1][:n])]}
 
     elig = st["eligible"]
-    lb = {"span": [periods[0], periods[-1]], "rule": f">= {MIN_PAIRS_STREET} repeat sales, at least one pair "
-          "with a first sale before 2002 and one with a resale in 2016 or later; ranked by the shrunk "
-          "annualised return over the common span", "national": {}, "regions": {}, "neighbours": {}}
+    lb = {"span": [periods[0], periods[-1]],
+          "rule": f">= {MIN_PAIRS_STREET} repeat sales (first price at least {DROP_Q} x its district-year median), "
+                  "at least one pair with a first sale before 2002 and one with a resale in 2016 or later, and "
+                  "stock continuity (a 2016+ resale in a postcode that also has a pre-2008 first sale); ranked "
+                  "by the shrunk annualised change 1995 to the last period; rank = position on that estimate, "
+                  "joint_rank = 1 (joint first) for every street whose 80% interval reaches the highest lower bound "
+                  "among eligible streets (it overlaps the most surely high street's interval), and likewise joint "
+                  "last for the lowest upper bound; joint_first / joint_last count them",
+          "national": {}, "regions": {}, "neighbours": {}}
     for gi, gname in enumerate(GROUPS):
         ids = np.nonzero(elig & (st["grp"] == gi))[0]
-        order = ids[np.argsort(-cs_ann[ids])]
-        lb["national"][gname] = {"eligible": int(len(ids)), "best": [entry(s) for s in order[:10]],
-                                 "worst": [entry(s) for s in order[::-1][:10]]}
+        lb["national"][gname] = board(ids, 10)
         for rc, rname in REGIONS.items():
             if rc not in rg_codes:
                 continue
             rids = ids[dist_rgn_i[s_du[ids] // 2] == rg_codes.index(rc)]
             if len(rids) == 0:
                 continue
-            ro = rids[np.argsort(-cs_ann[rids])]
-            lb["regions"].setdefault(rname, {})[gname] = {"eligible": int(len(rids)),
-                                                          "best": [entry(s) for s in ro[:3]],
-                                                          "worst": [entry(s) for s in ro[::-1][:3]]}
+            lb["regions"].setdefault(rname, {})[gname] = board(rids, 3)
     # neighbours
     from scipy.spatial import cKDTree
 
@@ -716,7 +887,8 @@ def main() -> None:
             used.update((i[k], j[k]))
             if len(top) == 10:
                 break
-        neigh_all[gname] = {"pairs_within_400m": int(len(pr)), "separated_pairs": int(sep.sum()), "top": top}
+        neigh_all[gname] = {"pairs_within_400m": int(len(pr)), "separated_pairs": int(sep.sum()),
+                            "separated_share": r4(sep.sum() / max(len(pr), 1)), "top": top}
     lb["neighbours"] = neigh_all
 
     # ---- national.json, cpi.json, districts.json
@@ -742,6 +914,36 @@ def main() -> None:
     best_f = lb["national"]["flats"]["best"][0]
     best = max((best_h, best_f), key=lambda e: e["annualised"])
     topn = max((neigh_all[g]["top"][0] for g in GROUPS if neigh_all[g]["top"]), key=lambda e: e["gap"])
+
+    # Case facts (CREW.md #25): what Price Paid shows for the end streets, by building/house name (PAON).
+    def case_facts(e):
+        c = next(int(s_cl[s_]) for s_ in range(st["n"]) if cl_key[int(s_cl[s_])] == e["key"])
+        pcs = sorted({Dm["pc"][p_][0] for p_ in cl_pcs[c]})
+        types = "('F')" if e["type"] == "flats" else "('D','S','T')"
+        inlist = ",".join(f"'{x}'" for x in pcs)
+        name = e["street"].replace("'", "''")
+        rows = con.execute(f"""
+          SELECT paon, count(DISTINCT saon || '|' || paon) homes, count(*) sales, min(date)::VARCHAR first_sale,
+                 max(date)::VARCHAR last_sale,
+                 count(*) FILTER (WHERE old_new='Y') newbuild_sales,
+                 min(year(date)) FILTER (WHERE old_new='Y') nb_from, max(year(date)) FILTER (WHERE old_new='Y') nb_to,
+                 min(price) FILTER (WHERE old_new='Y') nb_min, max(price) FILTER (WHERE old_new='Y') nb_max,
+                 list_distinct(list(duration)) tenure,
+                 median(price) FILTER (WHERE year(date) = {cut_y - 1}) median_last_full_year,
+                 count(*) FILTER (WHERE year(date) = {cut_y - 1}) sales_last_full_year
+          FROM '{(WORK / 'ppd.parquet').as_posix()}'
+          WHERE ppd_cat='A' AND street='{name}' AND postcode IN ({inlist}) AND ptype IN {types}
+          GROUP BY paon ORDER BY sales DESC LIMIT 6""").fetchall()
+        cols = ["paon", "homes", "sales", "first_sale", "last_sale", "newbuild_sales", "newbuild_from",
+                "newbuild_to", "newbuild_min_price", "newbuild_max_price", "tenure", "median_price_last_full_year",
+                "sales_last_full_year"]
+        return {"key": e["key"], "type": e["type"], "postcodes": pcs, "category": "A",
+                "by_paon": [dict(zip(cols, [float(v) if isinstance(v, float) else v for v in r])) for r in rows]}
+
+    cases = {k: case_facts(lb["national"][g][side][0]) for k, g, side in
+             (("worst_flat", "flats", "worst"), ("worst_house", "houses", "worst"),
+              ("first_flat", "flats", "best"), ("first_house", "houses", "best"))}
+    Ycs_ = tc[-1] - tc[0]
     summary = {
         "built": manifest["built"], "cutoff_month": cut, "periods": [periods[0], periods[-1]],
         "cleaning": {k: v for k, v in cleaning.items() if k not in ("cutoff_detail", "pairs_ab")},
@@ -766,6 +968,38 @@ def main() -> None:
         "worst_house_street": lb["national"]["houses"]["worst"][0],
         "worst_flat_street": lb["national"]["flats"]["worst"][0],
         "neighbour_gap": topn,
+        "neighbour_separation": {g: {"pairs_within_400m": neigh_all[g]["pairs_within_400m"],
+                                     "separated_pairs": neigh_all[g]["separated_pairs"],
+                                     "separated_share": neigh_all[g]["separated_share"]} for g in GROUPS},
+        "joint": {g: {"joint_first": lb["national"][g]["joint_first"], "joint_last": lb["national"][g]["joint_last"]}
+                  for g in GROUPS},
+        "ew_annualised_pct": {"all": round(float(np.exp(ew_all[-1] / Ycs_) - 1) * 100, 2),
+                              "houses": round(float(np.exp(full["nat"]["logidx"][0][-1] / Ycs_) - 1) * 100, 2),
+                              "flats": round(float(np.exp(full["nat"]["logidx"][1][-1] / Ycs_) - 1) * 100, 2),
+                              "years": round(float(Ycs_), 4)},
+        "street_model": {
+            "method": "piecewise-linear street deviations from the district (1995-2001, 2002-07, 2008-15, 2016+), "
+                      "empirical-Bayes ridge (Paule-Mandel prior variance per region x group x period); pair noise = "
+                      "district Case-Shiller (a + b x years held) x a national price-level multiplier m(q) by "
+                      "first-price bin (floor 1) x a per-street overdispersion phi (scaled inverse chi-square "
+                      f"shrinkage, nu0 = {NU0:g}, floor 1); pairs with first price < {DROP_Q} x district-group-year "
+                      "median left out of street fits; band = posterior sd x the split-half band scale",
+            "drop_q": DROP_Q, "nu0": NU0, "q_bins": [float(x) for x in QEDGES[:-1]],
+            "q_multiplier": [round(float(x), 3) for x in st["qmult"]],
+            "phi_share_above_1": {g: round(float((st["phi"][st["grp"] == i] > 1).mean()), 4)
+                                  for i, g in enumerate(GROUPS)},
+            "low_price_pairs_dropped": full["low_price_dropped"],
+            "band_calibration": calib},
+        "rebuilt_rule": f"a series is rebuilt when none of its pairs with a resale in {int(STOCK_LATE)} or later is in a "
+                        f"postcode that also has one of its pairs with a first sale before {int(STOCK_EARLY)}; "
+                        "rebuilt series keep their line (flagged rebuilt) but leave the leaderboard and neighbours",
+        "rebuilt_series": {g: int((st["rebuilt"] & (st["grp"] == i)).sum()) for i, g in enumerate(GROUPS)},
+        "rebuilt_removed_from_leaderboard": {g: int((st["rebuilt"] & st["eligible_before_rebuilt_rule"]
+                                                     & (st["grp"] == i)).sum()) for i, g in enumerate(GROUPS)},
+        "street_keys": {"rule": "district-slug; if the name repeats in the district, every one gets -locality "
+                                "(else -town) when unique among them, otherwise -first postcode",
+                        "repeated_names": dup_names, "streets_with_suffix": dup_streets},
+        "cases": cases,
         "below_cpi": {"series": int(below_cpi.sum()), "share_pct": round(float(below_cpi.mean()) * 100, 1),
                       "by_type": {g: int((below_cpi & (st["grp"] == i)).sum()) for i, g in enumerate(GROUPS)}},
         "eb": {"la_tau2": full["la"]["tau2"], "district_tau2": full["dist"]["tau2"],
