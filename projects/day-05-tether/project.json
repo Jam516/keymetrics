@@ -1,0 +1,127 @@
+{
+  "day": 5,
+  "slug": "tether",
+  "title": "DRAFT: the headline states the finding, with its number",
+  "hook": "DRAFT: one line for the hub, the card and the thread",
+  "topic": "DRAFT: topic",
+  "template": "chart-story",
+  "skin": "instrument",
+  "status": "draft",
+  "sources": [
+    {
+      "name": "DRAFT: publisher, dataset title",
+      "url": "https://example.org/draft-source",
+      "period": "DRAFT: period the data covers",
+      "retrieved": "2026-12-04",
+      "licence": "DRAFT: licence"
+    }
+  ],
+  "methods": "DRAFT: how the numbers were made, in plain words.",
+  "claims": [
+    {
+      "id": "tether-tbills-2026q3",
+      "text": "Tether held $122.8 billion of US Treasury bills directly at 30 September 2026.",
+      "value": 122.84,
+      "unit": "US$ billion",
+      "derivation": "Tether International reserves report as of 30 Sep 2026 (BDO Italia ISAE 3000R opinion), line 'U.S. Treasury Bills' = 122,839,738,995, divided by 1e9.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "tether-tbills-2021q2",
+      "text": "Tether held $15.3 billion of US Treasury bills at 30 June 2021.",
+      "value": 15.28,
+      "unit": "US$ billion",
+      "derivation": "Tether consolidated reserves report as of 30 Jun 2021, line 'Treasury Bills' = 15,279,528,705, divided by 1e9.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "tether-growth",
+      "text": "DRAFT: Tether's T-bills grew N times between June 2021 and September 2026.",
+      "value": 0,
+      "unit": "times",
+      "derivation": "tether-tbills-2026q3 divided by tether-tbills-2021q2.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "tether-rank-bills",
+      "text": "DRAFT: Ranked against countries' short-term Treasury holdings, Tether would be Nth in September 2026.",
+      "value": 0,
+      "unit": "rank",
+      "derivation": "TIC Table 3, date 2026-09, column for_st_treas_pos, individual countries only (no totals, memos or IROs), with Tether's T-bills removed from its host line; rank of tether-tbills-2026q3 among them.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "tether-rank-total",
+      "text": "DRAFT: Ranked against countries' total Treasury holdings, Tether would be Nth in September 2026.",
+      "value": 0,
+      "unit": "rank",
+      "derivation": "As tether-rank-bills, using column for_treas_pos.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "bvi-drop-2025-03",
+      "text": "DRAFT: British Virgin Islands short-term Treasury holdings fell by $N billion between February and March 2025.",
+      "value": 0,
+      "unit": "US$ billion",
+      "derivation": "TIC Table 3, British Virgin Islands, for_st_treas_pos 2025-03 minus 2025-02, millions divided by 1000.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "latam-rise-2025-03",
+      "text": "DRAFT: Latin America's short-term Treasury holdings rose by $N billion between February and March 2025.",
+      "value": 0,
+      "unit": "US$ billion",
+      "derivation": "TIC Table 3, Total Latin America, for_st_treas_pos 2025-03 minus 2025-02, millions divided by 1000.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "latam-unlisted-2026-09",
+      "text": "DRAFT: Latin American holders not named in the TIC table held $N billion of short-term Treasuries in September 2026.",
+      "value": 0,
+      "unit": "US$ billion",
+      "derivation": "TIC Table 3, 2026-09, Total Latin America for_st_treas_pos minus the sum of the listed Latin American countries, divided by 1000.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "circle-treasuries-2026-09",
+      "text": "DRAFT: Circle's USDC reserves held $N billion of Treasuries directly at the end of September 2026.",
+      "value": 0,
+      "unit": "US$ billion",
+      "derivation": "Circle USDC examination report for September 2026, report date nearest 30 Sep: Total U.S. Treasury securities in the Circle Reserve Fund plus those held outside it; excludes repurchase agreements.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "combined-rank-bills",
+      "text": "DRAFT: Tether and Circle together would be Nth among foreign holders of short-term Treasuries in September 2026.",
+      "value": 0,
+      "unit": "rank",
+      "derivation": "Rank of tether-tbills-2026q3 + circle-treasuries-2026-09 within the tether-rank-bills list.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "tether-headline-2026q3",
+      "text": "Tether reports $132.4 billion of direct and indirect US Treasury exposure at 30 September 2026, counting overnight reverse repos.",
+      "value": 132.4,
+      "unit": "US$ billion",
+      "derivation": "Tether reserves report 30 Sep 2026: U.S. Treasury Bills 122,839,738,995 + Overnight Reverse Repurchase Agreements 9,518,706,336 = 132,358,445,331, i.e. 132.4 billion; matches Tether's Q3 2026 announcement.",
+      "sourceIndex": 0
+    }
+  ],
+  "card": {
+    "before": "DRAFT: card line before the number",
+    "big": "?",
+    "after": "DRAFT: card line after the number",
+    "source": "DRAFT: short source line",
+    "alt": "DRAFT: card alt text stating the finding"
+  },
+  "tools": [
+    {
+      "name": "Next.js 16",
+      "url": "https://nextjs.org"
+    },
+    {
+      "name": "Claude Code",
+      "url": "https://claude.com/claude-code"
+    }
+  ]
+}

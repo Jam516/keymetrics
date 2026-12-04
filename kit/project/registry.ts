@@ -5,9 +5,12 @@ import type { LookupModule } from "@/kit/templates/lookup/project"
 export const storyRegistry: Record<string, () => Promise<StoryModule>> = {
   "london-rent": () => import("@/projects/day-00-london-rent/story"),
   "rent-finder": () => import("@/projects/day-00-rent-finder/story"),
+  "street-ticker": () => import("@/projects/day-02-street-ticker/story"),
+  "tether": () => import("@/projects/day-05-tether/story"),
 }
 
 /** Template "lookup": slug → the data module named in project.json lookup.data. */
 export const lookupRegistry: Record<string, () => Promise<LookupModule>> = {
   "rent-finder": () => import("@/projects/day-00-rent-finder/lookup"),
+  "street-ticker": () => import("@/projects/day-02-street-ticker/lookup"),
 }

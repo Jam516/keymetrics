@@ -1,0 +1,70 @@
+{
+  "started": "2026-12-04T14:28:10Z",
+  "minutes": 0,
+  "tokens": 0,
+  "usd": 0,
+  "ambition": [
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Rank Tether's T-bills against countries' short-term (bill) holdings from TIC Table 3; total holdings as a secondary ranking",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Count only directly held Treasuries; exclude reverse repos and MMF shares; quote Tether's $132.4bn direct+indirect figure once, never ranked",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "New thesis: Tether is already inside TIC (British Virgin Islands to Feb 2025, unlisted Latin America after the El Salvador move)",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Second chart: custodial fingerprint, Tether attested T-bills vs TIC short-term holdings of its host line, quarterly 2021-2026",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Remove Tether from its host TIC line before ranking, with a with/without sensitivity run",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Quarter-end race frames Q1 2020-Q3 2026; Tether from Q2 2021; no interpolation of attestations",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Parse attestation PDFs directly with row-sum checks; N-MFP3 filings as an independent check on Circle",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Circle as the ink-2 comparison entry in the race; kit needs compare + dual pinning in BarChartRace",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Publish stablecoin_tbills.json (per-row report URLs) as a reusable dataset",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Spec a treasury skin as a kit addition, with the --k-good green collision flagged",
+      "date": "2026-12-04"
+    }
+  ],
+  "overrides": [],
+  "runs": []
+}

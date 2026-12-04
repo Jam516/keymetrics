@@ -1,0 +1,76 @@
+{
+  "started": "2026-12-04T14:28:12Z",
+  "minutes": 0,
+  "tokens": 0,
+  "usd": 0,
+  "ambition": [
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Outcome set: readers check their own street's 30-year return with its uncertainty; local press cites the leaderboard",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Durable leftover: open street-level repeat-sales index (Parquet/CSV on R2)",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Unreasonable target: every E&W street with >=10 resales (est. 200k-400k series), one <=70 KB gz R2 fetch per lookup, holdout-tested",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Storage: partition by postcode outward code on R2 (gzipped), prerender leaderboard keys only, postcode-first search; kit changes listed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "District/LA/E&W indices by Case-Shiller weighted repeat sales (BMN first stage)",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Street index as ridge-shrunk (empirical Bayes) piecewise deviations from the district, with 80% intervals",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Leaderboard ranks shrunk estimates over a common span; neighbour pairs need 400 m distance and non-overlapping intervals",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Dropped beta and candlesticks for excess return with an interval and a banded line",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Fixed pair filters (holds <6 months, type/tenure change, MAD trim, new-build flag), address-based matching, registration-lag cut, 2013 category B break tested",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Real returns deflated by CPI D7BT (not CPIH), month-matched",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Checks: LA reconciliation with UK HPI (hedonic) and a 2025-26 holdout test, street vs district vs E&W",
+      "date": "2026-12-04"
+    }
+  ],
+  "overrides": [],
+  "runs": []
+}
