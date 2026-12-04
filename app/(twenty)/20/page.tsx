@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
 
-import { Wordmark } from "@/kit/components/marks"
-import { cardImageHref, getProjects, projectHref, SERIES_DAYS } from "@/kit/project/load"
+import { SkinScope, Wordmark } from "@/kit/components/marks"
+import { SocialCard } from "@/kit/components/social-card"
+import { getProjects, projectHref, SERIES_DAYS } from "@/kit/project/load"
 
 import "./hub.css"
 
@@ -90,8 +91,13 @@ export default function HubPage() {
           return (
             <li key={d} className="k-hub-slot">
               <a className="k-hub-card" href={projectHref(p)}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={cardImageHref(p)} alt={p.card.alt} width={1200} height={630} loading="lazy" />
+                {/* The card in HTML (the same CardSpec and skin slots as the
+                    PNG at /20/<slug>/card), not the PNG: text paints with the
+                    page, so no image download is the hub's LCP. As an image,
+                    a lazy 1200x630 PNG was the LCP element at 2.6 s. */}
+                <SkinScope skin={p.skin} className="k-hub-og">
+                  <SocialCard day={p.day} {...p.card} skin={p.skin} />
+                </SkinScope>
                 <span className="k-hub-row">
                   <span className="k-hub-day">Day {d}</span>
                   <span className="k-hub-status" data-live={isLive ? "" : undefined}>

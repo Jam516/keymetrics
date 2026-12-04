@@ -1,7 +1,9 @@
 import type { CSSProperties } from "react"
 
 import { DayMark, Globe } from "@/kit/components/marks"
+import { ogCardFit, skinOgAccent } from "@/kit/share/card-fit"
 import { noWidow } from "@/kit/share/no-widow"
+import type { SkinId } from "@/kit/skins"
 
 export type CardBar = {
   /** Short name under the bar, e.g. "K&C". */
@@ -19,6 +21,10 @@ export type CardBar = {
  * second. The PNG is rendered from the same fields with next/og (pnpm assets).
  * A skin's card treatment comes from its slots in kit/kit.css (--k-card-bar,
  * --k-card-band, --k-card-tag), never from a branch here.
+ * Pass `skin` (the skin it renders in) and the sentence and number take the
+ * PNG's fitted sizes (kit/share/card-fit.ts), so a long sentence wraps and
+ * shrinks as on the PNG instead of running into the credit line. Without it
+ * the sizes are the CSS defaults (the short sample sentence on /kit).
  */
 export function SocialCard({
   day,
@@ -29,6 +35,7 @@ export function SocialCard({
   bars,
   source,
   alt,
+  skin,
 }: {
   day: number
   before: string
@@ -40,12 +47,28 @@ export function SocialCard({
   bars?: CardBar[]
   source: string
   alt: string
+  /** The skin the card renders in: size the text as the PNG does. */
+  skin?: SkinId
 }) {
   const top = bars ? Math.max(...bars.map((b) => b.value)) : 0
+  const fit = skin ? ogCardFit({ before, after, big, suffix, bars }, skinOgAccent[skin]) : null
+  const cq = (px: number) => `${(px / 12).toFixed(3)}cqw`
+  // tallest bar: the PNG's before a band's 40 px (the CSS takes that off)
+  const barTop = fit ? (fit.long ? 200 : 228) / 12 : 19
   return (
     <div className="k-og-wrap">
       {/* data-long: a sentence that wraps to three lines takes a smaller number, as on the PNG */}
-      <div className="k-og" role="img" aria-label={alt} data-long={before.length > 38 ? "" : undefined}>
+      <div
+        className="k-og"
+        role="img"
+        aria-label={alt}
+        data-long={before.length > 38 ? "" : undefined}
+        style={
+          fit
+            ? ({ "--og-line": cq(fit.lineSize), "--og-big": cq(fit.bigSize), "--og-gap": cq(fit.gap) } as CSSProperties)
+            : undefined
+        }
+      >
         <div className="k-og-top">
           <DayMark day={day} />
           <span className="k-og-mark">
@@ -77,7 +100,7 @@ export function SocialCard({
                   <b>{b.display}</b>
                   <i
                     style={
-                      { "--h": `${((19 * b.value) / top).toFixed(2)}cqw` } as CSSProperties
+                      { "--h": `${((barTop * b.value) / top).toFixed(2)}cqw` } as CSSProperties
                     }
                   />
                   <span>{b.label}</span>

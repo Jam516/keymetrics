@@ -1045,14 +1045,16 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 1.2cqw;
+  gap: var(--og-gap, 1.2cqw);
   align-self: center;
 }
 /* The sentence and the number in the skin's display face, as on the PNG
    (kit/share/og.tsx): Terminal sets both in Geist Mono, After Dark in Barlow
    Condensed, Textile in Newsreader. */
 .k-og-line {
-  font: var(--k-display-weight) calc(4.7cqw * var(--k-card-line-scale, 1)) / 1.08 var(--k-font-display);
+  /* --og-line / --og-big / --og-gap: the PNG's fitted sizes, set by
+     SocialCard when it is given its skin (kit/share/card-fit.ts) */
+  font: var(--k-display-weight) var(--og-line, calc(4.7cqw * var(--k-card-line-scale, 1))) / 1.08 var(--k-font-display);
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -1073,7 +1075,7 @@
   font-family: var(--k-font-display);
   font-weight: calc(var(--k-display-weight) + 100);
   font-synthesis: none; /* a one-weight face stays itself, never faux bold */
-  font-size: calc(19cqw * var(--k-card-big-scale, 1) * (1 - 0.2 * var(--tag)));
+  font-size: var(--og-big, calc(19cqw * var(--k-card-big-scale, 1) * (1 - 0.2 * var(--tag))));
   line-height: 0.8;
   letter-spacing: var(--k-display-track);
   font-variant-numeric: lining-nums;
@@ -1091,7 +1093,7 @@
   background: var(--k-paper);
 }
 .k-og[data-long] .k-og-big {
-  font-size: calc(19cqw * 0.82 * var(--k-card-big-scale, 1) * (1 - 0.2 * var(--tag)));
+  font-size: var(--og-big, calc(19cqw * 0.82 * var(--k-card-big-scale, 1) * (1 - 0.2 * var(--tag))));
 }
 /* a point or comma needs air, or "2.1" closes up to read "21" */
 .k-og-big[data-sep] {

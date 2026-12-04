@@ -127,15 +127,11 @@
   color: var(--k-ink);
   text-decoration: none;
 }
-.k-hub-card img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1200 / 630;
-  border: 1px solid var(--k-rule);
+/* the HTML social card (kit/components/social-card.tsx), in the project's skin */
+.k-hub-og .k-og {
   transition: border-color var(--k-dur) var(--k-ease);
 }
-.k-hub-card:hover img {
+.k-hub-card:hover .k-hub-og .k-og {
   border-color: var(--k-ink);
 }
 .k-hub-row {
