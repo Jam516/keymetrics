@@ -105,7 +105,10 @@ export function remoteBase(remote: Pick<LookupRemote, "env" | "localDir">): URL 
       throw new Error(`${remote.env}: expected an https:// or file:// URL`)
     return u
   }
-  if (remote.localDir) return pathToFileURL(join(process.cwd(), remote.localDir) + "/")
+  // Not traced: a localDir read at request time in production must be listed
+  // in outputFileTracingIncludes (next.config.ts); otherwise the tracer would
+  // pull in the whole repo (raw data included).
+  if (remote.localDir) return pathToFileURL(join(/* turbopackIgnore: true */ process.cwd(), remote.localDir) + "/")
   throw new Error(`Set ${remote.env} to the data's base URL (https://… or file:///…)`)
 }
 

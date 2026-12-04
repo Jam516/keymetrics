@@ -33,7 +33,7 @@ export default async function LookupResultPage({ params }: Params) {
   const Body = (await storyRegistry[slug]?.())?.default
   return (
     <LookupProjectPage project={lp.project} data={lp.data} hit={hit}>
-      {Body ? <Body project={lp.project} /> : null}
+      {Body ? <Body project={lp.project} resultKey={key} /> : null}
     </LookupProjectPage>
   )
 }

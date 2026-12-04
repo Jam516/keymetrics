@@ -60,6 +60,8 @@ export function StoryHeader({
  * Every chart sits in this frame: Day mark, a title that states the finding,
  * a subtitle with units and period, an optional note, and a source line with
  * the keymetrics.world / @0xKofi credit so a screenshot still credits it.
+ * A page carries one Day mark: pass `day` to the page's first chart and omit
+ * it on the others (their source line still credits keymetrics.world).
  */
 export function ChartFrame({
   day,
@@ -70,7 +72,8 @@ export function ChartFrame({
   alt,
   children,
 }: {
-  day: number
+  /** The page's Day N/20 mark: on the page's first chart only. */
+  day?: number
   title: string
   subtitle: string
   note?: ReactNode
@@ -82,7 +85,7 @@ export function ChartFrame({
   return (
     <figure className="k-chart" aria-label={alt}>
       <figcaption>
-        <DayMark day={day} />
+        {day ? <DayMark day={day} /> : null}
         <p className="k-chart-title">{title}</p>
         <p className="k-chart-sub">{subtitle}</p>
       </figcaption>

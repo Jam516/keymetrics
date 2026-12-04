@@ -1,0 +1,224 @@
+/* Day 2 Street Ticker only: the street result and the story's tables. Tokens only. Prefix: st-. */
+
+.st-result {
+  padding-top: var(--k-3);
+  border-top: var(--k-frame-rule);
+}
+.st-place {
+  font-size: var(--k-text-sm);
+  color: var(--k-ink-2);
+}
+.st-muted {
+  color: var(--k-ink-2);
+}
+.st-small {
+  font-size: var(--k-text-sm);
+}
+
+/* Nominal / real toggle: radios + :has(), no JavaScript. */
+.st-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-2);
+  margin: var(--k-3) 0 0;
+  padding: 0;
+  border: 0;
+  font-size: var(--k-text-sm);
+}
+.st-mode label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-1);
+  min-height: 44px;
+  padding: 0 var(--k-3);
+  border: 1px solid var(--k-rule);
+  border-radius: var(--k-radius);
+  cursor: pointer;
+}
+.st-mode label:has(input:checked) {
+  border-color: var(--k-ink);
+  background: var(--k-surface);
+  font-weight: 600;
+}
+.st-mode input {
+  accent-color: var(--k-ink);
+}
+.st-result:has(.st-mode-real:checked) .st-nominal,
+.st-result:not(:has(.st-mode-real:checked)) .st-real {
+  display: none;
+}
+
+/* Ticker header: SYMBOL  value  ▲ change  ▲ excess */
+.st-ticker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--k-1) var(--k-4);
+  margin-top: var(--k-4);
+  padding: var(--k-3) 0;
+  border-block: 1px solid var(--k-ink);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-text-base);
+  font-variant-numeric: tabular-nums;
+}
+.st-ticker-sym {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+.st-ticker-val {
+  font-size: var(--k-text-xl);
+  font-weight: 600;
+}
+
+.st-group {
+  margin-top: var(--k-6);
+}
+.st-group-h {
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  letter-spacing: var(--k-display-track);
+  font-size: var(--k-text-xl);
+}
+.st-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--k-3) var(--k-4);
+  margin-top: var(--k-3);
+}
+.st-stats dt {
+  font-size: var(--k-text-sm);
+  color: var(--k-ink-2);
+}
+.st-stats dd {
+  margin: 0;
+  font-family: var(--k-font-mono);
+  font-size: var(--k-text-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.st-stats dd .st-small {
+  display: block;
+  font-family: var(--k-font-text);
+  font-weight: 400;
+}
+.st-note,
+.st-rank,
+.st-foot {
+  margin-top: var(--k-3);
+  max-width: var(--k-measure);
+  font-size: var(--k-text-sm);
+  line-height: 1.5;
+}
+.st-rank {
+  font-weight: 600;
+}
+.st-group .k-chart {
+  margin-top: var(--k-4);
+}
+.st-foot {
+  margin-top: var(--k-5);
+}
+
+/* Story: leaderboard tables */
+.st-board {
+  margin-top: var(--k-4);
+}
+.st-board h3 {
+  font-family: var(--k-font-mono);
+  font-size: var(--k-text-base);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.st-table {
+  width: 100%;
+  margin-top: var(--k-2);
+  border-collapse: collapse;
+  font-size: var(--k-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.st-table caption {
+  text-align: left;
+  font-size: var(--k-text-sm);
+  color: var(--k-ink-2);
+  padding-bottom: var(--k-1);
+}
+.st-table th,
+.st-table td {
+  padding: var(--k-1) var(--k-2) var(--k-1) 0;
+  border-bottom: 1px solid var(--k-rule);
+  text-align: left;
+  vertical-align: top;
+}
+.st-table thead th {
+  font-weight: 600;
+  color: var(--k-ink-2);
+  border-bottom-color: var(--k-ink);
+}
+.st-table .st-n {
+  text-align: right;
+  font-family: var(--k-font-mono);
+  white-space: nowrap;
+}
+.st-table td a {
+  color: var(--k-ink);
+  text-decoration-color: var(--k-grey);
+  text-underline-offset: 3px;
+}
+.st-table .st-sub {
+  display: block;
+  font-size: var(--k-text-xs);
+  color: var(--k-ink-2);
+}
+.st-region {
+  margin-top: var(--k-2);
+  border-top: 1px solid var(--k-rule);
+}
+.st-region summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+.st-region[open] summary {
+  margin-bottom: var(--k-2);
+}
+@media (max-width: 479px) {
+  .st-table .st-wide {
+    display: none;
+  }
+}
+
+/* Landing: a static tape of the best and worst streets */
+.st-tape {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-2) var(--k-5);
+  margin: 0;
+  padding: var(--k-3) 0;
+  list-style: none;
+  border-block: 1px solid var(--k-ink);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.st-tape a {
+  color: var(--k-ink);
+  font-weight: 700;
+  text-decoration-color: var(--k-grey);
+  text-underline-offset: 3px;
+}
+.st-tape-type {
+  color: var(--k-ink-2);
+}
+.st-tape li {
+  white-space: nowrap;
+}
+.st-tape-head {
+  flex-basis: 100%;
+  color: var(--k-ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}

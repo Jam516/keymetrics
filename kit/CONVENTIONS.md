@@ -69,7 +69,9 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
 - Wrap in `<ChartFrame>` (kit/components/story.tsx): the title states the
   finding, plus a subtitle (measure, unit, period), the source line, the
   keymetrics.world · @0xKofi credit and the Day mark. Give it an `alt` that
-  states the finding.
+  states the finding. One Day mark per page: pass `day` to the page's first
+  chart only (on a lookup result page that is the result's chart; the story
+  gets `resultKey` in its props and leaves `day` off).
 - Direct labels, no legends. One highlight against grey: one accent thing
   per chart. What it is compared with (e.g. "the cheapest") is
   `--k-ink-2` with ink labels, never a second accent (RankedBars `compare`). Annotate the one

@@ -1,9 +1,9 @@
 {
   "day": 2,
   "slug": "street-ticker",
-  "title": "DRAFT: the headline states the finding, with its number",
-  "hook": "DRAFT: one line for the hub, the card and the thread",
-  "topic": "DRAFT: topic",
+  "title": "Since 1995, home prices in England and Wales rose 467.5%. The best street rose 2,110%",
+  "hook": "Type your postcode: 323,024 street price indices from 11.1 million repeat sales, each with its error band, plus the best and worst streets in the country.",
+  "topic": "Housing",
   "template": "lookup",
   "skin": "terminal",
   "status": "draft",
@@ -41,7 +41,7 @@
   "claims": [
     {
       "id": "pairs-total",
-      "text": "11,137,107 repeat-sale pairs after filters (category A, flats and houses, 1995 to April 2026).",
+      "text": "11,137,107 (11.1 million) repeat-sale pairs after filters (category A, flats and houses, 1995 to April 2026).",
       "value": 11137107,
       "unit": "pairs",
       "derivation": "Price Paid complete file (27 Nov 2026), category A, property types D/S/T/F, sales to April 2026; key a home on normalised PAON + SAON + street + full postcode; pair consecutive sales; drop holds under 183 days, property-type changes and tenure changes; drop pairs whose log price ratio is more than 5 x 1.4826 x MAD from the median of their postcode district x group x first-sale year x resale year cell (postcode area when the cell has under 20 pairs); drop 2 pairs whose postcode district has no ONSPD local authority; drop pairs whose first sale is flagged new build (old/new = Y); drop pairs with 3 or more category A new-build sales (types D/S/T/F) in the same full postcode strictly between the two sale dates. 13,854,473 raw - 386,164 type changes - 113,880 tenure changes - 297,751 short holds - 210,339 outliers - 2 = 12,846,337; - 1,461,930 new-build first sales (1,038,275 houses, 423,655 flats) - 247,300 redevelopment-spanning (164,558 houses, 82,742 flats) = 11,137,107.",
@@ -89,7 +89,7 @@
     },
     {
       "id": "neighbour-gap",
-      "text": "Norton Street and King Street in M7 (Salford), 166 m apart, differ by 5.4 percentage points a year since 1995 (9.0% vs 3.5% a year).",
+      "text": "Norton Street and King Street in M7 (Salford), 166 m apart, differ by 5.4 percentage points a year since 1995 (9.0% vs 3.6% a year; 0.0899 and 0.0355 in leaderboard.json).",
       "value": 5.4,
       "unit": "pp a year",
       "derivation": "Street centre = mean ONSPD lat/long of the street's postcodes; among leaderboard-eligible streets of the same group whose centres are within 400 m and whose 80% intervals of annualised change 1995-2026 do not overlap, the largest difference in annualised change.",
@@ -134,14 +134,86 @@
       "unit": "%",
       "derivation": "As holdout-error-street, with the England and Wales index (houses or flats) instead of the street index.",
       "sourceIndex": 0
+    },
+    {
+      "id": "leaderboard-eligible",
+      "text": "265,109 house streets and 40,418 flat streets qualify for the leaderboard.",
+      "value": 305527,
+      "unit": "street series",
+      "derivation": "Street series (see streets-indexed) with >= 10 repeat sales, at least one pair whose first sale was before 2002 and one whose resale was in 2016 or later; counted per group: houses 265,109, flats 40,418.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "best-flat-street",
+      "text": "The best flat street since 1995, Broke Walk in E8 (Hackney), rose 1,484%, 9.4% a year (80% interval 8.9% to 9.9%), on 20 repeat sales.",
+      "value": 1484,
+      "unit": "%",
+      "derivation": "As best-street-return, flats only.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "worst-house-street",
+      "text": "The worst house street since 1995, Limetrees Close in TS2 (Stockton-on-Tees), rose 57.6%, 1.5% a year, on 72 repeat sales.",
+      "value": 57.6,
+      "unit": "%",
+      "derivation": "As best-street-return, houses, lowest shrunk annualised change among leaderboard-eligible streets.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "worst-flat-street",
+      "text": "The worst flat street since 1995, Dixons Bank in TS7 (Middlesbrough), rose 2.5%, 0.1% a year, on 48 repeat sales.",
+      "value": 2.5,
+      "unit": "%",
+      "derivation": "As worst-house-street, flats.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "ew-houses-flats",
+      "text": "Houses in England and Wales rose 479.0% and flats 416.3% from 1995 to January-April 2026.",
+      "value": 479.0,
+      "unit": "%",
+      "derivation": "As ew-return, the houses and flats rows of the same Case-Shiller fit (index 2026 / 100 - 1).",
+      "sourceIndex": 0
+    },
+    {
+      "id": "newbuild-sensitivity",
+      "text": "Keeping new-build first sales and rebuild-spanning pairs would put houses at 453.7% since 1995 instead of 479.0%.",
+      "value": 453.7,
+      "unit": "%",
+      "derivation": "Refit the England and Wales houses index on the pairs before the new-build and redevelopment exclusions (1,038,275 + 164,558 more house pairs); index 2026 / 100 - 1.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "category-b-break",
+      "text": "Adding category B sales from October 2013 changes the houses rise since 2013 from 75.5% to 75.3%.",
+      "value": 75.3,
+      "unit": "%",
+      "derivation": "Refit the England and Wales index on category A pairs plus category B sales (which exist only from October 2013), new-build first sales excluded; growth from the 2013 index to the 2026 index, houses: 75.48% (A only) vs 75.25% (A+B). Flats: 41.60% vs 40.89%.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "leaderboard-tables",
+      "text": "The leaderboard tables (best and worst 10 streets nationally and 3 per region, houses and flats) and the 5 closest-neighbour pairs per group show each street's shrunk annualised change 1995-2026 with its 80% interval, total change and repeat-sale count.",
+      "value": 10,
+      "unit": "streets per national list",
+      "derivation": "leaderboard.json from build.py: eligible streets as in leaderboard-eligible, sorted by shrunk annualised change over the common span (see best-street-return); neighbour pairs as in neighbour-gap, greedily taking each street once, top 5 shown per group.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "street-page-figures",
+      "text": "Each street page shows the street's change to January-April 2026 from 1995 (if it has a sale before 2002) or from its first sale year, the annualised change with its 80% interval, and the gap a year to its postcode district and local authority over the same years, nominal or deflated by CPI.",
+      "value": 80,
+      "unit": "% interval",
+      "derivation": "From the street's v2 district file: index = cumulative sum of the stored deltas; total = index(2026) / index(start) - 1 with start = 1995 (index 100) when the first sale is before 2002; annualised over period midpoints (2026 at its January-April midpoint); interval from the 80% log half-width at 2026; excess = street annualised minus district (or LA) annualised over the same years; leaderboard streets use leaderboard.json's unrounded values. Real: every series divided by calendar-year mean CPI D7BT.",
+      "sourceIndex": 0
     }
   ],
   "card": {
-    "before": "DRAFT: card line before the number",
-    "big": "?",
-    "after": "DRAFT: card line after the number",
-    "source": "DRAFT: short source line",
-    "alt": "DRAFT: card alt text stating the finding"
+    "before": "Since 1995, the best-performing street in England and Wales rose",
+    "big": "2,110%",
+    "after": "Bosworth Street, Manchester. All homes in England and Wales: 467.5%.",
+    "source": "HM Land Registry · 1995–2026",
+    "alt": "Social card: since 1995 the best-performing street in England and Wales, Bosworth Street in Manchester (houses), rose 2,110%, against 467.5% for all homes in England and Wales. Repeat-sales indices from HM Land Registry data."
   },
   "tools": [
     {
@@ -155,9 +227,9 @@
   ],
   "lookup": {
     "data": "lookup.ts",
-    "question": "DRAFT: the question above the input",
-    "placeholder": "Type a name",
-    "hint": "DRAFT: the line under the input, with examples",
-    "noun": "row"
+    "question": "How has your street done since 1995?",
+    "placeholder": "Your postcode",
+    "hint": "Type a postcode in England or Wales: M7 4AX, E8 4SH, M11 3AW… or a district like E8, then pick your street.",
+    "noun": "street"
   }
 }

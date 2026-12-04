@@ -322,10 +322,18 @@ async function recordVideo(base, proj, p, outFile) {
       reducedMotion: "no-preference",
       colorScheme: "light",
     })
+    // Hide Next's dev-tools badge and any scrollbar, on every page the
+    // recording visits (a lookup result is a navigation).
+    await context.addInitScript(() => {
+      const css = "nextjs-portal{display:none!important}::-webkit-scrollbar{display:none}"
+      document.addEventListener("DOMContentLoaded", () => {
+        const s = document.createElement("style")
+        s.textContent = css
+        document.head.append(s)
+      })
+    })
     const page = await context.newPage()
     await page.goto(`${base}/20/${p.slug}`, { waitUntil: "networkidle", timeout: 180000 })
-    // Hide Next's dev-tools badge and any scrollbar.
-    await page.addStyleTag({ content: "nextjs-portal{display:none!important}::-webkit-scrollbar{display:none}" })
     await page.evaluate(() => document.fonts.ready)
     await page.waitForTimeout(800)
     const cdp = await context.newCDPSession(page)
