@@ -2,6 +2,12 @@
 
 .k-cs-chart > .k-chart:first-child {
   margin-top: var(--k-4);
+  /* a skin whose hero band ends in the same motif as its frame rule sets
+     these, so the lead chart under the band doesn't repeat it (treasury) */
+  border-top: var(--k-lead-frame-rule, var(--k-frame-rule));
+}
+.k-cs-chart > .k-chart:first-child::before {
+  background-image: var(--k-lead-frame-rule-image, var(--k-frame-rule-image));
 }
 /* The page's one Day mark is the hero chart's (the byline leaves it out). */
 .k-shell-body .k-cs-chart > .k-chart > figcaption > .k-day {

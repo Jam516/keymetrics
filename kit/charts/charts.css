@@ -201,6 +201,10 @@
 }
 
 /* -------------------------------------------------------------- lines */
+/* headroom for a grid label on the plot's top edge (LineChart data-ytop) */
+.k-ch-line[data-ytop] {
+  padding-top: 14px;
+}
 .k-ch-grid2 {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--ends);
@@ -555,13 +559,18 @@
     grid-column: 1 / -1;
     grid-row: 2;
   }
+  /* the key mirrors a row: the change heading on the name line, right,
+     and the before/after labels on the track line under it */
+  .k-ch-db[data-change] .k-ch-db-key {
+    height: auto;
+  }
   .k-ch-db[data-change] .k-ch-db-key .k-ch-db-track {
-    grid-row: 1;
+    grid-row: 2;
+    height: 18px;
   }
   .k-ch-db[data-change] .k-ch-db-key .k-ch-db-c {
     grid-column: 2;
     grid-row: 1;
-    display: none;
   }
   /* top N, then a native "Show all" toggle (works with JS off) */
   .k-ch-db[data-folds] .k-ch-db-row[data-more] {

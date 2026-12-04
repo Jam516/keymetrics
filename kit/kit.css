@@ -418,6 +418,10 @@
   --k-frame-rule-width: 10px;
   --k-frame-rule: 10px solid transparent;
   --k-frame-rule-image: var(--k-motif);
+  /* …except on a chart story's lead chart, right under the band: the band's
+     own strip is its rule, so it is not drawn twice (chart-story.css) */
+  --k-lead-frame-rule: 0 solid transparent;
+  --k-lead-frame-rule-image: none;
   /* …and an engraved hatch in the social card's bar (og.tsx treasuryBar) */
   --k-card-bar: repeating-linear-gradient(
     180deg,

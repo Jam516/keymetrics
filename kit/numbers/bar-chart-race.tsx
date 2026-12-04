@@ -85,6 +85,7 @@ export function BarChartRace({
   frames,
   highlight,
   compare,
+  compareRank = true,
   top = 10,
   labels = {},
   missingNote,
@@ -99,6 +100,8 @@ export function BarChartRace({
   highlight: string
   /** One comparison entity in ink-2 with an ink label (never a second accent). Always shown: pinned with its rank when below `top`. */
   compare?: string
+  /** False when the comparison is not one of the ranked set (e.g. a domestic holder against foreign ones): it shows no rank, and the rows below it keep the ranks they have without it. Default true. */
+  compareRank?: boolean
   /** Rows shown. Default 10. */
   top?: number
   /** Short display names, e.g. { "United Kingdom": "UK" }. */
@@ -219,6 +222,14 @@ export function BarChartRace({
   const rank = new Map(ranked.map((r, i) => [r.name, i]))
   const value = new Map(ranked.map((r) => [r.name, r.value]))
   const prevRank = new Map(sorted(frames[from]).map((r, i) => [r.name, i]))
+  // The rank a reader sees (0-based), or null: the slot rank, less one below
+  // an unranked comparison.
+  const unranked = compare && !compareRank && compare !== highlight ? compare : undefined
+  const shownRank = (name: string, r: number | undefined = rank.get(name)) => {
+    if (r == null || name === unranked) return null
+    const c = unranked == null ? undefined : rank.get(unranked)
+    return c != null && c < r ? r - 1 : r
+  }
   // the leader's bar fills the track; the track stops short of the row's
   // end by the widest value label (--valw), so no value is ever clipped
   const scale = (ranked[0]?.value ?? 1) * 1.04
@@ -311,7 +322,7 @@ export function BarChartRace({
         {...attrs}
         style={{ ...style, "--w": w } as CSSProperties}
       >
-        <span className="k-numbers-race-rank">{r == null ? "" : r + 1}</span>
+        <span className="k-numbers-race-rank">{shownRank(name, r) == null ? "" : shownRank(name, r)! + 1}</span>
         <span className="k-numbers-race-name">
           {label(name)}
           {note?.name === name ? <span className="k-numbers-race-mark"> †</span> : null}
@@ -367,15 +378,17 @@ export function BarChartRace({
       ) : null}
 
       <ol className="k-sr">
-        {visible.map((r, i) => (
+        {visible.map((r) => (
           <li key={r.name}>
-            {i + 1}. {r.name}: {fmt(r.value)}
+            {shownRank(r.name) == null ? "" : `${shownRank(r.name)! + 1}. `}
+            {r.name}: {fmt(r.value)}
           </li>
         ))}
         {pins.map((p) =>
           p.kind === "row" ? (
             <li key={`row-${p.name}`}>
-              {p.order + 1}. {p.name}: {fmt(value.get(p.name)!)}
+              {shownRank(p.name) == null ? "" : `${shownRank(p.name)! + 1}. `}
+              {p.name}: {fmt(value.get(p.name)!)}
             </li>
           ) : (
             <li key={`note-${p.name}`}>{missingFor(p.name)}</li>

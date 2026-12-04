@@ -324,6 +324,7 @@ export default function NumbersPage() {
             ["top?", "rows shown, default 10"],
             ["labels?", "short display names"],
             ["compare?", "one comparison entity in ink-2 with an ink label (never a second accent); pinned with its rank when below the cut"],
+            ["compareRank?", "false when the comparison is outside the ranked set: no rank shown, and rows below it keep their own ranks (default true)"],
             ["missingNote?", "pinned-row text when the highlight has no value (same as missing[highlight])"],
             ["missing?", "{ [entity]: note } for periods with no value, e.g. before its first data point; without a note the entity shows nothing, never zero"],
             ["annotations?", "[{ at, until?, name?, text }]: one note tied to a period label (shown from at to until, default the end), with a † on the named row"],

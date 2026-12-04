@@ -12,7 +12,7 @@ import {
   pct0,
   pct1,
 } from "@/kit/charts/format"
-import { LineChart } from "@/kit/charts/line"
+import { LineChart, yearTicks as yearTicksOf } from "@/kit/charts/line"
 import { ScatterChart } from "@/kit/charts/scatter"
 import { SmallMultiples } from "@/kit/charts/small-multiples"
 import { Waterfall } from "@/kit/charts/waterfall"
@@ -40,16 +40,8 @@ const peakI = london.indexOf(Math.max(...london))
 // first month after the peak from which London stays below England
 let trailI = london.length
 for (let i = london.length - 1; i > peakI && london[i] < england[i]; i--) trailI = i
-const yearTicks = months
-  .map((m, i) => ({ m, i }))
-  // Jan 2016 sits at the left edge: the subtitle gives the start, so its label is dropped
-  .filter(({ m }) => m.endsWith("-01") && m !== months[0])
-  .map(({ m, i }) => ({
-    index: i,
-    label: m.slice(0, 4),
-    short: `’${m.slice(2, 4)}`,
-    minor: Number(m.slice(0, 4)) % 2 === 1,
-  }))
+// Jan 2016 sits at the left edge: the subtitle gives the start, so its label is dropped
+const yearTicks = yearTicksOf(months, { skipFirst: true, minor: (y) => y % 2 === 1 })
 
 const dec = rentIndex.londonDecember
 const decMax = dec.reduce((a, b) => (b.value > a.value ? b : a))
@@ -128,7 +120,7 @@ const charts: {
     props: [
       ["series", "{ name, label?, values: (number | null)[] }[]"],
       ["highlight", "series name drawn in accent"],
-      ["x · xTicks", "one label per value · { index, label, short?, minor? }[]"],
+      ["x · xTicks", "one label per value · { index, label, short?, minor? }[]; yearTicks(dates) builds them for YYYY-MM data and labels quarter-ends “Dec ’24”, never a bare year"],
       ["format · tickFormat?", "value labels · grid labels"],
       ["annotation?", "{ series, index, label, dx?, dy? }: ring + leader + note"],
       ["height? · endWidth? · domain? · includeZero?", "260 · 108 · auto · true"],
