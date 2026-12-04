@@ -89,8 +89,15 @@
   --k-display-track: -0.035em;
   --k-kicker-case: uppercase;
   --k-display-scale: 1;
-  --k-card-line-scale: 1; /* social card sentence size (kit/share/og.tsx lineScale) */
+  /* social card sentence size (kit/share/og.tsx lineScale). The page's Geist
+     (next/font) sets about 4% wider than the static TTF the PNG uses, so the
+     HTML card takes 0.95 where og.tsx takes 1: both then wrap "A one-bed in
+     Kensington / & Chelsea costs" on two lines. */
+  --k-card-line-scale: 0.95;
   --k-card-big-scale: 1; /* social card number size (og.tsx bigScale) */
+  --k-card-band: 0; /* 1 = a dark masthead band on the card (--k-card-head-*) */
+  --k-card-tag: 0; /* 1 = the card's number hangs on a price tag (--k-card-tag-*) */
+  --k-card-tag-hole: none; /* none | block: the tag's punched hole */
 
   /* hero band and motif (read by <StoryHero>, kit/components/hero.tsx).
      Defaults = plain paper hero, no motif, no hero stat. Only the hero band
@@ -150,6 +157,15 @@
   /* below-the-hero motif slots: the social card's left bar and the chart
      frame's top rule (a border shorthand, plus an optional image over it) */
   --k-card-bar: var(--k-accent);
+  /* the social card's head (Day mark, wordmark) and its number's tag; a skin
+     with --k-card-band: 1 points the head slots at its hero band */
+  --k-card-head-bg: transparent;
+  --k-card-head-ink: var(--k-ink);
+  --k-card-head-day: var(--k-accent-ink);
+  --k-card-head-on: var(--k-accent);
+  --k-card-head-off: var(--k-grey);
+  --k-card-tag-bg: transparent;
+  --k-card-tag-edge: transparent;
   --k-frame-rule: var(--k-frame-rule-width) solid var(--k-ink);
 }
 
@@ -203,8 +219,11 @@
   --k-display-weight: 600;
   --k-display-track: -0.005em;
   --k-display-scale: 1.14; /* condensed: set larger for the same colour */
-  --k-card-line-scale: 1.14; /* social card sentence size (kit/share/og.tsx lineScale) */
-  --k-card-big-scale: 1; /* og.tsx bigScale is 1.12, but the PNG then fits the column's height; the HTML card has no fit step */
+  /* social card sentence and number sizes. og.tsx sets lineScale 1.14 and
+     bigScale 1.12, then its fit step shrinks both to the height the night
+     band leaves; the HTML card has no fit step, so it takes the fitted sizes. */
+  --k-card-line-scale: 1.06;
+  --k-card-big-scale: 0.94;
 
   --k-hero-bg: oklch(0.17 0.012 265); /* night */
   --k-hero-ink: oklch(0.96 0.012 80); /* 17.0:1 on hero bg; 12.1:1 inside the glow */
@@ -226,6 +245,14 @@
   --k-motif-repeat: no-repeat, repeat-x;
   --k-hero-texture: var(--k-motif);
   --k-hero-stat: flex;
+  /* the social card's masthead: the hero's night band, lamp-lit rule and
+     segments, sodium text (kit/share/og.tsx skinOgAccent["after-dark"].band) */
+  --k-card-band: 1;
+  --k-card-head-bg: var(--k-hero-bg);
+  --k-card-head-ink: var(--k-hero-accent);
+  --k-card-head-day: var(--k-hero-accent);
+  --k-card-head-on: var(--k-hero-rule);
+  --k-card-head-off: oklch(0.37 0.014 268); /* unlit segments, #3a3d45 */
 }
 
 /* storefront: Uncle Sam's Shopping Spree. A deadpan, generic product page:
@@ -268,6 +295,11 @@
   --k-was-order: -1;
   --k-sticker: inline-flex;
   --k-sticker-bg: oklch(0.88 0.16 95); /* sticker yellow; ink 13.1:1 on it */
+  /* the social card's number on the same shelf label (og.tsx storefront.tag) */
+  --k-card-tag: 1;
+  --k-card-tag-bg: var(--k-stat-bg);
+  --k-card-tag-edge: oklch(0.82 0.01 260);
+  --k-card-tag-hole: block;
 }
 
 /* textile: The Remittance Tax. West African textiles, restrained: an
@@ -849,21 +881,29 @@
 /* ============================ SOCIAL CARD ============================== */
 /*
  * HTML preview of the 1200×630 card; container units scale it like the PNG
- * (1cqw = 12px at 1200). Minimums at 1200: 36px for any text, 56px for the
- * sentence lines, 228px for the numeral. On X it shows at ~350px wide.
- * Left: one sentence around one number. Right: the two values it compares.
+ * (1cqw = 12px at 1200). Same box as the PNG (kit/share/og.tsx): padding
+ * 44/54/34/84 px, then head, body and credit as three grid rows. The body is
+ * the 1fr row and the credit its own auto row, with the og card's fixed gap
+ * above it (24 + 10 px), so the sentence or the bars can never reach the
+ * credit line. Minimums at 1200: 36px for any text, the sentence lines and
+ * the numeral as set by the skin's --k-card-line-scale / --k-card-big-scale.
+ * On X it shows at ~350px wide.
+ * Skin slots: --k-card-bar (the left bar); --k-card-band with
+ * --k-card-head-* (a dark masthead band holding the Day mark and wordmark:
+ * After Dark); --k-card-tag with --k-card-tag-* (the number hung on a price
+ * tag: Storefront). The PNG draws the same slots from skinOgAccent.
  */
 .k-og-wrap {
   container-type: inline-size;
 }
 .k-og {
+  --band: var(--k-card-band, 0);
+  --tag: var(--k-card-tag, 0);
   position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 2cqw;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   aspect-ratio: 1200 / 630;
-  padding: 4cqw 4.5cqw 3.6cqw 7cqw;
+  padding: calc(3.67cqw * (1 - var(--band))) 4.5cqw 2.83cqw 7cqw;
   overflow: hidden;
   border: 1px solid var(--k-rule);
   background: var(--k-paper);
@@ -883,11 +923,23 @@
   justify-content: space-between;
   align-items: center;
   font: 600 3.4cqw/1 var(--k-font-mono);
-  color: var(--k-ink);
+}
+/* The head runs edge to edge (over the card bar) so a skin's band is
+   full-bleed, as on the PNG; with --k-card-band: 0 it is the plain head. */
+.k-og-top {
+  position: relative;
+  z-index: 1;
+  min-height: calc(10.67cqw * var(--band));
+  margin: 0 -4.5cqw 0 -7cqw;
+  padding: 0 4.5cqw 0 7cqw;
+  border-bottom: calc(0.33cqw * var(--band)) solid var(--k-card-head-on);
+  background: var(--k-card-head-bg);
+  color: var(--k-card-head-ink);
 }
 .k-og .k-day {
   gap: 1.4cqw;
   font-size: 3.4cqw;
+  color: var(--k-card-head-day);
 }
 .k-og .k-day-segs {
   grid-template-columns: repeat(20, 1.1cqw);
@@ -895,6 +947,10 @@
 }
 .k-og .k-day-segs i {
   height: 3.4cqw;
+  background: var(--k-card-head-off);
+}
+.k-og .k-day-segs i[data-on] {
+  background: var(--k-card-head-on);
 }
 .k-og .k-globe {
   width: 3cqw;
@@ -906,12 +962,12 @@
   align-items: center;
 }
 .k-og-body {
-  flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: 4cqw;
   min-height: 0;
+  padding-top: calc(2cqw - 0.83cqw * var(--band));
 }
 .k-og-text {
   display: flex;
@@ -928,19 +984,42 @@
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
+/* The number; on a skin with --k-card-tag: 1 it hangs on a price tag (a
+   tilted label with a punched hole, 0.8× the size, as on the PNG). */
 .k-og-big {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: calc(2.17cqw * var(--tag));
+  margin: calc(0.6cqw * var(--tag)) 0;
+  padding: calc(1.5cqw * var(--tag)) calc(2.83cqw * var(--tag)) calc(1.5cqw * var(--tag))
+    calc(2.17cqw * var(--tag));
+  border: calc(0.25cqw * var(--tag)) solid var(--k-card-tag-edge);
+  border-radius: calc(1.5cqw * var(--tag));
+  background: var(--k-card-tag-bg);
+  transform: rotate(calc(-2deg * var(--tag)));
   font-family: var(--k-font-display);
   font-weight: calc(var(--k-display-weight) + 100);
   font-synthesis: none; /* a one-weight face stays itself, never faux bold */
-  font-size: calc(19cqw * var(--k-card-big-scale, 1));
+  font-size: calc(19cqw * var(--k-card-big-scale, 1) * (1 - 0.2 * var(--tag)));
   line-height: 0.8;
   letter-spacing: var(--k-display-track);
   font-variant-numeric: lining-nums;
   color: var(--k-accent);
   white-space: nowrap;
 }
+.k-og-big::before {
+  content: "";
+  display: var(--k-card-tag-hole, none);
+  flex: none;
+  width: 2.17cqw;
+  height: 2.17cqw;
+  border: 0.25cqw solid var(--k-card-tag-edge);
+  border-radius: 50%;
+  background: var(--k-paper);
+}
 .k-og[data-long] .k-og-big {
-  font-size: calc(19cqw * 0.82 * var(--k-card-big-scale, 1));
+  font-size: calc(19cqw * 0.82 * var(--k-card-big-scale, 1) * (1 - 0.2 * var(--tag)));
 }
 /* a point or comma needs air, or "2.1" closes up to read "21" */
 .k-og-big[data-sep] {
@@ -969,7 +1048,9 @@
 }
 .k-og-bar i {
   display: block;
-  height: var(--h); /* set in cqw by SocialCard: tallest bar is 19cqw */
+  /* --h is set in cqw by SocialCard (tallest bar 19cqw); a band takes 40px
+     of the PNG's 228px bar height, so it does here too */
+  height: calc(var(--h) * (1 - 0.175 * var(--band)));
   background: var(--k-grey);
 }
 .k-og-bar[data-hi] i {
@@ -986,6 +1067,7 @@
   color: var(--k-accent-ink);
 }
 .k-og-bot {
+  margin-top: calc(2.83cqw - 0.5cqw * var(--band));
   font-weight: 500;
   color: var(--k-muted);
 }

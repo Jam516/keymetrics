@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react"
 
 import { DayMark, Globe } from "@/kit/components/marks"
+import { noWidow } from "@/kit/share/no-widow"
 
 export type CardBar = {
   /** Short name under the bar, e.g. "K&C". */
@@ -16,6 +17,8 @@ export type CardBar = {
  * big number, with the two values it compares drawn as bars on the right, the
  * Day bar and the wordmark, so it makes its point on a phone in about a
  * second. The PNG is rendered from the same fields with next/og (pnpm assets).
+ * A skin's card treatment comes from its slots in kit/kit.css (--k-card-bar,
+ * --k-card-band, --k-card-tag), never from a branch here.
  */
 export function SocialCard({
   day,
@@ -52,12 +55,16 @@ export function SocialCard({
         </div>
         <div className="k-og-body">
           <div className="k-og-text">
-            <p className="k-og-line">{before}</p>
+            {/* glued like the PNG's lines, so both wrap the same way */}
+            <p className="k-og-line">{noWidow(before)}</p>
+            {/* a flex row, so a skin's price tag (--k-card-tag) can put its hole beside the number */}
             <p className="k-og-big" data-sep={/[.,]/.test(big) ? "" : undefined}>
-              {big}
-              {suffix ? <span className="k-og-x">{suffix}</span> : null}
+              <span>
+                {big}
+                {suffix ? <span className="k-og-x">{suffix}</span> : null}
+              </span>
             </p>
-            <p className="k-og-line">{after}</p>
+            <p className="k-og-line">{noWidow(after)}</p>
           </div>
           {bars ? (
             <div className="k-og-bars">

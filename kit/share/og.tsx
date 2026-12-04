@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 
 import type { CardBar } from "@/kit/components/social-card"
 import type { CardSpec } from "@/kit/project/types"
+import { noWidow } from "@/kit/share/no-widow"
 import type { SkinId } from "@/kit/skins"
 
 /*
@@ -138,12 +139,7 @@ export const skinOgAccent: Record<SkinId, OgAccent> = {
   },
 }
 
-/**
- * Glue the last two words with a non-breaking space so a wrapped sentence
- * line never ends on a lone word ("costs" alone on the last line), and an
- * ampersand to the word after it, so no line ends on "&".
- */
-export const noWidow = (s: string) => s.replace(/ & /g, " & ").replace(/ (\S+)\s*$/, " $1")
+export { noWidow }
 
 /*
  * Advance widths (em) of the big number's glyphs in each card face, read from

@@ -36,11 +36,15 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
   labels in charts and tables), `--k-chart-title-font` /
   `--k-chart-title-case` / `--k-chart-title-size` / `--k-chart-title-track`
   (the ChartFrame title; Terminal: caps mono), and
-  `--k-card-bar` (social card bar, default the accent), and
+  `--k-card-bar` (social card bar, default the accent), `--k-card-band` +
+  `--k-card-head-*` (a dark masthead band on the card, After Dark) and
+  `--k-card-tag` + `--k-card-tag-*` (the card's number on a price tag,
+  Storefront), which mirror `band` / `tag` in `skinOgAccent`, and
   `--k-card-line-scale` / `--k-card-big-scale` (the HTML card's sentence and
   number size in the display face; keep them in step with the skin's
   `lineScale` / `bigScale` in `kit/share/og.tsx`, and check the card on
-  /kit/skins: it has no fit step, so nothing may overflow at 1200 px). Each skin's accent
+  /kit/skins: it has no fit step, so nothing may overflow at any width from
+  300 to 1200 px). Each skin's accent
   must be clearly distinct from every other skin's, from good/bad and from
   the chart ramps.
 - Change colour means good or bad, never direction. `--k-good` (green) and
