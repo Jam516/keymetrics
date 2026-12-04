@@ -68,6 +68,11 @@ describe("partitionForQuery (postcode rules)", () => {
     assert.equal(q("E8 1A"), "e8")
     assert.equal(q("sw1a"), "sw1a")
   })
+  test("an outward code and a street name", () => {
+    assert.equal(q("E8 Amhurst"), "e8")
+    assert.equal(q("m11 bosworth street"), "m11")
+    assert.equal(q("SE15 St Mary's Road"), "se15")
+  })
   test("no partition for names and junk", () => {
     for (const s of ["", "   ", "Mare Street", "../e8", "e8/../../etc", "8E", "E8 1AAA", "E8-1AA", "%2e%2e"])
       assert.equal(q(s), undefined, JSON.stringify(s))
@@ -100,5 +105,21 @@ describe("partitionForKey", () => {
     assert.equal(P.isResultKey("hackney"), true)
     assert.equal(P.isResultKey("e8/mare"), false)
     assert.equal(P.isResultKey("card "), false)
+  })
+})
+
+describe("queryKind (postcode rules)", () => {
+  const k = (s) => P.queryKind(P.POSTCODE_RULES, s)
+  test("a full postcode is an identifier: exact matches only", () => {
+    for (const s of ["M11 1AA", "m111aa", " e8  4sh "]) assert.equal(k(s), "exact", s)
+  })
+  test("an outward code alone names the partition", () => {
+    for (const s of ["M11", "e8", " SW1A "]) assert.equal(k(s), "partition", s)
+  })
+  test("half postcodes and names are free text", () => {
+    for (const s of ["M11 1", "E8 4S", "Mare Street", "E8 Amhurst"]) assert.equal(k(s), "free", s)
+  })
+  test("rules without `exact` never ask for exact matches", () => {
+    assert.equal(P.queryKind({ query: P.POSTCODE_RULES.query }, "E8 1AA"), "free")
   })
 })

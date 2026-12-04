@@ -30,9 +30,9 @@ import { best, compileIndex } from "./match"
 import {
   isPartitionName,
   isResultKey,
-  normaliseQuery,
   partitionForKey,
   partitionForQuery,
+  queryKind,
   type PartitionRules,
 } from "./partition"
 import type { IndexEntry } from "./types"
@@ -51,6 +51,10 @@ export type RemoteText = {
   partition?: string
   /** No partition, no match (and the JS-off no-match note). */
   noMatch?: string
+  /** An identifier query (PartitionRules.exact, e.g. a full postcode) with no exact match in its partition. */
+  noExact?: string
+  /** The link to a partition's overview page (LookupRemote.overview), e.g. "See every {noun} in {part}". */
+  overviewLink?: string
 }
 
 /**
@@ -80,6 +84,15 @@ export type LookupRemote<Raw = unknown, Result = unknown> = {
   card(result: Result): CardSpec
   /** Title and description of one result page, stating its finding. */
   meta(result: Result): { title: string; description: string }
+  /**
+   * Key pattern of a partition's overview page, e.g. "{part}-district": a
+   * result like any other (`result` must answer it). A partition name alone
+   * ("M11" + Enter) opens it, and so does an identifier with no exact match,
+   * with ?q= so the island can say what was not found.
+   */
+  overview?: string
+  /** The input's autocomplete token, e.g. "postal-code". Default "off". */
+  autoComplete?: string
   /** Keys prerendered at build (e.g. the leaderboard); every other key renders on demand. */
   prerender?(): string[] | Promise<string[]>
   text?: RemoteText
@@ -94,6 +107,8 @@ export const REMOTE_TEXT: Required<RemoteText> = {
   noPartition: "No {noun}s with data in {part}. Check the postcode.",
   partition: "{count} {noun}s in {part}. Type the full postcode or a {noun} name.",
   noMatch: "Nothing matched that. Type a full postcode, e.g. E8 1AA.",
+  noExact: "No {noun} matches {q} exactly.",
+  overviewLink: "See every {noun} in {part}.",
 }
 
 /** The base URL, with a trailing slash. Throws when neither `env` nor `localDir` is set. */
@@ -202,25 +217,30 @@ export async function remotePartitionResponse(remote: LookupRemote, part: string
 /**
  * GET handler for <base>/find?q= in remote mode (the JS-off form): the
  * query's partition, then the template matcher over its entries.
- *   exact postcode/name, or a match below an outward code → 303 <base>/<key>
- *   anything else                                          → 303 <base>?q=…#no-match
+ *   identifier (rules.exact) with an exact hit        → 303 <base>/<key>
+ *   identifier without one, or the partition alone    → 303 <base>/<overview>?q=… (when `overview` is set)
+ *   any other query with a match                      → 303 <base>/<key>
+ *   anything else                                     → 303 <base>?q=…#no-match
+ * An identifier never falls through to a prefix or typo match: that would
+ * open someone else's row as if it were the reader's.
  */
 export function remoteFindHandler({ base, remote }: { base: string; remote: LookupRemote }) {
   return async function GET(request: Request) {
     const q = (new URL(request.url).searchParams.get("q") ?? "").slice(0, 120)
     const part = partitionForQuery(remote.rules, q)
-    let key: string | undefined
+    const kind = queryKind(remote.rules, q)
+    let to: string | undefined
     if (part) {
       const raw = await readRemotePartition(remote, part)
       if (raw !== undefined) {
         const hit = best(compileIndex(remote.entries(raw, part)), q)
-        // An outward code alone ("E8") prefix-matches every street in it:
-        // that is a list, not an answer, so only take an exact hit then.
-        const onlyPartition = normaliseQuery(q).toLowerCase() === part
-        if (hit && isResultKey(hit.key) && (!onlyPartition || hit.tier === 0)) key = hit.key
+        const overview = remote.overview?.replace("{part}", part)
+        if (hit && isResultKey(hit.key) && (kind === "free" || hit.tier === 0)) to = `${base}/${hit.key}`
+        else if (overview && kind !== "free" && isResultKey(overview))
+          to = `${base}/${overview}${kind === "exact" ? `?q=${encodeURIComponent(q)}` : ""}`
       }
     }
-    const to = key ? `${base}/${key}` : `${base}${q.trim() ? `?q=${encodeURIComponent(q)}#no-match` : ""}`
+    to ??= `${base}${q.trim() ? `?q=${encodeURIComponent(q)}#no-match` : ""}`
     return new Response(null, { status: 303, headers: { Location: to } })
   }
 }

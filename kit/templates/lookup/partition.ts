@@ -26,6 +26,12 @@ export type PartitionRules = {
   key?: string
   /** Allowed partition names, a regex source. Default `^[a-z0-9]{1,8}$`. */
   name?: string
+  /**
+   * Regex source over the normalised query: a query it matches is an
+   * identifier (Day 2: a full postcode), answered only by an exact match,
+   * never by a prefix, word or typo match that would open someone else's row.
+   */
+  exact?: string
 }
 
 /** Default: lower-case letters and digits, 1 to 8 of them. */
@@ -38,12 +44,15 @@ const RESULT_KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 /**
  * UK postcode rules (Day 2): a full postcode with or without its space
  * ("E8 1AA", "E81AA"), an outward code alone ("E8", "SW1A"), or an outward
- * code and a half-typed inward code ("E8 1A").
+ * code and a half-typed inward code ("E8 1A"), or an outward code and a
+ * street name ("E8 Amhurst"). A full postcode is an identifier (`exact`).
  */
 export const POSTCODE_RULES: PartitionRules = {
+  exact: "^[A-Z]{1,2}[0-9][A-Z0-9]? ?[0-9][A-Z]{2}$",
   query: [
     "^([A-Z]{1,2}[0-9][A-Z0-9]?) ?[0-9][A-Z]{2}$",
     "^([A-Z]{1,2}[0-9][A-Z0-9]?)(?: [0-9][A-Z]?)?$",
+    "^([A-Z]{1,2}[0-9][A-Z0-9]?) [A-Z][A-Z' -]*$",
   ],
 }
 
@@ -92,4 +101,16 @@ export function partitionForKey(rules: Pick<PartitionRules, "key" | "name">, key
   const m = re(rules.key ?? KEY_PARTITION).exec(key)
   const part = m?.[1]?.toLowerCase()
   return part && isPartitionName(part, rules) ? part : undefined
+}
+
+/**
+ * What a query asks for: "exact" (it matches `rules.exact`: only an exact
+ * match answers it), "partition" (it is the partition's name alone, e.g. "E8":
+ * a list, not an answer) or "free" (anything else: the matcher decides).
+ */
+export function queryKind(rules: PartitionRules, q: string): "exact" | "partition" | "free" {
+  const n = normaliseQuery(q)
+  if (rules.exact && re(rules.exact).test(n)) return "exact"
+  const part = partitionForQuery(rules, q)
+  return part && n.toLowerCase() === part ? "partition" : "free"
 }

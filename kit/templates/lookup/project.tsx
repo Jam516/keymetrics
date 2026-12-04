@@ -196,6 +196,8 @@ export async function LookupProjectPage({
         rules={remote.rules}
         text={{ ...REMOTE_TEXT, ...remote.text }}
         initial={hit?.kind === "remote" ? { key: hit.key, name: remote.name(result) } : undefined}
+        overview={remote.overview ? `${base(p)}/${remote.overview}` : undefined}
+        autoComplete={remote.autoComplete}
         result={result === undefined ? undefined : remote.render(result)}
         context={data.context}
         sources={p.sources.map((s) => ({ ...s }))}

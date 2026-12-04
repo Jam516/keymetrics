@@ -1,9 +1,9 @@
 "use client"
 
-import { useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react"
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react"
 
 import { compileIndex, search, type Match, type Matcher } from "./match"
-import { normaliseQuery, partitionForQuery, type PartitionRules } from "./partition"
+import { partitionForQuery, queryKind, type PartitionRules } from "./partition"
 import type { RemotePartition, RemoteText } from "./remote"
 
 /*
@@ -16,6 +16,12 @@ import type { RemotePartition, RemoteText } from "./remote"
  * same-origin route <base>/data/<partition>, fetched once and kept. A query
  * that names no partition ("Mare Street") is matched against the last
  * partition loaded. With JS off the form is a plain GET to <base>/find.
+ *
+ * An identifier query (rules.exact: a full postcode) only ever shows exact
+ * matches; without one, the reader gets a message and a link to the
+ * partition's overview page (`overview`), never someone else's row. A page
+ * reached with ?q= (the /find redirect) puts the query back in the input and
+ * runs it, so the "not found" message survives the round trip.
  */
 
 export type RemoteIslandProps = {
@@ -31,6 +37,10 @@ export type RemoteIslandProps = {
   text: Required<RemoteText>
   /** On a result page: its key and the name put in the input. */
   initial?: { key: string; name: string }
+  /** Href pattern of a partition's overview page, e.g. "/20/street-ticker/{part}-district". */
+  overview?: string
+  /** The input's autocomplete token (default "off"). */
+  autoComplete?: string
 }
 
 type Loaded = { part: string; matcher: Matcher; count: number } | { part: string; missing: true }
@@ -77,11 +87,14 @@ export function RemoteLookupIsland({
   rules,
   text,
   initial,
+  overview,
+  autoComplete = "off",
 }: RemoteIslandProps) {
   const uid = useId()
   const inputId = `${uid}-q`
   const listId = `${uid}-list`
   const hintId = `${uid}-hint`
+  const statusId = `${uid}-status`
   const hydrated = useHydrated()
 
   const [query, setQuery] = useState(initial?.name ?? "")
@@ -90,16 +103,22 @@ export function RemoteLookupIsland({
   const [active, setActive] = useState(-1)
   const [message, setMessage] = useState("")
   const [going, setGoing] = useState<string>()
+  const [invalid, setInvalid] = useState(false)
+  /** Partition whose overview link is shown under the message. */
+  const [more, setMore] = useState<string>()
   const seq = useRef(0)
   const last = useRef<string | undefined>(undefined)
 
   const run = (value: string) => {
     const n = ++seq.current
     const part = partitionForQuery(rules, value) ?? (value.trim() ? last.current : undefined)
+    const kind = queryKind(rules, value)
+    setMore(undefined)
     if (!part) {
       setMatches([])
       setOpen(false)
       setActive(-1)
+      setInvalid(!!value.trim())
       setMessage(value.trim() ? fill(text.noMatch, { q: value.trim(), noun }) : "")
       return
     }
@@ -107,32 +126,48 @@ export function RemoteLookupIsland({
     loadPartition(data, part)
       .then((f) => {
         if (n !== seq.current) return
-        const vars = { q: value.trim(), part: part.toUpperCase(), noun, count: "" }
+        const vars = { q: value.trim().toUpperCase(), part: part.toUpperCase(), noun, count: "" }
         if ("missing" in f) {
           setMatches([])
           setOpen(false)
           setActive(-1)
+          setInvalid(true)
           setMessage(fill(text.noPartition, vars))
           return
         }
         last.current = part
-        const ms = search(f.matcher, value, 8)
+        let ms = search(f.matcher, value, 8)
+        if (kind === "exact") ms = ms.filter((m) => m.tier === 0)
         setMatches(ms)
         setActive(ms.length ? 0 : -1)
         setOpen(ms.length > 0)
-        const onlyPartition = normaliseQuery(value).toLowerCase() === part
+        if (overview && (kind === "partition" || (kind === "exact" && !ms.length))) setMore(part)
+        setInvalid(kind !== "partition" && !ms.length)
         setMessage(
-          onlyPartition
+          kind === "partition"
             ? fill(text.partition, { ...vars, count: f.count.toLocaleString("en-GB") })
             : ms.length
               ? ""
-              : fill(text.noMatch, vars)
+              : fill(kind === "exact" ? text.noExact : text.noMatch, vars)
         )
       })
       .catch(() => {
         if (n === seq.current) setMessage("Couldn’t load the data. Check your connection and try again.")
       })
   }
+
+  // A page reached with ?q= (the JS-off /find redirect, or "not found" sent
+  // to an overview page): put the query back and say what happened.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q")?.slice(0, 120)
+    // After hydration, as a callback: the server rendered the empty (or result) input.
+    if (q)
+      queueMicrotask(() => {
+        setQuery(q)
+        run(q)
+      })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const onInput = (value: string) => {
     setQuery(value)
@@ -160,6 +195,7 @@ export function RemoteLookupIsland({
   }
 
   const status = going ? `Opening ${going}…` : message
+  const moreHref = more && overview ? overview.replace("{part}", encodeURIComponent(more)) : undefined
 
   return (
     <div className="k-lt-lookup">
@@ -171,7 +207,14 @@ export function RemoteLookupIsland({
         onSubmit={(e) => {
           const m = matches[active] ?? matches[0]
           // No suggestion yet (or none at all): the server matcher decides.
-          if (!m) return
+          if (!m) {
+            // An outward code alone: its overview page, without a round trip.
+            if (moreHref && queryKind(rules, query) === "partition") {
+              e.preventDefault()
+              window.location.assign(moreHref)
+            }
+            return
+          }
           e.preventDefault()
           go(m)
         }}
@@ -188,7 +231,7 @@ export function RemoteLookupIsland({
             inputMode="search"
             enterKeyHint="search"
             placeholder={placeholder}
-            autoComplete="off"
+            autoComplete={autoComplete}
             autoCapitalize="characters"
             spellCheck={false}
             role="combobox"
@@ -196,7 +239,8 @@ export function RemoteLookupIsland({
             aria-expanded={open}
             aria-controls={listId}
             aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
-            aria-describedby={hintId}
+            aria-describedby={invalid && status ? `${hintId} ${statusId}` : hintId}
+            aria-invalid={invalid || undefined}
             value={query}
             onChange={(e) => onInput(e.target.value)}
             onKeyDown={onKeyDown}
@@ -232,7 +276,17 @@ export function RemoteLookupIsland({
           </p>
         ) : null}
       </form>
-      {status ? <p className="k-lt-status">{status}</p> : null}
+      {status ? (
+        <p id={statusId} className="k-lt-status">
+          {status}
+          {moreHref ? (
+            <>
+              {" "}
+              <a href={moreHref}>{fill(text.overviewLink, { part: (more ?? "").toUpperCase(), noun })}</a>
+            </>
+          ) : null}
+        </p>
+      ) : null}
       <p className="k-sr" aria-live="polite">
         {status || (open ? `${matches.length} ${noun}${matches.length === 1 ? "" : "s"} found` : "")}
       </p>
