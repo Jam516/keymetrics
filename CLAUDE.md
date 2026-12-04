@@ -74,7 +74,7 @@ Chrome's window can't go below about 500 px, so for 375 px screenshot a local HT
 
 `pnpm check <day>` gives the `claims` in `project.json` to a reviewer agent that has not seen `analysis/`. It re-derives each number from the raw source and scans `story.tsx` and `THREAD.md` for numbers not in `claims`. It writes `FACTCHECK.md`; `verdict: PASS` only when every claim passes and no number is unclaimed. So every number on the page (headline, chart titles, body, card, thread) must be a claim with a derivation a stranger could follow, or come straight from a cited source.
 
-The ship gate refuses unless `AIM.md`, `CREW.md`, `JUDGE.md` exist, `JUDGE.md` says `verdict: PASS` with a `tree` equal to `node kit/cli/tree.mjs <day>` (the folder's tree without `JUDGE.md` and `cost.json`), `FACTCHECK.md` says `verdict: PASS`, and `git status --porcelain projects/<dir>` is empty.
+The ship gate refuses unless `AIM.md`, `CREW.md`, `JUDGE.md` exist, `JUDGE.md` says `verdict: PASS` with a `tree` equal to `node kit/cli/tree.mjs <day>` (the folder's tree without `JUDGE.md` and `cost.json`), `FACTCHECK.md` says `verdict: PASS`, no scaffold placeholder (`DRAFT:`) is left in the folder, and `git status --porcelain projects/<dir>` is empty.
 
 ### Hard rules
 

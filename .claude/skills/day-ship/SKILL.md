@@ -13,6 +13,7 @@ The gate (`kit/cli/gate.mjs`) refuses unless, in `projects/<dir>/`:
 - `AIM.md`, `CREW.md` and `JUDGE.md` exist;
 - `JUDGE.md` front matter says `verdict: PASS` and its `tree` equals `node kit/cli/tree.mjs <day>` (the folder's tree at HEAD without `JUDGE.md` and `cost.json`), so any later edit makes the verdict stale;
 - `FACTCHECK.md` says `verdict: PASS`;
+- no scaffold placeholder (`DRAFT:`, from `pnpm new`) is left in `project.json`, `story.tsx` or the other files;
 - `git status --porcelain projects/<dir>` is empty.
 
 If it fails, report each failure and its fix (usually: fix, commit, re-run `pnpm check` and `/judge`).

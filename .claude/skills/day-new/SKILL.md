@@ -1,7 +1,7 @@
 ---
 name: day-new
 description: Scaffold a new "20 Days, 20 Data Stories" project with pnpm new (project folder, project.json, story.tsx, PLAN.md stub, cost.json). Use when asked to start, create or scaffold Day N, a new /20 project or a new data story.
-argument-hint: <day> <slug> [--template <id>] [--skin <id>]
+argument-hint: <day> <slug> --template <id> --skin <id> [--title "..."] [--no-preview]
 ---
 
 # pnpm new: scaffold a /20 project
