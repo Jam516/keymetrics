@@ -33,6 +33,7 @@ const areas = [
   ["/kit/table", "Table", "A sortable, searchable data table with windowing and sparklines."],
   ["/kit/live", "Live", "Snapshot-fed ticker, status banner, history line and the LiveDashboard template."],
   ["/kit/maps", "Maps", "A static Choropleth and the full-bleed MapLibre MapStory template."],
+  ["/kit/share", "Share cards", "The social card in every skin at 1200×630, 1600×900 and 1080×1350."],
   ["/kit/skins", "Skins", "The same sample story in all five skins."],
   ["/kit/templates", "Templates", "The five story templates a project can name, with live examples."],
   ["/kit/templates/scrolly", "Scrolly", "A sticky chart that changes step by step as the reader scrolls."],

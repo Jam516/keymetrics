@@ -117,7 +117,25 @@ for (const path of ogPages) {
   })
 }
 
-test("robots: /20 and ready/live projects indexable; drafts and /kit noindex", async ({ request }) => {
+// The hero and portrait cards pnpm assets saves (/20/<slug>/card/hero|portrait).
+const CARD_SIZES = [
+  ["/card", { width: 1200, height: 630 }],
+  ["/card/hero", { width: 1600, height: 900 }],
+  ["/card/portrait", { width: 1080, height: 1350 }],
+]
+for (const p of projects().filter((p) => p.visible)) {
+  test(`card sizes /20/${p.slug}`, async ({ request }) => {
+    for (const [suffix, want] of CARD_SIZES) {
+      const path = `/20/${p.slug}${suffix}`
+      const img = await request.get(path)
+      expect(img.status(), `${path} status`).toBe(200)
+      expect(img.headers()["content-type"], `${path} content-type`).toContain("image/png")
+      expect(pngSize(await img.body()), `${path} size`).toEqual(want)
+    }
+  })
+}
+
+test("robots:/20 and ready/live projects indexable; drafts and /kit noindex", async ({ request }) => {
   const want = [
     ["/20", true],
     ...projects()
