@@ -383,6 +383,15 @@ export function usageFromResult(r) {
   return { model, tokens, usd: Math.round((r.total_cost_usd ?? 0) * 10000) / 10000 }
 }
 
+/** One line per tool call refused by the permission rules (`permission_denials` in `claude -p` JSON). */
+export function denialLines(r) {
+  return (r.permission_denials ?? []).map((d) => {
+    const input = d.tool_input ?? {}
+    const what = input.command ?? input.file_path ?? input.path ?? input.pattern ?? input.url ?? JSON.stringify(input)
+    return `${d.tool_name}: ${String(what).slice(0, 200)}`
+  })
+}
+
 /** Append a run to cost.json and add its tokens and usd to the totals. */
 export function recordRun(dir, run) {
   const cost = readCost(dir)
@@ -572,6 +581,10 @@ async function main() {
   }
   const seconds = Math.round((Date.now() - t0) / 1000)
   const { json } = result
+  // The isolation record: every tool call the permission rules refused.
+  writeFileSync(join(ws, "..", `${basename(ws)}.result.json`), JSON.stringify(json, null, 2))
+  const denials = denialLines(json)
+  console.log(`permission denials: ${denials.length}${denials.length ? "\n  " + denials.join("\n  ") : ""}`)
   const usage = usageFromResult(json)
   const run = { command: "check", date: today(), model: usage.model, tokens: usage.tokens, usd: usage.usd, seconds }
   const outFile = join(ws, "FACTCHECK.md")

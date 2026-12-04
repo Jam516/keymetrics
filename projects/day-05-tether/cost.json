@@ -1,8 +1,8 @@
 {
   "started": "2026-12-04T14:28:10Z",
   "minutes": 0,
-  "tokens": 0,
-  "usd": 0,
+  "tokens": 16464167,
+  "usd": 6.7974,
   "ambition": [
     {
       "command": "aim",
@@ -142,5 +142,15 @@
     }
   ],
   "overrides": [],
-  "runs": []
+  "runs": [
+    {
+      "command": "check",
+      "date": "2026-12-04",
+      "model": "claude-opus-5-5",
+      "tokens": 16464167,
+      "usd": 6.7974,
+      "seconds": 357,
+      "verdict": "FAIL"
+    }
+  ]
 }

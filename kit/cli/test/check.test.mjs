@@ -8,6 +8,7 @@ import {
   agentArgs,
   agentSettings,
   buildWorkspace,
+  denialLines,
   findNumbers,
   isCovered,
   mergeScan,
@@ -221,6 +222,17 @@ describe("FACTCHECK.md", () => {
     assert.ok(!/- None/.test(out.split("## Numbers not in claims")[1].split("## Scan notes")[0]))
     // Nothing to add: unchanged.
     assert.equal(mergeScan(md, []).md, md)
+  })
+})
+
+describe("isolation record", () => {
+  test("lists each refused tool call", () => {
+    const r = { permission_denials: [
+      { tool_name: "Read", tool_use_id: "a", tool_input: { file_path: "C:/repo/analysis/x.py" } },
+      { tool_name: "Bash", tool_use_id: "b", tool_input: { command: "git log" } },
+    ] }
+    assert.deepEqual(denialLines(r), ["Read: C:/repo/analysis/x.py", "Bash: git log"])
+    assert.deepEqual(denialLines({}), [])
   })
 })
 
