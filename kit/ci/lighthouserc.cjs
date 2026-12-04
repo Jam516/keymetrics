@@ -6,7 +6,9 @@
  * Pages: /20, every visible project page (/20/<slug>, prerendered by the
  * build), /kit. Profile: Lighthouse's mobile preset (Moto G Power class
  * device, 412×823 at DPR 1.75) with simulated throttling of a 4G connection
- * (150 ms RTT, 1.6 Mbps down, 750 Kbps up, 4× CPU slowdown). Median of 3 runs.
+ * (150 ms RTT, 1.6 Mbps down, 750 Kbps up, 4× CPU slowdown). Each assertion
+ * uses the median of 3 runs for that value (not one "median run", whose
+ * score can be a single TBT spike on a busy runner).
  *
  * SEO skips "is-crawlable" (see settings.skipAudits).
  *
@@ -72,11 +74,11 @@ module.exports = {
     },
     assert: {
       assertions: {
-        "categories:performance": ["error", { minScore: 0.95, aggregationMethod: "median-run" }],
-        "categories:accessibility": ["error", { minScore: 0.95, aggregationMethod: "median-run" }],
-        "categories:best-practices": ["error", { minScore: 0.95, aggregationMethod: "median-run" }],
-        "categories:seo": ["error", { minScore: 0.95, aggregationMethod: "median-run" }],
-        "largest-contentful-paint": ["error", { maxNumericValue: 1200, aggregationMethod: "median-run" }],
+        "categories:performance": ["error", { minScore: 0.95, aggregationMethod: "median" }],
+        "categories:accessibility": ["error", { minScore: 0.95, aggregationMethod: "median" }],
+        "categories:best-practices": ["error", { minScore: 0.95, aggregationMethod: "median" }],
+        "categories:seo": ["error", { minScore: 0.95, aggregationMethod: "median" }],
+        "largest-contentful-paint": ["error", { maxNumericValue: 1200, aggregationMethod: "median" }],
       },
     },
     upload: {
