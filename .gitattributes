@@ -1,0 +1,2 @@
+# Scaffold templates and the CLI write files byte-for-byte: keep LF on every OS.
+kit/cli/** text eol=lf

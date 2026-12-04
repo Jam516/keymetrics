@@ -16,7 +16,7 @@
     "check": "node kit/cli/check.mjs",
     "assets": "node kit/cli/assets.mjs",
     "ship": "node kit/cli/ship.mjs",
-    "test": "node --test kit/cli/test/",
+    "test": "node --test \"kit/cli/test/*.test.mjs\"",
     "ci:budget": "node kit/ci/bundle-budget.mjs",
     "ci:a11y": "playwright test --config kit/ci/playwright.config.mjs --project=a11y",
     "ci:visual": "playwright test --config kit/ci/playwright.config.mjs --project=visual",
