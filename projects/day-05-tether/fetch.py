@@ -14,7 +14,8 @@ data/raw/manifest.json with its URL and retrieval date.
   tic/       US Treasury TIC: Table 3 (all countries, monthly, total /
              long-term / short-term holdings), Table 5 (major foreign
              holders), mfhhis01.txt (MFH history), mfh.txt (current MFH),
-             and the TIC country-code list (which region El Salvador is in).
+             the TIC country-code list (which region El Salvador is in), and the
+             June 2024 and June 2025 annual surveys (shl2024r.pdf, shl2025r.pdf).
   tether/    every PDF linked from tether.to/en/transparency (Reports tab):
              the quarterly BDO / Moore assurance opinions with the reserves
              report, 2021 to 2026, plus the older 2017-2018 letters.
@@ -39,7 +40,10 @@ UA = "keymetrics.world data research"
 TODAY = date.today().isoformat()
 
 TIC_BASE = "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/"
-TIC_FILES = ["slt_table3.txt", "slt_table5.txt", "mfhhis01.txt", "mfh.txt", "fctry-nov2022.pdf"]
+TIC_FILES = ["slt_table3.txt", "slt_table5.txt", "mfhhis01.txt", "mfh.txt", "fctry-nov2022.pdf",
+             # Annual benchmark surveys of foreign holdings (SHL), June 2024 and June 2025:
+             # Table A7 gives each country's short-term Treasuries, El Salvador included.
+             "shl2024r.pdf", "shl2025r.pdf"]
 
 TETHER_PAGE_DATA = "https://tether.to/page-data/en/transparency/page-data.json"
 

@@ -338,6 +338,8 @@
 .k-ch-db-track {
   position: relative;
   height: 100%;
+  /* room for the outer value labels (DumbbellChart labelRoom) */
+  margin-inline: var(--db-room, 0);
 }
 .k-ch-db-link {
   position: absolute;
@@ -398,7 +400,7 @@
 }
 /* the change column: what the rows are sorted by */
 .k-ch-db[data-change] :is(.k-ch-db-key, .k-ch-db-row) {
-  grid-template-columns: var(--name) minmax(0, 1fr) 3.5em;
+  grid-template-columns: var(--name) minmax(0, 1fr) var(--chg, 3.5em);
 }
 .k-ch-db-c {
   font: 12px/1 var(--k-font-mono);

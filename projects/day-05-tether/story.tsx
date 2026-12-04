@@ -1,5 +1,5 @@
+import { DumbbellChart, type DumbbellDatum } from "@/kit/charts/dumbbell"
 import { LineChart } from "@/kit/charts/line"
-import { RankedBars, type BarDatum } from "@/kit/components/ranked-bars"
 import { ChartFrame } from "@/kit/components/story"
 import { BarChartRace, type RaceFrame } from "@/kit/numbers/bar-chart-race"
 import { quarterLabel } from "@/kit/numbers/format"
@@ -82,17 +82,36 @@ const passedAt = (country: string) => {
   }
   return at
 }
+// Chart 2: Tether and the countries ahead of it at its first figure, then and now.
+const tetherThen = tetherFirst.rows.find((r) => r.name === TETHER)!.value
+const nowOf = (name: string) => latestRows.find((r) => r.name === name)?.value ?? 0
+const dumbbell: DumbbellDatum[] = [
+  { name: TETHER, before: tetherThen, after: tetherNow.value },
+  ...aheadThen.map((c) => ({ name: c.name, label: nameOf(c.name), before: c.value, after: nowOf(c.name) })),
+]
 const passedSet = new Set(passed.map((c) => c.name))
-const staticRows: BarDatum[] = latestRows
-  .filter((r) => r.rank <= circleNow.rank)
-  .map((r) => {
-    const when = passedSet.has(r.name) ? passedAt(r.name) : null
-    return {
-      name: r.name,
-      label: when ? `${nameOf(r.name)} · ${quarterLabel(when)}` : nameOf(r.name),
-      value: r.value,
-    }
-  })
+const passedLabel = (d: DumbbellDatum) =>
+  d.name === TETHER ? "" : passedSet.has(d.name) ? quarterLabel(passedAt(d.name)!) : "not yet"
+
+// ---- how Tether reached 2nd: its rank at each quarter-end since Mar 2025
+const hist = rankingJson.rankHistory
+// the first quarter-end from which Tether has held its current rank
+let sinceI = hist.length - 1
+while (sinceI > 0 && hist[sinceI - 1].tetherRank === tetherNow.rank) sinceI--
+const rankSince = hist[sinceI].date
+// the run of quarter-ends just before that, at the rank below
+let runI = sinceI - 1
+while (runI > 0 && hist[runI - 1].tetherRank === hist[sinceI - 1].tetherRank) runI--
+const prevRun = hist.slice(runI, sinceI)
+const prevRank = prevRun[0].tetherRank
+// the country that fell below Tether when it took its current rank
+const overtaken = prevRun[prevRun.length - 1].ahead.find(
+  (a) => !hist[sinceI].ahead.some((b) => b.name === a.name)
+)!
+const valueAt = (name: string, date: string) =>
+  raceFrames.find((f) => f.label === date)!.rows.find((r) => r.name === name)!.value
+const overtakenFrom = valueAt(overtaken.name, prevRun[prevRun.length - 1].date)
+const overtakenTo = valueAt(overtaken.name, rankingJson.date)
 
 // ---- the reconciliation: Tether's bills against the TIC lines that hold them
 const q = reconJson.quarterly
@@ -101,7 +120,6 @@ const shareSince = q.slice(moveI).map((r) => r.latamUnlistedBills / r.tetherBill
 const bviShare2024 = q
   .filter((r) => r.date >= "2024-06" && r.date < moveFrame)
   .map((r) => r.bviBills / r.tetherBills)
-const bviSharePre = q.filter((r) => r.date < "2024-06").map((r) => r.bviBills / r.tetherBills)
 const breakMar = reconJson.breaks["2025-03"]
 const breakJun = reconJson.breaks["2024-06"]
 const preMove = reconJson.monthly.find((r) => r.date === "2025-02")!
@@ -112,6 +130,8 @@ const firstQ = q[0]
 // ---- formats
 const bn = (v: number) => `$${v.toFixed(1)}bn`
 const bnLong = (v: number) => `$${v.toFixed(1)} billion`
+// The annual survey is published in whole billions
+const bnSurvey = (v: number) => `$${v.toFixed(0)} billion`
 const pct = (v: number) => `${Math.round(v * 100)}%`
 const range = (xs: number[]) => `${pct(Math.min(...xs))} to ${pct(Math.max(...xs))}`
 const ordinal = (n: number) =>
@@ -124,8 +144,26 @@ const monthShort = (iso: string) => `${MONTHS[Number(iso.slice(5, 7)) - 1].slice
 const tetherHeadline =
   stableJson.tether.find((r) => r.date === rankingJson.date)!.tbillsPlusOvernightRepo / 1e9
 
-const growth = Math.round(tetherNow.value / tetherFirst.rows.find((r) => r.name === TETHER)!.value)
+const growth = Math.round(tetherNow.value / tetherThen)
 const headline = rankingJson.date
+
+// Bills as part of everything backing the tokens (the report's "Total Assets")
+const tetherLatest = stableJson.tether.find((r) => r.date === headline)!
+const tetherReserves = (tetherLatest as { totalReserves?: number }).totalReserves! / 1e9
+
+// Tether's own rank claim: its 1 May 2026 release (Q1 2026 report) called it the
+// 17th-largest holder, counting bills plus overnight and term reverse repo.
+const SELF_RANK = { date: "2026-03", rank: 17 }
+const selfRow = stableJson.tether.find((r) => r.date === SELF_RANK.date)!
+const selfExposure = (selfRow.tbills + (selfRow.overnightReverseRepo ?? 0) + (selfRow.termReverseRepo ?? 0)) / 1e9
+
+// The annual survey (SHL Table A7) against the monthly lines
+const shl24 = reconJson.benchmark["2024-06"]
+const shl25 = reconJson.benchmark["2025-06"]
+// The Bahamas line in 2021-22: the two quarters it moved most closely with Tether
+const bah = (d: string) => reconJson.bahamasSteps.find((r) => r.date === d)!
+const bahQ4 = bah("2021-12")
+const bahQ3 = bah("2022-09")
 
 export function chartStory({ project }: StoryProps): ChartStoryParts {
   const ticShort = "US Treasury, TIC Table 3 (short-term holdings)"
@@ -140,20 +178,21 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
     chart: (
       <ChartFrame
         day={project.day}
-        title={`Ranked on Treasury bills, Tether is now ${ordinal(tetherNow.rank)} only to the Cayman Islands`}
+        title={`Among foreign holders of Treasury bills, Tether has been second only to the Cayman Islands since ${month(rankSince)}`}
         subtitle={`Short-term US Treasury holdings (bills), US$ billion, every country in TIC Table 3 against Tether’s directly held T-bills, quarter-ends, ${frames[0].label} to ${frames[frames.length - 1].label}`}
         note={
           <>
             Circle (grey) is a US company, so the Treasury never counts its
             holdings as foreign: it is shown for comparison only. British Virgin
             Islands, {quarterLabel("2024-06")} to {quarterLabel("2024-12")}:
-            Tether’s part is taken out so it is not counted twice. From{" "}
+            Tether’s part is taken out so it is not counted twice (the annual
+            survey does not confirm it, and it changes no rank of Tether’s). From{" "}
             {quarterLabel(moveFrame)} Tether’s bills sit in TIC’s unlisted Latin
             America line, which is not a country and is not ranked.
           </>
         }
         source={`${ticShort}; ${tetherShort}; Circle USDC examination reports`}
-        alt={`Bar chart race of short-term US Treasury holdings by country, ${frames[0].label} to ${frames[frames.length - 1].label}, with Tether’s T-bills added from ${quarterLabel(tetherFirst.label)}. Tether starts ${ordinal(tetherRankFirst)} and climbs to ${ordinal(tetherNow.rank)} by ${quarterLabel(headline)} with ${bnLong(tetherNow.value)}, behind only the Cayman Islands at ${bnLong(caymanNow.value)}. Circle, shown for comparison, holds ${bnLong(circleNow.value)}.`}
+        alt={`Bar chart race of short-term US Treasury holdings by country, ${frames[0].label} to ${frames[frames.length - 1].label}, with Tether’s T-bills added from ${quarterLabel(tetherFirst.label)}. Tether starts ${ordinal(tetherRankFirst)} and climbs to ${ordinal(prevRank)}, behind the Cayman Islands and ${overtaken.name}, from ${quarterLabel(prevRun[0].date)} to ${quarterLabel(prevRun[prevRun.length - 1].date)}. ${overtaken.name}’s holdings then fall, and from ${quarterLabel(rankSince)} Tether is ${ordinal(tetherNow.rank)}, with ${bnLong(tetherNow.value)} in ${quarterLabel(headline)}, behind only the Cayman Islands at ${bnLong(caymanNow.value)}. Circle, shown for comparison, holds ${bnLong(circleNow.value)}.`}
       >
         <BarChartRace
           frames={frames}
@@ -182,73 +221,106 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
     finding: (
       <>
         Tether held {bnLong(tetherNow.value)} of US Treasury bills directly in{" "}
-        {month(headline)}: more than any country holds in short-term Treasuries
-        except the Cayman Islands. On total holdings (bills, notes and bonds) it
-        would rank {ordinal(totalRank)}.
+        {month(headline)}. Among foreign holders of short-term Treasuries, only
+        the Cayman Islands holds more. On total holdings (bills, notes and
+        bonds) it would rank {ordinal(totalRank)}.
       </>
     ),
     body: (
       <>
         <p>
           Tether’s first T-bill figure, in {month(tetherFirst.label)}, was{" "}
-          {bnLong(tetherFirst.rows.find((r) => r.name === TETHER)!.value)}. That
-          would have ranked {ordinal(tetherRankFirst)}: {aheadThen.length}{" "}
-          countries held more. Its bills have grown about {growth}-fold since,
-          and it has passed {passed.length} of those {aheadThen.length}. Only the
-          Cayman Islands is still ahead.
+          {bnLong(tetherThen)}. That would have ranked {ordinal(tetherRankFirst)}:{" "}
+          {aheadThen.length} countries held more. Its bills have grown about{" "}
+          {growth}-fold since, and it has passed {passed.length} of those{" "}
+          {aheadThen.length}. Only the Cayman Islands is still ahead.
+        </p>
+        <p>
+          The last step was not Tether’s doing. It only reached{" "}
+          {ordinal(tetherNow.rank)} in {month(rankSince)}. From{" "}
+          {month(prevRun[0].date)} to {month(prevRun[prevRun.length - 1].date)}{" "}
+          it was {ordinal(prevRank)}, behind the Cayman Islands and{" "}
+          {overtaken.name}, whose short-term holdings then fell from{" "}
+          {bnLong(overtakenFrom)} to {bnLong(overtakenTo)} in six months.
         </p>
 
         <ChartFrame
           day={project.day}
           title={`Tether has passed ${passed.length} of the ${aheadThen.length} countries that held more bills in ${monthShort(tetherFirst.label)}`}
-          subtitle={`Short-term US Treasury holdings (bills), US$ billion, ${month(headline)}, the ${staticRows.length} largest holders. Next to each country Tether has passed: the quarter it moved ahead for good`}
-          source={`${ticShort}, ${monthShort(headline)}; ${tetherShort}; Circle USDC examination report`}
-          alt={`Ranked bar chart of short-term US Treasury holdings in ${month(headline)}. The Cayman Islands leads with ${bnLong(caymanNow.value)}; Tether is ${ordinal(tetherNow.rank)} with ${bnLong(tetherNow.value)}, ahead of ${third.name} at ${bnLong(third.value)}. Tether has passed ${passed.length} of the ${aheadThen.length} countries that were ahead of it in ${month(tetherFirst.label)}. Circle, a US company shown for comparison, holds ${bnLong(circleNow.value)}.`}
+          subtitle={`Short-term US Treasury holdings (bills), US$ billion, ${month(tetherFirst.label)} (hollow dot) and ${month(headline)} (filled), Tether and the ${aheadThen.length} countries that held more in ${month(tetherFirst.label)}. Right: the quarter Tether moved ahead of each for good`}
+          source={`${ticShort}, ${monthShort(tetherFirst.label)} and ${monthShort(headline)}; ${tetherShort}`}
+          alt={`Dot chart of short-term US Treasury holdings in ${month(tetherFirst.label)} and ${month(headline)}. Tether rises from ${bnLong(tetherThen)} to ${bnLong(tetherNow.value)} and has passed ${passed.length} of the ${aheadThen.length} countries ahead of it in ${month(tetherFirst.label)}, the last of them ${overtaken.name} in ${quarterLabel(rankSince)}, after ${overtaken.name}’s holdings fell to ${bnLong(overtakenTo)}. Only the Cayman Islands, at ${bnLong(caymanNow.value)}, is still ahead; ${third.name} is next at ${bnLong(third.value)}.`}
         >
-          <RankedBars
-            id="tether-latest"
-            data={staticRows}
+          <DumbbellChart
+            data={dumbbell}
             highlight={[TETHER]}
-            compare={[CIRCLE]}
             format={bn}
-            collapse={false}
+            beforeLabel={monthShort(tetherFirst.label)}
+            afterLabel={monthShort(headline)}
+            sort="after"
+            changeLabel="Passed"
+            formatChange={passedLabel}
+            changeWidth="5.5em"
+            labelRoom={64}
+            mobileTop={dumbbell.length}
             noun="holders"
+            caption={`Short-term US Treasury holdings, US$ billion, ${month(tetherFirst.label)} and ${month(headline)}, with the quarter Tether moved ahead of each country for good`}
           />
         </ChartFrame>
 
         <p>
-          The comparison is like for like. Tether holds bills, Treasuries that
-          mature within a year, so it is ranked against each country’s
+          The comparison is like for like. Tether’s Treasuries are all bills,
+          which mature within a year, so it is ranked against each country’s
           short-term holdings in the Treasury’s TIC data, not against their
-          notes and bonds. Only bills Tether owns outright count. Tether’s own
-          headline figure, {bnLong(tetherHeadline)} of
-          “direct and indirect” exposure, adds overnight repo loans, where the
-          Treasuries belong to the borrower; it is not ranked here.
+          notes and bonds. Bills are {bnLong(tetherNow.value)} of its{" "}
+          {bnLong(tetherReserves)} of reserves; the rest includes repo loans,
+          Bitcoin, gold, shares and secured loans. Only bills Tether owns
+          outright count. Tether’s own headline figure,{" "}
+          {bnLong(tetherHeadline)} of “direct and indirect” exposure, adds
+          overnight repo loans, where the Treasuries belong to the borrower; it
+          is not ranked here.
+        </p>
+        <p>
+          The lines around Tether are financial centres more than nations. TIC
+          books a holding under the country a US custodian reports for the
+          holder, so the Cayman Islands, Ireland, Luxembourg and Belgium largely
+          stand for funds and custodians holding bills for owners elsewhere.
+          Tether ranks itself differently: its release of 1 May 2026 called it
+          the {ordinal(SELF_RANK.rank)}-largest holder of US Treasuries,
+          counting {bnLong(selfExposure)} of bills and repo in{" "}
+          {month(SELF_RANK.date)} against countries’ total holdings. On that
+          basis this page puts its bills alone {ordinal(totalRank)} in{" "}
+          {month(headline)}.
         </p>
         <p>
           The bigger finding is that Tether is already in the Treasury’s table,
           without its name on it. TIC records a holding under the country of the
-          holder a US custodian reports. In {month(moveFrame)}, the first month
-          Tether’s report names its El Salvador company as the holder, the
-          British Virgin Islands’ short-term holdings fell by{" "}
-          {bnLong(-breakMar.bviBillsChange)}. The part of Latin America that TIC
-          does not list country by country, which includes El Salvador, went
-          from {bnLong(preMove.latamUnlistedBills)} to{" "}
-          {bnLong(postMove.latamUnlistedBills)} in the same month. At every
-          quarter-end since, that line has equalled {range(shareSince)} of
-          Tether’s bills.
+          holder a US custodian reports. Tether’s reports say its group moved
+          from the British Virgin Islands to El Salvador in January 2025. Two
+          months later, in {month(moveFrame)}, the British Virgin Islands’
+          short-term holdings fell by {bnLong(-breakMar.bviBillsChange)}, and the
+          part of Latin America that TIC does not list country by country, which
+          includes El Salvador, went from {bnLong(preMove.latamUnlistedBills)} to{" "}
+          {bnLong(postMove.latamUnlistedBills)}. At every quarter-end since, that
+          line has equalled {range(shareSince)} of Tether’s bills.
+        </p>
+        <p>
+          The Treasury’s own annual survey, which does name every country,
+          confirms it: in {month("2025-06")} it counts{" "}
+          {bnSurvey(shl25.shortTermBn["El Salvador"]!)} of short-term Treasuries
+          held in El Salvador, up from under $0.5 billion a year earlier.
         </p>
 
         <ChartFrame
           day={project.day}
           title={`Since ${monthShort(moveFrame)}, an unnamed Latin American line in the Treasury’s data has matched ${range(shareSince)} of Tether’s bills`}
-          subtitle={`Tether’s directly held T-bills against the TIC short-term holdings of the British Virgin Islands and of Latin American countries TIC does not list separately, US$ billion, quarter-ends, ${monthShort(firstQ.date)} to ${monthShort(lastQ.date)}`}
+          subtitle={`Tether’s directly held T-bills against the TIC short-term holdings of the British Virgin Islands (dashed) and of Latin American countries TIC does not list separately, US$ billion, quarter-ends, ${monthShort(firstQ.date)} to ${monthShort(lastQ.date)}`}
           source={`${tetherShort}; ${ticShort}`}
-          alt={`Line chart, ${monthShort(firstQ.date)} to ${monthShort(lastQ.date)}. Tether’s T-bills rise from ${bnLong(firstQ.tetherBills)} to ${bnLong(lastQ.tetherBills)}. The British Virgin Islands line stays well below Tether until ${monthShort("2024-06")}, then holds ${range(bviShare2024)} of Tether’s bills until it drops in ${monthShort(moveFrame)}, when the unlisted Latin America line jumps to ${bnLong(postMove.latamUnlistedBills)}. Since then that line has been ${range(shareSince)} of Tether’s bills, ${bnLong(lastQ.latamUnlistedBills)} in ${monthShort(lastQ.date)}.`}
+          alt={`Line chart, ${monthShort(firstQ.date)} to ${monthShort(lastQ.date)}. Tether’s T-bills rise from ${bnLong(firstQ.tetherBills)} to ${bnLong(lastQ.tetherBills)}. The British Virgin Islands line, dashed, stays well below Tether until ${monthShort("2024-06")}, then holds ${range(bviShare2024)} of Tether’s bills until it drops in ${monthShort(moveFrame)}, when the unlisted Latin America line jumps to ${bnLong(postMove.latamUnlistedBills)}. Since then that line has been ${range(shareSince)} of Tether’s bills, ${bnLong(lastQ.latamUnlistedBills)} in ${monthShort(lastQ.date)}.`}
         >
           <LineChart
             series={[
-              { name: "British Virgin Islands", label: "BVI", values: q.map((r) => r.bviBills) },
+              { name: "British Virgin Islands", label: "BVI", values: q.map((r) => r.bviBills), dashed: true },
               { name: "Latin America, unlisted", label: "Latin Am.", values: q.map((r) => r.latamUnlistedBills) },
               { name: "Tether’s T-bills", label: "Tether", values: q.map((r) => r.tetherBills) },
             ]}
@@ -263,29 +335,43 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
               index: moveI,
               dx: 24,
               dy: 44,
-              label: <>Tether moves to El Salvador</>,
+              // Two explicit lines keep the note's paper box as narrow as its text.
+              label: (
+                <>
+                  Tether moves
+                  <br />
+                  to El Salvador
+                </>
+              ),
             }}
             caption="Tether’s T-bills and the TIC short-term holdings of the British Virgin Islands and unlisted Latin America, US$ billion, by quarter-end"
           />
         </ChartFrame>
 
         <p>
-          The match is not perfect, and the earlier years are murkier. From{" "}
-          {monthShort("2024-06")} to {monthShort("2024-12")} the British Virgin
-          Islands line held {range(bviShare2024)} of Tether’s bills, after a{" "}
-          {bnLong(breakJun.bviBillsChange)} jump in {month("2024-06")} that was
-          not Tether buying: its bills rose {bnLong(breakJun.tetherBillsChangeQ1toQ2)}{" "}
-          that quarter. Before then the line never held more than{" "}
-          {pct(Math.max(...bviSharePre))} of what Tether reported, and the data
-          does not show where the rest was counted. Even now the Latin America
-          line is {bnLong(lastQ.tetherBills - lastQ.latamUnlistedBills)} short of
+          The match is not perfect, and the earlier years are murkier. The
+          monthly British Virgin Islands line jumped{" "}
+          {bnLong(breakJun.bviBillsChange)} in {month("2024-06")}, when Tether’s
+          bills rose only {bnLong(breakJun.tetherBillsChangeQ1toQ2)} over the
+          whole quarter, and the annual survey for that month counts just{" "}
+          {bnSurvey(shl24.shortTermBn["British Virgin Islands"]!)} of short-term
+          Treasuries in the British Virgin Islands against the monthly line’s{" "}
+          {bnLong(shl24.monthly["British Virgin Islands"])}. So that jump looks
+          like a change in what a custodian reported, not Tether arriving.
+          Earlier, the Bahamas line moved with Tether’s bills: it rose{" "}
+          {bnLong(bahQ4.bahamasBillsChange)} against Tether’s{" "}
+          {bnLong(bahQ4.tetherBillsChange)} in the last quarter of 2021, and{" "}
+          {bnLong(bahQ3.bahamasBillsChange)} against{" "}
+          {bnLong(bahQ3.tetherBillsChange)} in the third quarter of 2022. Even now
+          the Latin America line is{" "}
+          {bnLong(lastQ.tetherBills - lastQ.latamUnlistedBills)} short of
           Tether’s bills.
         </p>
         <p>
           Circle, which issues the USDC stablecoin, held{" "}
           {bnLong(circleNow.value)} of Treasuries outright in {month(headline)}.
           It is a US company and its reserve fund is a US fund, so the Treasury
-          counts those holdings as domestic. It is in the charts for scale, in
+          counts those holdings as domestic. It is in the race for scale, in
           grey, not as a foreign holder.
         </p>
       </>
@@ -293,9 +379,11 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
     caveat: (
       <Caveat>
         TIC records where a custodian says the holder is, not who ultimately owns
-        the bills, so a line can hold more than one owner. Tether’s figures are
-        its own quarterly reports with an accountant’s assurance opinion on a
-        single date, not a full audit.
+        the bills, so a line can hold more than one owner. The ranking compares
+        Tether only with foreign holders: US money funds and the Federal Reserve
+        are not in TIC. Tether’s figures are its own quarterly reports, each with
+        an accountant’s reasonable-assurance opinion on one day’s reserves
+        report (BDO under ISAE 3000 since December 2021), not an audit.
       </Caveat>
     ),
   }

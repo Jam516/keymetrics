@@ -135,3 +135,45 @@ def load_mfh_history(path: Path) -> dict[str, dict[str, float]]:
                     except ValueError:
                         pass
     return {k: {m: v for m, v in s.items() if m} for k, s in out.items()}
+
+
+# ---- the annual benchmark survey (SHL), June 2024 and June 2025 ----------
+# Foreign Portfolio Holdings of U.S. Securities, Appendix Table A7: "Foreign
+# Holdings of U.S. Treasury Securities, by Country and Type of Treasury
+# Security", billions of dollars. Columns: Total, Total LT, Nominal, TIPS, FRN,
+# Treasury ST Debt; empty cells are blank, so the last field is ST debt and
+# the first is the total. "*" = more than zero but under $500 million.
+
+SHL_FILES = {"2024-06": "shl2024r.pdf", "2025-06": "shl2025r.pdf"}
+SHL_DATES = {"2024-06": "28 June 2024", "2025-06": "30 June 2025"}
+
+
+def _shl_value(tok: str) -> float | None:
+    """$bn; '*' (under $0.5bn) is returned as None with the flag kept by the caller."""
+    tok = tok.replace(",", "")
+    return None if tok == "*" else float(tok)
+
+
+def shl_table_a7(pdf: Path, countries: list[str]) -> dict[str, dict]:
+    """{country: {total, shortTerm, shortTermUnderHalf}} from Table A7 ($bn)."""
+    import re
+    import subprocess
+
+    text = subprocess.run(["pdftotext", "-layout", str(pdf), "-"], capture_output=True,
+                          check=True).stdout.decode("utf-8", "replace")
+    lines = text.splitlines()
+    start = next(i for i, l in enumerate(lines) if "Table A7: Foreign Holdings of U.S. Treasury Securities" in l)
+    end = next(i for i, l in enumerate(lines) if i > start and re.search(r"Table A8\b", l))
+    out: dict[str, dict] = {}
+    for line in lines[start:end]:
+        for c in countries:
+            m = re.match(rf"^{re.escape(c)}\s{{2,}}(\S.*)$", line)
+            if m and c not in out:
+                toks = m.group(1).split()
+                st = _shl_value(toks[-1])
+                out[c] = {"total": _shl_value(toks[0]), "shortTerm": st,
+                          "shortTermUnderHalf": toks[-1] == "*"}
+    missing = [c for c in countries if c not in out]
+    if missing:
+        raise ValueError(f"{pdf.name}: Table A7 has no row for {missing}")
+    return out

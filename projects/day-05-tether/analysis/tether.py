@@ -167,8 +167,26 @@ TETHER: dict[str, dict] = {
                     mmf=None,
                     components=[122_839_738_995, 9_518_706_336, 7_177_537_907, 21_981_521,
                                 20_427_407],
-                    subtotal=139_578_392_166),
+                    subtotal=139_578_392_166,
+                    # "Total Assets (1+2+3+4+5+6+7)", the Reserves for Tether tokens in circulation
+                    total_reserves=191_451_091_374),
 }
+
+# Statements in the reports' text that the page relies on, checked on every
+# build (whitespace collapsed): (key, file, phrase).
+REPORT_TEXT = [
+    # The Dec 2024 report (approved 31 Jan 2025) already says the group moved.
+    ("relocation", "ISAE_3000R_-_Opinion_on_Tether_Consolidated_Financials_Figures_31.12.2024.pdf",
+     "relocated from the British Virgin Islands to El Salvador in January 2025"),
+    # The kind of opinion BDO gives: reasonable assurance under ISAE 3000 (Revised).
+    ("assurance", "ISAE_3000R_-_Opinion_Tether_International_Financial_Figure_30-09-2026.pdf",
+     "to perform a reasonable assurance"),
+    ("assurance-standard", "ISAE_3000R_-_Opinion_Tether_International_Financial_Figure_30-09-2026.pdf",
+     "ISAE 3000 Revised"),
+    # Footnote 4 on the bills line: what "U.S. Treasury Bills" means.
+    ("bills-maturity", "ISAE_3000R_-_Opinion_Tether_International_Financial_Figure_30-09-2026.pdf",
+     "U.S. Treasury Bills with a weighted average maturity of less than 90 days"),
+]
 
 
 def layout_pages(pdf: Path) -> list[str]:
@@ -189,6 +207,12 @@ def verify(raw: Path) -> None:
             raise ValueError(f"tether {date}: components sum {sum(r['components']):,} != {r['subtotal']:,}")
         if r["tbills"] not in r["components"]:
             raise ValueError(f"tether {date}: tbills not among the components")
+        if r.get("total_reserves") and f"{r['total_reserves']:,}" not in page:
+            raise ValueError(f"tether {date}: total reserves not on page {r['page']}")
+    for key, file, phrase in REPORT_TEXT:
+        text = " ".join(" ".join(layout_pages(raw / "tether" / file)).split())
+        if phrase not in text:
+            raise ValueError(f"tether: '{phrase}' ({key}) not in {file}")
 
 
 def file_urls(raw: Path) -> dict[str, str]:

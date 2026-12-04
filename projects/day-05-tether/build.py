@@ -52,6 +52,7 @@ RACE_KEEP = 15  # keep a country in the race file if it is ever in this top-N
 # reconciliation.json): that part of BVI is removed before ranking.
 BVI_STEP_FROM, BVI_STEP_TO = "2024-06", "2025-02"
 BVI_BASE_MONTH = "2024-05"  # BVI short-term holdings the month before the step
+BAHAMAS = 35319
 
 
 def bn(millions: float | None) -> float | None:
@@ -161,6 +162,18 @@ def build_ranking(names, data, teth, circ):
     for col, key in ((1, "bills"), (0, "total")):
         rows, ranks = ranking(names, data, LATEST, teth, circ, col)
         out[key] = {"ranks": ranks, "rows": rows}
+    # How Tether reached 2nd: its rank and the countries ahead of it at each
+    # quarter-end from Mar 2025 (no BVI adjustment applies from then).
+    hist = []
+    for q in QUARTERS:
+        if q < "2025-03":
+            continue
+        rows, ranks = ranking(names, data, q, teth, circ, col=1)
+        t = next(r for r in rows if r["kind"] == "tether")
+        hist.append({"date": q, "tetherRank": ranks["tether"], "tetherBills": t["value"],
+                     "ahead": [{"name": r["name"], "value": r["value"]} for r in rows
+                               if r["kind"] == "country" and r["value"] > t["value"]]})
+    out["rankHistory"] = hist
     # Sensitivity: count the Latin America remainder (which contains Tether) as
     # if it were a country. Tether is then counted twice.
     la_st = tic.remainder(data, tic.LATAM_TOTAL, tic.LATAM_LISTED, LATEST, 1) / 1000
@@ -189,12 +202,13 @@ def build_reconciliation(names, data, teth):
     quarterly = []
     for q, r in tether.TETHER.items():
         b = data[(tic.BVI, q)][1] / 1000
+        bah = data[(BAHAMAS, q)][1] / 1000
         la = tic.remainder(data, tic.LATAM_TOTAL, tic.LATAM_LISTED, q, 1) / 1000
         host = "British Virgin Islands" if q < "2025-03" else "Latin America, unlisted"
         host_v = b if q < "2025-03" else la
         quarterly.append({
             "date": q, "tetherBills": round(r["tbills"] / 1e9, 3), "bviBills": round(b, 3),
-            "latamUnlistedBills": round(la, 3), "hostLine": host, "hostBills": round(host_v, 3),
+            "bahamasBills": round(bah, 3), "latamUnlistedBills": round(la, 3), "hostLine": host, "hostBills": round(host_v, 3),
             "hostToTether": round(host_v / (r["tbills"] / 1e9), 3),
         })
 
@@ -205,15 +219,17 @@ def build_reconciliation(names, data, teth):
     breaks = {
         "2024-06": {
             "bviBillsChange": step("2024-05", "2024-06", tic.BVI),
-            "bahamasBillsChange": step("2024-05", "2024-06", 35319),
+            "bahamasBillsChange": step("2024-05", "2024-06", BAHAMAS),
             "allCountriesBillsChange": step("2024-05", "2024-06", 69995),
             "tetherBillsChangeQ1toQ2": round((tether.TETHER["2024-06"]["tbills"] - tether.TETHER["2024-03"]["tbills"]) / 1e9, 3),
             "note": ("BVI short-term holdings rose by about $49.5bn in one month with no matching fall in any other "
                      "country line (foreign short-term holdings as a whole rose by about $84bn); Tether's bills rose "
                      "about $6.9bn over the whole quarter. This looks like holdings entering the foreign data (a change "
-                     "in what a US custodian reports as foreign-held, or a new reporter), not new buying. Before Jun "
-                     "2024 the BVI line held $4.5-22bn of bills while Tether reported $15-74bn: most of Tether's bills "
-                     "were not visible in the BVI line, and Table 3 does not show where they were counted."),
+                     "in what a US custodian reports as foreign-held, or a new reporter), not new buying. The June "
+                     "2024 annual survey (SHL, Table A7, see benchmark) counts only $22bn of BVI short-term "
+                     "Treasuries against the monthly line's $70.9bn, so the survey does not confirm the step. Before "
+                     "Jun 2024 the BVI line held $4.5-22bn of bills while Tether reported $15-74bn; in 2021-22 the "
+                     "Bahamas line moved with Tether's bills instead (see bahamasSteps)."),
         },
         "2025-03": {
             "bviBillsChange": step("2025-02", "2025-03", tic.BVI),
@@ -225,11 +241,42 @@ def build_reconciliation(names, data, teth):
                      "and Tether International, S.A. de C.V. (El Salvador) from Mar 2025."),
         },
     }
+    # The Bahamas line, 2021-2023: quarter-on-quarter changes against Tether's.
+    tq = list(tether.TETHER)
+    bahamas_steps = []
+    for a, b in zip(tq, tq[1:]):
+        if b > "2023-06":
+            break
+        bahamas_steps.append({
+            "date": b,
+            "bahamasBillsChange": step(a, b, BAHAMAS),
+            "tetherBillsChange": round((tether.TETHER[b]["tbills"] - tether.TETHER[a]["tbills"]) / 1e9, 3),
+        })
+    # The annual benchmark survey (SHL, Table A7) against the monthly lines at the same month.
+    benchmark = {}
+    for d, f in tic.SHL_FILES.items():
+        a7 = tic.shl_table_a7(RAW / "tic" / f, ["El Salvador", "British Virgin Islands", "Bahamas"])
+        benchmark[d] = {
+            "surveyDate": tic.SHL_DATES[d],
+            "file": f,
+            "shortTermBn": {k: v["shortTerm"] for k, v in a7.items()},
+            "shortTermUnderHalfBn": [k for k, v in a7.items() if v["shortTermUnderHalf"]],
+            "monthly": {"British Virgin Islands": bn(data[(tic.BVI, d)][1]),
+                        "Bahamas": bn(data[(BAHAMAS, d)][1]),
+                        "Latin America, unlisted": bn(tic.remainder(data, tic.LATAM_TOTAL, tic.LATAM_LISTED, d, 1))},
+            "tetherBills": round(tether.TETHER[d]["tbills"] / 1e9, 3),
+        }
     return {"unit": "US$ billion", "quarterly": quarterly, "monthly": monthly, "breaks": breaks,
+            "bahamasSteps": bahamas_steps, "benchmark": benchmark,
+            "benchmarkNote": ("Annual survey of foreign portfolio holdings (SHL), Appendix Table A7, Treasury ST "
+                              "debt, $ billions rounded by the Treasury; '*' (more than zero, under $0.5bn) is null "
+                              "and listed in shortTermUnderHalfBn. The survey reports by country, El Salvador "
+                              "included; the monthly lines are TIC Table 3 at the same month-end."),
             "rule": ("Host line: British Virgin Islands until Feb 2025, then Total Latin America minus the 12 Latin "
                      "American countries TIC lists separately (El Salvador is not one of them). Before ranking, "
-                     "Tether's part is removed from BVI only for Jun 2024 to Feb 2025, where the step evidence "
-                     "supports it; from Mar 2025 the remainder is not ranked; before Jun 2024 nothing is removed.")}
+                     "Tether's part is removed from BVI only for Jun 2024 to Feb 2025, as a sensitivity: the "
+                     "monthly BVI step is not confirmed by the June 2024 survey, and the removal changes no Sep 2026 "
+                     "rank; from Mar 2025 the remainder is not ranked; before Jun 2024 nothing is removed.")}
 
 
 def build_dataset(teth, circ_rows, hist_diffs):
@@ -243,6 +290,7 @@ def build_dataset(teth, circ_rows, hist_diffs):
             "termReverseRepo": r["term_rrp"], "moneyMarketFunds": r["mmf"],
             "tbillsPlusOvernightRepo": r["tbills"] + (r["on_rrp"] or 0),
             "report": url("tether/" + r["file"]), "page": r["page"],
+            **({"totalReserves": r["total_reserves"]} if r.get("total_reserves") else {}),
         })
     c_rows = []
     for r in circ_rows:
@@ -266,11 +314,13 @@ def build_dataset(teth, circ_rows, hist_diffs):
         "circle": c_rows,
         "notes": [
             "Tether: 'U.S. Treasury Bills' line of each quarterly reserves report with the independent "
-            "accountant's assurance opinion (Moore Cayman to Sep 2021, BDO Italia from Dec 2021), "
+            "accountant's assurance opinion (Moore Cayman to Sep 2021, BDO Italia from Dec 2021; BDO's are "
+            "reasonable-assurance opinions under ISAE 3000 (Revised) on one day's figures, not audits), "
             "https://tether.to/en/transparency/. Figures read by hand and checked: each appears on the stated "
             "PDF page, and the cash-and-equivalents components add to the report's subtotal to the dollar.",
             "Tether's Feb and Mar 2021 reports give no Treasury bill figure in their text; no 2020 report is "
             "published. The series starts 30 Jun 2021.",
+            "totalReserves (Sep 2026 only): 'Total Assets', the reserves backing the tokens, same page.",
             "Reverse repos and money market fund shares are not Treasuries owned: they are listed separately and "
             "never added to tbills. tbillsPlusOvernightRepo is Tether's own 'direct and indirect' measure.",
             "Circle: 'TOTAL U.S. TREASURY SECURITIES' in the Circle Reserve Fund section plus the same line for "

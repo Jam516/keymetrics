@@ -6,7 +6,7 @@ reads this folder: every number the page states must also be a claim in
 
 - `../fetch.py` recreates `../data/raw/` (gitignored, never committed).
 - `../build.py` writes `../data/public/` (committed; budget 200 KB). Needs `pdftotext` on PATH.
-- `tic.py`: TIC Table 3 parser, region membership (from the TIC country-code list), the
+- `tic.py`: TIC Table 3 parser, the SHL survey Table A7 reader (`shl_table_a7`), region membership (from the TIC country-code list), the
   Latin America remainder, and the Table 5 / MFH history reconciliation.
 - `tether.py`: Tether's quarterly figures, read by hand from each PDF, with the page; `verify()`
   re-checks on every build that each figure is on its page and that the cash-and-equivalents
@@ -45,10 +45,15 @@ US$ billion. Host line: British Virgin Islands (BVI) to Feb 2025, then "Latin Am
   $83.5bn. Tether's bills rose only $6.9bn that quarter. So the jump is holdings *entering* the
   foreign data (a custodian's classification change or a new reporter), not Tether buying.
   After it, BVI holds 80-88% of Tether's bills.
-- **Jun 2021 to Mar 2024: the thesis does not hold.** BVI bills were $4.5-22bn while Tether
-  reported $15-74bn. Most of Tether's bills are not visible in any line we can identify; Table 3
-  cannot say where they were counted (possibly as US-resident holdings through a custodian's
-  nominee account; UNVERIFIED).
+- **Jun 2021 to Mar 2024: not in BVI.** BVI bills were $4.5-22bn while Tether reported $15-74bn.
+  In 2021-22 the Bahamas line moved with Tether's bills instead (Q4 2021 +$16.0bn vs Tether
+  +$15.1bn; Q3 2022 +$10.6bn vs +$10.8bn; `bahamasSteps` in reconciliation.json); from 2023 it
+  falls while Tether's bills rise, so 2023-24 remains under-counted in the lines we can identify.
+- **The annual survey (SHL, Table A7; `benchmark` in reconciliation.json).** June 2025: El Salvador
+  $88bn of short-term Treasuries (monthly unlisted Latin America remainder $90.2bn; Tether $105.5bn),
+  up from under $0.5bn in June 2024: independent confirmation of the Latin America reading. June
+  2024: BVI only $22bn against the monthly line's $70.9bn, so the survey does not confirm the June
+  2024 BVI step; the BVI removal before ranking is kept only as a sensitivity (it changes no rank).
 - **Not all of Tether is there even now.** At Sep 2026 the remainder is $18.5bn below Tether's
   bills: some bills are booked elsewhere, or under another entity.
 

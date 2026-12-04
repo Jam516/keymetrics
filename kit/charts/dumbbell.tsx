@@ -1,4 +1,5 @@
 import { scaleLinear } from "d3-scale"
+import type { CSSProperties } from "react"
 
 import { pad, pct } from "@/kit/charts/layout"
 import { ChartTable } from "@/kit/charts/primitives"
@@ -43,6 +44,8 @@ export function DumbbellChart({
   formatChange,
   mobileTop = 10,
   noun = "rows",
+  changeWidth,
+  labelRoom,
 }: {
   data: DumbbellDatum[]
   highlight?: string[]
@@ -59,6 +62,14 @@ export function DumbbellChart({
   mobileTop?: number
   /** Plural noun for the toggle, e.g. "boroughs". */
   noun?: string
+  /** Width of the change column (CSS length) when its entries are words, e.g. "6.5em". Default 3.5em. */
+  changeWidth?: string
+  /**
+   * Px kept clear on both sides of the track for the outer value labels, when
+   * the values span a wide range and the labels would run past the chart's
+   * edges at 375 px. Default 0.
+   */
+  labelRoom?: number
 }) {
   const rows = sort === "none" ? data : [...data].sort(sorters[sort])
   const hi = new Set(highlight)
@@ -89,6 +100,14 @@ export function DumbbellChart({
       className="k-ch k-ch-db"
       data-change={change ? "" : undefined}
       data-folds={folds ? "" : undefined}
+      style={
+        changeWidth || labelRoom
+          ? ({
+              ...(changeWidth ? { "--chg": changeWidth } : {}),
+              ...(labelRoom ? { "--db-room": `${labelRoom}px` } : {}),
+            } as CSSProperties)
+          : undefined
+      }
     >
       <div className="k-ch-db-key" aria-hidden="true">
         <span className="k-ch-db-name" />
