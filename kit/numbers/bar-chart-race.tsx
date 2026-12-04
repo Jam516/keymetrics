@@ -59,7 +59,9 @@ import { formatNum, type NumFormat } from "@/kit/numbers/format"
  * and plays when it scrolls into view, even if it is on screen at load.
  *
  * The label column is sized on the client to the longest label the race can
- * show, in the skin's label font, so no name is cut off.
+ * show, in the skin's label font, so no name is cut off; a label wider than
+ * the column's cap (42% of the race) wraps to a second line, never an
+ * ellipsis.
  */
 
 export type RaceFrame = {
@@ -300,7 +302,14 @@ export function BarChartRace({
     document.fonts?.ready.then(measure)
     const ro = new ResizeObserver(measure)
     ro.observe(el)
-    return () => ro.disconnect()
+    // the measured copy changes width when the web font swaps in (after
+    // fonts.ready can have resolved): re-measure then too
+    el.querySelectorAll(".k-numbers-race-measure > span").forEach((s) => ro.observe(s))
+    document.fonts?.addEventListener("loadingdone", measure)
+    return () => {
+      ro.disconnect()
+      document.fonts?.removeEventListener("loadingdone", measure)
+    }
   }, [])
 
   const visible = ranked.slice(0, top)

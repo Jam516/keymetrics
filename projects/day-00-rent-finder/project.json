@@ -67,6 +67,14 @@
       "unit": "boroughs",
       "derivation": "Compare each of the 33 borough medians with the all-London median (1,600): 14 above, 4 equal (Ealing, Greenwich, Haringey, Merton), 15 below.",
       "sourceIndex": 0
+    },
+    {
+      "id": "top-to-cheapest-ratio",
+      "text": "The priciest borough's median one-bed rent, Kensington and Chelsea's £2,578 a month, is 2.1 times the cheapest, £1,250 a month (Bexley, Croydon and Havering).",
+      "value": 2.1,
+      "unit": "times",
+      "derivation": "Divide the largest of the 33 borough medians in the one-bedroom table (Kensington and Chelsea, 2,578) by the smallest (1,250, shared by Bexley, Croydon and Havering): 2,578 / 1,250 = 2.0624, shown to one decimal as 2.1.",
+      "sourceIndex": 0
     }
   ],
   "card": {

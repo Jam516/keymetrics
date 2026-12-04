@@ -162,7 +162,7 @@ const selfExposure = (selfRow.tbills + (selfRow.overnightReverseRepo ?? 0) + (se
 // The annual survey (SHL Table A7) against the monthly lines
 const shl24 = reconJson.benchmark["2024-06"]
 const shl25 = reconJson.benchmark["2025-06"]
-// The Bahamas line in 2021-22: the two quarters it moved most closely with Tether
+// The Bahamas line: the two quarters (Q4 2021, Q3 2022) it rose about as much as Tether's bills
 const bah = (d: string) => reconJson.bahamasSteps.find((r) => r.date === d)!
 const bahQ4 = bah("2021-12")
 const bahQ3 = bah("2022-09")
@@ -285,10 +285,11 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
           notes and bonds. Bills are {bnLong(tetherNow.value)} of its{" "}
           {bnLong(tetherReserves)} of reserves; the rest includes repo loans,
           Bitcoin, gold, shares and secured loans. Only bills Tether owns
-          outright count. Tether’s own headline figure,{" "}
-          {bnLong(tetherHeadline)} of “direct and indirect” exposure, adds
-          overnight reverse repos: cash it lends against Treasuries that it
-          hands back when the loan ends. That is not ranked here.
+          outright count. Tether’s own headline figure, in its release of 30
+          October 2026, is {bnLong(tetherHeadline)} of “direct and indirect”
+          holdings: in its reserves report, that is the bills plus overnight
+          reverse repos, cash it lends against Treasuries that it hands back
+          when the loan ends. That is not ranked here.
         </p>
         <p>
           The lines around Tether are financial centres more than nations: the
@@ -374,8 +375,8 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
           reading: for the same month it counts just{" "}
           {bnSurvey(shl24.shortTermBn["British Virgin Islands"]!)} of short-term
           Treasuries in the British Virgin Islands, against the monthly line’s{" "}
-          {bnLong(shl24.monthly["British Virgin Islands"])}. In 2021 and 2022, the
-          Bahamas line moved with Tether’s bills: it rose{" "}
+          {bnLong(shl24.monthly["British Virgin Islands"])}. In two quarters, the
+          Bahamas line rose about as much as Tether’s bills: it rose{" "}
           {bnLong(bahQ4.bahamasBillsChange)} against Tether’s{" "}
           {bnLong(bahQ4.tetherBillsChange)} in the last quarter of 2021, and{" "}
           {bnLong(bahQ3.bahamasBillsChange)} against{" "}

@@ -293,6 +293,7 @@
   height: 0;
   overflow: hidden;
   visibility: hidden;
+  font-family: var(--k-chart-label-font);
   font-size: 13px;
   font-weight: 600;
   line-height: 1;
@@ -309,9 +310,10 @@
 }
 .k-numbers-race-name {
   font-family: var(--k-chart-label-font);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  /* the column fits the longest label; one wider than the cap wraps to a
+     second line (two 13px lines fit the 30px pitch), never an ellipsis */
+  overflow-wrap: anywhere;
+  line-height: 1;
   color: var(--k-ink-2);
 }
 .k-numbers-race-track {
