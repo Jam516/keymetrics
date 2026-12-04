@@ -160,7 +160,12 @@ for (const p of projects) {
   if (p.template === "lookup") {
     const dir = join(NEXT, "server", "app", "20", p.slug)
     const first = existsSync(dir) ? readdirSync(dir).find((f) => f.endsWith(".html")) : undefined
-    add(`/20/${p.slug}/<key>`, "/20/[slug]/[key]", "lookup", first && join(dir, first))
+    // No key prerendered (remote data renders every key on demand, or a
+    // draft with no rows yet): webpack manifests carry no entryJSFiles, so
+    // read the project's own page instead. Same template and islands; the
+    // remote result is a server component and adds no client JS.
+    if (first) add(`/20/${p.slug}/<key>`, "/20/[slug]/[key]", "lookup", join(dir, first))
+    else add(`/20/${p.slug}/<key> (no key prerendered: its page's scripts)`, "/20/[slug]/[key]", "lookup", html)
   }
 }
 

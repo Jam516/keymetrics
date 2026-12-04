@@ -36,9 +36,9 @@ const templates: { id: TemplateId; name: string; line: string; href?: string; ex
   {
     id: "lookup",
     name: "Lookup",
-    line: "The reader finds their own row first (borough, product, country), then the wider picture. Each result has its own page and card.",
+    line: "The reader finds their own row first (borough, product, country), then the wider picture. Each result has its own page and card. Rows ship inline, as partitioned files, or remote (partition files on a data host, result pages rendered on demand).",
     href: "/kit/templates/lookup",
-    example: "London borough rents (also /kit/templates/lookup/partitioned)",
+    example: "London borough rents (also /kit/templates/lookup/partitioned and /remote)",
   },
   {
     id: "live",

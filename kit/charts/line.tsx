@@ -1,4 +1,4 @@
-import { line } from "d3-shape"
+import { area, line } from "d3-shape"
 import type { CSSProperties } from "react"
 
 import { pct, spread } from "@/kit/charts/layout"
@@ -19,6 +19,22 @@ export type LineSeries = {
   label?: string
   /** One value per x position; null leaves a gap. */
   values: (number | null)[]
+  /** Draw dashed (e.g. a national reference line among local comparisons). */
+  dashed?: boolean
+}
+
+/**
+ * An uncertainty band around one series (e.g. an 80% interval), drawn in
+ * the accent's soft tint behind every line. `lo` and `hi` align with the
+ * series' values; null leaves a gap.
+ */
+export type LineBand = {
+  /** The series the band belongs to (usually the highlight). */
+  series: string
+  lo: (number | null)[]
+  hi: (number | null)[]
+  /** Column name in the data table, e.g. "80% range". */
+  label?: string
 }
 
 export type IndexTick = {
@@ -31,7 +47,9 @@ export type IndexTick = {
 }
 
 /**
- * Line chart: the highlight series in accent, the rest in context grey.
+ * Line chart: the highlight series in accent, the rest in context grey
+ * (dashed where a series sets `dashed`), with an optional uncertainty band
+ * around one series (`band`: an index with its 80% interval, Day 2).
  * Direct end labels in a right gutter (collision-avoided, no legend), an
  * optional annotation on one point, a 3–5 line recessive y grid, and a zero
  * baseline whenever zero is inside the domain.
@@ -49,6 +67,7 @@ export function LineChart({
   domain,
   includeZero = true,
   caption,
+  band,
 }: {
   series: LineSeries[]
   /** Name of the series drawn in accent. */
@@ -67,10 +86,11 @@ export function LineChart({
   includeZero?: boolean
   /** Screen-reader table caption. */
   caption?: string
+  band?: LineBand
 }) {
   const n = x.length
   const xAt = (i: number) => (n <= 1 ? 50 : (i / (n - 1)) * 100)
-  const ys = valueScale(series.flatMap((s) => s.values), {
+  const ys = valueScale([...series.flatMap((s) => s.values), ...(band ? [...band.lo, ...band.hi] : [])], {
     domain,
     includeZero,
     format: tickFormat ?? format,
@@ -79,6 +99,14 @@ export function LineChart({
     .defined((v) => v != null)
     .x((_, i) => xAt(i))
     .y((v) => ys.at(v as number))
+
+  const bandPath = band
+    ? area<number>()
+        .defined((i) => band.lo[i] != null && band.hi[i] != null)
+        .x((i) => xAt(i))
+        .y0((i) => ys.at(band.lo[i] as number))
+        .y1((i) => ys.at(band.hi[i] as number))(band.lo.map((_, i) => i))
+    : null
 
   const ordered = [
     ...series.filter((s) => s.name !== highlight),
@@ -121,11 +149,15 @@ export function LineChart({
         <Plot height={height}>
           <YGrid ticks={ys.ticks} y={ys.at} baseline={ys.zero} />
           <Layer>
+            {bandPath ? (
+              <path className="k-ch-band" data-hi={band!.series === highlight ? "" : undefined} d={bandPath} />
+            ) : null}
             {ordered.map((s) => (
               <path
                 key={s.name}
                 className="k-ch-path"
                 data-hi={s.name === highlight ? "" : undefined}
+                data-dash={s.dashed ? "" : undefined}
                 d={path(s.values) ?? ""}
                 vectorEffect="non-scaling-stroke"
               />
@@ -168,10 +200,21 @@ export function LineChart({
       </div>
       <ChartTable
         caption={caption ?? "Data for the line chart"}
-        head={["", ...series.map((s) => s.name)]}
+        head={[
+          "",
+          ...series.map((s) => s.name),
+          ...(band ? [`${band.series}, ${band.label ?? "range"}`] : []),
+        ]}
         rows={x.map((lab, i) => [
           lab,
           ...series.map((s) => (s.values[i] == null ? "–" : format(s.values[i] as number))),
+          ...(band
+            ? [
+                band.lo[i] == null || band.hi[i] == null
+                  ? "–"
+                  : `${format(band.lo[i] as number)} to ${format(band.hi[i] as number)}`,
+              ]
+            : []),
         ])}
       />
     </div>

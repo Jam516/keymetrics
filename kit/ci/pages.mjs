@@ -60,7 +60,7 @@ function keysUnder(base, n) {
   return readdirSync(dir)
     .filter((f) => f.endsWith(".html"))
     .map((f) => f.slice(0, -5))
-    .filter((k) => !["card", "find", "partitioned"].includes(k))
+    .filter((k) => !["card", "find", "data", "partitioned", "remote"].includes(k))
     .sort()
     .filter((_, i, all) => i === 0 || i === all.length - 1 || i === Math.floor(all.length / 2))
     .slice(0, n)
@@ -71,7 +71,12 @@ function keysUnder(base, n) {
 export function lookupSamples() {
   const out = []
   for (const p of projects()) if (p.template === "lookup" && p.visible) out.push(...keysUnder(`/20/${p.slug}`, 3))
-  out.push(...keysUnder("/kit/templates/lookup", 3), ...keysUnder("/kit/templates/lookup/partitioned", 1))
+  out.push(
+    ...keysUnder("/kit/templates/lookup", 3),
+    ...keysUnder("/kit/templates/lookup/partitioned", 1),
+    // remote mode: the prerendered key; every other street renders on demand
+    ...keysUnder("/kit/templates/lookup/remote", 1)
+  )
   return out
 }
 

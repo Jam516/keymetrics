@@ -9,9 +9,11 @@ import rowsJson from "./data/public/rows.json"
  * colon); pnpm ship refuses while any is left.
  *
  * Data: build.py writes data/public/rows.json as LookupRow[]
- * ({ key, name, label?, value, aliases? }[]); keys are URL slugs, and "card"
- * and "find" are reserved. A few thousand rows ship inline; beyond that, use
- * `partitioned` (see LookupData in kit/templates/lookup/project.tsx).
+ * ({ key, name, label?, value, aliases? }[]); keys are URL slugs, and "card",
+ * "find" and "data" are reserved. A few thousand rows ship inline; beyond that, use
+ * `partitioned`, or `remote` for data too big for the build (partition files on
+ * a data host, result pages on demand: kit/templates/lookup/remote.ts and
+ * /kit/templates/lookup/remote). See LookupData in kit/templates/lookup/project.tsx.
  */
 
 const rows = rowsJson as LookupRow[]

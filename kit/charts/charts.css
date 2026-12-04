@@ -107,6 +107,19 @@
   stroke: var(--k-accent);
   stroke-width: 2.5;
 }
+.k-ch-path[data-dash] {
+  stroke-dasharray: 4 3;
+}
+/* LineChart band: an interval around one series, behind every line. */
+.k-ch-band {
+  fill: var(--k-grey);
+  fill-opacity: 0.45;
+  stroke: none;
+}
+.k-ch-band[data-hi] {
+  fill: var(--k-accent-soft);
+  fill-opacity: 1;
+}
 .k-ch-bar {
   fill: var(--k-grey);
 }

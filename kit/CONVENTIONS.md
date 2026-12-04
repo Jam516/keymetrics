@@ -104,6 +104,30 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
   the integrator (only) may add or change `package.json` scripts (e.g.
   `predev`/`prebuild` hooks); dependencies stay fixed.
 
+## Runtime data (live, map and lookup pages)
+
+- Small data is committed: a project's `data/public/` (within its
+  `kit/cli/budgets.mjs` budget) or `public/kit-data/` for kit demos. Server
+  components import it; client islands fetch it as static files.
+- Large partitioned data lives on R2, never in the repo or the build. A
+  lookup uses remote mode (`LookupData.remote`, `kit/templates/lookup/remote.ts`):
+  one gzipped JSON file per partition, uploaded with `Content-Encoding: gzip`
+  under a versioned prefix (`v1/…`; bump it on a schema change, never
+  overwrite). The base URL is an env var the project names (e.g.
+  `STREET_TICKER_DATA_URL`); code never hard-codes it.
+- Browsers never fetch R2: they read the same-origin route
+  `/20/<slug>/data/<partition>` (CDN-cached, ISR one day), so there is no
+  CORS rule and r2.dev's rate limit is shielded. Partition names are
+  validated (`isPartitionName`, default `^[a-z0-9]{1,8}$`) before they touch
+  a path or URL; anything else is a 404.
+- Result pages `/20/<slug>/<key>` and their cards render on demand and are
+  cached; only `remote.prerender()` keys (e.g. a leaderboard) are built ahead.
+- Dev and pages built before upload: set the env var to `file:///…` (a
+  folder of the same files, gzip or plain) or give `localDir`. The kit's
+  fixture is `kit/demo/street-ticker/` (real data, labelled as a fixture),
+  demo at `/kit/templates/lookup/remote`. A `localDir` read at request time
+  in production must be listed in `outputFileTracingIncludes` (next.config.ts).
+
 ## Gates before you report
 
 1. `pnpm typecheck` and `pnpm lint` pass.

@@ -8,7 +8,8 @@
  * - scrolly 300 KB: a few chart states, still server-rendered.
  * - lookup 1 MB: inline rows ship to the client island; anything bigger
  *   should use the partitioned index (LookupData.partitioned), whose files
- *   are fetched one at a time and are not counted here.
+ *   are fetched one at a time and are not counted here, or remote data
+ *   (LookupData.remote: partition files on R2, not in data/public at all).
  * - live 100 KB: the baked-in snapshot; the job rewrites it, so it stays small.
  * - map-story 1 MB: area values plus simplified TopoJSON boundaries
  *   (the kit's London boroughs file is 31 KB; a national one is far larger).
