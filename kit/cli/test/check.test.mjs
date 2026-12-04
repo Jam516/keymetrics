@@ -4,26 +4,31 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { after, describe, test } from "node:test"
 
+import { judgedTree } from "../tree.mjs"
+import { cleanup, git, NAME, passingRepo, write } from "./fixture.mjs"
 import {
   agentArgs,
   agentSettings,
   DEFAULT_MODEL,
   buildWorkspace,
+  claimFingerprint,
   denialLines,
   factcheckFromResult,
   findNumbers,
   isCovered,
-  mergeScan,
+  pageSegments,
   parseArgs,
   parseFrontMatter,
   PDF_RUN,
+  planClaims,
   recordRun,
   renderPrompt,
   reparse,
   reviewFromTable,
   scanNumbers,
-  storyText,
+  seedCache,
   unitScale,
+  updateCache,
   usageFromResult,
   validateFactcheck,
   withTree,
@@ -69,13 +74,13 @@ describe("workspace", () => {
     writeFileSync(join(proj, "project.json"), JSON.stringify({ title: "T", claims, code: "https://github.com/x/y/tree/main/analysis" }))
     writeFileSync(join(proj, "story.tsx"), "export default () => null")
     writeFileSync(join(proj, "THREAD.md"), "## 1/1\nhi")
-    for (const f of ["lookup.ts", "PLAN.md", "AIM.md", "CREW.md", "JUDGE.md", "FACTCHECK.md", "cost.json", "fetch.py", "build.py"])
+    for (const f of ["lookup.ts", "PLAN.md", "AIM.md", "CREW.md", "JUDGE.md", "FACTCHECK.md", "FACTCHECK.cache.json", "cost.json", "fetch.py", "build.py"])
       writeFileSync(join(proj, f), "secret")
     writeFileSync(join(proj, "analysis", "notebook.py"), "secret")
     writeFileSync(join(proj, "data", "public", "rows.json"), "[]")
-    const ws = buildWorkspace(proj, { root: tmp, scan: [] })
+    const ws = buildWorkspace(proj, { root: tmp, pageText: "# /20/test\nRents rose 9%.\n" })
     const files = readdirSync(ws, { recursive: true }).map(String).sort()
-    assert.deepEqual(files, ["SCAN.md", "THREAD.md", "project.json", "story.tsx"])
+    assert.deepEqual(files, ["PAGE.txt", "THREAD.md", "project.json", "story.tsx"])
     for (const f of files) assert.ok(!/analysis|data|lookup|PLAN|AIM|CREW|JUDGE|FACTCHECK/.test(f))
     // The link to the analysis is dropped from the copy.
     assert.ok(!readdirSync(ws).includes("analysis"))
@@ -158,9 +163,14 @@ describe("number scan", () => {
   })
 
   test("skips years, dates, Day N/20, the series name and list indices", () => {
-    const text = "1. Day 7/20 of 20 Days, 20 Data Stories: from April 2025 to 27 March 2026, 2026-03-27, v3.0, 3rd"
+    const text = "1. Day 7/20 of 20 Days, 20 Data Stories: from April 2025 to 27 March 2026, 2026-03-27, v3.0, 1st May, Dec ’21, Q3 2026, Day 5 of 20"
     assert.deepEqual(findNumbers(text), [])
     assert.deepEqual(findNumbers("Apr 2025–Mar 2026").map((n) => n.raw), [])
+  })
+
+  test("counts ranks: ordinals are numbers a claim must cover", () => {
+    assert.deepEqual(findNumbers("From 14th in 2021 to 2nd, then 3rd").map((n) => [n.raw, n.value]), [["14th", 14], ["2nd", 2], ["3rd", 3]])
+    assert.deepEqual(scanNumbers({ "THREAD.md": "Tether ranks 2nd, not 4th" }, [{ id: "r", value: 2, unit: "rank", text: "Tether would be 2nd." }]).map((f) => f.number), ["4th"])
   })
 
   test("matches claims at the stated precision", () => {
@@ -192,28 +202,83 @@ describe("number scan", () => {
     assert.deepEqual(scanNumbers({ "THREAD.md": "$191.5bn" }, [{ id: "r", value: 191.45, unit: "US$ billion", text: "Reserves." }]), [])
   })
 
-  test("reads JSX text and literals, not code", () => {
-    const src = `
-      const n = rows.filter((r) => r.value >= 2000).length // 2000 in code
-      export default function S() {
-        return <>
-          <p className="k-x-12">Rents rose 9% and {n} boroughs top {gbp(2000)}.</p>
-          <Chart title={\`The top costs \${ratio}× the 4 cheapest\`} id="chart-3" />
-        </>
-      }`
-    const texts = storyText(src).map((t) => t.text)
-    assert.ok(texts.some((t) => t.includes("Rents rose 9%")))
-    assert.ok(texts.some((t) => t.includes("{…}× the 4 cheapest")))
-    assert.ok(!texts.some((t) => t.includes("2000")))
-    assert.ok(!texts.some((t) => t.includes("chart-3") || t.includes("k-x-12")))
+  test("flags reader-facing numbers no claim covers, across the card, the thread and the page", () => {
+    const project = { title: "A one-bed costs 2.1× more", hook: "From £1,250 to £2,578 in 33 boroughs.", card: { before: "Costs", big: "2.1", suffix: "×", after: "more", alt: "x" } }
+    const page = pageSegments("<body><p>The gap is £1,328 a month; 9 boroughs rose.</p></body>")
+    const thread = "<!-- header 999 -->\n## 1/2 (40 chars)\nRents in 5 boroughs.\n\nDay 7/20 https://keymetrics.world/20/x-1"
+    const f = scanNumbers({ "project.json": project, pages: [{ path: "/20/x", segments: page }], "THREAD.md": thread }, claims)
+    assert.deepEqual(f.map((x) => `${x.file}:${x.number}`).sort(), ["/20/x:9", "THREAD.md:5", "project.json:£1,250", "project.json:33"].sort())
   })
 
-  test("flags reader-facing numbers no claim covers, across files", () => {
-    const project = { title: "A one-bed costs 2.1× more", hook: "From £1,250 to £2,578 in 33 boroughs.", card: { before: "Costs", big: "2.1", suffix: "×", after: "more", alt: "x" } }
-    const story = "export default () => <p>The gap is £1,328 a month; 9 boroughs rose.</p>"
-    const thread = "<!-- header 999 -->\n## 1/2 (40 chars)\nRents in 5 boroughs.\n\nDay 7/20 https://keymetrics.world/20/x-1"
-    const f = scanNumbers({ "project.json": project, "story.tsx": story, "THREAD.md": thread }, claims)
-    assert.deepEqual(f.map((x) => `${x.file}:${x.number}`).sort(), ["THREAD.md:5", "project.json:£1,250", "project.json:33", "story.tsx:9"].sort())
+  test("reads the rendered page: visible text and alt / aria-label / title, sentence by sentence", () => {
+    const html = `<html><head><title>99 in the head</title><script>var x = 77</script></head><body>
+      <p class="k-cs-finding">Tether held <span class="k-num">$122.8 billion</span> at <time>30 September 2026</time>.</p>
+      <!-- 55 in a comment --><img alt="A chart: up 9% since 2021" src="/x-44.png"><a title="Rank 3rd" aria-label="Day 5 of 20" href="/20/a-66">x</a>
+      <p>Fish &amp; chips cost &pound;4<!-- -->.50, about 2&#x27;s worth</p></body></html>`
+    const segs = pageSegments(html)
+    assert.deepEqual(segs.map((s) => [s.kind, s.text]), [
+      ["text", "Tether held $122.8 billion at 30 September 2026."],
+      ["alt", "A chart: up 9% since 2021"],
+      ["aria-label", "Day 5 of 20"],
+      ["title", "Rank 3rd"],
+      ["text", "x"],
+      ["text", "Fish & chips cost £4.50, about 2's worth"],
+    ])
+    const found = scanNumbers({ pages: [{ path: "/20/a", segments: segs }] }, [{ id: "t", value: 122.84, unit: "US$ billion", text: "x" }])
+    assert.deepEqual(found.map((f) => `${f.line}:${f.number}`), ["alt:9%", "title:3rd", "text:£4.50", "text:2"])
+    assert.equal(found[0].file, "/20/a")
+  })
+
+  test("chart data rows are not scanned; the chart's title, subtitle, notes, annotations and alt are", () => {
+    const html = `<body><figure class="k-chart" aria-label="Line chart. Tether rises from $15.3 billion to $122.8 billion.">
+      <figcaption><p class="k-chart-title">Up 8-fold since 2021</p><p class="k-chart-sub">US$ billion, 13 countries</p></figcaption>
+      <div class="k-ch"><div class="k-ch-plot"><span class="k-ch-yl">$50bn</span><span class="k-ch-end">$29.3bn</span>
+        <span class="k-ch-ann"><span class="k-ch-ann-note">$18.5bn gap</span></span></div>
+        <table class="k-sr"><tr><td>Jun 2021</td><td>$5.2bn</td></tr></table></div>
+      <p class="k-chart-note">Circle shown at $27.1bn</p>
+      <footer class="k-chart-foot">Source: TIC, 2021–2026</footer></figure>
+      <div class="k-lt-result"><p>Camden: £1,925, 4th of 33</p></div><p class="k-sr" aria-live="polite">Camden: £1,925</p>
+      <ol class="k-story-sources"><li>Period 30 Jun 2021 – 30 Sep 2026, codes 31089, under $500 million</li></ol>
+      <nav class="k-story-pn"><a>Day 4: 12 boroughs</a></nav></body>`
+    const segs = pageSegments(html)
+    const text = segs.map((s) => s.text).join(" | ")
+    assert.ok(text.includes("$29.3bn") && text.includes("$5.2bn"), "data rows stay in the page text for the reviewer")
+    assert.ok(!text.includes("31089") && !text.includes("12 boroughs"), "skipped containers are left out")
+    const claims = [
+      { id: "a", value: 15.28, unit: "US$ billion", text: "$15.3 billion in June 2021." },
+      { id: "b", value: 122.84, unit: "US$ billion", text: "$122.8 billion." },
+      { id: "c", value: 8.04, unit: "times", text: "about eightfold" },
+    ]
+    const found = scanNumbers({ pages: [{ path: "/20/t", segments: segs }] }, claims).map((f) => f.number)
+    assert.deepEqual(found, ["13", "$18.5bn", "$27.1bn"])
+  })
+
+  test("Day 5: the line chart's first-quarter value renders as an existing claim ($15.3bn), so it is covered", () => {
+    // story.tsx: alt={`Line chart, ${monthShort(firstQ.date)} to … rise from ${bnLong(firstQ.tetherBills)} to …`}.
+    // A reviewer reading that source could not see the value; the rendered page states it.
+    const html = `<body><figure class="k-chart" aria-label="Line chart, Jun 2021 to Sep 2026. Tether’s T-bills rise from $15.3 billion to $122.8 billion. The British Virgin Islands line holds 80% to 88% of Tether’s bills.">
+      <figcaption><p class="k-chart-title">Since Mar 2025, an unnamed Latin American line has equalled 76% to 87% of Tether’s bills</p></figcaption></figure></body>`
+    const claims = [
+      { id: "tether-tbills-2021q2", value: 15.28, unit: "US$ billion", text: "Tether held $15.3 billion of US Treasury bills at 30 June 2021." },
+      { id: "tether-tbills-2026q3", value: 122.84, unit: "US$ billion", text: "Tether held $122.8 billion of US Treasury bills directly at 30 September 2026." },
+      { id: "bvi-share-2024", value: 80.27, unit: "%", text: "between 80% and 88% of Tether's attested T-bills." },
+      { id: "latam-unlisted-share-range", value: 76.48, unit: "%", text: "equalled between 76% and 87% of Tether's attested T-bills." },
+    ]
+    const pages = [{ path: "/20/tether", segments: pageSegments(html) }]
+    assert.deepEqual(scanNumbers({ pages }, claims), [])
+    // Had the first quarter been something else, the scan says so, with the sentence.
+    const other = [{ path: "/20/tether", segments: pageSegments(html.replace("$15.3 billion", "$19.4 billion")) }]
+    const f = scanNumbers({ pages: other }, claims)
+    assert.deepEqual(f.map((x) => [x.number, x.line]), [["$19.4 billion", "aria-label"]])
+    assert.match(f[0].text, /^Line chart, Jun 2021 to Sep 2026\. Tether’s T-bills rise from \$19\.4 billion/)
+  })
+
+  test("a sentence repeated across a lookup's pages is one finding", () => {
+    const seg = (t) => [{ kind: "text", text: t, scan: t }]
+    const pages = ["/20/r", "/20/r/a", "/20/r/b"].map((path) => ({ path, segments: seg("2.1× the cheapest") }))
+    const f = scanNumbers({ pages }, claims.slice(0, 1))
+    assert.equal(f.length, 1)
+    assert.equal(f[0].pages, 3)
   })
 
   test("ignores THREAD.md headings with CRLF line endings (Windows checkout)", () => {
@@ -253,22 +318,10 @@ describe("FACTCHECK.md", () => {
     assert.ok(!validateFactcheck(md.replace("| FAIL | 1.9", "| PASS | 1.9"), claims).ok)
   })
 
-  test("merges scan findings the agent didn't rule on, and fails the verdict", () => {
-    const findings = [
-      { file: "story.tsx", line: 3, number: "9", text: "9 boroughs rose" },
-      { file: "project.json", line: "hook", number: "33", text: "in 33 boroughs" },
-    ]
-    const md = factcheck({ extra: "\n## Scan notes\n- S2: 33 is the number of rows in the source table\n" })
-    const { md: out, added } = mergeScan(md, findings)
-    assert.equal(added.length, 1)
-    assert.equal(added[0].number, "9")
-    const v = validateFactcheck(out, claims)
-    assert.ok(v.ok, v.errors.join("; "))
-    assert.equal(v.data.unclaimed, 1)
-    assert.equal(v.data.verdict, "FAIL")
-    assert.ok(!/- None/.test(out.split("## Numbers not in claims")[1].split("## Scan notes")[0]))
-    // Nothing to add: unchanged.
-    assert.equal(mergeScan(md, []).md, md)
+  test("checks verified + reused against claims", () => {
+    const md = factcheck().replace("verdict: PASS", "verified: 1\nreused: 2\nverdict: PASS")
+    assert.ok(validateFactcheck(md, claims).ok)
+    assert.ok(!validateFactcheck(md.replace("reused: 2", "reused: 1"), claims).ok)
   })
 })
 
@@ -355,28 +408,36 @@ describe("reviewer result → FACTCHECK.md", () => {
       { id: "gap", status: "PASS", value_found: "£15,936", how: "1328 × 12" },
     ],
     unclaimed: [],
-    notes: ["S1: 33 is the row count of the source table"],
+    notes: ["33 is the row count of the source table"],
   }
   const reply = (o) => "Done.\n\n```json\n" + JSON.stringify(o, null, 2) + "\n```\n"
 
   test("JSON path: renders a valid FACTCHECK.md with computed counts, verdict and tree", () => {
-    const v = factcheckFromResult({ replyText: reply(review), project, scan: [{ file: "project.json", line: "hook", number: "33", text: "in 33 boroughs" }], tree, date: "2026-12-04" })
+    const v = factcheckFromResult({ replyText: reply(review), project, tree, date: "2026-12-04" })
     assert.ok(v.ok, v.errors.join("; "))
     assert.equal(v.format, "json")
-    assert.deepEqual([v.data.pass, v.data.fail, v.data.unclaimed, v.data.verdict, v.data.tree], [3, 0, 0, "PASS", tree])
+    assert.deepEqual([v.data.pass, v.data.fail, v.data.unclaimed, v.data.verified, v.data.reused, v.data.verdict, v.data.tree], [3, 0, 0, 3, 0, "PASS", tree])
     assert.equal(v.data.checked, "2026-12-04")
-    assert.match(v.md, /\| ratio \| It costs 2\.1× the cheapest\. \| PASS \| 2\.06× \| 2578 \/ 1250 \\\| rounded \|/)
-    assert.match(v.md, /## Scan notes\n- S1: 33 is the row count/)
+    assert.match(v.md, /\| ratio \| It costs 2\.1× the cheapest\. \| PASS \| 2\.06× \| 2578 \/ 1250 \\\| rounded \| this run \|/)
+    assert.match(v.md, /## Reviewer notes\n\n.*\n\n- 33 is the row count/)
     // Round trip: the rendered table parses back by header name.
     assert.deepEqual(reviewFromTable(v.md).claims.map((c) => c.status), ["PASS", "PASS", "PASS"])
   })
 
-  test("JSON path: a FAIL and unclaimed numbers give verdict FAIL", () => {
+  test("JSON path: a FAIL gives verdict FAIL; the reviewer's unclaimed list is advisory", () => {
     const r = { ...review, claims: [review.claims[0], { ...review.claims[1], status: "FAIL" }, { ...review.claims[2], status: "CANNOT VERIFY" }], unclaimed: [{ text: "9 boroughs rose", file: "story.tsx" }] }
     const v = factcheckFromResult({ replyText: reply(r), project, tree, date: "2026-12-04" })
     assert.ok(v.ok, v.errors.join("; "))
-    assert.deepEqual([v.data.pass, v.data.fail, v.data.cannot_verify, v.data.unclaimed, v.data.verdict], [1, 1, 1, 1, "FAIL"])
-    assert.match(v.md, /- "9 boroughs rose" \(story\.tsx\)/)
+    assert.deepEqual([v.data.pass, v.data.fail, v.data.cannot_verify, v.data.unclaimed, v.data.verdict], [1, 1, 1, 0, "FAIL"])
+    assert.match(v.md, /## Reviewer notes[\s\S]*- story\.tsx: "9 boroughs rose"/)
+  })
+
+  test("the scan alone decides unclaimed: every claim PASSes but one scan finding → FAIL", () => {
+    const scan = [{ file: "/20/x", line: "aria-label", number: "$19.4 billion", text: "Line chart. Up from $19.4 billion." }]
+    const v = factcheckFromResult({ replyText: reply({ ...review, unclaimed: [] }), project, scan, tree, date: "2026-12-04" })
+    assert.ok(v.ok, v.errors.join("; "))
+    assert.deepEqual([v.data.pass, v.data.unclaimed, v.data.verdict], [3, 1, "FAIL"])
+    assert.match(v.md, /## Numbers not in claims[\s\S]*- "Line chart\. Up from \$19\.4 billion\." \(\/20\/x, aria-label\): \$19\.4 billion matches no claim/)
   })
 
   test("missing claim IDs → INVALID", () => {
@@ -418,7 +479,7 @@ describe("reviewer result → FACTCHECK.md", () => {
   })
 
   test("--from: re-parses a saved result whose tree matches, refuses a stale one", () => {
-    const saved = { result: reply(review), total_cost_usd: 8.92, kit_check: { project: "day-07-x", tree, date: "2026-12-04", model: DEFAULT_MODEL, scan: [] } }
+    const saved = { result: reply(review), total_cost_usd: 8.92, kit_check: { project: "day-07-x", tree, date: "2026-12-04", model: DEFAULT_MODEL, scan: [], verify: ["top", "ratio", "gap"], reused: [] } }
     const ok = reparse(saved, { project, name: "day-07-x", tree })
     assert.ok(ok.ok, (ok.errors ?? []).join("; "))
     assert.equal(ok.data.verdict, "PASS")
@@ -434,5 +495,106 @@ describe("reviewer result → FACTCHECK.md", () => {
   test("--from parses as an option", () => {
     assert.equal(parseArgs(["5", "--from", "x.result.json"]).from, "x.result.json")
     assert.throws(() => parseArgs(["5", "--from"]), /--from needs/)
+    assert.equal(parseArgs(["5", "--full"]).full, true)
+    assert.equal(parseArgs(["5"]).full, false)
+    assert.equal(parseArgs(["5", "--seed", "6d8964d"]).seed, "6d8964d")
   })
 })
+
+describe("claim cache", () => {
+  const sources = [{ url: "https://example.org/a.csv", period: "2025", name: "A" }, { url: "https://example.org/b.csv", period: "2026", name: "B" }]
+  const project = { title: "Test", sources, claims }
+  const tree = "5f4ec2255cc8ad619f2ce1803c66b8f58da6a223"
+  const passAll = { claims: claims.map((c) => ({ id: c.id, status: "PASS", value_found: String(c.value), how: "re-derived" })), unclaimed: [], notes: [] }
+  const run = { checked: "2026-12-04", model: DEFAULT_MODEL, tree }
+  const json = (o) => "```json\n" + JSON.stringify(o) + "\n```"
+  const full = updateCache(project, { review: passAll, verifyIds: new Set(claims.map((c) => c.id)), run })
+
+  test("fingerprint covers id, text, value, unit, derivation and the source's url and period, nothing else", () => {
+    const fp = claimFingerprint(claims[0], sources)
+    assert.match(fp, /^[0-9a-f]{16}$/)
+    for (const change of [{ id: "x" }, { text: "y" }, { value: 1 }, { unit: "£" }, { derivation: "min" }, { sourceIndex: 1 }])
+      assert.notEqual(claimFingerprint({ ...claims[0], ...change }, sources), fp, JSON.stringify(change))
+    assert.notEqual(claimFingerprint(claims[0], [{ ...sources[0], url: "https://example.org/v2.csv" }]), fp)
+    assert.notEqual(claimFingerprint(claims[0], [{ ...sources[0], period: "2026" }]), fp)
+    assert.equal(claimFingerprint(claims[0], [{ ...sources[0], name: "renamed", retrieved: "2027-01-01" }]), fp)
+  })
+
+  test("miss on an empty cache: every claim is verified; its PASSes are stored", () => {
+    const plan = planClaims(project, { version: 1, claims: {} })
+    assert.deepEqual([plan.verify.length, plan.reused.length], [3, 0])
+    assert.deepEqual(Object.keys(full.claims), ["top", "ratio", "gap"])
+    assert.equal(full.claims.top.fingerprint, claimFingerprint(claims[0], sources))
+    assert.deepEqual([full.claims.top.checked, full.claims.top.tree], ["2026-12-04", tree])
+  })
+
+  test("hit: unchanged claims reuse their PASS with no reviewer, and FACTCHECK.md says from which run", () => {
+    const plan = planClaims(project, full)
+    assert.deepEqual([plan.verify.length, plan.reused.length], [0, 3])
+    const v = factcheckFromResult({ project, tree, date: "2026-12-05", reused: plan.reused })
+    assert.ok(v.ok, v.errors.join("; "))
+    assert.deepEqual([v.data.pass, v.data.verified, v.data.reused, v.data.verdict], [3, 0, 3, "PASS"])
+    assert.equal(v.format, "cache (no reviewer run)")
+    assert.match(v.md, /\| top \| .* \| PASS \| 2578 \| re-derived \| reused \(2026-12-04, claude-opus-5-5\) \|/)
+    assert.match(v.md, /## Reused claims\n\n- 3 from 2026-12-04, claude-opus-5-5, fingerprint unchanged: top, ratio, gap/)
+  })
+
+  test("--full verifies every claim, cache or not", () => {
+    const plan = planClaims(project, full, { full: true })
+    assert.deepEqual([plan.verify.length, plan.reused.length], [3, 0])
+  })
+
+  test("a changed claim (or source) is verified again; the rest are reused", () => {
+    const edited = { ...project, claims: [claims[0], { ...claims[1], text: "It costs 2.2× the cheapest." }, claims[2]] }
+    const plan = planClaims(edited, full)
+    assert.deepEqual(plan.verify.map((c) => c.id), ["ratio"])
+    assert.deepEqual(plan.reused.map((c) => c.id), ["top", "gap"])
+    assert.match(renderPrompt(edited, "2026-12-05", "/ws", plan.verify), /Verify these 1 claims, by `id`: `ratio`\. The other 2 claims in project\.json passed an earlier check/)
+    const resourced = { ...project, sources: [{ ...sources[0], period: "2026" }, sources[1]] }
+    assert.deepEqual(planClaims(resourced, full).verify.map((c) => c.id), ["top", "ratio", "gap"])
+    // The reviewer FAILs it: verdict FAIL, the cache drops it, the reused entries stay.
+    const v = factcheckFromResult({ replyText: json({ claims: [{ id: "ratio", status: "FAIL", value_found: "2.06", how: "÷" }] }), project: edited, tree, date: "2026-12-05", reused: plan.reused })
+    assert.ok(v.ok, v.errors.join("; "))
+    assert.deepEqual([v.data.pass, v.data.fail, v.data.verified, v.data.reused, v.data.verdict], [2, 1, 1, 2, "FAIL"])
+    const next = updateCache(edited, { reused: plan.reused, review: v.review, verifyIds: new Set(["ratio"]), run })
+    assert.deepEqual(Object.keys(next.claims), ["top", "gap"])
+  })
+
+  test("claims gone from project.json leave the cache; a reviewer row for a reused claim is ignored", () => {
+    const fewer = { ...project, claims: claims.slice(0, 2) }
+    const plan = planClaims(fewer, full)
+    assert.deepEqual(Object.keys(updateCache(fewer, { reused: plan.reused, review: { claims: [] }, verifyIds: new Set(), run }).claims), ["top", "ratio"])
+    const v = factcheckFromResult({ replyText: json({ claims: [{ id: "top", status: "FAIL", value_found: "1", how: "x" }] }), project: fewer, tree, reused: plan.reused })
+    assert.deepEqual([v.data.pass, v.data.reused], [2, 2])
+  })
+
+  test("--seed: from a committed FACTCHECK.md where every claim PASSed, only claims unchanged since", () => {
+    const root = passingRepo()
+    try {
+      const pj = JSON.parse(readFileSync(join(root, "projects", NAME, "project.json"), "utf8"))
+      const then = { ...pj, sources, claims }
+      write(root, `projects/${NAME}/project.json`, JSON.stringify(then, null, 2) + "\n")
+      git(root, "commit", "-q", "-am", "claims")
+      const passed = factcheckFromResult({ replyText: json(passAll), project: then, tree: judgedTree(NAME, root), date: "2026-12-04" })
+      write(root, `projects/${NAME}/FACTCHECK.md`, passed.md)
+      git(root, "commit", "-q", "-am", "factcheck PASS")
+      const rev = git(root, "rev-parse", "HEAD")
+      const now = { ...then, claims: [claims[0], { ...claims[1], value: 2.2 }, claims[2]] }
+      const { cache, seeded, skipped } = seedCache(NAME, rev, now, root)
+      assert.deepEqual(seeded, ["top", "gap"])
+      assert.deepEqual(skipped, [{ id: "ratio", why: "changed since (fingerprint differs)" }])
+      assert.equal(cache.claims.top.commit, git(root, "rev-parse", "--short", rev))
+      assert.equal(cache.claims.top.value_found, "2578")
+      assert.deepEqual(planClaims(now, cache).verify.map((c) => c.id), ["ratio"])
+      // Never from a run in which a claim failed.
+      const oneFail = { ...passAll, claims: [{ ...passAll.claims[0], status: "FAIL" }, ...passAll.claims.slice(1)] }
+      const failed = factcheckFromResult({ replyText: json(oneFail), project: then, tree: judgedTree(NAME, root), date: "2026-12-04" })
+      write(root, `projects/${NAME}/FACTCHECK.md`, failed.md)
+      git(root, "commit", "-q", "-am", "factcheck FAIL")
+      assert.throws(() => seedCache(NAME, "HEAD", now, root), /passed 2 of 3 claims/)
+    } finally {
+      cleanup(root)
+    }
+  })
+})
+

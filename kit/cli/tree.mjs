@@ -3,8 +3,9 @@
  * node kit/cli/tree.mjs <day|slug> [--worktree]
  *
  * Prints the judged tree hash of a project: the git tree of
- * projects/<dir>/ at HEAD, without JUDGE.md, cost.json and FACTCHECK.md (the
- * files the gates write after looking at the tree), built with
+ * projects/<dir>/ at HEAD, without JUDGE.md, cost.json, FACTCHECK.md and
+ * FACTCHECK.cache.json (the files the gates write after looking at the
+ * tree; UNJUDGED in lib.mjs), built with
  * `git ls-tree` + `git mktree`. `pnpm check` records it in FACTCHECK.md and
  * /judge in JUDGE.md front matter (`tree:`); the ship gate recomputes it, so
  * a fact-check or verdict from before a later edit does not count.
@@ -36,15 +37,15 @@ function judgedOf(root, listing) {
 }
 
 /**
- * The judged tree hash of projects/<name> at HEAD in the repo at `root`.
- * Throws when the folder is not in HEAD (never committed).
+ * The judged tree hash of projects/<name> at HEAD (or `rev`) in the repo at
+ * `root`. Throws when the folder is not in that commit (never committed).
  */
-export function judgedTree(name, root = ROOT) {
+export function judgedTree(name, root = ROOT, rev = "HEAD") {
   let listing
   try {
-    listing = gitIn(root, ["ls-tree", `HEAD:projects/${name}`])
+    listing = gitIn(root, ["ls-tree", `${rev}:projects/${name}`])
   } catch {
-    throw new Error(`projects/${name} is not in HEAD; commit it first.`)
+    throw new Error(`projects/${name} is not in ${rev}; commit it first.`)
   }
   return judgedOf(root, listing)
 }

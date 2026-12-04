@@ -11,8 +11,8 @@ Run only `pnpm ship <day> --dry-run`. It prints the gate result and deploys noth
 The gate (`kit/cli/gate.mjs`) refuses unless, in `projects/<dir>/`:
 
 - `AIM.md`, `CREW.md` and `JUDGE.md` exist;
-- `JUDGE.md` front matter says `verdict: PASS` and its `tree` equals `node kit/cli/tree.mjs <day>` (the folder's tree at HEAD without `JUDGE.md`, `FACTCHECK.md` and `cost.json`), so any later edit makes the verdict stale;
-- `FACTCHECK.md` says `verdict: PASS` and its `tree` equals the same hash, so an edit after the fact-check needs a new `pnpm check`;
+- `JUDGE.md` front matter says `verdict: PASS` and its `tree` equals `node kit/cli/tree.mjs <day>` (the folder's tree at HEAD without `JUDGE.md`, `FACTCHECK.md`, `FACTCHECK.cache.json` and `cost.json`), so any later edit makes the verdict stale;
+- `FACTCHECK.md` says `verdict: PASS`, records `verified` and `reused` (written by the rendered-page check) and its `tree` equals the same hash, so an edit after the fact-check needs a new `pnpm check`;
 - no scaffold placeholder (`DRAFT:`, from `pnpm new`) is left in `project.json`, `story.tsx` or the other files;
 - `git status --porcelain projects/<dir>` is empty.
 

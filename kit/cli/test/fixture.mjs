@@ -64,9 +64,13 @@ export function passingRepo() {
   return root
 }
 
-/** Write FACTCHECK.md for the current HEAD tree (as pnpm check does; `tree` null leaves it out) and commit it. */
-export function factcheck(root, verdict, tree = judgedTree(NAME, root)) {
-  const fm = ["checked: 2026-12-04", "claims: 0", `verdict: ${verdict}`, tree === null ? null : `tree: ${tree}`].filter(Boolean)
+/**
+ * Write FACTCHECK.md for the current HEAD tree (as pnpm check does; `tree`
+ * null leaves it out; `counts` false leaves out verified/reused, as an older
+ * check did) and commit it.
+ */
+export function factcheck(root, verdict, tree = judgedTree(NAME, root), { counts = true } = {}) {
+  const fm = ["checked: 2026-12-04", "claims: 0", counts ? "verified: 0" : null, counts ? "reused: 0" : null, `verdict: ${verdict}`, tree === null ? null : `tree: ${tree}`].filter(Boolean)
   write(root, `projects/${NAME}/FACTCHECK.md`, `---\n${fm.join("\n")}\n---\n# Fact-check\n`)
   git(root, "add", "-A")
   git(root, "commit", "-q", "--allow-empty", "-m", "factcheck")

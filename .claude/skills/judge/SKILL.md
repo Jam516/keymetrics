@@ -26,7 +26,7 @@ Run 2a, 2b and 2c as independent subagents in parallel. None of them may read `a
 5. a performance target missed (2d).
 Everything else is SHOULD FIX: style, polish, wording, layout preference, a missing extra. Each MUST FIX names which of 1–5 it is. Severity follows the rubric, not how often an item has come up.
 
-**2a. Numbers (fact-check).** If `FACTCHECK.md` already says `verdict: PASS` and its `tree` equals `node kit/cli/tree.mjs <day>`, it checked exactly this folder: reuse it and say so in the Numbers row. Otherwise run `pnpm check <day>`. The fact-check agent takes the `claims` list in `project.json`, fetches the raw sources listed there, and re-derives each number independently. Each claim is PASS, FAIL (with the correct value) or CANNOT VERIFY (with the reason). Also have it scan `story.tsx` and `THREAD.md` for numbers that are not in `claims`; each one found is a FAIL until added and checked. It writes `FACTCHECK.md` (front matter `verdict: PASS` only when every claim is PASS and `unclaimed: 0`) and appends its run to `cost.json`.
+**2a. Numbers (fact-check).** If `FACTCHECK.md` already says `verdict: PASS` and its `tree` equals `node kit/cli/tree.mjs <day>`, it checked exactly this folder: reuse it and say so in the Numbers row. Otherwise run `pnpm check <day>` (it renders the page through the dev server you started for 2b, or starts its own). Its deterministic scan of the rendered page, card text and `THREAD.md` finds every number not in `claims`; each one is a FAIL until added and checked. Its fact-check agent takes the claims with no cached PASS for the same fingerprint (`FACTCHECK.cache.json`; unchanged claims reuse their earlier PASS), fetches the raw sources listed in `project.json`, and re-derives each number independently. Each claim is PASS, FAIL (with the correct value) or CANNOT VERIFY (with the reason). It writes `FACTCHECK.md` (front matter `verdict: PASS` only when every claim is PASS and `unclaimed: 0`, plus `verified` and `reused`) and appends its run to `cost.json`. In the Numbers row, say how many claims were verified and how many reused.
 
 **2b. Design.** Spawn `data-viz-designer` in review mode with only the screenshots (375 px and 1440 px, light theme only; take them with the recipe under "Screenshots" in `CLAUDE.md` and save them to `projects/<dir>/.judge/screens/`, which is gitignored), `assets/hero.png`, `assets/portrait.png` and the preview URL (or `http://localhost:3000/20/<slug>` from `pnpm dev`). It returns MUST FIX and SHOULD FIX items. Any MUST FIX is a FAIL.
 
@@ -36,8 +36,8 @@ Everything else is SHOULD FIX: style, polish, wording, layout preference, a miss
 
 ## 3. Write JUDGE.md
 
-- First commit what the checks wrote (`FACTCHECK.md`, `cost.json`), so the folder is clean again.
-- Compute the judged tree: `node kit/cli/tree.mjs <day>`. It is the project folder's tree at HEAD without `JUDGE.md`, `FACTCHECK.md` and `cost.json` (the files the gates write), so `git rev-parse HEAD:projects/<dir>` would never match. `FACTCHECK.md`'s own `tree` must be the same hash; if it differs, the fact-check is stale and Numbers is a FAIL until `pnpm check` runs again.
+- First commit what the checks wrote (`FACTCHECK.md`, `FACTCHECK.cache.json`, `cost.json`), so the folder is clean again.
+- Compute the judged tree: `node kit/cli/tree.mjs <day>`. It is the project folder's tree at HEAD without `JUDGE.md`, `FACTCHECK.md`, `FACTCHECK.cache.json` and `cost.json` (the files the gates write), so `git rev-parse HEAD:projects/<dir>` would never match. `FACTCHECK.md`'s own `tree` must be the same hash; if it differs, the fact-check is stale and Numbers is a FAIL until `pnpm check` runs again.
 
 ```markdown
 ---
@@ -70,4 +70,4 @@ date: YYYY-MM-DD
 
 - Append `{"command": "judge", "lever": "outside-judge", "change": "<verdict and main failures>", "date": "YYYY-MM-DD"}` to `cost.json` -> `ambition`.
 - Commit `JUDGE.md` and `cost.json` together: `git add projects/<dir>/JUDGE.md projects/<dir>/cost.json && git commit -m "projects/<dir>: /judge <verdict>"`. Never push. `pnpm ship` also refuses a project folder with uncommitted changes, or a `FACTCHECK.md` without `verdict: PASS`.
-- Show Kofi the verdict and the failures. Do not fix anything as part of this command. After fixes, `/judge` must be run again; any change to the project folder (other than `JUDGE.md`, `FACTCHECK.md` and `cost.json`) invalidates the tree hash, and `pnpm ship` will refuse a stale verdict or a stale fact-check.
+- Show Kofi the verdict and the failures. Do not fix anything as part of this command. After fixes, `/judge` must be run again; any change to the project folder (other than `JUDGE.md`, `FACTCHECK.md`, `FACTCHECK.cache.json` and `cost.json`) invalidates the tree hash, and `pnpm ship` will refuse a stale verdict or a stale fact-check.

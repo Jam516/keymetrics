@@ -14,10 +14,14 @@
  *    from before a later commit does not count.
  * 4. The project folder has no uncommitted changes (`git status --porcelain`),
  *    so HEAD is what gets judged and shipped.
- * 5. FACTCHECK.md exists, says `verdict: PASS` (pnpm check), and its `tree`
- *    equals the same judged tree, so story or thread edits after a passing
- *    fact-check need a new one. (The judged tree leaves out FACTCHECK.md,
- *    JUDGE.md and cost.json: see UNJUDGED in lib.mjs.)
+ * 5. FACTCHECK.md exists, says `verdict: PASS` (pnpm check), records
+ *    `verified` and `reused` (written by the pnpm check that scans the
+ *    rendered page and caches claims; an older FACTCHECK.md, whose unclaimed
+ *    numbers came from a model reading story.tsx, does not count), and its
+ *    `tree` equals the same judged tree, so story or thread edits after a
+ *    passing fact-check need a new one. (The judged tree leaves out
+ *    FACTCHECK.md, FACTCHECK.cache.json, JUDGE.md and cost.json: see
+ *    UNJUDGED in lib.mjs.)
  * 6. No scaffold placeholders ("DRAFT:") are left in project.json,
  *    story.tsx or lookup.ts.
  */
@@ -84,6 +88,8 @@ export function gate(name, root = ROOT) {
   else {
     if ((fc.fm.verdict ?? "").toUpperCase() !== "PASS")
       failures.push(`FACTCHECK.md verdict is ${fc.fm.verdict ? `"${fc.fm.verdict}"` : "missing"}, not PASS`)
+    if (fc.fm.verified === undefined || fc.fm.reused === undefined)
+      failures.push("FACTCHECK.md has no verified/reused counts: it predates the rendered-page scan (re-run pnpm check)")
     if (tree !== undefined) {
       if (!fc.fm.tree) failures.push("FACTCHECK.md has no tree hash (re-run pnpm check)")
       else if (fc.fm.tree !== tree)

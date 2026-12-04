@@ -132,6 +132,11 @@ describe("gate", () => {
     assert.deepEqual(gate(NAME, root).failures, ["FACTCHECK.md has no tree hash (re-run pnpm check)"])
   })
 
+  test("FACTCHECK.md from before the rendered-page scan (no verified/reused) fails", () => {
+    factcheck(root, "PASS", undefined, { counts: false })
+    assert.deepEqual(gate(NAME, root).failures, ["FACTCHECK.md has no verified/reused counts: it predates the rendered-page scan (re-run pnpm check)"])
+  })
+
   test("an edit after a passing fact-check fails, even when re-judged", () => {
     write(root, `projects/${NAME}/story.tsx`, "export default function Story() { return <p>edited after the check</p> }\n")
     git(root, "commit", "-q", "-am", "story edit after check")

@@ -1,28 +1,55 @@
 #!/usr/bin/env node
 /**
- * pnpm check <day|slug> [--model <id>] [--base <url>] [--budget <usd>] [--keep] [--dry-run]
+ * pnpm check <day|slug> [--full] [--model <id>] [--base <url>] [--budget <usd>] [--keep] [--dry-run]
  * pnpm check <day|slug> --from <ws>.result.json
+ * pnpm check <day|slug> --seed <commit>
  *
- * The fact-check gate. A reviewer agent (Claude Code, headless) that cannot
- * see the analysis re-derives every number in project.json `claims` from the
- * raw sources and replies with a fenced JSON block (prompts/factcheck.md:
- * claims [{ id, status, value_found, how }], unclaimed [{ text, file }],
- * notes). This script renders FACTCHECK.md from it (renderFactcheck: counts,
- * verdict and tree computed here). Older replies, or a FACTCHECK.md the
- * reviewer wrote itself, fall back to a table parser that finds columns by
- * header name (tableRecords), so an extra "#" column can't void a run.
+ * The fact-check gate, in two parts.
+ *
+ * A. Unclaimed numbers: a deterministic scan, no model (scanNumbers). The
+ *    project's pages are rendered by a server (--base; else this checkout's
+ *    running `next dev`; else one started here and stopped after:
+ *    withServer) and read as readers get them (pageSegments): /20/<slug>,
+ *    and for a lookup every prerendered result page. Visible text and alt /
+ *    aria-label / title, plus the card text (project.json title, hook,
+ *    card) and THREAD.md. Every number is matched against the claims
+ *    (coveredValues / isCovered: currency and magnitude units normalised,
+ *    rounded to the precision shown). The allow-list of non-claim numbers is
+ *    findNumbers (years, dates, Day N/20, list indices, numbers glued to
+ *    letters), PAGE_SKIP (sources list, series links, How I built this) and
+ *    chart / lookup data rows (CHART_ROOT minus CHART_WORDS, DATA_ROOT). Any
+ *    number left is unclaimed, and the verdict is FAIL. It is free and gives
+ *    the same answer on every run.
+ *
+ * B. Claims: a reviewer agent (Claude Code, headless) that cannot see the
+ *    analysis re-derives claims from the raw sources and replies with a
+ *    fenced JSON block (prompts/factcheck.md: claims [{ id, status,
+ *    value_found, how }], unclaimed, notes). Only claims without an earlier
+ *    PASS for the same fingerprint (claimFingerprint: id, text, value, unit,
+ *    derivation, source url and period) in FACTCHECK.cache.json are sent;
+ *    the rest reuse that PASS, and FACTCHECK.md says from which run. --full
+ *    re-verifies every claim. When nothing needs verifying, no model runs.
+ *    The reviewer's own unclaimed list is advisory ("Reviewer notes"): part
+ *    A decides. --seed <commit> fills the cache from a committed
+ *    FACTCHECK.md in which every claim PASSed (seedCache).
+ *
+ * The CLI renders FACTCHECK.md (renderFactcheck: counts, `verified`,
+ * `reused`, verdict and tree computed here; verdict PASS only when every
+ * claim passes and the scan found nothing) and updates the cache. Older
+ * replies, or a FACTCHECK.md the reviewer wrote itself, fall back to a table
+ * parser that finds columns by header name (tableRecords).
  *
  * The raw result is saved next to the workspace as <ws>.result.json with a
- * `kit_check` record (project, tree, date, model, scan). `--from` re-parses
- * it without calling claude, and refuses unless that tree equals the
- * folder's current tree (staleResult).
+ * `kit_check` record (project, tree, date, model, scan, verify, reused).
+ * `--from` re-parses it without calling claude, and refuses unless that tree
+ * equals the folder's current tree (staleResult).
  *
- * Isolation:
+ * Isolation (unchanged by the cache):
  *   - The agent runs in a fresh folder under the OS temp dir holding ONLY
  *     project.json (minus `code`, the link to the analysis), story.tsx,
- *     THREAD.md if present, PAGE.txt (rendered page text, with --base) and
- *     SCAN.md (this script's own number scan). Never analysis/, data/,
- *     lookup.ts, PLAN/AIM/CREW/JUDGE/FACTCHECK.
+ *     THREAD.md if present and PAGE.txt (the rendered pages' text, chart
+ *     data included). Never analysis/, data/, lookup.ts,
+ *     PLAN/AIM/CREW/JUDGE/FACTCHECK or the cache.
  *   - `claude -p` with cwd = that folder, `--tools` limited to Read, Write,
  *     Glob, Grep, WebFetch, WebSearch and Bash; `--permission-mode dontAsk`
  *     so anything not allowed is refused, never prompted; `--allowedTools`
@@ -35,29 +62,28 @@
  *     CLAUDECODE is removed from the child env so it runs nested in an agent
  *     shell. No bypassPermissions.
  *
- * Also runs a deterministic scan (scanProject below) of reader-facing text
- * for numbers that match no claim, hands it to the agent as SCAN.md, and
- * after the run adds any scan finding the agent did not rule on to
- * "Numbers not in claims". Then it validates the front matter, writes
- * FACTCHECK.md into the project with `tree:` (the judged tree of the folder
- * it checked, `node kit/cli/tree.mjs <day> --worktree`; pnpm ship requires it
- * to equal the tree at HEAD), and logs the run in cost.json (runs[]: model,
- * tokens, usd and the per-model split the result reports).
+ * FACTCHECK.md and FACTCHECK.cache.json are written into the project, both
+ * outside the judged tree (UNJUDGED); `tree:` is the judged tree of the
+ * folder it checked (`node kit/cli/tree.mjs <day> --worktree`; pnpm ship
+ * requires it to equal the tree at HEAD). Each run, paid or not, is logged
+ * in cost.json (runs[]: model, tokens, usd, verified, reused).
  *
  * The model is pinned: --model, default DEFAULT_MODEL (claude-opus-5-5).
  *
- * Exit: 0 verdict PASS, 1 verdict FAIL, 2 error (bad arguments, agent failed,
- * invalid result, --from refused).
+ * Exit: 0 verdict PASS, 1 verdict FAIL, 2 error (bad arguments, render or
+ * agent failed, invalid result, --from refused).
  */
-import { execFileSync, spawn } from "node:child_process"
+import { execFileSync, spawn, spawnSync } from "node:child_process"
+import { createHash } from "node:crypto"
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
+import { createServer } from "node:net"
 import { tmpdir } from "node:os"
 import { basename, dirname, join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
-import { findProject, readCost, readJson, ROOT, today, writeJson } from "./lib.mjs"
-import { workingTree } from "./tree.mjs"
+import { findProject, gitIn, readCost, readJson, ROOT, today, writeJson } from "./lib.mjs"
+import { judgedTree, workingTree } from "./tree.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 
@@ -71,9 +97,10 @@ export const WORKSPACE_FILES = ["project.json", "story.tsx", "THREAD.md"]
 /**
  * Copy the allowed files of `projectDir` into a new folder under `root`
  * (default: the OS temp dir). project.json loses `code` (the link to the
- * analysis). Returns the folder path.
+ * analysis). `pageText` (the rendered pages, data rows included) becomes
+ * PAGE.txt. Returns the folder path.
  */
-export function buildWorkspace(projectDir, { root = tmpdir(), pageText, scan } = {}) {
+export function buildWorkspace(projectDir, { root = tmpdir(), pageText } = {}) {
   const ws = mkdtempSync(join(root, `kit-check-${basename(projectDir)}-`))
   for (const f of WORKSPACE_FILES) {
     const src = join(projectDir, f)
@@ -85,7 +112,6 @@ export function buildWorkspace(projectDir, { root = tmpdir(), pageText, scan } =
     } else copyFileSync(src, join(ws, f))
   }
   if (pageText) writeFileSync(join(ws, "PAGE.txt"), pageText)
-  if (scan) writeFileSync(join(ws, "SCAN.md"), scanMarkdown(scan))
   return ws
 }
 
@@ -113,7 +139,19 @@ export function unitScale(unit = "") {
   return 1
 }
 
-/** Numbers stated in a string, with the exclusions (years, dates, Day N/20, list indices). */
+/**
+ * Numbers stated in a string, minus the allow-list of non-claim numbers. The
+ * allow-list is deliberately narrow; everything else is a number a claim must
+ * cover:
+ *   - years written plain (1900–2100) and short years ("Dec ’21");
+ *   - dates: a day next to a month name ("27 April", "April 27"), ISO dates
+ *     and times;
+ *   - the series furniture: "Day N/20", "Day N of 20", "N/20" tweet indices
+ *     and the series name "20 Days, 20 Data Stories";
+ *   - a list or step index opening the text ("1. ", "2) ");
+ *   - numbers glued to letters ("Q3", "H2", "3D", "S000077205").
+ * Ranks are claims: ordinals ("14th", "2nd") are numbers, valued 14 and 2.
+ */
 export function findNumbers(text) {
   const out = []
   for (const m of text.matchAll(NUM_RE)) {
@@ -123,22 +161,25 @@ export function findNumbers(text) {
     const after = text.slice(at + raw.length, at + raw.length + 14)
     const plainInt = !cur && !dec && !suf && !int.includes(",")
     const n = Number(int.replace(/,/g, "") + dec)
-    // Years (and year ranges): 1900–2100 written plain.
+    // Years (and year ranges): 1900–2100 written plain; "’21" short years.
     if (plainInt && n >= 1900 && n <= 2100) continue
-    // Day N/20, "N/20", tweet indices "3/".
+    if (plainInt && int.length === 2 && /[’'‘]$/.test(before)) continue
+    // Day N/20, "N/20", tweet indices "3/", "Day N of 20".
     if (/^\s*\/\s*\d*/.test(after) || /day\s*$/i.test(before)) continue
     if (/\/\s*$/.test(before)) continue
+    if (n === 20 && /\bday\s+\d+\s+of\s*$/i.test(text.slice(Math.max(0, at - 16), at))) continue
     // The series name.
     if (n === 20 && (/^\s*(days|data stories|stories)/i.test(after) || /\bof the\s*$/i.test(before))) continue
-    // Dates: "27 April", "April 27", ISO dates, times.
-    if (plainInt && (new RegExp(`^\\s*(${MONTHS})\\b`, "i").test(after) || new RegExp(`\\b(${MONTHS})\\.?\\s*$`, "i").test(before))) continue
+    // Dates: "27 April", "April 27", "1st May", ISO dates, times.
+    if (plainInt && (new RegExp(`^(?:st|nd|rd|th)?\\s*(${MONTHS})\\b`, "i").test(after) || new RegExp(`\\b(${MONTHS})\\.?\\s*$`, "i").test(before))) continue
     if (/^[-:]\d/.test(after) || /\d[-:]$/.test(before)) continue
     // List or step indices: a number opening the text, then "." or ")".
     if (plainInt && /^\s*$/.test(text.slice(0, at)) && /^[.)]\s/.test(after)) continue
-    // Ordinals ("1st", "33rd") and numbers glued to words ("3D", "H2").
-    if (/^(st|nd|rd|th)\b/i.test(after) || /^[a-z]/i.test(after) && !suf) continue
+    // Numbers glued to words ("3D", "H2"); ordinals ("14th") are kept: ranks are claims.
+    const ordinal = plainInt && /^(st|nd|rd|th)\b/i.test(after)
+    if (!ordinal && /^[a-z]/i.test(after) && !suf) continue
     const scale = SCALE[suf.toLowerCase()] ?? 1
-    out.push({ raw: raw.trim(), value: n * scale, decimals: dec ? dec.length - 1 : 0, scale })
+    out.push({ raw: raw.trim() + (ordinal ? after.slice(0, 2) : ""), value: n * scale, decimals: dec ? dec.length - 1 : 0, scale })
   }
   return out
 }
@@ -169,44 +210,154 @@ export function isCovered(num, covered) {
   return covered.some((c) => Math.abs(c - num.value) < 1e-9 || Math.abs(c - num.value) <= unit / 2 + 1e-9)
 }
 
-const JSX_SKIP_ATTRS = new Set(["className", "id", "key", "href", "src", "param", "path", "chartId", "style", "format", "numberFormat"])
+/* ------------------------------------------------------------------ */
+/* The rendered page                                                    */
+/* ------------------------------------------------------------------ */
 
-/**
- * Reader-facing text in story.tsx: JSX text, and string or template literals
- * inside JSX (attributes like title/subtitle/alt, expressions), with each
- * ${…} or {…} replaced by "{…}". Uses the TypeScript parser (already a dev
- * dependency). Returns [{ line, text }].
+/*
+ * The unclaimed-number scan reads the page as the reader gets it: the HTML
+ * the server renders for /20/<slug> (and, for a lookup, every prerendered
+ * /20/<slug>/<key>), not story.tsx source. A template expression such as
+ * `${bnLong(firstQ.tetherBills)}` is just "$15.3 billion" there, so the scan
+ * matches what readers see and gives the same answer on every run.
+ *
+ * pageSegments(html) cuts <body> into sentences (one per block element:
+ * p, li, h1–h6, figcaption, td, …) plus one per alt, aria-label and title
+ * attribute. Each sentence keeps all its text for the report, but only text
+ * in "text" mode is scanned. Two kinds of container are not:
+ *
+ * PAGE_SKIP (skip mode, not shown): page furniture that is not the story's
+ * own statement of fact.
+ *
+ * Chart and lookup data (data mode, shown to the reviewer in PAGE.txt for
+ * spot-checks, never scanned): inside a chart (CHART_ROOT: figure.k-chart,
+ * the data table frame) everything except the chart's words (CHART_WORDS:
+ * figcaption, title, subtitle, note, source foot, annotations, reference
+ * labels, and the chart's own alt/aria-label) is a data row drawn straight
+ * from data/public (marks, value labels, ticks, the screen-reader list).
+ * And a lookup result (DATA_ROOT: .k-lt-result, .k-lookup-result, and the
+ * screen-reader announcement of it, a .k-sr aria-live region) is one row of
+ * the dataset.
+ * Annotations, titles, subtitles and alt text are scanned, so a number the
+ * story asserts about a chart must be a claim.
  */
-export function storyText(src) {
-  const require = createRequire(join(ROOT, "package.json"))
-  const ts = require("typescript")
-  const sf = ts.createSourceFile("story.tsx", src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
-  const out = []
-  const push = (node, text) => {
-    const t = text.replace(/\s+/g, " ").trim()
-    if (/\d/.test(t)) out.push({ line: sf.getLineAndCharacterOfPosition(node.getStart()).line + 1, text: t })
-  }
-  const isJsx = (n) => ts.isJsxElement(n) || ts.isJsxSelfClosingElement(n) || ts.isJsxFragment(n)
-  const visit = (node, inJsx) => {
-    if (ts.isJsxAttribute(node) && JSX_SKIP_ATTRS.has(node.name.getText(sf))) return
-    if (inJsx) {
-      if (ts.isJsxText(node)) return push(node, node.getText(sf).replace(/&\w+;/g, "'"))
-      if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return push(node, node.text)
-      if (ts.isTemplateExpression(node)) {
-        const text = node.head.text + node.templateSpans.map((s) => "{…}" + s.literal.text).join("")
-        return push(node, text)
-      }
-      // Skip code inside JSX expressions that isn't text (calls, maths):
-      // only literals and nested JSX are read.
-    }
-    ts.forEachChild(node, (c) => visit(c, inJsx || isJsx(node)))
-  }
-  visit(sf, false)
-  // Join adjacent JSX text pieces on the same line is unnecessary: numbers are scanned per piece.
+
+/** Containers the scan leaves out entirely, with the reason (the allow-list, part 2). */
+export const PAGE_SKIP = {
+  "k-story-sources": "the sources list: each source's name, period, retrieval date, licence and note, rendered from project.json sources",
+  "k-story-drawer-count": "the number of sources on the methods-and-sources toggle",
+  "k-story-built": "How I built this: tools and versions",
+  "k-story-pn": "links to other days of the series (their titles state their own numbers)",
+}
+export const CHART_ROOT = /^(k-chart|k-table-frame)$/
+export const CHART_WORDS = /^k-(chart-(title|sub|note|foot)|ch-ann|ch-bkt-note|ch-ref-label|bar-note|bracket-label|numbers-race-note|table-(title|sub|caption))/
+export const DATA_ROOT = /^(k-lt-result|k-lookup-result)$/
+const isAnnouncement = (classes, attrs) => classes.includes("k-sr") && "aria-live" in attrs
+
+const VOID_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"])
+const RAW_TAGS = new Set(["script", "style", "template", "noscript", "head"])
+const BLOCK_TAGS = new Set([
+  "address", "article", "aside", "blockquote", "body", "br", "button", "caption", "dd", "details", "div", "dl", "dt",
+  "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "label",
+  "legend", "li", "main", "nav", "ol", "option", "p", "section", "select", "summary", "table", "tbody", "td", "tfoot",
+  "th", "thead", "tr", "ul", "svg", "text", "title", "desc",
+])
+const TEXT_ATTRS = ["alt", "aria-label", "title"]
+
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", pound: "£", euro: "€", times: "×", ndash: "–", mdash: "—", rsquo: "’", lsquo: "‘", hellip: "…", dagger: "†", minus: "−" }
+export const decodeEntities = (s) =>
+  s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) =>
+    e[0] === "#" ? String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : (ENTITIES[e.toLowerCase()] ?? m)
+  )
+
+function attrsOf(s = "") {
+  const out = {}
+  for (const m of s.matchAll(/([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) out[m[1].toLowerCase()] = decodeEntities(m[2] ?? m[3] ?? m[4] ?? "")
   return out
 }
 
-/** Reader-facing text in project.json: title, hook and the card. */
+/**
+ * The sentences of a rendered page: [{ kind, text, scan }], where kind is
+ * "text", "alt", "aria-label" or "title", text is the whole sentence (data
+ * included) and scan is the same sentence with data blanked out (what the
+ * number scan reads). Sentences in skipped containers are left out.
+ */
+export function pageSegments(html) {
+  const body = /<body[\s>][\s\S]*<\/body>/i.exec(html)?.[0] ?? html
+  const segs = []
+  const stack = []
+  let pieces = []
+  const ctxNow = () => stack.at(-1)?.ctx ?? { mode: "text", chart: false }
+  const tidy = (s) => s.replace(/\s+/g, " ").trim()
+  const flush = () => {
+    const text = tidy(pieces.map((p) => p.text).join(""))
+    if (text) {
+      const scan = tidy(pieces.map((p) => (p.mode === "text" ? p.text : " ".repeat(p.text.length))).join(""))
+      segs.push({ kind: "text", text, scan })
+    }
+    pieces = []
+  }
+  const TOKEN = /<!--[\s\S]*?-->|<!\w[^>]*>|<(\/?)([a-zA-Z][\w:-]*)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>|([^<]+)|</g
+  let m
+  while ((m = TOKEN.exec(body))) {
+    const [, close, rawTag, attrText, selfClose, text] = m
+    if (text !== undefined) {
+      const ctx = ctxNow()
+      if (ctx.mode !== "skip") pieces.push({ text: decodeEntities(text), mode: ctx.mode })
+      continue
+    }
+    if (!rawTag) continue // comment, doctype or a stray "<"
+    const tag = rawTag.toLowerCase()
+    if (close) {
+      if (BLOCK_TAGS.has(tag)) flush()
+      const i = stack.map((s) => s.tag).lastIndexOf(tag)
+      if (i >= 0) stack.length = i
+      continue
+    }
+    if (RAW_TAGS.has(tag)) {
+      const end = body.toLowerCase().indexOf(`</${tag}`, TOKEN.lastIndex)
+      TOKEN.lastIndex = end < 0 ? body.length : end
+      continue
+    }
+    if (BLOCK_TAGS.has(tag)) flush()
+    const attrs = attrsOf(attrText)
+    const classes = (attrs.class ?? "").split(/\s+/).filter(Boolean)
+    const parent = ctxNow()
+    let ctx = parent
+    let ownAttrs = parent.mode
+    const skip = classes.find((c) => c in PAGE_SKIP)
+    if (parent.mode === "skip") ctx = parent
+    else if (skip) ctx = { mode: "skip", why: PAGE_SKIP[skip] }
+    else if (classes.some((c) => CHART_ROOT.test(c))) {
+      ctx = { mode: "data", chart: true }
+      ownAttrs = "text" // the chart's own alt / aria-label states its finding
+    } else if (parent.chart && parent.mode === "data" && (tag === "figcaption" || tag === "caption" || classes.some((c) => CHART_WORDS.test(c))))
+      ownAttrs = (ctx = { mode: "text", chart: true }).mode
+    else if (classes.some((c) => DATA_ROOT.test(c)) || isAnnouncement(classes, attrs)) ownAttrs = (ctx = { mode: "data", chart: false }).mode
+    if (ownAttrs !== "skip")
+      for (const a of TEXT_ATTRS) {
+        const v = tidy(attrs[a] ?? "")
+        if (v) segs.push({ kind: a, text: v, scan: ownAttrs === "text" ? v : "" })
+      }
+    if (VOID_TAGS.has(tag) || selfClose) continue
+    stack.push({ tag, ctx })
+  }
+  flush()
+  return segs
+}
+
+/** A page's text for the reviewer (PAGE.txt): every sentence, data included, attributes marked. */
+export function pageText(pages) {
+  return pages
+    .map((p) => [`# ${p.path}`, ...p.segments.map((s) => (s.kind === "text" ? s.text : `[${s.kind}] ${s.text}`))].join("\n"))
+    .join("\n\n") + "\n"
+}
+
+/* ------------------------------------------------------------------ */
+/* Scan inputs and the scan                                             */
+/* ------------------------------------------------------------------ */
+
+/** Reader-facing text in project.json: title, hook and the social card. */
 export function projectText(p) {
   const out = []
   const add = (field, text) => text && out.push({ line: field, text })
@@ -229,46 +380,161 @@ export function threadText(md) {
 }
 
 /**
- * Scan a project's reader-facing text for numbers no claim covers.
- * `files`: { "project.json": obj, "story.tsx": src, "THREAD.md": md, "PAGE.txt": text }.
- * Returns [{ file, line, number, text }].
+ * The authoritative unclaimed-number scan (no model involved). `files`:
+ * { "project.json": obj (title, hook, card), "THREAD.md": md, pages:
+ * [{ path, segments }] } (rendered pages, from pageSegments). Returns
+ * [{ file, line, number, text, pages? }]: every number no claim covers, with
+ * the sentence it appears in. `file` is project.json, THREAD.md or the page
+ * path; `pages` counts the pages a repeated sentence appears on.
  */
 export function scanNumbers(files, claims) {
   const covered = coveredValues(claims)
   const segments = []
-  if (files["project.json"]) segments.push(...projectText(files["project.json"]).map((s) => ({ ...s, file: "project.json" })))
-  if (files["story.tsx"]) segments.push(...storyText(files["story.tsx"]).map((s) => ({ ...s, file: "story.tsx" })))
-  if (files["THREAD.md"]) segments.push(...threadText(files["THREAD.md"]).map((s) => ({ ...s, file: "THREAD.md" })))
-  if (files["PAGE.txt"])
-    segments.push(...files["PAGE.txt"].split(/\r?\n/).map((t, i) => ({ line: i + 1, text: t.trim(), file: "PAGE.txt" })).filter((s) => /\d/.test(s.text)))
+  if (files["project.json"]) segments.push(...projectText(files["project.json"]).map((s) => ({ ...s, scan: s.text, file: "project.json" })))
+  if (files["THREAD.md"]) segments.push(...threadText(files["THREAD.md"]).map((s) => ({ ...s, scan: s.text, file: "THREAD.md" })))
+  for (const p of files.pages ?? [])
+    segments.push(...p.segments.filter((s) => /\d/.test(s.scan)).map((s) => ({ file: p.path, line: s.kind, text: s.text, scan: s.scan })))
   const findings = []
-  const seen = new Set()
+  const seen = new Map()
   for (const s of segments) {
-    for (const n of findNumbers(s.text)) {
+    for (const n of findNumbers(s.scan)) {
       if (isCovered(n, covered)) continue
-      const key = `${s.file}|${n.raw}|${s.text}`
-      if (seen.has(key)) continue
-      seen.add(key)
-      findings.push({ file: s.file, line: s.line, number: n.raw, text: s.text.length > 160 ? s.text.slice(0, 157) + "…" : s.text })
+      // A sentence repeated on several pages (a lookup's shared text) is one finding.
+      const page = s.file.startsWith("/")
+      const key = `${page ? "page" : s.file}|${n.raw}|${s.text}`
+      const prev = seen.get(key)
+      if (prev) {
+        if (prev.file !== s.file) prev.pages = (prev.pages ?? 1) + 1
+        continue
+      }
+      const f = { file: s.file, line: s.line, number: n.raw, text: s.text.length > 200 ? s.text.slice(0, 197) + "…" : s.text }
+      seen.set(key, f)
+      findings.push(f)
     }
   }
   return findings
 }
 
-export function scanProject(dir, pageText) {
-  const files = { "project.json": readJson(join(dir, "project.json")) }
-  for (const f of ["story.tsx", "THREAD.md"]) if (existsSync(join(dir, f))) files[f] = readFileSync(join(dir, f), "utf8")
-  if (pageText) files["PAGE.txt"] = pageText
+/** The scan over a project folder (project.json, THREAD.md) and its rendered pages. */
+export function scanProject(dir, pages = []) {
+  const files = { "project.json": readJson(join(dir, "project.json")), pages }
+  if (existsSync(join(dir, "THREAD.md"))) files["THREAD.md"] = readFileSync(join(dir, "THREAD.md"), "utf8")
   return scanNumbers(files, files["project.json"].claims ?? [])
 }
 
-export const scanId = (_f, i) => `S${i + 1}`
+/* ------------------------------------------------------------------ */
+/* Rendering: a server for the project's pages                          */
+/* ------------------------------------------------------------------ */
 
-function scanMarkdown(findings) {
-  const lines = ["# Numbers the script found that match no claim value", ""]
-  if (!findings.length) lines.push("- None")
-  findings.forEach((f, i) => lines.push(`- ${scanId(f, i)}: ${f.number} in ${f.file} (${f.line}): "${f.text}"`))
-  return lines.join("\n") + "\n"
+const reachable = async (url, ms = 5000) => {
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(ms), redirect: "manual" })
+    return r.status > 0
+  } catch {
+    return false
+  }
+}
+
+function freePort() {
+  return new Promise((res, rej) => {
+    const srv = createServer()
+    srv.unref()
+    srv.on("error", rej)
+    srv.listen(0, () => {
+      const { port } = srv.address()
+      srv.close(() => res(port))
+    })
+  })
+}
+
+function killTree(child) {
+  if (!child || child.exitCode !== null) return
+  if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore", windowsHide: true })
+  else {
+    try {
+      process.kill(-child.pid, "SIGTERM")
+    } catch {
+      child.kill("SIGTERM")
+    }
+  }
+}
+
+/**
+ * Run `fn(base)` against a server for this checkout: --base if given; else
+ * the checkout's own running `next dev` (it allows one per folder, and
+ * records it in .next/dev/lock); else a `next dev` started here on a free
+ * port and stopped afterwards.
+ */
+export async function withServer(base, fn, { root = ROOT, log = console.log } = {}) {
+  if (base) return fn(base)
+  const lock = join(root, ".next", "dev", "lock")
+  if (existsSync(lock)) {
+    try {
+      const { appUrl } = readJson(lock)
+      if (appUrl && (await reachable(appUrl))) {
+        log(`render: using this checkout's running dev server ${appUrl}`)
+        return await fn(appUrl)
+      }
+    } catch {
+      // a stale or unreadable lock: start our own
+    }
+  }
+  const port = await freePort()
+  const url = `http://localhost:${port}`
+  execFileSync(process.execPath, [join(root, "kit", "project", "gen-registry.mjs")], { cwd: root, stdio: "ignore" })
+  const next = createRequire(join(root, "package.json")).resolve("next/dist/bin/next")
+  log(`render: starting next dev on ${url}`)
+  const child = spawn(process.execPath, [next, "dev", "--port", String(port)], {
+    cwd: root,
+    stdio: ["ignore", "pipe", "pipe"],
+    windowsHide: true,
+    detached: process.platform !== "win32",
+    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
+  })
+  let out = ""
+  child.stdout.on("data", (d) => (out += d))
+  child.stderr.on("data", (d) => (out += d))
+  try {
+    const t0 = Date.now()
+    while (!(await reachable(url, 2000))) {
+      if (child.exitCode !== null || /another next dev server is already running/i.test(out))
+        throw new Error(`next dev did not start:\n${out.split("\n").slice(-12).join("\n")}`)
+      if (Date.now() - t0 > 180_000) throw new Error(`next dev did not answer on ${url} within 3 minutes`)
+      await new Promise((r) => setTimeout(r, 1000))
+    }
+    return await fn(url)
+  } finally {
+    killTree(child)
+  }
+}
+
+async function getHtml(base, path) {
+  const res = await fetch(new URL(path, base), { signal: AbortSignal.timeout(300_000) })
+  if (!res.ok) throw new Error(`render: GET ${new URL(path, base)} answered ${res.status}`)
+  return res.text()
+}
+
+/**
+ * The project's reader-facing pages, rendered: /20/<slug>, and for a lookup
+ * every prerendered result page (its keys from /kit/lookup-keys/<slug>).
+ * Returns [{ path, segments }].
+ */
+export async function renderPages(base, project, { log = console.log } = {}) {
+  const paths = [`/20/${project.slug}`]
+  if (project.template === "lookup") {
+    const r = await fetch(new URL(`/kit/lookup-keys/${project.slug}`, base), { signal: AbortSignal.timeout(300_000) })
+    if (!r.ok) throw new Error(`render: GET /kit/lookup-keys/${project.slug} answered ${r.status}`)
+    const { keys } = await r.json()
+    paths.push(...keys.map((k) => `/20/${project.slug}/${encodeURIComponent(k)}`))
+  }
+  log(`render: ${paths.length} page${paths.length === 1 ? "" : "s"} from ${base}`)
+  const pages = []
+  for (let i = 0; i < paths.length; i += 4) {
+    const batch = paths.slice(i, i + 4)
+    const htmls = await Promise.all(batch.map((p) => getHtml(base, p)))
+    batch.forEach((path, j) => pages.push({ path, segments: pageSegments(htmls[j]) }))
+  }
+  return pages
 }
 
 /* ------------------------------------------------------------------ */
@@ -308,6 +574,10 @@ export function validateFactcheck(md, claims) {
     if (data.claims !== claims.length) errors.push(`claims: ${data.claims}, but project.json has ${claims.length}`)
     if (data.pass + data.fail + data.cannot_verify !== data.claims)
       errors.push(`pass + fail + cannot_verify = ${data.pass + data.fail + data.cannot_verify}, not claims (${data.claims})`)
+    for (const k of ["verified", "reused"])
+      if (data[k] !== undefined && (!Number.isInteger(data[k]) || data[k] < 0)) errors.push(`${k}: must be a whole number, got "${data[k]}"`)
+    if (data.verified !== undefined && data.verified + (data.reused ?? 0) !== data.claims)
+      errors.push(`verified + reused = ${data.verified + (data.reused ?? 0)}, not claims (${data.claims})`)
     const shouldPass = data.pass === data.claims && data.unclaimed === 0
     if ((data.verdict === "PASS") !== shouldPass)
       errors.push(`verdict: ${data.verdict}, but it is PASS only when every claim passes and unclaimed is 0`)
@@ -440,17 +710,159 @@ export function parseReview(replyText, factcheckMd) {
 
 const cell = (s) => String(s ?? "").replace(/\r?\n+/g, " ").replace(/\|/g, "\\|").trim()
 
-/**
- * FACTCHECK.md rendered by the CLI from a review: front matter (counts and
- * verdict computed here, tree), one table row per claim in project.json
- * order (a claim the review has no entry for gets no row, so validation
- * fails), "Numbers not in claims" and "Scan notes".
+/* ------------------------------------------------------------------ */
+/* The claim cache (FACTCHECK.cache.json)                               */
+/* ------------------------------------------------------------------ */
+
+/*
+ * A claim the reviewer once PASSed is not re-verified while nothing about it
+ * changes. Its fingerprint covers everything the reviewer worked from: id,
+ * text, value, unit, derivation, and its source's url and period. The cache
+ * sits in the project folder, committed, and outside the judged tree
+ * (UNJUDGED in lib.mjs), like FACTCHECK.md. It holds PASSes only; a FAIL or
+ * CANNOT VERIFY drops the entry, so the claim is verified again next run.
+ * --full ignores it and re-verifies every claim.
  */
-export function renderFactcheck(review, project, { date = today(), tree } = {}) {
+export const CACHE_FILE = "FACTCHECK.cache.json"
+
+/** A claim's fingerprint: a short sha256 of what the reviewer verified. */
+export function claimFingerprint(claim, sources = []) {
+  const s = sources[claim.sourceIndex] ?? {}
+  const basis = {
+    id: claim.id ?? null,
+    text: claim.text ?? null,
+    value: claim.value ?? null,
+    unit: claim.unit ?? null,
+    derivation: claim.derivation ?? null,
+    source: { url: s.url ?? null, period: s.period ?? null },
+  }
+  return createHash("sha256").update(JSON.stringify(basis)).digest("hex").slice(0, 16)
+}
+
+const emptyCache = () => ({ version: 1, claims: {} })
+
+export function readCache(dir) {
+  const file = join(dir, CACHE_FILE)
+  if (!existsSync(file)) return emptyCache()
+  const c = readJson(file)
+  return c?.version === 1 && c.claims && typeof c.claims === "object" ? c : emptyCache()
+}
+
+export function writeCache(dir, cache) {
+  writeJson(join(dir, CACHE_FILE), cache)
+}
+
+/**
+ * Which claims this run verifies and which reuse an earlier PASS:
+ * { verify: [claim], reused: [{ id, ...entry }] }. With `full`, every claim
+ * is verified.
+ */
+export function planClaims(project, cache, { full = false } = {}) {
+  const verify = []
+  const reused = []
+  for (const c of project.claims ?? []) {
+    const e = cache.claims?.[c.id]
+    if (!full && e?.status === "PASS" && e.fingerprint === claimFingerprint(c, project.sources)) reused.push({ id: c.id, ...e })
+    else verify.push(c)
+  }
+  return { verify, reused }
+}
+
+/**
+ * The cache after a run: reused entries kept, claims PASSed in this run
+ * added with their fingerprint and run, everything else (FAILs, CANNOT
+ * VERIFYs, claims no longer in project.json) dropped.
+ */
+export function updateCache(project, { reused = [], review, verifyIds, run }) {
+  const out = emptyCache()
+  const done = new Map()
+  for (const r of review?.claims ?? []) if (verifyIds.has(r.id) && !done.has(r.id)) done.set(r.id, r)
+  for (const c of project.claims ?? []) {
+    const old = reused.find((r) => r.id === c.id)
+    if (old) {
+      const { id: _id, ...entry } = old
+      void _id
+      out.claims[c.id] = entry
+      continue
+    }
+    const r = done.get(c.id)
+    if (r?.status === "PASS")
+      out.claims[c.id] = { fingerprint: claimFingerprint(c, project.sources), status: "PASS", value_found: r.value_found, how: r.how, ...run }
+  }
+  return out
+}
+
+/** "2026-12-04, commit 6d8964d, claude-opus-5-5": where a cached PASS came from. */
+export const runLabel = (e) => [e.checked, e.commit && `commit ${e.commit}`, e.model].filter(Boolean).join(", ")
+
+/**
+ * Seed the cache from a committed FACTCHECK.md (`rev`, e.g. a commit), for
+ * a project checked before the cache existed. Only from a run in which every
+ * claim PASSed, whose `tree` is the folder it was committed with, and only
+ * for claims whose fingerprint then (project.json at `rev`) equals their
+ * fingerprint now. Returns { cache, seeded: [id], skipped: [{ id, why }] }.
+ */
+export function seedCache(name, rev, project, root = ROOT) {
+  const show = (f) => gitIn(root, ["show", `${rev}:projects/${name}/${f}`])
+  let md, then
+  try {
+    md = show("FACTCHECK.md")
+    then = JSON.parse(show("project.json"))
+  } catch (e) {
+    throw new Error(`--seed ${rev}: no FACTCHECK.md and project.json for projects/${name} there (${String(e.message).split("\n")[0]})`)
+  }
+  const { data, body } = parseFrontMatter(md)
+  if (!data) throw new Error(`--seed ${rev}: FACTCHECK.md has no front matter`)
+  if (data.pass !== data.claims) throw new Error(`--seed ${rev}: that run passed ${data.pass} of ${data.claims} claims; seed only from a run where every claim PASSed`)
+  const tree = judgedTree(name, root, rev)
+  if (data.tree !== tree) throw new Error(`--seed ${rev}: its FACTCHECK.md checked tree ${String(data.tree).slice(0, 12)}, not the folder committed with it (${tree.slice(0, 12)})`)
+  const rows = new Map(tableRecords(body).map((r) => [r.id, r]))
+  const commit = gitIn(root, ["rev-parse", "--short", rev])
+  const cache = emptyCache()
+  const seeded = []
+  const skipped = []
+  for (const c of project.claims ?? []) {
+    const old = (then.claims ?? []).find((x) => x.id === c.id)
+    const row = rows.get(c.id)
+    const fp = claimFingerprint(c, project.sources)
+    if (!old || !row) skipped.push({ id: c.id, why: "not in that run" })
+    else if (row.status !== "PASS") skipped.push({ id: c.id, why: `status ${row.status}` })
+    else if (claimFingerprint(old, then.sources) !== fp) skipped.push({ id: c.id, why: "changed since (fingerprint differs)" })
+    else {
+      cache.claims[c.id] = { fingerprint: fp, status: "PASS", value_found: row.value_found ?? "", how: row.how ?? "", checked: String(data.checked), commit, tree, seeded: true }
+      seeded.push(c.id)
+    }
+  }
+  return { cache, seeded, skipped }
+}
+
+/* ------------------------------------------------------------------ */
+/* FACTCHECK.md rendering                                               */
+/* ------------------------------------------------------------------ */
+
+const where = (f) => {
+  const more = f.pages > 1 ? `, and ${f.pages - 1} more page${f.pages > 2 ? "s" : ""}` : ""
+  return f.file.startsWith("/") ? `${f.file}${more}, ${f.line}` : `${f.file}${f.line ? ` ${f.line}` : ""}`
+}
+
+/**
+ * FACTCHECK.md rendered by the CLI: front matter (counts, `verified`,
+ * `reused`, verdict and tree computed here), one table row per claim in
+ * project.json order (from this run's review, or reused from the cache; a
+ * claim with neither gets no row, so validation fails), "Numbers not in
+ * claims" (the deterministic scan: it alone decides `unclaimed`), "Reused
+ * claims" and "Reviewer notes" (the reviewer's own remarks, advisory).
+ */
+export function renderFactcheck(review, project, { date = today(), tree, scan = [], reused = [] } = {}) {
   const claims = project.claims ?? []
+  const reusedById = new Map(reused.map((r) => [r.id, r]))
   const byId = new Map()
-  for (const r of review.claims) if (r.id && !byId.has(r.id)) byId.set(r.id, r)
-  const rows = claims.filter((c) => byId.has(c.id)).map((c) => ({ c, r: byId.get(c.id) }))
+  for (const r of review.claims) if (r.id && !reusedById.has(r.id) && !byId.has(r.id)) byId.set(r.id, r)
+  const rows = []
+  for (const c of claims) {
+    if (reusedById.has(c.id)) rows.push({ c, r: reusedById.get(c.id), from: `reused (${runLabel(reusedById.get(c.id))})` })
+    else if (byId.has(c.id)) rows.push({ c, r: byId.get(c.id), from: "this run" })
+  }
   const n = (s) => rows.filter(({ r }) => r.status === s).length
   const data = {
     checked: date,
@@ -458,45 +870,65 @@ export function renderFactcheck(review, project, { date = today(), tree } = {}) 
     pass: n("PASS"),
     fail: n("FAIL"),
     cannot_verify: n("CANNOT VERIFY"),
-    unclaimed: review.unclaimed.length,
+    unclaimed: scan.length,
+    verified: rows.filter((x) => x.from === "this run").length,
+    reused: rows.filter((x) => x.from !== "this run").length,
   }
   data.verdict = data.pass === claims.length && data.unclaimed === 0 ? "PASS" : "FAIL"
   if (tree) data.tree = tree
+  const groups = new Map()
+  for (const r of reused) groups.set(runLabel(r), [...(groups.get(runLabel(r)) ?? []), r.id])
+  const advisory = [
+    ...review.unclaimed.map((u) => `${u.file ? `${u.file}: ` : ""}"${u.text}"${u.number ? ` (${u.number})` : ""}${u.needs ? `: ${u.needs}` : ""}`),
+    ...review.notes,
+  ]
   const lines = [
     `# Fact-check: ${project.title}`,
     "",
-    "| id | claim | status | value found | how it was re-derived |",
-    "| --- | --- | --- | --- | --- |",
-    ...rows.map(({ c, r }) => `| ${cell(c.id)} | ${cell(c.text)} | ${cell(r.status)} | ${cell(r.value_found)} | ${cell(r.how)} |`),
+    "| id | claim | status | value found | how it was re-derived | checked |",
+    "| --- | --- | --- | --- | --- | --- |",
+    ...rows.map(({ c, r, from }) => `| ${cell(c.id)} | ${cell(c.text)} | ${cell(r.status)} | ${cell(r.value_found)} | ${cell(r.how)} | ${cell(from)} |`),
     "",
     "## Numbers not in claims",
-    ...(review.unclaimed.length
-      ? review.unclaimed.map((u) => {
-          const text = /^"/.test(u.text) || !u.file ? u.text : `"${u.text}"`
-          const tail = [u.number, u.needs].filter(Boolean).join(": ")
-          return `- ${cell(text)}${u.file ? ` (${cell(u.file)})` : ""}${tail ? `: ${cell(tail)}` : ""}`
-        })
-      : ["- None"]),
     "",
-    "## Scan notes",
-    ...(review.notes.length ? review.notes.map((x) => `- ${cell(x)}`) : ["- None"]),
+    "Found by the deterministic scan of the rendered page, the card text and THREAD.md (kit/cli/check.mjs scanNumbers); it alone decides `unclaimed`.",
+    "",
+    ...(scan.length ? scan.map((f) => `- "${cell(f.text)}" (${cell(where(f))}): ${cell(f.number)} matches no claim`) : ["- None"]),
+    "",
+    "## Reused claims",
+    "",
+    ...(groups.size
+      ? [...groups].map(([label, ids]) => `- ${ids.length} from ${label}, fingerprint unchanged: ${ids.join(", ")}`)
+      : ["- None: every claim was verified in this run"]),
+    "",
+    "## Reviewer notes",
+    "",
+    "Advisory: numbers the reviewer flagged and its other remarks. The scan above decides what is unclaimed.",
+    "",
+    ...(advisory.length ? advisory.map((x) => `- ${cell(x)}`) : ["- None"]),
     "",
   ]
   return frontMatter(data) + lines.join("\n")
 }
 
+const NO_REVIEW = { claims: [], unclaimed: [], notes: [] }
+
 /**
- * Raw result → validated FACTCHECK.md: parse the review, render, merge the
- * scan findings it did not rule on, set the tree, validate. Returns
- * { ok, md, errors, data, format, added }.
+ * Raw result (or none, when every claim was reused) → validated
+ * FACTCHECK.md. Returns { ok, md, errors, data, format, review }.
  */
-export function factcheckFromResult({ replyText, factcheckMd, project, scan = [], tree, date }) {
-  const parsed = parseReview(replyText, factcheckMd)
-  if (!parsed) return { ok: false, errors: ["no JSON result block and no claims table (with id and status columns) in the reviewer's output"], md: null, data: null, format: null, added: [] }
-  const merged = mergeScan(renderFactcheck(parsed.review, project, { date, tree }), scan)
-  const md = tree ? withTree(merged.md, tree) : merged.md
+export function factcheckFromResult({ replyText, factcheckMd, project, scan = [], tree, date, reused = [] }) {
+  let review = NO_REVIEW
+  let format = "cache (no reviewer run)"
+  if (replyText !== undefined || factcheckMd !== undefined) {
+    const parsed = parseReview(replyText, factcheckMd)
+    if (!parsed) return { ok: false, errors: ["no JSON result block and no claims table (with id and status columns) in the reviewer's output"], md: null, data: null, format: null, review: null }
+    review = parsed.review
+    format = parsed.format
+  }
+  const md = renderFactcheck(review, project, { date, tree, scan, reused })
   const v = validateFactcheck(md, project.claims ?? [])
-  return { ...v, md, format: parsed.format, added: merged.added }
+  return { ...v, md, format, review }
 }
 
 /**
@@ -523,36 +955,7 @@ export function sectionBullets(body, heading) {
     .filter((l) => !/^none\.?$/i.test(l))
 }
 
-/**
- * Add scan findings the agent did not rule on (neither listed under "Numbers
- * not in claims" nor explained in "Scan notes") to "Numbers not in claims",
- * and recount `unclaimed` and the verdict. Returns { md, added }.
- */
-export function mergeScan(md, findings) {
-  const { data, body } = parseFrontMatter(md)
-  if (!data) return { md, added: [] }
-  const listed = sectionBullets(body, "Numbers not in claims")
-  const notes = sectionBullets(body, "Scan notes")
-  const mentioned = (f, i) => {
-    const id = new RegExp(`\\b${scanId(f, i)}\\b`)
-    return [...listed, ...notes].some((l) => id.test(l) || l.includes(f.number))
-  }
-  const added = findings.filter((f, i) => !mentioned(f, i))
-  if (!added.length) return { md, added }
-  const lines = added.map((f) => `- "${f.text}" (${f.file}): ${f.number} matches no claim (found by the CLI scan; the agent did not rule on it)`)
-  let newBody
-  if (/^## Numbers not in claims\s*$/m.test(body)) {
-    newBody = body.replace(/^(## Numbers not in claims\s*\r?\n)([\s\S]*?)(?=^## |(?![\s\S]))/m, (_, h, sec) => {
-      const kept = sec.replace(/^\s*-\s+none\.?\s*$/gim, "").replace(/\n{2,}$/, "\n").trimEnd()
-      return h + (kept ? kept + "\n" : "") + lines.join("\n") + "\n\n"
-    })
-  } else newBody = body.trimEnd() + "\n\n## Numbers not in claims\n" + lines.join("\n") + "\n"
-  const unclaimed = (data.unclaimed ?? 0) + added.length
-  const next = { ...data, unclaimed, verdict: "FAIL" }
-  return { md: frontMatter(next) + newBody, added }
-}
-
-const FM_ORDER = ["checked", "claims", "pass", "fail", "cannot_verify", "unclaimed", "verdict", "tree"]
+const FM_ORDER = ["checked", "claims", "pass", "fail", "cannot_verify", "unclaimed", "verified", "reused", "verdict", "tree"]
 function frontMatter(data) {
   const keys = [...FM_ORDER.filter((k) => k in data), ...Object.keys(data).filter((k) => !FM_ORDER.includes(k))]
   return `---\n${keys.map((k) => `${k}: ${data[k]}`).join("\n")}\n---\n`
@@ -727,13 +1130,22 @@ export function agentArgs({ model = DEFAULT_MODEL, budget, ws } = {}) {
   return args
 }
 
-export function renderPrompt(project, date = today(), ws = ".") {
+/** The reviewer's prompt, asking it to verify only `verify` (claims; default all). */
+export function renderPrompt(project, date = today(), ws = ".", verify = project.claims) {
+  const reusedCount = project.claims.length - verify.length
   return readFileSync(join(HERE, "prompts", "factcheck.md"), "utf8")
     .replaceAll("{{TITLE}}", project.title)
     .replaceAll("{{PDF_RUN}}", PDF_RUN)
     .replaceAll("{{WORKSPACE}}", toPosix(ws))
     .replaceAll("{{DATE}}", date)
-    .replaceAll("{{CLAIMS}}", String(project.claims.length))
+    .replaceAll("{{CLAIMS}}", String(verify.length))
+    .replaceAll("{{VERIFY}}", verify.map((c) => `\`${c.id}\``).join(", "))
+    .replaceAll(
+      "{{REUSED}}",
+      reusedCount
+        ? `The other ${reusedCount} claim${reusedCount === 1 ? "" : "s"} in project.json passed an earlier check and have not changed since: do not re-verify them.`
+        : "That is every claim in project.json."
+    )
 }
 
 function runAgent(ws, prompt, opts) {
@@ -763,50 +1175,35 @@ function runAgent(ws, prompt, opts) {
   })
 }
 
-/** Rendered page text from a running server (for PAGE.txt), or undefined. */
-async function fetchPageText(base, slug) {
-  const res = await fetch(new URL(`/20/${slug}`, base))
-  if (!res.ok) throw new Error(`GET ${base}/20/${slug}: ${res.status}`)
-  const html = await res.text()
-  const main = /<main[\s\S]*<\/main>/i.exec(html)?.[0] ?? html
-  return main
-    .replace(/<(script|style|svg)[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<\/(p|h[1-6]|li|figcaption|div|tr|section|header|footer)>/gi, "\n")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;|&#160;/g, " ")
-    .replace(/&amp;/g, "&").replace(/&pound;/g, "£").replace(/&times;/g, "×").replace(/&#x27;|&rsquo;|&#39;/g, "'")
-    .replace(/&[a-z]+;/g, " ")
-    .split("\n")
-    .map((l) => l.replace(/\s+/g, " ").trim())
-    .filter(Boolean)
-    .join("\n")
-}
-
 /* ------------------------------------------------------------------ */
 /* CLI                                                                  */
 /* ------------------------------------------------------------------ */
 
+const USAGE =
+  "Usage: pnpm check <day|slug> [--full] [--model <id>] [--base <url>] [--budget <usd>] [--keep] [--dry-run] [--from <result.json>] [--seed <commit>]"
+
 export function parseArgs(argv) {
-  const o = { dryRun: false, keep: false, model: DEFAULT_MODEL }
+  const o = { dryRun: false, keep: false, full: false, model: DEFAULT_MODEL }
   const rest = []
+  const value = (i, flag, example) => {
+    const v = argv[i]
+    if (!v || v.startsWith("--")) throw new Error(`${flag} needs ${example}`)
+    return v
+  }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === "--dry-run") o.dryRun = true
     else if (a === "--keep") o.keep = true
-    else if (a === "--model") {
-      o.model = argv[++i]
-      if (!o.model || o.model.startsWith("--")) throw new Error("--model needs a model id, e.g. --model claude-opus-5-5")
-    }
-    else if (a === "--base") o.base = argv[++i]
+    else if (a === "--full") o.full = true
+    else if (a === "--model") o.model = value(++i, "--model", "a model id, e.g. --model claude-opus-5-5")
+    else if (a === "--base") o.base = value(++i, "--base", "a server URL, e.g. --base http://localhost:3000")
     else if (a === "--budget") o.budget = Number(argv[++i])
-    else if (a === "--from") {
-      o.from = argv[++i]
-      if (!o.from || o.from.startsWith("--")) throw new Error("--from needs a saved result, e.g. --from <tmp>/kit-check-day-05-tether-XXXX.result.json")
-    }
+    else if (a === "--from") o.from = value(++i, "--from", "a saved result, e.g. --from <tmp>/kit-check-day-05-tether-XXXX.result.json")
+    else if (a === "--seed") o.seed = value(++i, "--seed", "a commit whose FACTCHECK.md passed every claim, e.g. --seed 6d8964d")
     else if (a.startsWith("--")) throw new Error(`Unknown option ${a}`)
     else rest.push(a)
   }
-  if (rest.length !== 1) throw new Error("Usage: pnpm check <day|slug> [--model <id>] [--base <url>] [--budget <usd>] [--keep] [--dry-run] [--from <result.json>]")
+  if (rest.length !== 1) throw new Error(USAGE)
   o.target = rest[0]
   return o
 }
@@ -817,25 +1214,34 @@ export const workspaceOf = (resultFile) => resultFile.replace(/\.result\.json$/i
 /**
  * Re-parse a saved result (`<ws>.result.json`) for projects/<name> at `tree`,
  * without calling claude. Refused unless the result records the same tree
- * (staleResult). Returns factcheckFromResult's output, or { ok: false, refused }.
+ * (staleResult). Uses the scan and reused claims the run recorded. Returns
+ * factcheckFromResult's output (plus verifyIds), or { ok: false, refused }.
  */
 export function reparse(saved, { project, name, tree, factcheckMd }) {
   const refused = staleResult(saved, name, tree)
   if (refused) return { ok: false, refused, errors: [refused] }
   const k = saved.kit_check
-  return factcheckFromResult({ replyText: saved.result, factcheckMd, project, scan: k.scan ?? [], tree, date: k.date })
+  const reused = k.reused ?? []
+  const verifyIds = new Set(k.verify ?? (project.claims ?? []).filter((c) => !reused.some((r) => r.id === c.id)).map((c) => c.id))
+  return { ...factcheckFromResult({ replyText: saved.result, factcheckMd, project, scan: k.scan ?? [], tree, date: k.date, reused }), verifyIds, reused }
 }
 
 function report(proj, v, run, cost) {
   const d = v.data
   console.log(
-    `${d.verdict}: ${d.pass}/${d.claims} pass, ${d.fail} fail, ${d.cannot_verify} cannot verify, ${d.unclaimed} unclaimed` +
-      (v.added.length ? ` (${v.added.length} added from the scan)` : "") +
-      ` [parsed from ${v.format}]`
+    `${d.verdict}: ${d.pass}/${d.claims} pass (${d.verified} verified, ${d.reused} reused), ${d.fail} fail, ${d.cannot_verify} cannot verify, ${d.unclaimed} unclaimed [${v.format}]`
   )
-  if (run.usd || run.tokens)
-    console.log(`${run.model} · ${run.tokens.toLocaleString("en-GB")} tokens · $${run.usd.toFixed(2)} · ${run.seconds}s (project total $${cost.usd.toFixed(2)})`)
-  console.log(`wrote projects/${proj.name}/FACTCHECK.md`)
+  console.log(`${run.model} · ${run.tokens.toLocaleString("en-GB")} tokens · $${run.usd.toFixed(2)} · ${run.seconds}s (project total $${(cost.usd ?? 0).toFixed(2)})`)
+  console.log(`wrote projects/${proj.name}/FACTCHECK.md and ${CACHE_FILE}`)
+}
+
+/** Write FACTCHECK.md and the updated cache, log the run, report. */
+function finish(proj, project, v, { run, reused, verifyIds, tree }) {
+  writeFileSync(join(proj.dir, "FACTCHECK.md"), v.md)
+  writeCache(proj.dir, updateCache(project, { reused, review: v.review, verifyIds, run: { checked: run.date, model: run.model, tree } }))
+  const cost = recordRun(proj.dir, { ...run, verified: v.data.verified, reused: v.data.reused, unclaimed: v.data.unclaimed, verdict: v.data.verdict })
+  report(proj, v, run, cost)
+  return v.data.verdict === "PASS" ? 0 : 1
 }
 
 async function mainFrom(opts, proj, project) {
@@ -854,12 +1260,17 @@ async function mainFrom(opts, proj, project) {
     console.error(`check --from: ${basename(file)} is still invalid:\n  - ${v.errors.join("\n  - ")}`)
     return 2
   }
-  writeFileSync(join(proj.dir, "FACTCHECK.md"), v.md)
   // Re-parsing is free: logged with 0 tokens and $0 so the verdict's origin is on record.
-  const run = { command: "check --from", date: today(), model: saved.kit_check.model ?? "none", tokens: 0, usd: 0, seconds: 0, from: basename(file), verdict: v.data.verdict }
-  const cost = recordRun(proj.dir, run)
-  report(proj, v, run, cost)
-  return v.data.verdict === "PASS" ? 0 : 1
+  const run = { command: "check --from", date: saved.kit_check.date ?? today(), model: saved.kit_check.model ?? "none", tokens: 0, usd: 0, seconds: 0, from: basename(file) }
+  return finish(proj, project, v, { run, reused: v.reused, verifyIds: v.verifyIds, tree })
+}
+
+function mainSeed(opts, proj, project) {
+  const { cache, seeded, skipped } = seedCache(proj.name, opts.seed, project)
+  writeCache(proj.dir, cache)
+  console.log(`seeded ${seeded.length} of ${project.claims.length} claims in projects/${proj.name}/${CACHE_FILE} from ${opts.seed}`)
+  for (const s of skipped) console.log(`  not seeded: ${s.id} (${s.why})`)
+  return 0
 }
 
 async function main() {
@@ -867,18 +1278,35 @@ async function main() {
   const proj = findProject(opts.target)
   const project = readJson(join(proj.dir, "project.json"))
   if (!project.claims?.length) throw new Error(`${proj.name}: project.json has no claims to check.`)
+  if (opts.seed) return mainSeed(opts, proj, project)
   if (opts.from) return mainFrom(opts, proj, project)
-  const pageText = opts.base ? await fetchPageText(opts.base, project.slug) : undefined
-  // The tree being checked, hashed before the agent starts (tree.mjs; works before a commit too).
+  // The tree being checked, hashed before anything runs (tree.mjs; works before a commit too).
   const tree = workingTree(proj.name)
-  const scan = scanProject(proj.dir, pageText)
-  const ws = buildWorkspace(proj.dir, { pageText, scan })
-  console.log(`check ${proj.name}: ${project.claims.length} claims, ${scan.length} scan finding${scan.length === 1 ? "" : "s"}`)
-  for (const [i, f] of scan.entries()) console.log(`  ${scanId(f, i)} ${f.file}:${f.line} ${f.number}  "${f.text}"`)
-  console.log(`workspace ${ws}`)
-  console.log(`tree ${tree}`)
+  console.log(`check ${proj.name}: ${project.claims.length} claims, tree ${tree}`)
+
+  // A. The deterministic scan of the rendered pages, card text and thread.
+  const pages = await withServer(opts.base, (base) => renderPages(base, project))
+  if (workingTree(proj.name) !== tree) throw new Error(`projects/${proj.name} changed while its pages rendered; run pnpm check again`)
+  const scan = scanProject(proj.dir, pages)
+  console.log(`scan: ${scan.length} unclaimed number${scan.length === 1 ? "" : "s"}`)
+  for (const f of scan) console.log(`  ${f.number}  ${where(f)}  "${f.text}"`)
+
+  // B. Claims: reuse unchanged PASSes, verify the rest.
+  const { verify, reused } = planClaims(project, readCache(proj.dir), opts)
+  const verifyIds = new Set(verify.map((c) => c.id))
+  console.log(`claims: ${verify.length} to verify, ${reused.length} reused${opts.full ? " (--full)" : ""}`)
   const date = today()
-  const prompt = renderPrompt(project, date, ws)
+  if (!verify.length) {
+    const v = factcheckFromResult({ project, scan, tree, date, reused })
+    if (!v.ok) throw new Error(`FACTCHECK.md from the cache is invalid:\n  - ${v.errors.join("\n  - ")}`)
+    if (opts.dryRun) return 0
+    const run = { command: "check", date, model: "none", tokens: 0, usd: 0, seconds: 0 }
+    return finish(proj, project, v, { run, reused, verifyIds, tree })
+  }
+
+  const ws = buildWorkspace(proj.dir, { pageText: pageText(pages) })
+  console.log(`workspace ${ws}`)
+  const prompt = renderPrompt(project, date, ws, verify)
   if (opts.dryRun) {
     writeFileSync(join(ws, "..", `${basename(ws)}.prompt.md`), prompt)
     console.log(`dry run: would run in that folder:\n  claude ${agentArgs({ ...opts, ws }).map((a) => (/[\s"{}*()]/.test(a) || a === "" ? JSON.stringify(a) : a)).join(" ")}`)
@@ -897,9 +1325,9 @@ async function main() {
   const { json } = result
   // The raw result, kept next to the workspace: the isolation record (every
   // tool call the permission rules refused) and, with kit_check (the tree it
-  // checked and the scan), what `pnpm check <day> --from <file>` re-parses.
+  // checked, the scan and the reused claims), what --from re-parses.
   const resultFile = join(ws, "..", `${basename(ws)}.result.json`)
-  writeFileSync(resultFile, JSON.stringify({ ...json, kit_check: { project: proj.name, tree, date, model: opts.model, scan } }, null, 2))
+  writeFileSync(resultFile, JSON.stringify({ ...json, kit_check: { project: proj.name, tree, date, model: opts.model, scan, verify: [...verifyIds], reused } }, null, 2))
   console.log(`result ${resultFile}`)
   const denials = denialLines(json)
   console.log(`permission denials: ${denials.length}${denials.length ? "\n  " + denials.join("\n  ") : ""}`)
@@ -917,7 +1345,7 @@ async function main() {
     console.error(`workspace kept: ${ws}`)
     return 2
   }
-  const v = factcheckFromResult({ replyText: json.result, factcheckMd, project, scan, tree, date })
+  const v = factcheckFromResult({ replyText: json.result, factcheckMd, project, scan, tree, date, reused })
   if (!v.ok) {
     recordRun(proj.dir, { ...run, verdict: "INVALID" })
     console.error(
@@ -926,14 +1354,12 @@ async function main() {
     )
     return 2
   }
-  writeFileSync(join(proj.dir, "FACTCHECK.md"), v.md)
   if (workingTree(proj.name) !== tree)
     console.warn(`check: projects/${proj.name} changed during the check; FACTCHECK.md records the tree it checked (${tree.slice(0, 12)}), so pnpm ship will want a new check.`)
-  const cost = recordRun(proj.dir, { ...run, verdict: v.data.verdict })
-  report(proj, v, run, cost)
+  const code = finish(proj, project, v, { run, reused, verifyIds, tree })
   if (opts.keep) console.log(`workspace kept: ${ws}`)
   else rmSync(ws, { recursive: true, force: true })
-  return v.data.verdict === "PASS" ? 0 : 1
+  return code
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
@@ -945,4 +1371,3 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     }
   )
 }
-
