@@ -69,7 +69,17 @@ module.exports = {
         // (kit/ci/specs/links.spec.mjs "robots"): /20 and ready/live projects
         // must be indexable, drafts and /kit must not be.
         skipAudits: ["is-crawlable"],
-        chromeFlags: "--headless=new --no-sandbox",
+        // --disable-gpu: headless Chrome's GPU process (SwiftShader, software
+        // GL) sometimes stalls the renderer's main thread for 240-320 ms around
+        // first paint (a RunTask with no script, style or layout inside, the
+        // same length as a GPUTask in the GPU process). Lighthouse multiplies
+        // it by the 4x CPU slowdown into a ~1 s "Unattributable" long task:
+        // TBT 800-1250 ms and performance ~0.8 on 1-2 runs of 3, on every
+        // page including the hub, with script evaluation unchanged (~200 ms).
+        // With the GPU process off, 9 of 9 runs on /20, /20/london-rent and
+        // /20/rent-finder scored 1.0 (TBT 41-58 ms). A phone composites on a
+        // real GPU, so the stall measures the harness, not the page.
+        chromeFlags: "--headless=new --no-sandbox --disable-gpu",
       },
     },
     assert: {
