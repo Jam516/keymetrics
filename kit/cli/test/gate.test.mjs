@@ -12,8 +12,8 @@ import { fileURLToPath } from "node:url"
 
 import { gate } from "../gate.mjs"
 import { main } from "../ship.mjs"
-import { judgedTree } from "../tree.mjs"
-import { NAME, cleanup, git, judge, passingRepo, write } from "./fixture.mjs"
+import { judgedTree, workingTree } from "../tree.mjs"
+import { NAME, cleanup, factcheck, git, judge, passingRepo, write } from "./fixture.mjs"
 
 const SHIP = fileURLToPath(new URL("../ship.mjs", import.meta.url))
 const repos = []
@@ -81,6 +81,26 @@ describe("gate", () => {
     assert.ok(has(g.failures, /JUDGE\.md tree .* is stale/), g.failures.join("\n"))
   })
 
+  test("the judged tree ignores FACTCHECK.md too", () => {
+    const judged = judgedTree(NAME, root)
+    factcheck(root, "PASS")
+    assert.equal(judgedTree(NAME, root), judged)
+    assert.equal(gate(NAME, root).ok, true)
+  })
+
+  test("the on-disk tree equals the HEAD tree once committed, and differs while an edit is uncommitted", () => {
+    assert.equal(workingTree(NAME, root), judgedTree(NAME, root))
+    write(root, `projects/${NAME}/story.tsx`, "export default function Story() { return <p>wip</p> }\n")
+    const onDisk = workingTree(NAME, root)
+    assert.notEqual(onDisk, judgedTree(NAME, root))
+    write(root, `projects/${NAME}/new.txt`, "untracked\n")
+    assert.notEqual(workingTree(NAME, root), onDisk, "untracked files count")
+    assert.match(git(root, "status", "--porcelain"), /\?\? projects\/day-03-fixture\/new\.txt/, "the real index is untouched")
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", "wip")
+    assert.equal(judgedTree(NAME, root), workingTree(NAME, root))
+  })
+
   test("the judged tree ignores JUDGE.md and cost.json", () => {
     const judged = judgedTree(NAME, root)
     write(root, `projects/${NAME}/cost.json`, '{"minutes": 5}\n')
@@ -102,11 +122,26 @@ describe("gate", () => {
   })
 
   test("FACTCHECK.md FAIL fails", () => {
-    write(root, `projects/${NAME}/FACTCHECK.md`, "---\nclaims: 2\nfail: 1\nverdict: FAIL\n---\n# Fact-check\n")
-    git(root, "commit", "-q", "-am", "factcheck fail")
-    judge(root, "PASS")
+    factcheck(root, "FAIL")
     const g = gate(NAME, root)
     assert.deepEqual(g.failures, ['FACTCHECK.md verdict is "FAIL", not PASS'])
+  })
+
+  test("FACTCHECK.md without a tree fails", () => {
+    factcheck(root, "PASS", null)
+    assert.deepEqual(gate(NAME, root).failures, ["FACTCHECK.md has no tree hash (re-run pnpm check)"])
+  })
+
+  test("an edit after a passing fact-check fails, even when re-judged", () => {
+    write(root, `projects/${NAME}/story.tsx`, "export default function Story() { return <p>edited after the check</p> }\n")
+    git(root, "commit", "-q", "-am", "story edit after check")
+    judge(root, "PASS")
+    const g = gate(NAME, root)
+    assert.equal(g.failures.length, 1, g.failures.join("\n"))
+    assert.match(g.failures[0], /^FACTCHECK\.md tree [0-9a-f]{12} is stale: .*re-run pnpm check/)
+    factcheck(root, "PASS")
+    judge(root, "PASS")
+    assert.equal(gate(NAME, root).ok, true)
   })
 
   test("FACTCHECK.md missing fails", () => {
@@ -122,6 +157,7 @@ describe("gate", () => {
     write(root, `projects/${NAME}/project.json`, JSON.stringify(pj))
     write(root, `projects/${NAME}/story.tsx`, "// ok\nexport default () => <p>DRAFT: body</p>\n")
     git(root, "commit", "-q", "-am", "draft")
+    factcheck(root, "PASS")
     judge(root, "PASS")
     const g = gate(NAME, root)
     assert.equal(g.failures.length, 1)

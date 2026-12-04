@@ -13,4 +13,6 @@ argument-hint: <day>
    - FAIL: the table gives the value found. Fix the analysis or the copy (never bend a claim to match a wrong page), rebuild `data/public/`, re-run.
    - CANNOT VERIFY: fix the derivation or source so it can be checked, or take the number off the page. Only Kofi can accept an exception.
    - Numbers not in claims: add them as claims or remove them.
-5. Never edit `FACTCHECK.md` by hand. Commit it with the project.
+5. `FACTCHECK.md` front matter records `tree:`, the judged tree of the folder it checked (`node kit/cli/tree.mjs <day> --worktree`: the folder without `FACTCHECK.md`, `JUDGE.md` and `cost.json`). `pnpm ship` refuses unless it equals the tree at HEAD, so any edit after a PASS (story, thread, project.json, assets) needs a new `pnpm check`. Commit the folder as it stood during the check.
+6. The reviewer runs on `claude-opus-5-5` (pinned); `--model <id>` overrides it. `cost.json` `runs[]` records the model, tokens and usd the claude result reports, with the per-model split in `models`.
+7. Never edit `FACTCHECK.md` by hand. Commit it with the project.

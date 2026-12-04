@@ -151,8 +151,12 @@ export function readSkinIds(root = ROOT) {
   )
 }
 
-/** The judged tree is the project folder minus these files (see tree.mjs). */
-export const UNJUDGED = new Set(["JUDGE.md", "cost.json"])
+/**
+ * The judged tree is the project folder minus these files (see tree.mjs):
+ * the ones the gates write after looking at the tree (FACTCHECK.md by
+ * pnpm check, JUDGE.md by /judge, cost.json by both).
+ */
+export const UNJUDGED = new Set(["JUDGE.md", "cost.json", "FACTCHECK.md"])
 
 /**
  * Simple YAML front matter (`key: value` lines between `---` fences) as an

@@ -72,9 +72,9 @@ Chrome's window can't go below about 500 px, so for 375 px screenshot a local HT
 
 ### The fact-check gate
 
-`pnpm check <day>` gives the `claims` in `project.json` to a reviewer agent that has not seen `analysis/`. It re-derives each number from the raw source and scans `story.tsx` and `THREAD.md` for numbers not in `claims`. It writes `FACTCHECK.md`; `verdict: PASS` only when every claim passes and no number is unclaimed. So every number on the page (headline, chart titles, body, card, thread) must be a claim with a derivation a stranger could follow, or come straight from a cited source.
+`pnpm check <day>` gives the `claims` in `project.json` to a reviewer agent that has not seen `analysis/`. It re-derives each number from the raw source and scans `story.tsx` and `THREAD.md` for numbers not in `claims`. It writes `FACTCHECK.md`; `verdict: PASS` only when every claim passes and no number is unclaimed. So every number on the page (headline, chart titles, body, card, thread) must be a claim with a derivation a stranger could follow, or come straight from a cited source. Its front matter also records `tree:`, the judged tree of the folder it checked (`node kit/cli/tree.mjs <day> --worktree`), so any edit after a PASS needs a new check. The reviewer model is pinned to `claude-opus-5-5` (`--model` overrides it).
 
-The ship gate refuses unless `AIM.md`, `CREW.md`, `JUDGE.md` exist, `JUDGE.md` says `verdict: PASS` with a `tree` equal to `node kit/cli/tree.mjs <day>` (the folder's tree without `JUDGE.md` and `cost.json`), `FACTCHECK.md` says `verdict: PASS`, no scaffold placeholder (`DRAFT:`) is left in the folder, and `git status --porcelain projects/<dir>` is empty.
+The ship gate refuses unless `AIM.md`, `CREW.md`, `JUDGE.md` exist, `JUDGE.md` and `FACTCHECK.md` both say `verdict: PASS` with a `tree` equal to `node kit/cli/tree.mjs <day>` (the folder's tree at HEAD without `JUDGE.md`, `FACTCHECK.md` and `cost.json`, the files the gates write; so the tree excludes `FACTCHECK.md` too, and a fact-check whose tree matches can be reused by /judge), no scaffold placeholder (`DRAFT:`) is left in the folder, and `git status --porcelain projects/<dir>` is empty.
 
 ### Hard rules
 
@@ -104,7 +104,7 @@ Every project moves through: `PLAN.md` -> `/aim` -> build v1 -> `/crew` -> revis
 - `/aim` writes `AIM.md` and rewrites `PLAN.md` (altitude + depth).
 - `/crew` writes `CREW.md` (range).
 - `/judge` writes `JUDGE.md` (outside judge).
-- `pnpm ship` refuses to deploy to production unless all three files exist, `JUDGE.md` says `verdict: PASS`, and the judged tree hash matches the current project folder. `pnpm ship --override "<reason>"` is Kofi's call only; agents never use it.
+- `pnpm ship` refuses to deploy to production unless all three files exist, `JUDGE.md` and `FACTCHECK.md` say `verdict: PASS`, and both their judged tree hashes match the current project folder. `pnpm ship --override "<reason>"` is Kofi's call only; agents never use it.
 
 Each command appends what it changed to the `ambition` array in the project's `cost.json`.
 

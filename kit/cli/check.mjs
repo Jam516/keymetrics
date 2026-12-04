@@ -26,8 +26,12 @@
  * for numbers that match no claim, hands it to the agent as SCAN.md, and
  * after the run adds any scan finding the agent did not rule on to
  * "Numbers not in claims". Then it validates the front matter, copies
- * FACTCHECK.md into the project, and logs the run in cost.json (runs[],
- * tokens, usd).
+ * FACTCHECK.md into the project with `tree:` (the judged tree of the folder
+ * it checked, `node kit/cli/tree.mjs <day> --worktree`; pnpm ship requires it
+ * to equal the tree at HEAD), and logs the run in cost.json (runs[]: model,
+ * tokens, usd and the per-model split the result reports).
+ *
+ * The model is pinned: --model, default DEFAULT_MODEL (claude-opus-5-5).
  *
  * Exit: 0 verdict PASS, 1 verdict FAIL, 2 error (bad arguments, agent failed,
  * invalid FACTCHECK.md).
@@ -40,6 +44,7 @@ import { basename, dirname, join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
 import { findProject, readCost, readJson, ROOT, today, writeJson } from "./lib.mjs"
+import { workingTree } from "./tree.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 
@@ -285,6 +290,7 @@ export function validateFactcheck(md, claims) {
   for (const k of COUNT_KEYS)
     if (!Number.isInteger(data[k]) || data[k] < 0) errors.push(`${k}: must be a whole number, got "${data[k] ?? ""}"`)
   if (!["PASS", "FAIL"].includes(data.verdict)) errors.push(`verdict: must be PASS or FAIL, got "${data.verdict ?? ""}"`)
+  if (data.tree !== undefined && !/^[0-9a-f]{40}$/.test(String(data.tree))) errors.push(`tree: must be a 40-character git tree hash, got "${data.tree}"`)
   if (!errors.length) {
     if (data.claims !== claims.length) errors.push(`claims: ${data.claims}, but project.json has ${claims.length}`)
     if (data.pass + data.fail + data.cannot_verify !== data.claims)
@@ -362,25 +368,51 @@ export function mergeScan(md, findings) {
   return { md: frontMatter(next) + newBody, added }
 }
 
-const FM_ORDER = ["checked", "claims", "pass", "fail", "cannot_verify", "unclaimed", "verdict"]
+const FM_ORDER = ["checked", "claims", "pass", "fail", "cannot_verify", "unclaimed", "verdict", "tree"]
 function frontMatter(data) {
   const keys = [...FM_ORDER.filter((k) => k in data), ...Object.keys(data).filter((k) => !FM_ORDER.includes(k))]
   return `---\n${keys.map((k) => `${k}: ${data[k]}`).join("\n")}\n---\n`
+}
+
+/**
+ * Set `tree:` in FACTCHECK.md's front matter: the judged tree (tree.mjs) of
+ * the folder the agent checked. The ship gate requires it to equal the
+ * current tree, so an edit after a PASS needs a new check.
+ */
+export function withTree(md, tree) {
+  const { data, body } = parseFrontMatter(md)
+  if (!data) return md
+  return frontMatter({ ...data, tree }) + body
 }
 
 /* ------------------------------------------------------------------ */
 /* cost.json                                                            */
 /* ------------------------------------------------------------------ */
 
-/** Tokens and dollars from `claude -p --output-format json` output. */
-export function usageFromResult(r) {
+const round4 = (x) => Math.round((x ?? 0) * 10000) / 10000
+
+/**
+ * Model, tokens and dollars from `claude -p --output-format json` output, as
+ * the result reports them: `modelUsage` (per model: tokens and costUSD) and
+ * `total_cost_usd`.
+ *
+ * `model` is the model asked for (`requested`, from --model) when the result
+ * reports usage for it; otherwise the model that cost the most. Never "the
+ * one with the most output": WebFetch and WebSearch summarise pages with a
+ * small model, whose output can exceed the main model's. Day 5's second check
+ * was logged as claude-haiku-5-5 that way, though Opus did the work and cost
+ * $24.29 of its $24.58 (Haiku: 84.7k output tokens and $0.29; Opus: 45.4k
+ * and 2.37M cache-write tokens). `models` keeps the per-model split.
+ */
+export function usageFromResult(r, requested) {
   const sum = (u) => (u?.inputTokens ?? u?.input_tokens ?? 0) + (u?.outputTokens ?? u?.output_tokens ?? 0) +
     (u?.cacheReadInputTokens ?? u?.cache_read_input_tokens ?? 0) + (u?.cacheCreationInputTokens ?? u?.cache_creation_input_tokens ?? 0)
-  const models = r.modelUsage ? Object.keys(r.modelUsage) : []
-  const tokens = models.length ? models.reduce((n, m) => n + sum(r.modelUsage[m]), 0) : sum(r.usage)
-  // The main model: the one with the most output.
-  const model = models.sort((a, b) => (r.modelUsage[b].outputTokens ?? 0) - (r.modelUsage[a].outputTokens ?? 0))[0] ?? "unknown"
-  return { model, tokens, usd: Math.round((r.total_cost_usd ?? 0) * 10000) / 10000 }
+  const entries = Object.entries(r.modelUsage ?? {})
+  const models = Object.fromEntries(entries.map(([id, u]) => [id, { tokens: sum(u), usd: round4(u.costUSD) }]))
+  const tokens = entries.length ? entries.reduce((n, [, u]) => n + sum(u), 0) : sum(r.usage)
+  const byCost = entries.sort((a, b) => (b[1].costUSD ?? 0) - (a[1].costUSD ?? 0)).map(([id]) => id)
+  const model = requested && requested in models ? requested : byCost[0] ?? requested ?? "unknown"
+  return { model, tokens, usd: round4(r.total_cost_usd), models }
 }
 
 /** One line per tool call refused by the permission rules (`permission_denials` in `claude -p` JSON). */
@@ -462,7 +494,13 @@ export const AGENT_ALLOW = [
   ...["python", "python3", "py", "uv", "uvx", "curl", "wget", "unzip", "ls", "head", "wc", "file", "mkdir"].map((c) => `Bash(${c}:*)`),
 ]
 
-export function agentArgs({ model, budget } = {}) {
+/**
+ * The reviewer's model, pinned so a run never inherits whatever the user's
+ * default is. Override with --model <id>.
+ */
+export const DEFAULT_MODEL = "claude-opus-5-5"
+
+export function agentArgs({ model = DEFAULT_MODEL, budget } = {}) {
   const args = [
     "-p",
     "--output-format", "json",
@@ -473,7 +511,7 @@ export function agentArgs({ model, budget } = {}) {
     "--setting-sources", "",
     "--no-session-persistence",
   ]
-  if (model) args.push("--model", model)
+  args.push("--model", model || DEFAULT_MODEL)
   if (budget) args.push("--max-budget-usd", String(budget))
   return args
 }
@@ -536,13 +574,16 @@ async function fetchPageText(base, slug) {
 /* ------------------------------------------------------------------ */
 
 export function parseArgs(argv) {
-  const o = { dryRun: false, keep: false }
+  const o = { dryRun: false, keep: false, model: DEFAULT_MODEL }
   const rest = []
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === "--dry-run") o.dryRun = true
     else if (a === "--keep") o.keep = true
-    else if (a === "--model") o.model = argv[++i]
+    else if (a === "--model") {
+      o.model = argv[++i]
+      if (!o.model || o.model.startsWith("--")) throw new Error("--model needs a model id, e.g. --model claude-opus-5-5")
+    }
     else if (a === "--base") o.base = argv[++i]
     else if (a === "--budget") o.budget = Number(argv[++i])
     else if (a.startsWith("--")) throw new Error(`Unknown option ${a}`)
@@ -559,11 +600,14 @@ async function main() {
   const project = readJson(join(proj.dir, "project.json"))
   if (!project.claims?.length) throw new Error(`${proj.name}: project.json has no claims to check.`)
   const pageText = opts.base ? await fetchPageText(opts.base, project.slug) : undefined
+  // The tree being checked, hashed before the agent starts (tree.mjs; works before a commit too).
+  const tree = workingTree(proj.name)
   const scan = scanProject(proj.dir, pageText)
   const ws = buildWorkspace(proj.dir, { pageText, scan })
   console.log(`check ${proj.name}: ${project.claims.length} claims, ${scan.length} scan finding${scan.length === 1 ? "" : "s"}`)
   for (const [i, f] of scan.entries()) console.log(`  ${scanId(f, i)} ${f.file}:${f.line} ${f.number}  "${f.text}"`)
   console.log(`workspace ${ws}`)
+  console.log(`tree ${tree}`)
   const prompt = renderPrompt(project)
   if (opts.dryRun) {
     writeFileSync(join(ws, "..", `${basename(ws)}.prompt.md`), prompt)
@@ -585,8 +629,10 @@ async function main() {
   writeFileSync(join(ws, "..", `${basename(ws)}.result.json`), JSON.stringify(json, null, 2))
   const denials = denialLines(json)
   console.log(`permission denials: ${denials.length}${denials.length ? "\n  " + denials.join("\n  ") : ""}`)
-  const usage = usageFromResult(json)
-  const run = { command: "check", date: today(), model: usage.model, tokens: usage.tokens, usd: usage.usd, seconds }
+  const usage = usageFromResult(json, opts.model)
+  if (usage.model !== opts.model)
+    console.warn(`check: asked for ${opts.model}, but the result reports ${Object.keys(usage.models).join(", ") || "no model usage"}`)
+  const run = { command: "check", date: today(), model: usage.model, tokens: usage.tokens, usd: usage.usd, models: usage.models, seconds }
   const outFile = join(ws, "FACTCHECK.md")
   if (json.is_error || !existsSync(outFile)) {
     if (run.tokens || run.usd) recordRun(proj.dir, { ...run, verdict: "ERROR" }) // spend is logged even when the run fails
@@ -598,7 +644,7 @@ async function main() {
   }
   let md = readFileSync(outFile, "utf8")
   const merged = mergeScan(md, scan)
-  md = merged.md
+  md = withTree(merged.md, tree)
   const v = validateFactcheck(md, project.claims)
   if (!v.ok) {
     recordRun(proj.dir, { ...run, verdict: "INVALID" })
@@ -606,6 +652,8 @@ async function main() {
     return 2
   }
   writeFileSync(join(proj.dir, "FACTCHECK.md"), md)
+  if (workingTree(proj.name) !== tree)
+    console.warn(`check: projects/${proj.name} changed during the check; FACTCHECK.md records the tree it checked (${tree.slice(0, 12)}), so pnpm ship will want a new check.`)
   const cost = recordRun(proj.dir, { ...run, verdict: v.data.verdict })
   const d = v.data
   console.log(

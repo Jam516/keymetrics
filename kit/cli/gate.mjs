@@ -14,7 +14,10 @@
  *    from before a later commit does not count.
  * 4. The project folder has no uncommitted changes (`git status --porcelain`),
  *    so HEAD is what gets judged and shipped.
- * 5. FACTCHECK.md exists and says `verdict: PASS` (pnpm check).
+ * 5. FACTCHECK.md exists, says `verdict: PASS` (pnpm check), and its `tree`
+ *    equals the same judged tree, so story or thread edits after a passing
+ *    fact-check need a new one. (The judged tree leaves out FACTCHECK.md,
+ *    JUDGE.md and cost.json: see UNJUDGED in lib.mjs.)
  * 6. No scaffold placeholders ("DRAFT:") are left in project.json,
  *    story.tsx or lookup.ts.
  */
@@ -41,17 +44,18 @@ export function gate(name, root = ROOT) {
   for (const f of ["AIM.md", "CREW.md", "JUDGE.md"])
     if (!existsSync(join(dir, f))) failures.push(`${f} missing (run /${f.slice(0, -3).toLowerCase()})`)
 
+  let tree
+  try {
+    tree = judgedTree(name, root)
+  } catch (e) {
+    failures.push(e.message)
+  }
+
   const judge = verdictOf(dir, "JUDGE.md")
   if (judge.error) failures.push(judge.error)
   if (judge.fm) {
     const v = (judge.fm.verdict ?? "").toUpperCase()
     if (v !== "PASS") failures.push(`JUDGE.md verdict is ${judge.fm.verdict ? `"${judge.fm.verdict}"` : "missing"}, not PASS`)
-    let tree
-    try {
-      tree = judgedTree(name, root)
-    } catch (e) {
-      failures.push(e.message)
-    }
     if (tree !== undefined) {
       if (!judge.fm.tree) failures.push("JUDGE.md has no tree hash")
       else if (judge.fm.tree !== tree)
@@ -77,8 +81,17 @@ export function gate(name, root = ROOT) {
   const fc = verdictOf(dir, "FACTCHECK.md")
   if (fc.missing) failures.push("FACTCHECK.md missing (run pnpm check)")
   else if (fc.error) failures.push(fc.error)
-  else if ((fc.fm.verdict ?? "").toUpperCase() !== "PASS")
-    failures.push(`FACTCHECK.md verdict is ${fc.fm.verdict ? `"${fc.fm.verdict}"` : "missing"}, not PASS`)
+  else {
+    if ((fc.fm.verdict ?? "").toUpperCase() !== "PASS")
+      failures.push(`FACTCHECK.md verdict is ${fc.fm.verdict ? `"${fc.fm.verdict}"` : "missing"}, not PASS`)
+    if (tree !== undefined) {
+      if (!fc.fm.tree) failures.push("FACTCHECK.md has no tree hash (re-run pnpm check)")
+      else if (fc.fm.tree !== tree)
+        failures.push(
+          `FACTCHECK.md tree ${fc.fm.tree.slice(0, 12)} is stale: the project at HEAD is ${tree.slice(0, 12)} (re-run pnpm check)`
+        )
+    }
+  }
 
   const markers = findMarkers(dir)
   if (markers.length)

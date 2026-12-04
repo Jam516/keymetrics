@@ -7,11 +7,13 @@ import { after, describe, test } from "node:test"
 import {
   agentArgs,
   agentSettings,
+  DEFAULT_MODEL,
   buildWorkspace,
   denialLines,
   findNumbers,
   isCovered,
   mergeScan,
+  parseArgs,
   parseFrontMatter,
   recordRun,
   scanNumbers,
@@ -19,6 +21,7 @@ import {
   unitScale,
   usageFromResult,
   validateFactcheck,
+  withTree,
   WORKSPACE_FILES,
 } from "../check.mjs"
 
@@ -101,6 +104,19 @@ describe("agent flags", () => {
     assert.ok(s.permissions.deny.includes("Bash(*keymetrics*)"))
     const posix = agentSettings(["/home/k/keymetrics"])
     assert.ok(posix.permissions.deny.includes("Grep(//home/k/keymetrics/**)"))
+  })
+
+  test("pins the model: claude-opus-5-5 unless --model overrides it", () => {
+    assert.equal(DEFAULT_MODEL, "claude-opus-5-5")
+    const model = (args) => args[args.indexOf("--model") + 1]
+    assert.equal(model(agentArgs()), "claude-opus-5-5")
+    assert.equal(model(agentArgs({ model: undefined })), "claude-opus-5-5")
+    assert.equal(parseArgs(["5"]).model, "claude-opus-5-5")
+    const o = parseArgs(["5", "--model", "claude-sonnet-5"])
+    assert.equal(o.model, "claude-sonnet-5")
+    assert.equal(model(agentArgs(o)), "claude-sonnet-5")
+    assert.throws(() => parseArgs(["5", "--model"]), /--model needs a model id/)
+    assert.throws(() => parseArgs(["5", "--model", "--keep"]), /--model needs a model id/)
   })
 })
 
@@ -248,12 +264,52 @@ describe("cost.json", () => {
         "claude-haiku-4-5": { inputTokens: 5, outputTokens: 5 },
       },
     })
-    assert.deepEqual(r, { model: "claude-opus-4-8", tokens: 1610, usd: 1.2346 })
+    assert.deepEqual(r.model, "claude-opus-4-8")
+    assert.equal(r.tokens, 1610)
+    assert.equal(r.usd, 1.2346)
     const cost = recordRun(dir, { command: "check", date: "2026-12-04", ...r, seconds: 90 })
     assert.equal(cost.tokens, 1710)
     assert.equal(cost.usd, 1.7346)
     assert.equal(cost.minutes, 35)
     assert.equal(cost.runs.length, 1)
     assert.deepEqual(cost.ambition, [])
+  })
+
+  // Day 5's second run, as the result JSON reported it: WebFetch's Haiku wrote
+  // more output than Opus, but Opus did the work and cost almost all of it.
+  const day5 = {
+    total_cost_usd: 24.57602879999999,
+    modelUsage: {
+      "claude-opus-5-5": { inputTokens: 441738, outputTokens: 45420, cacheReadInputTokens: 13350823, cacheCreationInputTokens: 2368518, costUSD: 24.2906516 },
+      "claude-haiku-5-5": { inputTokens: 1830382, outputTokens: 84678, cacheReadInputTokens: 0, cacheCreationInputTokens: 0, costUSD: 0.2853772 },
+    },
+  }
+
+  test("names the model asked for, not the one with the most output", () => {
+    const r = usageFromResult(day5, "claude-opus-5-5")
+    assert.equal(r.model, "claude-opus-5-5")
+    assert.equal(r.tokens, 18121559)
+    assert.equal(r.usd, 24.576)
+    assert.deepEqual(r.models, {
+      "claude-opus-5-5": { tokens: 16206499, usd: 24.2907 },
+      "claude-haiku-5-5": { tokens: 1915060, usd: 0.2854 },
+    })
+  })
+
+  test("without a requested model in the result, names the one that cost most", () => {
+    assert.equal(usageFromResult(day5).model, "claude-opus-5-5")
+    assert.equal(usageFromResult(day5, "opus").model, "claude-opus-5-5")
+    assert.equal(usageFromResult({ total_cost_usd: 0, usage: { input_tokens: 3, output_tokens: 4 } }, "claude-opus-5-5").tokens, 7)
+  })
+})
+
+describe("FACTCHECK.md tree", () => {
+  test("withTree sets tree: in the front matter and validates", () => {
+    const tree = "5f4ec2255cc8ad619f2ce1803c66b8f58da6a223"
+    const md = withTree(factcheck(), tree)
+    assert.equal(parseFrontMatter(md).data.tree, tree)
+    assert.ok(validateFactcheck(md, claims).ok)
+    assert.equal(parseFrontMatter(withTree(md, "a".repeat(40))).data.tree, "a".repeat(40))
+    assert.ok(!validateFactcheck(withTree(md, "nothex"), claims).ok)
   })
 })

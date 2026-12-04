@@ -57,16 +57,24 @@ export function passingRepo() {
   )
   write(root, `${p}/AIM.md`, "# AIM\n")
   write(root, `${p}/CREW.md`, "# CREW\n")
-  write(root, `${p}/FACTCHECK.md`, "---\nchecked: 2026-12-04\nclaims: 0\nverdict: PASS\n---\n# Fact-check\n")
   git(root, "add", "-A")
   git(root, "commit", "-q", "-m", "v1")
+  factcheck(root, "PASS")
   judge(root, "PASS")
   return root
+}
+
+/** Write FACTCHECK.md for the current HEAD tree (as pnpm check does; `tree` null leaves it out) and commit it. */
+export function factcheck(root, verdict, tree = judgedTree(NAME, root)) {
+  const fm = ["checked: 2026-12-04", "claims: 0", `verdict: ${verdict}`, tree === null ? null : `tree: ${tree}`].filter(Boolean)
+  write(root, `projects/${NAME}/FACTCHECK.md`, `---\n${fm.join("\n")}\n---\n# Fact-check\n`)
+  git(root, "add", "-A")
+  git(root, "commit", "-q", "--allow-empty", "-m", "factcheck")
 }
 
 /** Write JUDGE.md for the current HEAD tree (as /judge does) and commit it. */
 export function judge(root, verdict, tree = judgedTree(NAME, root)) {
   write(root, `projects/${NAME}/JUDGE.md`, `---\nverdict: ${verdict}\ntree: ${tree}\ndate: 2026-12-04\n---\n# JUDGE\n`)
   git(root, "add", "-A")
-  git(root, "commit", "-q", "-m", "judge")
+  git(root, "commit", "-q", "--allow-empty", "-m", "judge")
 }
