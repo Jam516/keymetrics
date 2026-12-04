@@ -145,6 +145,12 @@
       "lever": "outside-judge",
       "change": "FAIL: numbers PASS 29/29; design 1 must-fix (375 px line-chart x-axis); copy 2 overclaims ('confirms', Tether 'is already' in TIC); LCP 1,224 ms vs 1,200 ms",
       "date": "2026-12-04"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: numbers 29/29 PASS (reused), perf PASS (LCP 929 ms); copy overclaim in hook (2nd-largest holder of Treasuries vs bills) and BVI-line contradiction; design must-fix on dumbbell overlapping dots/labels (Saudi Arabia, France)",
+      "date": "2026-12-04"
     }
   ],
   "overrides": [],
