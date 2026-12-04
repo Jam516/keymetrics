@@ -1,5 +1,5 @@
 import { DumbbellChart, type DumbbellDatum } from "@/kit/charts/dumbbell"
-import { LineChart } from "@/kit/charts/line"
+import { LineChart, yearTicks } from "@/kit/charts/line"
 import { ChartFrame } from "@/kit/components/story"
 import { BarChartRace, type RaceFrame } from "@/kit/numbers/bar-chart-race"
 import { quarterLabel } from "@/kit/numbers/format"
@@ -169,26 +169,26 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
   const ticShort = "US Treasury, TIC Table 3 (short-term holdings)"
   const tetherShort = "Tether quarterly reserves reports"
 
-  const xTicks = q
-    .map((r, i) => ({ r, i }))
-    .filter(({ r }) => r.date.endsWith("-12"))
-    .map(({ r, i }) => ({ index: i, label: `Dec ${r.date.slice(0, 4)}`, short: `’${r.date.slice(2, 4)}` }))
+  // Ticks on each December quarter-end, labelled "Dec ’24" (not "’25") so the
+  // March 2025 jump reads in 2025.
+  const xTicks = yearTicks(q.map((r) => r.date))
 
   return {
     chart: (
       <ChartFrame
         day={project.day}
-        title={`Among foreign holders of Treasury bills, Tether has been second only to the Cayman Islands since ${month(rankSince)}`}
+        title={`From ${ordinal(tetherRankFirst)} in ${monthShort(tetherFirst.label)} to ${ordinal(tetherNow.rank)} since ${monthShort(rankSince)}: Tether’s climb among foreign holders of Treasury bills`}
         subtitle={`Short-term US Treasury holdings (bills), US$ billion, every country in TIC Table 3 against Tether’s directly held T-bills, quarter-ends, ${frames[0].label} to ${frames[frames.length - 1].label}`}
         note={
           <>
-            Circle (grey) is a US company, so the Treasury never counts its
-            holdings as foreign: it is shown for comparison only. British Virgin
+            Circle (dark grey, no rank) is a US company, so the Treasury never
+            counts its holdings as foreign: it is shown for comparison only. British Virgin
             Islands, {quarterLabel("2024-06")} to {quarterLabel("2024-12")}:
             Tether’s part is taken out so it is not counted twice (the annual
             survey does not confirm it, and it changes no rank of Tether’s). From{" "}
-            {quarterLabel(moveFrame)} Tether’s bills sit in TIC’s unlisted Latin
-            America line, which is not a country and is not ranked.
+            {quarterLabel(moveFrame)} Tether’s bills appear to sit in TIC’s
+            unlisted Latin America line, which is not a country and is not
+            ranked.
           </>
         }
         source={`${ticShort}; ${tetherShort}; Circle USDC examination reports`}
@@ -198,6 +198,7 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
           frames={frames}
           highlight={TETHER}
           compare={CIRCLE}
+          compareRank={false}
           top={10}
           labels={raceShort}
           missing={{
@@ -208,7 +209,7 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
             {
               at: quarterLabel(moveFrame),
               name: TETHER,
-              text: "Tether moves to El Salvador; TIC now books its bills under Latin America",
+              text: "Tether moves to El Salvador; TIC’s unlisted Latin America line jumps",
             },
           ]}
           holdMs={550}
@@ -268,7 +269,7 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
         </ChartFrame>
 
         <p>
-          The comparison is like for like. Tether’s Treasuries are all bills,
+          The comparison is on maturity. Tether’s Treasuries are all bills,
           which mature within a year, so it is ranked against each country’s
           short-term holdings in the Treasury’s TIC data, not against their
           notes and bonds. Bills are {bnLong(tetherNow.value)} of its{" "}
@@ -292,8 +293,8 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
           {month(headline)}.
         </p>
         <p>
-          The bigger finding is that Tether is already in the Treasury’s table,
-          without its name on it. TIC records a holding under the country of the
+          The bigger finding is that Tether appears to be in the Treasury’s
+          table already, without its name on it. TIC records a holding under the country of the
           holder a US custodian reports. Tether’s reports say its group moved
           from the British Virgin Islands to El Salvador in January 2025. Two
           months later, in {month(moveFrame)}, the British Virgin Islands’
@@ -305,7 +306,7 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
         </p>
         <p>
           The Treasury’s own annual survey, which does name every country,
-          confirms it: in {month("2025-06")} it counts{" "}
+          points the same way: in {month("2025-06")} it counts{" "}
           {bnSurvey(shl25.shortTermBn["El Salvador"]!)} of short-term Treasuries
           held in El Salvador, up from under $0.5 billion a year earlier.
         </p>
@@ -327,7 +328,7 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
             xTicks={xTicks}
             format={bn}
             tickFormat={(v) => `$${v}bn`}
-            endWidth={96}
+            endWidth={132}
             annotation={{
               series: "Latin America, unlisted",
               index: moveI,
@@ -370,7 +371,7 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
           {bnLong(circleNow.value)} of Treasuries outright in {month(headline)}.
           It is a US company and its reserve fund is a US fund, so the Treasury
           counts those holdings as domestic. It is in the race for scale, in
-          grey, not as a foreign holder.
+          dark grey and without a rank, not as a foreign holder.
         </p>
       </>
     ),
