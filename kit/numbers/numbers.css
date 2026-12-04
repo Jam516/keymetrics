@@ -197,6 +197,9 @@
 }
 .k-numbers-race-rows {
   position: relative;
+  /* the value carriers are full-width and slide right: never let them
+     widen the page (the plot clips its own; this covers the pinned rows) */
+  overflow-x: clip;
 }
 /* The plot is exactly `top` rows tall and clips: a row leaving the top N
    glides out under the edge and never reaches the pinned area or scrubber. */
@@ -235,11 +238,48 @@
    It stays put; a row newly pinned fades in where it sits. */
 .k-numbers-race-pin {
   position: relative;
-  height: calc(2 * var(--pitch));
+  /* as tall as the most rows any period pins (set by the island) */
+  height: calc(var(--pins, 2) * var(--pitch));
   border-top: 1px dashed var(--k-muted);
 }
-.k-numbers-race-pin .k-numbers-race-row[data-in] {
+.k-numbers-race-pin [data-in] {
   animation: k-race-in 200ms var(--k-ease);
+}
+/* The annotation line under the period: one note tied to a period, with a
+   † on the row it names. Two lines are always reserved, so a note
+   appearing or wrapping never moves the bars. */
+.k-numbers-race-note {
+  min-height: calc(2 * 1.35em);
+  margin: 0 0 var(--k-2);
+  font-size: var(--k-text-sm);
+  line-height: 1.35;
+  color: var(--k-ink);
+  opacity: 0;
+  transition: opacity 200ms var(--k-ease);
+}
+.k-numbers-race-note[data-on] {
+  opacity: 1;
+}
+.k-numbers-race-mark {
+  color: var(--k-ink);
+  font-weight: 700;
+}
+/* The comparison: dark ink bar, ink label and value (never a second
+   accent), as RankedBars `compare`. */
+.k-numbers-race-row[data-cmp] .k-numbers-race-name {
+  color: var(--k-ink);
+  font-weight: 600;
+}
+/* …and a slimmer bar: a second cue besides colour, so the comparison never
+   reads as the highlight when a skin's accent is itself dark (Treasury's
+   engraving ink sits 0.12 OKLab from ink-2) */
+.k-numbers-race-row[data-cmp] .k-numbers-race-bar {
+  inset: 25% 0;
+  background: var(--k-ink-2);
+}
+.k-numbers-race-row[data-cmp] .k-numbers-race-val {
+  color: var(--k-ink);
+  font-weight: 600;
 }
 @keyframes k-race-in {
   from { opacity: 0; }
@@ -344,12 +384,12 @@
 }
 /* A jump of more than one period, and every step under reduced motion,
    snaps: no transition, no fade. */
-.k-numbers-race[data-snap] :is(.k-numbers-race-row, .k-numbers-race-row > *, .k-numbers-race-bar, .k-numbers-race-at) {
+.k-numbers-race[data-snap] :is(.k-numbers-race-row, .k-numbers-race-row > *, .k-numbers-race-bar, .k-numbers-race-at, .k-numbers-race-note, .k-numbers-race-missing) {
   transition: none;
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .k-numbers-race :is(.k-numbers-race-row, .k-numbers-race-row > *, .k-numbers-race-bar, .k-numbers-race-at) {
+  .k-numbers-race :is(.k-numbers-race-row, .k-numbers-race-row > *, .k-numbers-race-bar, .k-numbers-race-at, .k-numbers-race-note, .k-numbers-race-missing) {
     transition: none !important;
     animation: none !important;
   }

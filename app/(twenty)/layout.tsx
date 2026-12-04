@@ -1,6 +1,6 @@
 import { Geist, Geist_Mono } from "next/font/google"
 
-import { condensed, serif } from "@/kit/fonts"
+import { banknote, condensed, serif } from "@/kit/fonts"
 
 import "@/kit/kit.css"
 // RankedBars' stylesheet is imported here, not by the component: CSS imported
@@ -28,8 +28,8 @@ export default function TwentyLayout({
   return (
     // The skin display faces' variables sit here too (not on <SkinScope>), for
     // the same reason: their @font-face rules join the layout's stylesheet.
-    // Neither face is preloaded, so a page downloads one only if it uses it.
-    <div className={`kit ${geist.variable} ${geistMono.variable} ${condensed.variable} ${serif.variable}`}>
+    // No skin face is preloaded, so a page downloads one only if it uses it.
+    <div className={`kit ${geist.variable} ${geistMono.variable} ${condensed.variable} ${serif.variable} ${banknote.variable}`}>
       {children}
     </div>
   )

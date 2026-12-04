@@ -1,21 +1,24 @@
 /**
  * Default recording for template "chart-story": the headline, then the
- * chart (a bar-chart race plays when it scrolls into view, so hold on it),
- * then, if the page has a lookup under the chart, type the first example
- * its hint names and show the highlighted result.
+ * chart. A bar-chart race is held on its first period, brought into view,
+ * then played from the start to its last period (ctx.playRace waits for
+ * data-race-state="done"), so the film always shows the whole race: budget
+ * frames × holdMs + ~3 s inside the 20 s cap (e.g. 27 × 600 ms). Otherwise,
+ * if the page has a lookup under the chart, type the first example its hint
+ * names and show the highlighted result.
  */
 import { exampleFromHint } from "./lookup.mjs"
 
 export default async function record(page, ctx) {
-  await ctx.wait(1500)
-  const race = page.locator(".k-numbers-race").first()
-  if (await race.count()) {
-    await ctx.scrollTo(".k-numbers-race", 1200, 40)
-    await ctx.wait(9000) // the race plays through
-    await ctx.scrollBy(400, 1500)
-    await ctx.wait(1500)
+  if (await ctx.holdRace()) {
+    await ctx.wait(800)
+    // the period label and the plot in view (the period sits above the bars)
+    await ctx.scrollTo(".k-numbers-race", 1200, 72)
+    await ctx.playRace()
+    await ctx.wait(1200) // hold on the final period
     return
   }
+  await ctx.wait(1500)
   await ctx.scrollTo(".k-chart", 1400, 24)
   await ctx.wait(2000)
   const input = page.locator(".k-lookup-input").first()

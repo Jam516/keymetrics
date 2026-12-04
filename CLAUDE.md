@@ -36,7 +36,7 @@ projects/day-NN-<slug>/
 
 ### The daily loop
 
-1. `pnpm new <day> <slug> --template <chart-story|scrolly|lookup|live|map-story> --skin <instrument|terminal|after-dark|storefront|textile>`: scaffolds the folder, a `PLAN.md` stub and `cost.json` (empty `ambition`), and a draft hub entry.
+1. `pnpm new <day> <slug> --template <chart-story|scrolly|lookup|live|map-story> --skin <instrument|terminal|after-dark|storefront|textile|treasury>`: scaffolds the folder, a `PLAN.md` stub and `cost.json` (empty `ambition`), and a draft hub entry.
 2. Kofi writes `PLAN.md`. No plan, no build: ask for one.
 3. `/aim <day>` rewrites the plan and writes `AIM.md`, then waits for Kofi's approval.
 4. Analysis: `uv run projects/<dir>/fetch.py`, then the analysis in `analysis/`, then `uv run projects/<dir>/build.py` writes `data/public/`. Every number on the page comes from there; no hand-typed figures.

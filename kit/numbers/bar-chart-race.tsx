@@ -31,16 +31,32 @@ import "@/kit/numbers/numbers.css"
  *   scrubber drag) snaps with no animation, and so does every step under
  *   prefers-reduced-motion.
  *
- * The server HTML is the final period as a static ranked chart. It autoplays
- * once, from the first period, when it scrolls into view, unless it is
- * already on screen at load or the reader prefers reduced motion; then the
- * reader steps with the scrubber.
+ * The server HTML is one period (the last, or `initial`) as a static ranked
+ * chart, with its annotation. It autoplays once, from the first period, when
+ * it scrolls into view, unless it is already on screen at load or the reader
+ * prefers reduced motion; then the reader steps with the scrubber.
  *
- * When the highlight ranks below the cut it is pinned under a dashed gap
- * marker, in its own area below the plot, with the row ranked directly above
- * it, so a title can say "just behind X" and X is on screen. The label column
- * is sized on the client to the longest label the race can show, in the
- * skin's label font, so no name is cut off.
+ * Two entities are always on screen: the `highlight` (accent) and an
+ * optional `compare` (ink-2, ink label, never a second accent). When either
+ * ranks below the cut it is pinned, with its true rank, in its own area
+ * under a dashed gap marker; a pinned highlight also brings the row ranked
+ * directly above it, so a title can say "just behind X" and X is on screen.
+ * An entity with no value in a period (before its first data point) shows
+ * nothing, never zero, or its `missing` note. The pinned area is as tall as
+ * the most rows any period pins, so the layout never jumps.
+ *
+ * `annotations`: a note tied to a period (shown from `at` to `until`, default
+ * the last period), with a † marker on the row it names. One per chart.
+ *
+ * Recording (kit/cli/record/helpers.mjs playRace): the root carries
+ * data-race-state ("idle" | "playing" | "done"), data-race-frame and
+ * data-race-frames. Dispatch "k-race:hold" on it to go to the first period
+ * and stop (and cancel autoplay); "k-race:play" to play from the first
+ * period. With ?race=start in the URL every race waits at the first period
+ * and plays when it scrolls into view, even if it is on screen at load.
+ *
+ * The label column is sized on the client to the longest label the race can
+ * show, in the skin's label font, so no name is cut off.
  */
 
 export type RaceFrame = {
@@ -48,34 +64,63 @@ export type RaceFrame = {
   rows: { name: string; value: number }[]
 }
 
+export type RaceAnnotation = {
+  /** Label of the first period the note shows in, e.g. "Q1 2025". */
+  at: string
+  /** Label of the last period it shows in. Default: the last period. */
+  until?: string
+  /** The row the note is about; it gets a † marker while the note shows. */
+  name?: string
+  /** One short line, e.g. "Tether moves to El Salvador". */
+  text: string
+}
+
 const noop = () => () => {}
 
 const sorted = (f: RaceFrame) => [...f.rows].sort((a, b) => b.value - a.value)
 
+type Pin = { name: string; kind: "row" | "note"; order: number }
+
 export function BarChartRace({
   frames,
   highlight,
+  compare,
   top = 10,
   labels = {},
   missingNote,
+  missing = {},
+  annotations = [],
+  initial,
   holdMs = 1100,
   ...format
 }: NumFormat & {
   frames: RaceFrame[]
-  /** The one entity drawn in the accent. If it ranks below `top`, it gets a pinned row, with its neighbour above. */
+  /** The one entity drawn in the accent. Always shown: pinned with its rank (and its neighbour above) when below `top`. */
   highlight: string
+  /** One comparison entity in ink-2 with an ink label (never a second accent). Always shown: pinned with its rank when below `top`. */
+  compare?: string
   /** Rows shown. Default 10. */
   top?: number
   /** Short display names, e.g. { "United Kingdom": "UK" }. */
   labels?: Record<string, string>
-  /** Shown in the pinned row when the highlight has no value for a period. */
+  /** Shown in the pinned area when the highlight has no value for a period. Same as missing[highlight]. */
   missingNote?: string
+  /** Per entity (highlight or compare): the note shown in the pinned area for periods with no value, e.g. before its first data point. Without one, the entity shows nothing. */
+  missing?: Record<string, string>
+  /** One note tied to a period, with a marker on the row it names. */
+  annotations?: RaceAnnotation[]
+  /** Label of the period rendered on the server (and with JS off) and shown before play. Default: the last. */
+  initial?: string
   /** Milliseconds each period holds while playing. Default 1100. */
   holdMs?: number
 }) {
   const last = frames.length - 1
+  const start = Math.max(
+    0,
+    initial == null ? last : frames.findIndex((f) => f.label === initial)
+  )
   // `from` is the period shown before this one: the old slots of the FLIP.
-  const [{ index, from }, setPos] = useState({ index: last, from: last })
+  const [{ index, from }, setPos] = useState({ index: start, from: start })
   const setIndex = (next: number | ((i: number) => number)) =>
     setPos((p) => {
       const i = typeof next === "function" ? next(p.index) : next
@@ -100,29 +145,74 @@ export function BarChartRace({
     return () => clearTimeout(t)
   }, [playing, index, last, holdMs])
 
-  // Autoplay once on first scroll into view.
+  // Autoplay once on first scroll into view; recorder hooks.
   useEffect(() => {
     const el = root.current
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    let first = true
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (first) {
-          first = false
-          if (entry.isIntersecting) io.disconnect()
-          // off screen: wait at the start
-          else setPos({ index: 0, from: 0 })
-          return
-        }
-        if (!entry.isIntersecting) return
-        io.disconnect()
-        setPlaying(true)
-      },
-      { threshold: 0.5 }
-    )
-    io.observe(el)
-    return () => io.disconnect()
+    if (!el) return
+    const forced = new URLSearchParams(window.location.search).get("race") === "start"
+    let io: IntersectionObserver | undefined
+    const hold = () => {
+      io?.disconnect()
+      setPlaying(false)
+      setPos({ index: 0, from: 0 })
+    }
+    const play = () => {
+      io?.disconnect()
+      setPos({ index: 0, from: 0 })
+      setPlaying(true)
+    }
+    el.addEventListener("k-race:hold", hold)
+    el.addEventListener("k-race:play", play)
+    if (forced || !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      let first = true
+      io = new IntersectionObserver(
+        ([entry]) => {
+          if (first) {
+            first = false
+            // on screen at load: no autoplay (unless ?race=start)
+            if (!forced && entry.isIntersecting) return io!.disconnect()
+            // otherwise wait at the start
+            setPos({ index: 0, from: 0 })
+          }
+          if (!entry.isIntersecting) return
+          io!.disconnect()
+          setPlaying(true)
+        },
+        { threshold: 0.5 }
+      )
+      io.observe(el)
+    }
+    return () => {
+      io?.disconnect()
+      el.removeEventListener("k-race:hold", hold)
+      el.removeEventListener("k-race:play", play)
+    }
   }, [])
+
+  const missingFor = (name: string) =>
+    missing[name] ?? (name === highlight ? missingNote : undefined)
+  const pinned = [highlight, ...(compare && compare !== highlight ? [compare] : [])]
+
+  // What the pinned area holds in a period: the highlight and the comparison
+  // when below the cut (or their missing notes), and the row directly above
+  // a pinned highlight when there is a gap, in rank order, notes last.
+  const pinsOf = (f: RaceFrame): Pin[] => {
+    const r = sorted(f)
+    const rk = new Map(r.map((x, i) => [x.name, i]))
+    const out: Pin[] = []
+    for (const name of pinned) {
+      const i = rk.get(name)
+      if (i == null) {
+        if (missingFor(name)) out.push({ name, kind: "note", order: Infinity })
+      } else if (i >= top) out.push({ name, kind: "row", order: i })
+    }
+    const hi = rk.get(highlight)
+    if (hi != null && hi > top) {
+      const nb = r[hi - 1].name
+      if (!out.some((p) => p.name === nb)) out.push({ name: nb, kind: "row", order: hi - 1 })
+    }
+    return out.sort((a, b) => a.order - b.order)
+  }
 
   const frame = frames[index]
   const ranked = sorted(frame)
@@ -130,46 +220,40 @@ export function BarChartRace({
   const value = new Map(ranked.map((r) => [r.name, r.value]))
   const prevRank = new Map(sorted(frames[from]).map((r, i) => [r.name, i]))
   const scale = (ranked[0]?.value ?? 1) * 1.3
-  const hiRank = rank.get(highlight)
-  const pinned = hiRank == null || hiRank >= top
-  // the row ranked directly above a pinned highlight, when it is below the cut
-  const neighbourOf = (f: RaceFrame) => {
-    const r = sorted(f)
-    const i = r.findIndex((x) => x.name === highlight)
-    return i > top ? r[i - 1].name : undefined
+  const pins = pinsOf(frame)
+  const wasPinned = new Set(pinsOf(frames[from]).map((p) => `${p.kind}-${p.name}`))
+  // reserve the pinned area for the most rows any period pins: no jumps
+  const pinSlots = Math.max(0, ...frames.map((f) => pinsOf(f).length))
+
+  // The annotation showing in this period, if any.
+  const at = (label: string | undefined, fallback: number) => {
+    const i = label == null ? -1 : frames.findIndex((f) => f.label === label)
+    return i < 0 ? fallback : i
   }
-  const pinnedIn = (f: RaceFrame) => {
-    const i = sorted(f).findIndex((x) => x.name === highlight)
-    const out = new Set<string>()
-    if (i < 0 || i >= top) {
-      out.add(highlight)
-      const nb = neighbourOf(f)
-      if (nb) out.add(nb)
-    }
-    return out
-  }
-  const neighbour = pinned ? neighbourOf(frame) : undefined
-  const wasPinned = pinnedIn(frames[from])
-  // reserve the pinned area if any period needs it, so the layout never jumps
-  const everPinned = frames.some((f) => {
-    const i = sorted(f).findIndex((x) => x.name === highlight)
-    return i < 0 || i >= top
-  })
+  const notes = annotations.map((a) => ({
+    ...a,
+    from: at(a.at, Infinity),
+    to: at(a.until, last),
+  }))
+  const note = [...notes].reverse().find((a) => a.from <= index && index <= a.to)
 
   // Every entity that is ever in the top N: stable DOM order, so rows glide,
   // not remount.
   const names = [
     ...new Set(frames.flatMap((f) => sorted(f).slice(0, top).map((r) => r.name))),
   ]
-  // Every label the race can show (plot rows, pinned neighbours, highlight):
-  // the label column is sized to the widest, so it never jumps mid-play.
+  // Every label the race can show (plot rows, pinned rows, notes' marked
+  // rows with their marker): the label column is sized to the widest, so it
+  // never jumps mid-play.
+  const label = (n: string) => labels[n] ?? n
+  const marked = new Set(notes.map((a) => a.name).filter((n): n is string => !!n))
   const allLabels = [
     ...new Set([
       ...names,
-      highlight,
-      ...frames.map(neighbourOf).filter((n): n is string => !!n),
+      ...pinned,
+      ...frames.flatMap((f) => pinsOf(f).map((p) => p.name)),
     ]),
-  ].map((n) => labels[n] ?? n)
+  ].map((n) => (marked.has(n) ? `${label(n)} †` : label(n)))
 
   // A one-period step animates; any other jump (the wrap, Replay, a drag
   // across several periods) snaps.
@@ -217,11 +301,15 @@ export function BarChartRace({
         key={key}
         className="k-numbers-race-row"
         data-hi={name === highlight ? "" : undefined}
+        data-cmp={name === compare && name !== highlight ? "" : undefined}
         {...attrs}
         style={{ ...style, "--w": w } as CSSProperties}
       >
         <span className="k-numbers-race-rank">{r == null ? "" : r + 1}</span>
-        <span className="k-numbers-race-name">{labels[name] ?? name}</span>
+        <span className="k-numbers-race-name">
+          {label(name)}
+          {note?.name === name ? <span className="k-numbers-race-mark"> †</span> : null}
+        </span>
         <span className="k-numbers-race-track">
           <span className="k-numbers-race-bar" />
           <span className="k-numbers-race-at">
@@ -232,12 +320,18 @@ export function BarChartRace({
     )
   }
 
+  const state = playing ? "playing" : index >= last ? "done" : "idle"
+
   return (
     <div
       ref={root}
       className="k-numbers-race"
       data-snap={snap ? "" : undefined}
-      style={{ "--top": top } as CSSProperties}
+      data-race-state={state}
+      data-race-frame={index}
+      data-race-frames={frames.length}
+      data-hold-ms={holdMs}
+      style={{ "--top": top, "--pins": pinSlots } as CSSProperties}
     >
       <div className="k-numbers-race-head">
         <button
@@ -254,22 +348,33 @@ export function BarChartRace({
         </p>
       </div>
 
+      {notes.length ? (
+        <p className="k-numbers-race-note" data-on={note ? "" : undefined}>
+          {note ? (
+            <>
+              {note.name ? <span aria-hidden="true">† </span> : null}
+              {note.name ? <span className="k-sr">{label(note.name)}: </span> : null}
+              {note.text}
+            </>
+          ) : null}
+        </p>
+      ) : null}
+
       <ol className="k-sr">
         {visible.map((r, i) => (
           <li key={r.name}>
             {i + 1}. {r.name}: {fmt(r.value)}
           </li>
         ))}
-        {neighbour ? (
-          <li>
-            {hiRank!}. {neighbour}: {fmt(value.get(neighbour)!)}
-          </li>
-        ) : null}
-        {pinned && hiRank != null ? (
-          <li>
-            {hiRank + 1}. {highlight}: {fmt(value.get(highlight)!)}
-          </li>
-        ) : null}
+        {pins.map((p) =>
+          p.kind === "row" ? (
+            <li key={`row-${p.name}`}>
+              {p.order + 1}. {p.name}: {fmt(value.get(p.name)!)}
+            </li>
+          ) : (
+            <li key={`note-${p.name}`}>{missingFor(p.name)}</li>
+          )
+        )}
       </ol>
 
       <div className="k-numbers-race-rows" aria-hidden="true">
@@ -301,23 +406,19 @@ export function BarChartRace({
             })
           })}
         </div>
-        {everPinned ? (
+        {pinSlots ? (
           <div className="k-numbers-race-pin">
-            {pinned && neighbour
-              ? row(`nb-${neighbour}`, neighbour, {}, {
-                  "data-pinned": "",
-                  "data-in": !snap && !wasPinned.has(neighbour) ? "" : undefined,
-                })
-              : null}
-            {pinned && hiRank != null
-              ? row("hi", highlight, {}, {
-                  "data-pinned": "",
-                  "data-in": !snap && !wasPinned.has(highlight) ? "" : undefined,
-                })
-              : null}
-            {pinned && hiRank == null && missingNote ? (
-              <p className="k-numbers-race-missing">{missingNote}</p>
-            ) : null}
+            {pins.map((p) => {
+              const key = `${p.kind}-${p.name}`
+              const fresh = !snap && !wasPinned.has(key) ? "" : undefined
+              return p.kind === "row" ? (
+                row(key, p.name, {}, { "data-pinned": "", "data-in": fresh })
+              ) : (
+                <p key={key} className="k-numbers-race-missing" data-in={fresh}>
+                  {missingFor(p.name)}
+                </p>
+              )
+            })}
           </div>
         ) : null}
         <div className="k-numbers-race-measure">

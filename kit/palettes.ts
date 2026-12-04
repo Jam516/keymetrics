@@ -34,6 +34,18 @@ export const categorical = ["#df2321", "#17559b", "#009589", "#cc7d1b"] as const
  *   validate_palette.js "#0096af,#17559b,#8a4fc9,#cc7d1b" --mode light --surface "#f9fafb" --pairs all
  * Lightness, chroma, CVD (worst violet/blue ΔE 8.1 protan), normal-vision
  * (worst 17.2) and contrast all PASS. Violet is ΔE 0.22 from --k-bad.
+ *
+ * Treasury (no override): its accent is a near-black engraving ink #13231d
+ * (oklch(0.24 0.025 170)), so cat-1 is ink. Validated 2026-12-04 with
+ *   validate_palette.js "#13231d,#17559b,#009589,#cc7d1b" --mode light --surface "#f9fafb" --pairs all
+ * CVD (worst teal/ochre ΔE 12.5 protan), normal-vision (worst 20.4) and
+ * contrast PASS; lightness band and chroma floor FAIL for the ink slot by
+ * design (L 0.24, C 0.025: an achromatic highlight). Every slot stays
+ * apart, so no slot is replaced. The banknote green the skin is named for
+ * was rejected as a data colour: "#1a533e,#17559b,#009589,#cc7d1b" fails
+ * the chroma floor and lightness band, and next to --k-good #0a7e3a a green
+ * at L ≥ 0.43 (e.g. #006751) is ΔE 9.0 normal-vision (floor 15). Green stays
+ * in the hero band and the motif only (kit/kit.css treasury).
  */
 export const skinCategorical = {
   terminal: ["#0096af", "#17559b", "#8a4fc9", "#cc7d1b"],
