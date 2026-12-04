@@ -278,7 +278,7 @@
       "text": "Tether's reserves totalled $191.5 billion at 30 September 2026, of which $122.8 billion was US Treasury bills (weighted average maturity under 90 days), its only US Treasury holding; the rest includes reverse repo, Bitcoin, gold, public equities and secured loans.",
       "value": 191.45,
       "unit": "US$ billion",
-      "derivation": "Tether reserves report 30 Sep 2026 (file as tether-tbills-2026q3), PDF page 9: 'Total Assets (1+2+3+4+5+6+7)' = 191,451,091,374, divided by 1e9. Same page lists U.S. Treasury Bills 122,839,738,995; Overnight and Term Reverse Repurchase Agreements 9,518,706,336 and 7,177,537,907; Bitcoin 19,084,651,736; Precious Metals 14,175,117,624; Public Equities 8,367,170,264; Secured Loans 6,004,074,506; Other Investments 4,177,803,686. Footnote 4: the bills line is U.S. Treasury Bills with a weighted average maturity of less than 90 days; no other line is a US Treasury security.",
+      "derivation": "Tether reserves report 30 Sep 2026 (file as tether-tbills-2026q3), PDF page 9: 'Total Assets (1+2+3+4+5+6+7)' = 191,451,091,374, divided by 1e9. Same page lists U.S. Treasury Bills 122,839,738,995; Overnight and Term Reverse Repurchase Agreements 9,518,706,336 and 7,177,537,907; Non-US Treasury Bills 21,981,521; Cash & Bank Deposits 20,427,407; Corporate Bonds 63,881,392; Precious Metals 19,084,651,736; Bitcoin 8,367,170,264; Public Equities 4,177,803,686; Other Investments 6,004,074,506; Secured Loans 14,175,117,624. Footnote 4: the bills line is U.S. Treasury Bills with a weighted average maturity of less than 90 days; no other line is a US Treasury security.",
       "sourceIndex": 1
     },
     {
