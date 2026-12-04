@@ -13,7 +13,9 @@ holdout, Oct 2013 category B break, new-build pairs), and the outputs:
 
 - data/raw/r2/<VERSION>/districts/<district>.json (gzip bytes) + data/raw/r2/<VERSION>/manifest.json
   (uploaded to R2 by upload.py; shape in day 0/step6-interfaces.md);
-- data/public/{cpi,leaderboard,national,summary,districts}.json (committed, each < 200 KB).
+- data/public/{cpi,leaderboard,national,summary,districts,district-ranks}.json (committed, each < 200 KB):
+  leaderboard.json holds the district boards (pairs bootstrap, analysis/districts.py) and the
+  streets that clearly break away from their district.
 """
 
 from __future__ import annotations
@@ -32,6 +34,8 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "analysis"))
 from common import FIRST_YEAR, PUBLIC, R2DIR, RAW, VERSION, WORK, connect  # noqa: E402
+from districts import (BOOT_REPS, MIN_EARLY, MIN_LATE, MIN_PAIRS, bootstrap, chain_on,  # noqa: E402
+                       spearman)
 from model import (DROP_Q, NU0, QEDGES, Z80, calibrate, coverage, cs_fit, fit_streets,  # noqa: E402
                    overlaps, rel_price, split_half)
 
@@ -87,6 +91,7 @@ def r1(x) -> float | None:
 
 def title_case(s: str) -> str:
     """Python twin of street.ts titleCase: 'MARTON IN CLEVELAND' -> 'Marton in Cleveland'."""
+    # Keeps v3's bytes (a letter after an apostrophe is capitalised: "John'S"); street.ts fixApos repairs it.
     t = re.sub(r"(^|[\s'(-])([a-z])", lambda m: m[1] + m[2].upper(), s.lower())
     return re.sub(r" (In|On|Upon|The|And|Of|By|Under|Le) ", lambda m: m[0].lower(), t)
 
@@ -105,11 +110,15 @@ def ensure_steps() -> None:
 
 
 def load(con):
+    """Pairs and lookup tables. Every row order is fixed by an ORDER BY (pairs by postcode, street, dates and
+    prices), so the seeded split-half and bootstrap draws, and so every published number, are reproducible.
+    (v3 used an unordered row_number(): its band scale varied slightly between runs; v4 fixes that.)"""
     pairs = (WORK / "pairs.parquet").as_posix()
     ons = (WORK / "onspd.parquet").as_posix()
     con.execute(f"""
       CREATE TABLE pr AS
-      SELECT row_number() OVER () AS pid, p.*, o.lad, o.rgn, o.lat, o.lon
+      SELECT row_number() OVER (ORDER BY p.postcode, p.street, p.d1, p.d2, p.p1, p.p2, p.ptype, p.locality, p.town,
+                                p.newbuild, p.y) AS pid, p.*, o.lad, o.rgn, o.lat, o.lon
       FROM '{pairs}' p LEFT JOIN (SELECT * FROM '{ons}' WHERE lat < 90) o USING (postcode)
     """)
     # Redevelopment marker: category A new-build sales in the pair's own postcode strictly between
@@ -141,7 +150,7 @@ def load(con):
       CREATE TABLE rg AS SELECT rgn, row_number() OVER (ORDER BY rgn) - 1 AS ri FROM (SELECT DISTINCT rgn FROM dd);
       CREATE TABLE pc AS SELECT postcode, row_number() OVER (ORDER BY postcode) - 1 AS pci,
         any_value(lat) lat, any_value(lon) lon FROM pr GROUP BY postcode;
-      CREATE TABLE sp AS SELECT district, street, postcode, row_number() OVER () - 1 AS spi
+      CREATE TABLE sp AS SELECT district, street, postcode, row_number() OVER (ORDER BY district, street, postcode) - 1 AS spi
         FROM (SELECT DISTINCT district, street, postcode FROM pr WHERE street <> '');
       CREATE TABLE lc AS SELECT locality, row_number() OVER (ORDER BY locality) - 1 AS lci FROM (SELECT DISTINCT locality FROM pr);
       CREATE TABLE tc AS SELECT town, row_number() OVER (ORDER BY town) - 1 AS tci FROM (SELECT DISTINCT town FROM pr);
@@ -155,6 +164,7 @@ def load(con):
       FROM pr LEFT JOIN nbspan USING (pid) JOIN dd USING (district) JOIN ld ON ld.lad = pr.lad JOIN pc USING (postcode)
         LEFT JOIN sp ON sp.district = pr.district AND sp.street = pr.street AND sp.postcode = pr.postcode
         JOIN lc USING (locality) JOIN tc USING (town)
+      ORDER BY pr.pid
     """).fetchnumpy()
     A = {k: np.asarray(v) for k, v in cols.items()}
     A["h"] = A["t2"] - A["t1"]
@@ -454,6 +464,12 @@ def main() -> None:
     # Redevelopment rule: drop pairs spanning >= REDEV_MIN new-build sales in their own postcode.
     redev = A["nbspan"] >= REDEV_MIN
     redev_drop = {g: int((redev & (A["g"] == i)).sum()) for i, g in enumerate(GROUPS)}
+    # Per district x group, for the district board's redevelopment check: pairs before and dropped by the rule.
+    _du = A["di"] * 2 + A["g"]
+    nd2 = len(Dm["dd"]) * 2
+    redev_by_du = np.bincount(_du[redev], minlength=nd2)
+    pre_redev_by_du = np.bincount(_du, minlength=nd2)
+    del _du
     A = {k: v[~redev] for k, v in A.items()}
     log(f"dropped redevelopment-spanning pairs {redev_drop}; {len(A['y']):,} pairs remain")
     cluster_of_spi, cl_stats = cluster_streets(Dm)
@@ -891,6 +907,180 @@ def main() -> None:
                             "separated_share": r4(sep.sum() / max(len(pr), 1)), "top": top}
     lb["neighbours"] = neigh_all
 
+    # ---- districts (Kofi's reframe, 2026-12-05): best and worst postcode districts, with a pairs bootstrap
+    log("district board: pairs bootstrap")
+    nd2 = n_dist * 2
+    du_all = A["di"] * 2 + A["g"]
+    d_n = np.bincount(du_all, minlength=nd2)
+    d_early = np.bincount(du_all, (A["t1"] < 2002.0).astype(float), nd2).astype(np.int64)
+    d_late = np.bincount(du_all, (A["t2"] >= 2016.0).astype(float), nd2).astype(np.int64)
+    q_all = rel_price(A["p1"], du_all, A["y1"])
+    d_lowq = np.bincount(du_all, (q_all < DROP_Q).astype(float), nd2)
+    d_elig = (d_n >= MIN_PAIRS) & (d_early >= MIN_EARLY) & (d_late >= MIN_LATE)
+    paths = bootstrap(A, P, dist_lad, n_lad, n_dist, WORK / "district_boot.npz", log=log)
+    Ycs = tc[-1] - tc[0]
+    d_ann = np.exp(Dl[:, -1] / Ycs) - 1
+    b_ann = np.exp(paths[:, :, -1].astype(float) / Ycs) - 1  # (reps, nd2)
+    d_lo, d_hi = np.percentile(b_ann, 10, axis=0), np.percentile(b_ann, 90, axis=0)
+    boot_sd = paths[:, :, -1].astype(float).std(axis=0)
+    post_sd = np.sqrt(full["dist"]["var"][:, -1])
+    # robustness refits of the chain alone
+    log("district board: robustness refits")
+    dl_noq = chain_on(A, q_all >= DROP_Q, P, dist_lad, n_lad, n_dist)[0]
+    dl_strict = chain_on(A, A["nbspan"] == 0, P, dist_lad, n_lad, n_dist)[0]
+    del q_all
+    s_rebuilt_by_du = np.bincount(st["du"], st["rebuilt"].astype(float), nd2)
+    s_by_du = np.bincount(st["du"], minlength=nd2)
+    # typical 1995 home: median category A price of existing homes sold in 1995, by district and group
+    typ = {}
+    for code_, grp_, med_, cnt_ in con.execute(f"""
+        SELECT split_part(postcode, ' ', 1) d, CASE WHEN ptype = 'F' THEN 1 ELSE 0 END g, median(price), count(*)
+        FROM '{(WORK / 'ppd.parquet').as_posix()}'
+        WHERE ppd_cat = 'A' AND old_new = 'N' AND year(date) = 1995 AND ptype IN ('D','S','T','F') GROUP BY ALL
+    """).fetchall():
+        typ[(code_, grp_)] = (float(med_), int(cnt_))
+    di_of_code = {r[0]: i for i, r in enumerate(dd)}
+
+    def dentry(u, rank=None, joint=None):
+        di_, gi = int(u // 2), int(u % 2)
+        code_ = district_code[di_]
+        lad_ = dd[di_][2]
+        mult = float(np.exp(Dl[u, -1] - Dl[u, 0]))
+        t95 = typ.get((code_, gi))
+        e = {"district": code_, "la": la_names.get(lad_, lad_), "region": REGIONS.get(dd[di_][3], dd[di_][3]),
+             "type": GROUPS[gi], "pairs": int(d_n[u]), "pairs_early": int(d_early[u]), "pairs_late": int(d_late[u]),
+             "annualised": r4(d_ann[u]), "lo": r4(d_lo[u]), "hi": r4(d_hi[u]), "total_return": r4(mult - 1),
+             "streets": int(s_by_du[u]),
+             "low_price_share": r4(d_lowq[u] / max(d_n[u], 1)),
+             "redevelopment_dropped_share": r4(redev_by_du[u] / max(pre_redev_by_du[u], 1)),
+             "rebuilt_street_share": r4(s_rebuilt_by_du[u] / max(s_by_du[u], 1)),
+             "annualised_without_low_price": r4(np.exp(dl_noq[u, -1] / Ycs) - 1),
+             "annualised_strict_redevelopment": r4(np.exp(dl_strict[u, -1] / Ycs) - 1)}
+        if t95 and t95[1] >= 20:
+            e["typical_1995"] = int(round(t95[0]))
+            e["typical_1995_sales"] = t95[1]
+            e["typical_now"] = int(round(t95[0] * mult, -3))
+        if rank is not None:
+            e["rank"] = rank
+            e["joint_rank"] = 1 if joint else rank
+        return e
+
+    def dboard(ids, n):
+        order = ids[np.argsort(-d_ann[ids], kind="stable")]
+        jf = d_hi[ids] >= d_lo[ids].max()
+        jl = d_lo[ids] <= d_hi[ids].min()
+        jf_set, jl_set = set(ids[jf].tolist()), set(ids[jl].tolist())
+        return {"eligible": int(len(ids)), "joint_first": int(jf.sum()), "joint_last": int(jl.sum()),
+                "best": [dentry(u, k + 1, u in jf_set) for k, u in enumerate(order[:n])],
+                "worst": [dentry(u, k + 1, u in jl_set) for k, u in enumerate(order[::-1][:n])]}
+
+    dlb = {"span": [periods[0], periods[-1]],
+           "rule": f"postcode district x group with >= {MIN_PAIRS} repeat-sale pairs in its index, >= {MIN_EARLY} with a "
+                   f"first sale before 2002 and >= {MIN_LATE} with a resale in 2016 or later; ranked by the district "
+                   "index's annualised change 1995 to the last period (period midpoints); 80% interval = 10th to 90th "
+                   f"percentile of {BOOT_REPS} pairs-bootstrap refits of the whole E&W -> LA -> district chain; "
+                   "joint_rank 1 (joint first) for every district whose interval reaches the highest lower bound among "
+                   "eligible districts, joint last likewise for the lowest upper bound",
+           "national": {}, "regions": {}, "series": {}}
+    ranks_out: dict = {"span": dlb["span"], "fields": ["annualised_bp", "lo_bp", "hi_bp", "rank", "joint"],
+                       "eligible": {}}
+    rob: dict = {}
+    for gi, gname in enumerate(GROUPS):
+        ids = np.arange(gi, nd2, 2)
+        ids = ids[d_elig[ids]]
+        dlb["national"][gname] = dboard(ids, 10)
+        for rc, rname in REGIONS.items():
+            if rc not in rg_codes:
+                continue
+            rids = ids[dist_rgn_i[ids // 2] == rg_codes.index(rc)]
+            if len(rids):
+                dlb["regions"].setdefault(rname, {})[gname] = dboard(rids, 5)
+        order = ids[np.argsort(-d_ann[ids], kind="stable")]
+        jf = d_hi[ids] >= d_lo[ids].max()
+        jl = d_lo[ids] <= d_hi[ids].min()
+        jflag = {int(u): (1 if f else (-1 if l_ else 0)) for u, f, l_ in zip(ids, jf, jl)}
+        ranks_out["eligible"][gname] = int(len(ids))
+        ranks_out[gname] = {district_code[int(u) // 2]: [int(round(d_ann[u] * 1e4)), int(round(d_lo[u] * 1e4)),
+                                                         int(round(d_hi[u] * 1e4)), k + 1, jflag[int(u)]]
+                            for k, u in enumerate(order)}
+        # chart: the top and bottom district's index with its bootstrap band per year
+        ser = {}
+        for side, u in (("best", order[0]), ("worst", order[-1])):
+            bp = paths[:, u, :].astype(float)
+            ser[side] = {"district": district_code[int(u) // 2],
+                         "index": [r1(v) for v in 100 * np.exp(Dl[u])],
+                         "lo": [r1(v) for v in 100 * np.exp(np.percentile(bp, 10, axis=0))],
+                         "hi": [r1(v) for v in 100 * np.exp(np.percentile(bp, 90, axis=0))]}
+        dlb["series"][gname] = ser
+        # robustness: rank agreement and whether the ends survive
+        top = set(order[:10].tolist())
+        bot = set(order[-10:].tolist())
+        def ends(alt):
+            a_ann = np.exp(alt[ids, -1] / Ycs) - 1
+            o2 = ids[np.argsort(-a_ann, kind="stable")]
+            return {"spearman": round(spearman(d_ann[ids], a_ann), 4),
+                    "top10_kept": len(top & set(o2[:10].tolist())), "bottom10_kept": len(bot & set(o2[-10:].tolist())),
+                    "first": district_code[int(o2[0]) // 2], "last": district_code[int(o2[-1]) // 2]}
+        rob[gname] = {
+            "without_low_price_pairs": ends(dl_noq),
+            "strict_redevelopment_rule": ends(dl_strict),
+            "min_pairs_1000": {"eligible": int((d_n[ids] >= 1000).sum()),
+                               "first": district_code[int(order[d_n[order] >= 1000][0]) // 2],
+                               "last": district_code[int(order[d_n[order] >= 1000][-1]) // 2]},
+            "boot_sd_over_model_sd_median": round(float(np.median(boot_sd[ids] / post_sd[ids])), 3),
+            "max_low_price_share_top_bottom10": round(float(max(d_lowq[u] / d_n[u] for u in top | bot)), 4),
+            "max_redevelopment_dropped_share_top_bottom10": round(float(max(
+                redev_by_du[u] / max(pre_redev_by_du[u], 1) for u in top | bot)), 4),
+        }
+    # UK HPI spot checks: LAs where one postcode district holds >= 60% of the LA's pairs
+    ldc = np.bincount(A["li"] * n_dist + A["di"], minlength=n_lad * n_dist).reshape(n_lad, n_dist)
+    cnt_ld = {li_: [(int(ldc[li_, d_]), int(d_)) for d_ in np.nonzero(ldc[li_])[0]] for li_ in range(n_lad)
+              if ldc[li_].sum()}
+    spot_las = []
+    for li_, lst in cnt_ld.items():
+        tot_ = sum(c for c, _ in lst)
+        c_, di_ = max(lst)
+        if c_ / tot_ >= 0.6 and dd[di_][2] == Dm["ld"][li_]:
+            spot_las.append((Dm["ld"][li_], di_, round(c_ / tot_, 3)))
+    hpi_rows = con.execute(f"""
+      SELECT AreaCode, year(strptime(Date, '%d/%m/%Y')) yr,
+             (avg(TRY_CAST(DetachedIndex AS DOUBLE)) + avg(TRY_CAST(SemiDetachedIndex AS DOUBLE))
+              + avg(TRY_CAST(TerracedIndex AS DOUBLE))) / 3 hidx, count(*) m
+      FROM read_csv('{(RAW / 'uk-hpi.csv').as_posix()}', header=true, all_varchar=true)
+      WHERE AreaCode IN ({",".join(f"'{c}'" for c, _, _ in spot_las) or "''"}) GROUP BY ALL""").fetchall()
+    hv = {(c, y): v for c, y, v, m in hpi_rows if m == 12 and v}
+    spot = []
+    for code_, di_, share in sorted(spot_las, key=lambda x: -x[2]):
+        u = di_ * 2
+        if (code_, 1995) in hv and (code_, 2025) in hv:
+            ours = float(np.exp(Dl[u, 2025 - FIRST_YEAR] - Dl[u, 0]) - 1) * 100
+            hpi_g = (hv[(code_, 2025)] / hv[(code_, 1995)] - 1) * 100
+            spot.append({"la": la_names.get(code_, code_), "la_code": code_, "district": district_code[di_],
+                         "district_share_of_la_pairs": share, "type": "houses", "pairs": int(d_n[u]),
+                         "ours_growth_1995_2025_pct": round(ours, 1), "hpi_growth_1995_2025_pct": round(hpi_g, 1),
+                         "ours_annualised_pct": round(((1 + ours / 100) ** (1 / 30) - 1) * 100, 2),
+                         "hpi_annualised_pct": round(((1 + hpi_g / 100) ** (1 / 30) - 1) * 100, 2)})
+
+    # ---- streets that clearly break away from their own district (80% interval of the excess excludes zero)
+    xd_ann = pg_ann - pg_d
+    above = elig & (xd_lo > 0)
+    below = elig & (xd_hi < 0)
+    brk = {"rule": "leaderboard-eligible streets (as the street rule) whose 80% interval of annualised excess over "
+                   "their own postcode district, 1995 to the last period, excludes zero", "houses": {}, "flats": {}}
+    for gi, gname in enumerate(GROUPS):
+        gm = st["grp"] == gi
+        ab_ = np.nonzero(above & gm)[0]
+        be_ = np.nonzero(below & gm)[0]
+        brk[gname] = {"eligible": int((elig & gm).sum()), "above": int(len(ab_)), "below": int(len(be_)),
+                      "moves_with_district_share": r4(1 - (len(ab_) + len(be_)) / max((elig & gm).sum(), 1)),
+                      "best": [entry(s) for s in ab_[np.argsort(-xd_ann[ab_])][:10]],
+                      "worst": [entry(s) for s in be_[np.argsort(xd_ann[be_])][:10]]}
+    for side in ("best", "worst"):
+        for gname in GROUPS:
+            for e in brk[gname][side]:
+                u = di_of_code[e["district"]] * 2 + GROUPS.index(gname)
+                e["district_annualised"] = r4(d_ann[u])
+
     # ---- national.json, cpi.json, districts.json
     def nat_series(fit, row):
         sd = np.sqrt(fit["var"][row])
@@ -910,10 +1100,21 @@ def main() -> None:
     # ---- summary
     ew_all = full["nat_all"]["logidx"][0]
     n_series = {g: int((st["grp"] == i).sum()) for i, g in enumerate(GROUPS)}
-    best_h = lb["national"]["houses"]["best"][0]
-    best_f = lb["national"]["flats"]["best"][0]
-    best = max((best_h, best_f), key=lambda e: e["annualised"])
-    topn = max((neigh_all[g]["top"][0] for g in GROUPS if neigh_all[g]["top"]), key=lambda e: e["gap"])
+    dhead = {}
+    for gname in GROUPS:
+        b_, w_ = dlb["national"][gname]["best"][0], dlb["national"][gname]["worst"][0]
+        dhead[gname] = {"best": b_["district"], "worst": w_["district"],
+                        "best_multiple": round(1 + b_["total_return"], 2), "worst_multiple": round(1 + w_["total_return"], 2),
+                        "multiple_ratio": round((1 + b_["total_return"]) / (1 + w_["total_return"]), 2),
+                        "annualised_gap_pp": round((b_["annualised"] - w_["annualised"]) * 100, 2),
+                        "joint_first": dlb["national"][gname]["joint_first"],
+                        "joint_last": dlb["national"][gname]["joint_last"],
+                        "eligible": dlb["national"][gname]["eligible"]}
+        if "typical_now" in b_ and "typical_now" in w_:
+            dhead[gname].update(best_typical_1995=b_["typical_1995"], best_typical_now=b_["typical_now"],
+                                worst_typical_1995=w_["typical_1995"], worst_typical_now=w_["typical_now"],
+                                gain_gap_pounds=int((b_["typical_now"] - b_["typical_1995"])
+                                                    - (w_["typical_now"] - w_["typical_1995"])))
 
     # Case facts (CREW.md #25): what Price Paid shows for the end streets, by building/house name (PAON).
     def case_facts(e):
@@ -940,12 +1141,12 @@ def main() -> None:
         return {"key": e["key"], "type": e["type"], "postcodes": pcs, "category": "A",
                 "by_paon": [dict(zip(cols, [float(v) if isinstance(v, float) else v for v in r])) for r in rows]}
 
-    cases = {k: case_facts(lb["national"][g][side][0]) for k, g, side in
-             (("worst_flat", "flats", "worst"), ("worst_house", "houses", "worst"),
-              ("first_flat", "flats", "best"), ("first_house", "houses", "best"))}
+    cases = {k: case_facts(brk[g][side][0]) for k, g, side in
+             (("breakaway_below_flat", "flats", "worst"), ("breakaway_below_house", "houses", "worst"),
+              ("breakaway_above_flat", "flats", "best"), ("breakaway_above_house", "houses", "best"))}
     Ycs_ = tc[-1] - tc[0]
     summary = {
-        "built": manifest["built"], "cutoff_month": cut, "periods": [periods[0], periods[-1]],
+        "version": VERSION, "built": manifest["built"], "cutoff_month": cut, "periods": [periods[0], periods[-1]],
         "cleaning": {k: v for k, v in cleaning.items() if k not in ("cutoff_detail", "pairs_ab")},
         "cutoff_detail": cleaning["cutoff_detail"][:8],
         "pairs_used": int(len(A["y"])),
@@ -964,10 +1165,13 @@ def main() -> None:
         "ew_houses_growth_pct": round(float(np.exp(full["nat"]["logidx"][0][-1]) - 1) * 100, 1),
         "ew_flats_growth_pct": round(float(np.exp(full["nat"]["logidx"][1][-1]) - 1) * 100, 1),
         "cpi_growth_pct": round(float(cpi_a[-1] / cpi_a[0] - 1) * 100, 1),
-        "best_street": best, "best_house_street": best_h, "best_flat_street": best_f,
-        "worst_house_street": lb["national"]["houses"]["worst"][0],
-        "worst_flat_street": lb["national"]["flats"]["worst"][0],
-        "neighbour_gap": topn,
+        "district_board": {"headline": dhead, "rule": dlb["rule"], "robustness": rob, "hpi_spot_checks": spot,
+                           "bootstrap_reps": BOOT_REPS,
+                           "min_pairs": {"pairs": MIN_PAIRS, "early": MIN_EARLY, "late": MIN_LATE},
+                           "districts_with_index": {g: int((d_n[np.arange(i, nd2, 2)] >= MIN_PAIRS_DISTRICT).sum())
+                                                    for i, g in enumerate(GROUPS)}},
+        "breakaway": {g: {k: brk[g][k] for k in ("eligible", "above", "below", "moves_with_district_share")}
+                      for g in GROUPS},
         "neighbour_separation": {g: {"pairs_within_400m": neigh_all[g]["pairs_within_400m"],
                                      "separated_pairs": neigh_all[g]["separated_pairs"],
                                      "separated_share": neigh_all[g]["separated_share"]} for g in GROUPS},
@@ -1014,7 +1218,10 @@ def main() -> None:
     PUBLIC.mkdir(parents=True, exist_ok=True)
     written = {
         "cpi.json": write_json(PUBLIC / "cpi.json", cpi_json),
-        "leaderboard.json": write_json(PUBLIC / "leaderboard.json", lb),
+        "leaderboard.json": write_json(PUBLIC / "leaderboard.json",
+                                       {"span": dlb["span"], "street_rule": lb["rule"], "districts": dlb,
+                                        "breakaway": brk}),
+        "district-ranks.json": write_json(PUBLIC / "district-ranks.json", ranks_out),
         "national.json": write_json(PUBLIC / "national.json", national),
         "summary.json": write_json(PUBLIC / "summary.json", summary),
         "districts.json": write_json(PUBLIC / "districts.json",
