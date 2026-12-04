@@ -1,20 +1,20 @@
 import { Barlow_Condensed, Newsreader } from "next/font/google"
 
-import type { SkinId } from "@/kit/skins"
-
 /*
  * Display faces for skins (the text and mono faces live in
- * app/(twenty)/layout.tsx). <SkinScope> (kit/components/marks.tsx) puts the
- * active skin's `.variable` class on its wrapper, so /20 story pages and
- * /kit/skins get the face wherever the skin is used.
+ * app/(twenty)/layout.tsx). Only that layout imports this module: it puts
+ * every face's `.variable` class on the .kit wrapper, so any skin anywhere
+ * under it gets its face, and the @font-face rules ship in the layout's one
+ * stylesheet rather than a render-blocking request of their own (a module
+ * imported by pages too gets its own CSS chunk).
  *
- * Every face here is `preload: false`. SkinScope is shared by every /20 and
- * /kit page, and next/font preloads a face on every route whose module graph
- * imports it, so preloading here would make each page fetch faces it never
- * shows. Without preload, the browser downloads a face only when a skin that
- * uses it renders text (display: "swap", falling back to the text face).
- * Check the built HTML for <link rel="preload" as="font">: only Geist and
- * Geist Mono should appear.
+ * Every face here is `preload: false`: every /20 and /kit page carries these
+ * variables, and next/font preloads a face on every route whose module graph
+ * imports it, so preloading would make each page fetch faces it never shows.
+ * Without preload, the browser downloads a face only when a skin that uses
+ * it renders text (display: "swap", falling back to the text face). Check the
+ * built HTML for <link rel="preload" as="font">: only Geist and Geist Mono
+ * should appear.
  */
 
 /** after-dark: condensed grotesk, one static weight (one latin file). */
@@ -34,8 +34,3 @@ export const serif = Newsreader({
   variable: "--kit-font-serif",
 })
 
-/** The font-variable class a skin needs on its wrapper (none for the Geist skins). */
-export const skinFontClass: Partial<Record<SkinId, string>> = {
-  "after-dark": condensed.variable,
-  textile: serif.variable,
-}

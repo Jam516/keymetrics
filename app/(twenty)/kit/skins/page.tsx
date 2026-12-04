@@ -7,7 +7,6 @@ import { RankedBars } from "@/kit/components/ranked-bars"
 import { SocialCard } from "@/kit/components/social-card"
 import { ChartFrame } from "@/kit/components/story"
 import { gbp, londonRent } from "@/kit/demo/london-rent"
-import { condensed, serif } from "@/kit/fonts"
 import { skinDay, skins, type SkinId } from "@/kit/skins"
 
 import "./skins-docs.css"
@@ -122,7 +121,7 @@ function Sample({ id }: { id: SkinId }) {
 export default function SkinsPage() {
   return (
     // The story skins' display faces are scoped to this page via their CSS variables.
-    <main className={`s-page ${condensed.variable} ${serif.variable}`}>
+    <main className="s-page">
       <header className="s-intro">
         <p className="s-eyebrow">keymetrics.world /20 · design system</p>
         <h1 className="s-title">Skins</h1>

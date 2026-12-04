@@ -28,10 +28,10 @@
  *    carry it below the hero via --k-frame-rule-image and --k-card-bar. Hero stat:
  *    --k-hero-stat: flex shows <StoryHero stat>, styled by the --k-stat-* slots.
  * 4. New display face: add it to kit/fonts.ts (next/font/google, latin subset,
- *    display: "swap", preload: false, a `variable`) and to skinFontClass
- *    there, and reference that variable in the skin's --k-font-display with
- *    the text face as fallback. <SkinScope> applies the class; nothing is
- *    preloaded, so other pages pay nothing for the face.
+ *    display: "swap", preload: false, a `variable`), put its `.variable` on
+ *    the .kit wrapper in app/(twenty)/layout.tsx, and reference that variable
+ *    in the skin's --k-font-display with the text face as fallback. Nothing
+ *    is preloaded, so pages that don't use the face pay only its @font-face rule.
  * 5. Check it on /kit/skins at 375 px and 1440 px, including the social
  *    card's big number.
  */
