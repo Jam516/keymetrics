@@ -9,8 +9,9 @@
  * (kit/components/hero.tsx), and the below-the-hero motif slots
  * (--k-frame-rule*, --k-card-bar). Never --k-good / --k-bad: change colour
  * means good or bad and is fixed for the series. Apply one with <SkinScope skin="…">.
- * Light theme only: a skin may darken its hero band, never the page body,
- * the charts or the cards.
+ * Light theme only: a skin may darken its hero band on the page and the
+ * matching masthead band on its social cards; never the page body, the
+ * charts, or the rest of a card.
  *
  * Adding a skin (target: under 30 minutes):
  * 1. Add an entry to `skins` below: name, spirit, display, accent, motif

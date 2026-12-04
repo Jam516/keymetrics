@@ -7,7 +7,9 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
 - Next.js 16 App Router only. Read `node_modules/next/dist/docs/` before
   writing Next-specific code. No Astro.
 - Light theme only. No dark mode, no `prefers-color-scheme`, no `next-themes`.
-  A skin may darken its hero band (a skin slot); the page body stays light.
+  A skin may darken its hero band on the page (a skin slot) and the matching
+  masthead band on its social cards; never the page body, the charts, or the
+  rest of a card.
 - Brand: "Instrument". The design tokens live in `kit/kit.css`. The /20 brand
   stays inside the `(twenty)` route group; never touch `app/(site)`.
 - URLs: `keymetrics.world/20/<slug>`. Living docs at `/kit` and `/kit/<area>`.
@@ -34,7 +36,11 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
   labels in charts and tables), `--k-chart-title-font` /
   `--k-chart-title-case` / `--k-chart-title-size` / `--k-chart-title-track`
   (the ChartFrame title; Terminal: caps mono), and
-  `--k-card-bar` (social card bar, default the accent). Each skin's accent
+  `--k-card-bar` (social card bar, default the accent), and
+  `--k-card-line-scale` / `--k-card-big-scale` (the HTML card's sentence and
+  number size in the display face; keep them in step with the skin's
+  `lineScale` / `bigScale` in `kit/share/og.tsx`, and check the card on
+  /kit/skins: it has no fit step, so nothing may overflow at 1200 px). Each skin's accent
   must be clearly distinct from every other skin's, from good/bad and from
   the chart ramps.
 - Change colour means good or bad, never direction. `--k-good` (green) and

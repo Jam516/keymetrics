@@ -50,7 +50,7 @@ Before reporting any /20 change: `pnpm typecheck`, `pnpm lint`, `pnpm build`, `p
 
 ### Design rules and chart grammar (brief; the full rules are `kit/CONVENTIONS.md`)
 
-- Light theme only, everywhere: no dark mode, no `prefers-color-scheme`. A skin may darken its hero band, never the page body, charts or cards.
+- Light theme only, everywhere: no dark mode, no `prefers-color-scheme`. A skin may darken its hero band on the page and the matching masthead band on its social cards; never the page body, charts, or the rest of a card.
 - One skeleton, many skins: grid, type scale, chart grammar, byline, source block and the Day N/20 mark never change. A project picks a skin in `project.json`; it never restyles the skeleton.
 - Components read tokens only (`--k-*` in `kit/kit.css`); never hard-code a colour or font.
 - Every chart sits in `<ChartFrame>` (`kit/components/story.tsx`): the title states the finding, a subtitle gives measure, unit and period, plus the source line, the credit and an `alt` that states the finding.
