@@ -13,7 +13,15 @@ export type BarDatum = {
   key?: string
 }
 
-const pct = (v: number, max: number) => `${((v / max) * 100).toFixed(3)}%`
+/*
+ * The scale's range is the track less the widest value label (--val, set
+ * from the data below), so the label at the end of the longest bar always
+ * stays inside the chart, at every width. Every position (bars, labels,
+ * reference line, bracket) goes through pos().
+ */
+const pos = (v: number, max: number) => `calc((100% - var(--val)) * ${(v / max).toFixed(5)})`
+/** Value label width: 12px Geist Mono (0.6em a glyph) plus its 4 + 5 px padding, and 2px for the bold weight. */
+const labelWidth = (text: string) => Math.ceil(text.length * 7.2 + 11)
 
 /** Rows shown at the top and bottom of a collapsed chart on a phone. */
 const HEAD = 5
@@ -72,7 +80,7 @@ export function RankedBars({
     /** Collapsed phone charts: a direct label under the bar the bracket ends on, in place of the bracket. Default: `label`. */
     note?: ReactNode
   }
-  /** Scale maximum. Defaults to 1.36 × the largest value, leaving room for labels. */
+  /** Scale maximum. Defaults to 1.12 × the largest value; the value labels' width is reserved on top of it. */
   max?: number
   /** The reader's row, by key or name, marked in the server HTML (a result page). */
   you?: string
@@ -84,7 +92,8 @@ export function RankedBars({
   const rows = [...data].sort(
     (a, b) => b.value - a.value || a.name.localeCompare(b.name)
   )
-  const scale = max ?? Math.max(...rows.map((r) => r.value)) * 1.36
+  const scale = max ?? Math.max(...rows.map((r) => r.value)) * 1.12
+  const val = Math.max(...rows.map((r) => labelWidth(format(r.value))))
   const hi = new Set(highlight)
   const cmp = new Set(compare.filter((n) => !hi.has(n)))
   const folds = collapse && rows.length > COLLAPSE_OVER
@@ -96,6 +105,7 @@ export function RankedBars({
   return (
     <div
       className="k-bars"
+      style={{ "--val": `${val}px` } as CSSProperties}
       data-chart={id}
       data-bracket={bracket ? "" : undefined}
       data-folds={folds ? "" : undefined}
@@ -105,7 +115,7 @@ export function RankedBars({
         {reference ? (
           <span
             className="k-ref"
-            style={{ left: pct(reference.value, scale) }}
+            style={{ left: pos(reference.value, scale) }}
           >
             <span className="k-ref-top">{reference.label}</span>
           </span>
@@ -115,8 +125,8 @@ export function RankedBars({
             className="k-bracket"
             style={
               {
-                left: pct(bracket.from, scale),
-                width: `calc(${pct(bracket.to, scale)} - ${pct(bracket.from, scale)})`,
+                left: pos(bracket.from, scale),
+                width: `calc(${pos(bracket.to, scale)} - ${pos(bracket.from, scale)})`,
               } as CSSProperties
             }
           >
@@ -126,13 +136,13 @@ export function RankedBars({
         {bracket ? (
           <span
             className="k-bracket-from"
-            style={{ left: pct(bracket.from, scale) }}
+            style={{ left: pos(bracket.from, scale) }}
           >
             {bracket.fromLabel ?? format(bracket.from)}
           </span>
         ) : null}
         {bracket ? (
-          <span className="k-bracket-to" style={{ left: pct(bracket.to, scale) }}>
+          <span className="k-bracket-to" style={{ left: pos(bracket.to, scale) }}>
             {bracket.toLabel ?? format(bracket.to)}
           </span>
         ) : null}
@@ -160,8 +170,8 @@ export function RankedBars({
             >
               <span className="k-bar-name">{r.label ?? r.name}</span>
               <span className="k-bar-track">
-                <span className="k-bar" style={{ width: pct(r.value, scale) }} />
-                <span className="k-bar-val" style={{ left: pct(r.value, scale) }}>
+                <span className="k-bar" style={{ width: pos(r.value, scale) }} />
+                <span className="k-bar-val" style={{ left: pos(r.value, scale) }}>
                   {format(r.value)}
                 </span>
               </span>
