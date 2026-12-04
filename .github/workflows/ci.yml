@@ -1,0 +1,129 @@
+# CI for keymetrics.world and the /20 kit ("20 Days, 20 Data Stories").
+#
+# One job, one build: every check after `pnpm build` runs even when an
+# earlier check fails (so one PR run shows every failure), and the job fails
+# at the end if any did. Reports are uploaded as artifacts.
+#
+# Visual regression and Linux baselines: Playwright baselines are per
+# platform (kit/ci/specs/__screenshots__/visual.spec.mjs/<name>-<platform>.png).
+# win32 baselines are committed from Kofi's machine; this job runs on Linux
+# with `--update-snapshots=missing`: pages that already have a -linux.png
+# baseline are compared strictly, and any missing -linux.png is written on
+# this run (that test passes) and uploaded in the "visual-baselines"
+# artifact. To adopt them, download the artifact, look at the images, and
+# commit them under kit/ci/specs/__screenshots__/. From then on Linux is
+# compared like Windows. A changed page fails with the diff in the
+# playwright-report artifact; refresh with `pnpm ci:visual --update-snapshots`.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CI: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: CLI tests
+        run: pnpm test
+
+      - name: Build
+        id: build
+        run: pnpm build
+
+      - name: Bundle budget
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm ci:budget
+
+      - name: Fact-check gate
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node kit/ci/factcheck-gate.mjs
+
+      - name: Install Playwright Chromium
+        id: browsers
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Accessibility (axe + chart alt text)
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: pnpm ci:a11y
+
+      - name: Links and OG tags
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: pnpm ci:links
+
+      - name: Visual regression
+        id: visual
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: |
+          before=$(ls kit/ci/specs/__screenshots__/visual.spec.mjs/*-linux.png 2>/dev/null | wc -l)
+          pnpm ci:visual --update-snapshots=missing
+          after=$(ls kit/ci/specs/__screenshots__/visual.spec.mjs/*-linux.png 2>/dev/null | wc -l)
+          if [ "$after" -gt "$before" ]; then
+            echo "::warning title=New Linux visual baselines::$((after - before)) Linux screenshot baseline(s) were missing and have been written. Download the visual-baselines artifact, review and commit them."
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Lighthouse (mobile, simulated 4G)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm ci:lighthouse
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload new Linux visual baselines
+        if: ${{ !cancelled() && steps.visual.outputs.new == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-baselines
+          path: kit/ci/specs/__screenshots__/visual.spec.mjs/*-linux.png
+          retention-days: 30
+
+      - name: Upload Lighthouse reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: .lighthouseci/
+          if-no-files-found: ignore
+          retention-days: 14

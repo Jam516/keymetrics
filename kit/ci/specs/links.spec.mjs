@@ -1,0 +1,135 @@
+/*
+ * ci:links.
+ *
+ * 1. Crawl: start at /20 and /kit, follow every same-origin <a href>
+ *    (absolute keymetrics.world links included, mapped onto the local
+ *    server). Every link must answer 200 after redirects. Pages under
+ *    /20 and /kit are crawled recursively; other internal pages (the
+ *    portfolio) are only checked, not crawled.
+ * 2. Every visible project page (/20/<slug>) and the sampled lookup result
+ *    pages have og:title, og:description, og:image, og:image:alt,
+ *    twitter:card=summary_large_image and twitter:image, and each og:image
+ *    answers 200 image/png at exactly 1200×630.
+ *
+ * 3. Robots: /20 and every ready/live project page are indexable (no
+ *    noindex); drafts and /kit pages are noindex. (Lighthouse skips its
+ *    is-crawlable audit because of the intentional noindex; this is the
+ *    exact check instead.)
+ *
+ * Absolute URLs on https://keymetrics.world are rewritten to the local
+ * server, so the check covers this build, not the live site.
+ */
+import { expect, test } from "@playwright/test"
+
+import { BASE_URL, kitPages, lookupSamples, projects } from "../pages.mjs"
+
+const SITE = "https://keymetrics.world"
+const CRAWL_ROOTS = ["/20", "/kit"]
+const MAX_PAGES = 2000
+
+const local = (href) => (href.startsWith(SITE) ? href.slice(SITE.length) || "/" : href)
+const unescape = (s) =>
+  s.replace(/&amp;/g, "&").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+
+/** Internal paths an HTML page links to (hash and query kept apart). */
+function internalLinks(html, from) {
+  const out = new Set()
+  for (const m of html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)) {
+    const raw = unescape(m[1])
+    if (!raw || raw.startsWith("#") || /^(mailto|tel|javascript):/i.test(raw)) continue
+    const url = new URL(local(raw), new URL(from, BASE_URL))
+    if (url.origin !== new URL(BASE_URL).origin) continue
+    out.add(url.pathname + url.search)
+  }
+  return [...out]
+}
+
+function meta(html, key) {
+  const re = new RegExp(`<meta\\b[^>]*(?:property|name)="${key.replace(/[:.]/g, "\\$&")}"[^>]*\\bcontent="([^"]*)"`, "i")
+  const m = html.match(re)
+  return m ? unescape(m[1]) : undefined
+}
+
+function pngSize(buf) {
+  const sig = buf.subarray(0, 8).toString("hex")
+  if (sig !== "89504e470d0a1a0a") return undefined
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) }
+}
+
+test("internal links from /20 and /kit all return 200", async ({ request }) => {
+  test.setTimeout(10 * 60_000)
+  const seen = new Map() // path → status
+  const linkedFrom = new Map() // path → first page linking to it
+  const queue = [...CRAWL_ROOTS]
+  CRAWL_ROOTS.forEach((r) => linkedFrom.set(r, "(start)"))
+  while (queue.length && seen.size < MAX_PAGES) {
+    const batch = queue.splice(0, 8)
+    await Promise.all(
+      batch.map(async (path) => {
+        if (seen.has(path)) return
+        seen.set(path, 0)
+        const res = await request.get(path, { maxRedirects: 5, failOnStatusCode: false })
+        seen.set(path, res.status())
+        const pathname = path.split("?")[0]
+        const crawl = CRAWL_ROOTS.some((r) => pathname === r || pathname.startsWith(r + "/"))
+        const type = res.headers()["content-type"] ?? ""
+        if (!crawl || res.status() !== 200 || !type.includes("text/html")) return
+        for (const link of internalLinks(await res.text(), path)) {
+          if (!linkedFrom.has(link)) linkedFrom.set(link, path)
+          if (!seen.has(link) && !queue.includes(link)) queue.push(link)
+        }
+      })
+    )
+  }
+  const broken = [...seen].filter(([, s]) => s !== 200).map(([p, s]) => `${s} ${p} (linked from ${linkedFrom.get(p)})`)
+  console.log(`links: checked ${seen.size} internal URLs, ${broken.length} broken`)
+  expect(broken, "broken internal links").toEqual([])
+  expect(queue.length, `crawl stopped at ${MAX_PAGES} pages`).toBe(0)
+})
+
+const ogPages = [
+  ...projects()
+    .filter((p) => p.visible)
+    .map((p) => `/20/${p.slug}`),
+  ...lookupSamples().filter((p) => p.startsWith("/20/")),
+]
+
+for (const path of ogPages) {
+  test(`og tags ${path}`, async ({ request }) => {
+    const res = await request.get(path)
+    expect(res.status()).toBe(200)
+    const html = await res.text()
+    const tags = {}
+    for (const k of ["og:title", "og:description", "og:image", "og:image:alt", "twitter:card", "twitter:image"]) {
+      tags[k] = meta(html, k)
+      expect(tags[k]?.trim(), `${path}: ${k}`).toBeTruthy()
+    }
+    expect(tags["twitter:card"]).toBe("summary_large_image")
+
+    for (const key of ["og:image", "twitter:image"]) {
+      const img = await request.get(local(tags[key]))
+      expect(img.status(), `${path}: ${key} ${tags[key]} status`).toBe(200)
+      expect(img.headers()["content-type"], `${path}: ${key} content-type`).toContain("image/png")
+      const size = pngSize(await img.body())
+      expect(size, `${path}: ${key} is a PNG`).toBeTruthy()
+      expect(size, `${path}: ${key} size`).toEqual({ width: 1200, height: 630 })
+    }
+  })
+}
+
+test("robots: /20 and ready/live projects indexable; drafts and /kit noindex", async ({ request }) => {
+  const want = [
+    ["/20", true],
+    ...projects()
+      .filter((p) => p.visible)
+      .map((p) => [`/20/${p.slug}`, p.status !== "draft"]),
+    ...kitPages().map((p) => [p, false]),
+  ]
+  const wrong = []
+  for (const [path, indexable] of want) {
+    const html = await (await request.get(path)).text()
+    const noindex = /noindex/i.test(meta(html, "robots") ?? "")
+    if (noindex === indexable) wrong.push(`${path}: ${indexable ? "should be indexable" : "should be noindex"}`)
+  }
+  expect(wrong).toEqual([])
+})
