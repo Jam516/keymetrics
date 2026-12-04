@@ -1,0 +1,218 @@
+import assert from "node:assert/strict"
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { after, describe, test } from "node:test"
+
+import {
+  agentArgs,
+  agentSettings,
+  buildWorkspace,
+  findNumbers,
+  isCovered,
+  mergeScan,
+  parseFrontMatter,
+  recordRun,
+  scanNumbers,
+  storyText,
+  usageFromResult,
+  validateFactcheck,
+  WORKSPACE_FILES,
+} from "../check.mjs"
+
+const tmp = mkdtempSync(join(tmpdir(), "kit-check-test-"))
+after(() => rmSync(tmp, { recursive: true, force: true }))
+
+const claims = [
+  { id: "top", text: "K&C is highest at £2,578 a month.", value: 2578, derivation: "max", sourceIndex: 0 },
+  { id: "ratio", text: "It costs 2.1× the cheapest.", value: 2.1, derivation: "2578/1250", sourceIndex: 0 },
+  { id: "gap", text: "The gap is £1,328 a month, £15,936 over a year.", value: 15936, derivation: "x12", sourceIndex: 0 },
+]
+
+function factcheck({ pass = 3, fail = 0, cannot = 0, unclaimed = 0, verdict = "PASS", rows, extra = "" } = {}) {
+  const r = rows ?? ["| top | … | PASS | 2578 | max |", "| ratio | … | PASS | 2.06 | ÷ |", "| gap | … | PASS | 15936 | ×12 |"]
+  return `---
+checked: 2026-12-04
+claims: 3
+pass: ${pass}
+fail: ${fail}
+cannot_verify: ${cannot}
+unclaimed: ${unclaimed}
+verdict: ${verdict}
+---
+# Fact-check: Test
+
+| id | claim | status | value found | how it was re-derived |
+| --- | --- | --- | --- | --- |
+${r.join("\n")}
+
+## Numbers not in claims
+- None
+${extra}`
+}
+
+describe("workspace", () => {
+  test("holds only project.json, story.tsx and THREAD.md; never analysis/ or data/", () => {
+    const proj = join(tmp, "day-07-test")
+    for (const d of ["analysis", "data/raw", "data/public", ".crew"]) mkdirSync(join(proj, d), { recursive: true })
+    writeFileSync(join(proj, "project.json"), JSON.stringify({ title: "T", claims, code: "https://github.com/x/y/tree/main/analysis" }))
+    writeFileSync(join(proj, "story.tsx"), "export default () => null")
+    writeFileSync(join(proj, "THREAD.md"), "## 1/1\nhi")
+    for (const f of ["lookup.ts", "PLAN.md", "AIM.md", "CREW.md", "JUDGE.md", "FACTCHECK.md", "cost.json", "fetch.py", "build.py"])
+      writeFileSync(join(proj, f), "secret")
+    writeFileSync(join(proj, "analysis", "notebook.py"), "secret")
+    writeFileSync(join(proj, "data", "public", "rows.json"), "[]")
+    const ws = buildWorkspace(proj, { root: tmp, scan: [] })
+    const files = readdirSync(ws, { recursive: true }).map(String).sort()
+    assert.deepEqual(files, ["SCAN.md", "THREAD.md", "project.json", "story.tsx"])
+    for (const f of files) assert.ok(!/analysis|data|lookup|PLAN|AIM|CREW|JUDGE|FACTCHECK/.test(f))
+    // The link to the analysis is dropped from the copy.
+    assert.ok(!readdirSync(ws).includes("analysis"))
+    const copied = JSON.parse(readFileSync(join(ws, "project.json"), "utf8"))
+    assert.equal(copied.code, undefined)
+    assert.deepEqual(WORKSPACE_FILES, ["project.json", "story.tsx", "THREAD.md"])
+  })
+
+  test("is outside the repo, in the given temp root", () => {
+    const proj = join(tmp, "day-08-other")
+    mkdirSync(proj, { recursive: true })
+    writeFileSync(join(proj, "project.json"), JSON.stringify({ title: "T", claims }))
+    const ws = buildWorkspace(proj, { root: tmp })
+    assert.ok(ws.startsWith(tmp))
+    assert.ok(!existsSync(join(ws, "story.tsx")))
+  })
+})
+
+describe("agent flags", () => {
+  test("restrict tools, deny the repo, no bypass", () => {
+    const args = agentArgs({ model: "opus" })
+    assert.ok(args.includes("-p"))
+    assert.equal(args[args.indexOf("--output-format") + 1], "json")
+    assert.equal(args[args.indexOf("--permission-mode") + 1], "dontAsk")
+    assert.ok(!args.some((a) => /bypass/i.test(a)))
+    assert.equal(args[args.indexOf("--tools") + 1], "Read,Write,Glob,Grep,WebFetch,WebSearch,Bash")
+    assert.ok(args.includes("Bash(python:*)") && args.includes("Bash(curl:*)"))
+    assert.ok(!args.includes("Bash") && !args.includes("Edit"))
+    const s = agentSettings(["C:\\work\\keymetrics"])
+    assert.ok(s.permissions.deny.includes("Read(//C:/work/keymetrics/**)"))
+    assert.ok(s.permissions.deny.includes("Read(//c/work/keymetrics/**)"))
+    assert.ok(s.permissions.deny.includes("Bash(*keymetrics*)"))
+    const posix = agentSettings(["/home/k/keymetrics"])
+    assert.ok(posix.permissions.deny.includes("Grep(//home/k/keymetrics/**)"))
+  })
+})
+
+describe("number scan", () => {
+  test("finds money, ratios, percentages and plain numbers", () => {
+    const raw = findNumbers("It costs £2,578 a month, 2.1× more, up 12.5% across 33 boroughs.").map((n) => n.raw)
+    assert.deepEqual(raw, ["£2,578", "2.1×", "12.5%", "33"])
+  })
+
+  test("skips years, dates, Day N/20, the series name and list indices", () => {
+    const text = "1. Day 7/20 of 20 Days, 20 Data Stories: from April 2025 to 27 March 2026, 2026-03-27, v3.0, 3rd"
+    assert.deepEqual(findNumbers(text), [])
+    assert.deepEqual(findNumbers("Apr 2025–Mar 2026").map((n) => n.raw), [])
+  })
+
+  test("matches claims at the stated precision", () => {
+    assert.ok(isCovered(findNumbers("2.1×")[0], [2.062]))
+    assert.ok(!isCovered(findNumbers("2.2×")[0], [2.062]))
+    assert.ok(isCovered(findNumbers("£1.3m")[0], [1_328_000]))
+    assert.ok(isCovered(findNumbers("£1,250")[0], [1250]))
+  })
+
+  test("reads JSX text and literals, not code", () => {
+    const src = `
+      const n = rows.filter((r) => r.value >= 2000).length // 2000 in code
+      export default function S() {
+        return <>
+          <p className="k-x-12">Rents rose 9% and {n} boroughs top {gbp(2000)}.</p>
+          <Chart title={\`The top costs \${ratio}× the 4 cheapest\`} id="chart-3" />
+        </>
+      }`
+    const texts = storyText(src).map((t) => t.text)
+    assert.ok(texts.some((t) => t.includes("Rents rose 9%")))
+    assert.ok(texts.some((t) => t.includes("{…}× the 4 cheapest")))
+    assert.ok(!texts.some((t) => t.includes("2000")))
+    assert.ok(!texts.some((t) => t.includes("chart-3") || t.includes("k-x-12")))
+  })
+
+  test("flags reader-facing numbers no claim covers, across files", () => {
+    const project = { title: "A one-bed costs 2.1× more", hook: "From £1,250 to £2,578 in 33 boroughs.", card: { before: "Costs", big: "2.1", suffix: "×", after: "more", alt: "x" } }
+    const story = "export default () => <p>The gap is £1,328 a month; 9 boroughs rose.</p>"
+    const thread = "<!-- header 999 -->\n## 1/2 (40 chars)\nRents in 5 boroughs.\n\nDay 7/20 https://keymetrics.world/20/x-1"
+    const f = scanNumbers({ "project.json": project, "story.tsx": story, "THREAD.md": thread }, claims)
+    assert.deepEqual(f.map((x) => `${x.file}:${x.number}`).sort(), ["THREAD.md:5", "project.json:£1,250", "project.json:33", "story.tsx:9"].sort())
+  })
+})
+
+describe("FACTCHECK.md", () => {
+  test("parses front matter", () => {
+    const { data, body } = parseFrontMatter(factcheck())
+    assert.equal(data.verdict, "PASS")
+    assert.equal(data.claims, 3)
+    assert.equal(data.checked, "2026-12-04")
+    assert.match(body, /^# Fact-check/)
+  })
+
+  test("accepts a consistent PASS", () => {
+    const v = validateFactcheck(factcheck(), claims)
+    assert.deepEqual(v.errors, [])
+    assert.ok(v.ok)
+  })
+
+  test("rejects a PASS verdict with unclaimed numbers, bad counts or missing rows", () => {
+    assert.ok(!validateFactcheck(factcheck({ unclaimed: 1 }), claims).ok)
+    assert.ok(!validateFactcheck(factcheck({ pass: 2 }), claims).ok)
+    const missing = validateFactcheck(factcheck({ rows: ["| top | … | PASS | 1 | x |", "| ratio | … | PASS | 1 | x |"] }), claims)
+    assert.ok(missing.errors.some((e) => /no row for claim "gap"/.test(e)))
+    assert.ok(!validateFactcheck("no front matter", claims).ok)
+    assert.ok(!validateFactcheck(factcheck().replace("verdict: PASS", "verdict: MAYBE"), claims).ok)
+  })
+
+  test("accepts a FAIL with matching table statuses", () => {
+    const md = factcheck({ pass: 1, fail: 1, cannot: 1, verdict: "FAIL", rows: ["| top | … | PASS | 1 | x |", "| ratio | … | FAIL | 1.9 | x |", "| gap | … | CANNOT VERIFY | — | no file |"] })
+    assert.ok(validateFactcheck(md, claims).ok)
+    assert.ok(!validateFactcheck(md.replace("| FAIL | 1.9", "| PASS | 1.9"), claims).ok)
+  })
+
+  test("merges scan findings the agent didn't rule on, and fails the verdict", () => {
+    const findings = [
+      { file: "story.tsx", line: 3, number: "9", text: "9 boroughs rose" },
+      { file: "project.json", line: "hook", number: "33", text: "in 33 boroughs" },
+    ]
+    const md = factcheck({ extra: "\n## Scan notes\n- S2: 33 is the number of rows in the source table\n" })
+    const { md: out, added } = mergeScan(md, findings)
+    assert.equal(added.length, 1)
+    assert.equal(added[0].number, "9")
+    const v = validateFactcheck(out, claims)
+    assert.ok(v.ok, v.errors.join("; "))
+    assert.equal(v.data.unclaimed, 1)
+    assert.equal(v.data.verdict, "FAIL")
+    assert.ok(!/- None/.test(out.split("## Numbers not in claims")[1].split("## Scan notes")[0]))
+    // Nothing to add: unchanged.
+    assert.equal(mergeScan(md, []).md, md)
+  })
+})
+
+describe("cost.json", () => {
+  test("appends the run and adds tokens and usd", () => {
+    const dir = join(tmp, "cost")
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, "cost.json"), JSON.stringify({ minutes: 35, tokens: 100, usd: 0.5 }))
+    const r = usageFromResult({
+      total_cost_usd: 1.23456,
+      modelUsage: {
+        "claude-opus-4-8": { inputTokens: 10, outputTokens: 500, cacheReadInputTokens: 1000, cacheCreationInputTokens: 90 },
+        "claude-haiku-4-5": { inputTokens: 5, outputTokens: 5 },
+      },
+    })
+    assert.deepEqual(r, { model: "claude-opus-4-8", tokens: 1610, usd: 1.2346 })
+    const cost = recordRun(dir, { command: "check", date: "2026-12-04", ...r, seconds: 90 })
+    assert.equal(cost.tokens, 1710)
+    assert.equal(cost.usd, 1.7346)
+    assert.equal(cost.minutes, 35)
+    assert.equal(cost.runs.length, 1)
+    assert.deepEqual(cost.ambition, [])
+  })
+})
