@@ -144,6 +144,12 @@ describe("number scan", () => {
     const f = scanNumbers({ "project.json": project, "story.tsx": story, "THREAD.md": thread }, claims)
     assert.deepEqual(f.map((x) => `${x.file}:${x.number}`).sort(), ["THREAD.md:5", "project.json:£1,250", "project.json:33", "story.tsx:9"].sort())
   })
+
+  test("ignores THREAD.md headings with CRLF line endings (Windows checkout)", () => {
+    const thread = "<!-- header 999 -->\r\n## 1/2 (40 chars)\r\nRents in 5 boroughs.\r\n"
+    const f = scanNumbers({ "THREAD.md": thread }, claims)
+    assert.deepEqual(f.map((x) => `${x.file}:${x.number}`), ["THREAD.md:5"])
+  })
 })
 
 describe("FACTCHECK.md", () => {

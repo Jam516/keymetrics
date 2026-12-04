@@ -180,7 +180,7 @@ export function projectText(p) {
 export function threadText(md) {
   const body = md.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, ""))
   return body
-    .split("\n")
+    .split(/\r?\n/) // THREAD.md is CRLF in a Windows checkout (core.autocrlf)
     .map((l, i) => ({ line: i + 1, text: l.replace(/https?:\/\/\S+/g, "").replace(/^#+\s.*$/, "").trim() }))
     .filter((l) => /\d/.test(l.text))
 }
@@ -197,7 +197,7 @@ export function scanNumbers(files, claims) {
   if (files["story.tsx"]) segments.push(...storyText(files["story.tsx"]).map((s) => ({ ...s, file: "story.tsx" })))
   if (files["THREAD.md"]) segments.push(...threadText(files["THREAD.md"]).map((s) => ({ ...s, file: "THREAD.md" })))
   if (files["PAGE.txt"])
-    segments.push(...files["PAGE.txt"].split("\n").map((t, i) => ({ line: i + 1, text: t.trim(), file: "PAGE.txt" })).filter((s) => /\d/.test(s.text)))
+    segments.push(...files["PAGE.txt"].split(/\r?\n/).map((t, i) => ({ line: i + 1, text: t.trim(), file: "PAGE.txt" })).filter((s) => /\d/.test(s.text)))
   const findings = []
   const seen = new Set()
   for (const s of segments) {
