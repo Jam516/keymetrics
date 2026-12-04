@@ -41,3 +41,15 @@ next-env.d.ts
 
 # day 0 review output (screenshots, notes)
 day0-review/
+
+# /20 projects: raw data, crew/judge scratch, screen recordings (never committed)
+/projects/*/data/raw/
+/projects/*/.crew/
+/projects/*/.judge/
+/projects/*/assets/*.mp4
+/projects/*/assets/*.webm
+
+# CI output
+/test-results/
+/playwright-report/
+/.lighthouseci/
