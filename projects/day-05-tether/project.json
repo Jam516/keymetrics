@@ -178,6 +178,22 @@
       "sourceIndex": 2
     },
     {
+      "id": "circle-first-itemised",
+      "text": "Circle: no itemised figure before Q3 2022",
+      "value": 2022,
+      "unit": "year (Q3)",
+      "derivation": "The race's missing-figure note for Circle; Q3 2022 is July to September 2022. Circle's monthly USDC reports on circle.com/transparency (Grant Thornton examinations, 2022 files named '2022 USDC Circle Grant Thornton Report <Month>.pdf'). The June 2022 report (as of June 30, 2022; 3 pages) gives no Treasury line: Circle's assertion on PDF page 3 states only USDC in circulation and the 'Total fair value of US Dollar denominated assets held on behalf of USDC holders', in accounts 'limited to cash and short-dated US government obligations' (that page's text layer is font-shifted: each letter is 3 places along the alphabet, e.g. '7RWDO' = 'Total'). The first report that itemises Treasuries is July 2022 (as of July 31, 2022; 5 pages): PDF page 4, 'U.S. TREASURY SECURITIES OWNED' listed by CUSIP, 'TOTAL U.S. TREASURY SECURITIES OWNED 42,373,557,970'. August 2022 has the same section. The race uses quarter-end months only, so Circle's first bar is September 2022 (as of September 30, 2022, PDF page 4: TOTAL U.S. TREASURY SECURITIES OWNED 38,266,665,983, i.e. $38.3bn) and the quarters before it (Q1 2020 to Q2 2022) have no Circle figure. July 2022 falls in Q3 2022, so no itemised figure exists before Q3 2022.",
+      "sourceIndex": 2
+    },
+    {
+      "id": "race-period",
+      "text": "Short-term US Treasury holdings (bills), US$ billion, every country in TIC Table 3 against Tether’s directly held T-bills, quarter-ends, Q1 2020 to Q3 2026",
+      "value": 27,
+      "unit": "quarter-ends",
+      "derivation": "The race's subtitle period. The race shows one frame per quarter-end month (March, June, September, December) of TIC Table 3, from 2020-03 (Q1 2020, the window's chosen start) to 2026-09 (Q3 2026, the latest month in slt_table3.txt when retrieved on 2026-12-04, as in the sources entry 'Jan 2020 – Sep 2026'). 2020 to 2025 is 6 years of 4 quarter-ends (24) plus 3 in 2026 (Mar, Jun, Sep) = 27 frames.",
+      "sourceIndex": 0
+    },
+    {
       "id": "combined-rank-bills",
       "text": "Tether and Circle together, $150.0 billion, would also be 2nd among holders of short-term Treasuries in September 2026.",
       "value": 2,
