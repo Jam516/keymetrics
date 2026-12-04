@@ -2,7 +2,7 @@
   "day": 0,
   "slug": "rent-finder",
   "title": "A one-bed costs £1,250 to £2,578 a month, depending on your London borough",
-  "hook": "Type your borough to see its median one-bed rent, where it ranks of 33, and how far it sits from London's £1,600 median.",
+  "hook": "Type your borough to see its median one-bed rent, where it ranks of 33, and how far it sits from London’s £1,600 median.",
   "topic": "Housing",
   "template": "lookup",
   "skin": "terminal",
@@ -26,11 +26,11 @@
       "note": "Average one-bedroom rent by borough: the five-year change only. No series for the City of London."
     }
   ],
-  "methods": "The kit's example of the Lookup template wired to a /20 project (Day 0, not one of the 20). The big number is each borough's median agreed one-bedroom rent for the twelve months, from rents Valuation Office Agency officers collected from letting agents and landlords, not asking prices. The London median is the median of all London records. The five-year change uses a different ONS series (the Price Index of Private Rents' average one-bed rent, October 2021 against October 2026), so it is shown as a change only, never mixed with the median.",
+  "methods": "The kit’s example of the Lookup template wired to a /20 project (Day 0, not one of the 20). The big number is each borough’s median agreed one-bedroom rent for the twelve months, from rents Valuation Office Agency officers collected from letting agents and landlords, not asking prices. The London median is the median of all London records. The five-year change uses a different ONS series (the Price Index of Private Rents’ average one-bed rent, October 2021 against October 2026), so it is shown as a change only, never mixed with the median.",
   "claims": [
     {
       "id": "area-count",
-      "text": "The table covers London's 33 local authority areas, the 32 London boroughs and the City of London; the page calls all 33 boroughs.",
+      "text": "The table covers London’s 33 local authority areas, the 32 London boroughs and the City of London; the page calls all 33 boroughs.",
       "value": 33,
       "unit": "areas",
       "derivation": "Count the rows of the one-bedroom borough table: 33. They are the 32 London boroughs plus the City of London (a local authority with a row of its own, at £2,500), so \"33 boroughs\" here includes the City.",
@@ -54,7 +54,7 @@
     },
     {
       "id": "london-median",
-      "text": "London's median one-bed rent is £1,600 a month.",
+      "text": "London’s median one-bed rent is £1,600 a month.",
       "value": 1600,
       "unit": "GBP/month",
       "derivation": "The all-London median in the one-bedroom table (not the middle of the borough medians).",
@@ -62,7 +62,7 @@
     },
     {
       "id": "above-median",
-      "text": "14 boroughs sit above London's median of £1,600.",
+      "text": "14 boroughs sit above London’s median of £1,600.",
       "value": 14,
       "unit": "boroughs",
       "derivation": "Compare each of the 33 borough medians with the all-London median (1,600): 14 above, 4 equal (Ealing, Greenwich, Haringey, Merton), 15 below.",

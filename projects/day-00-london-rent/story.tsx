@@ -35,7 +35,7 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
           title={`The priciest borough costs ${ratio}× the cheapest`}
           subtitle={`Median monthly rent, one-bedroom homes, by borough, ${project.sources[0].period}`}
           source={`${londonRent.source}. Agreed rents, not asking prices.`}
-          alt={`Ranked bar chart of median one-bed rent in London's 33 boroughs. ${top.name} is highest at ${gbp(top.value)} a month, ${ratio} times the ${gbp(low)} paid in ${list(cheapest)}.`}
+          alt={`Ranked bar chart of median one-bed rent in London’s 33 boroughs. ${top.name} is highest at ${gbp(top.value)} a month, ${ratio} times the ${gbp(low)} paid in ${list(cheapest)}.`}
         >
           <RankedBars
             id={chartId}
@@ -58,7 +58,7 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
         placeholder="Your borough"
         hint="Start typing: Hackney, Croydon, Camden…"
         unit="/month"
-        median={{ value: median, label: "London's median" }}
+        median={{ value: median, label: "London’s median" }}
         numberFormat={{ style: "currency", currency: "GBP", maximumFractionDigits: 0 }}
         path={`keymetrics.world/20/${project.slug}`}
       />

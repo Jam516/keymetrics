@@ -73,7 +73,7 @@ export function rentCard(slug: string): RentCard | undefined {
     before: `A one-bed in ${label} costs`,
     big: ratio,
     suffix: "×",
-    after: "London's cheapest rent",
+    after: "London’s cheapest rent",
     bars: [
       { label: shortName(b.name), value: b.value, display: gbp(b.value), hi: true },
       // "3 cheapest": three boroughs tie at the minimum, so the bar names how many
@@ -81,6 +81,6 @@ export function rentCard(slug: string): RentCard | undefined {
     ],
     source,
     alt: `A one-bed in ${b.name} costs ${ratio} times the rent in ${others}: ${gbp(b.value)} against ${gbp(min)} a month.`,
-    post: `A one-bed in ${b.name} costs ${ratio}× London's cheapest rent: ${gbp(b.value)} a month against ${gbp(min)}.`,
+    post: `A one-bed in ${b.name} costs ${ratio}× London’s cheapest rent: ${gbp(b.value)} a month against ${gbp(min)}.`,
   }
 }

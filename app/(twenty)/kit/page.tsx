@@ -148,7 +148,7 @@ function Specimen({ skin, day }: { skin: SkinId; day: number }) {
           before="A one-bed in Kensington & Chelsea costs"
           big={ratio}
           suffix="×"
-          after="London's cheapest rent"
+          after="London’s cheapest rent"
           bars={[
             { label: "K&C", value: top.value, display: gbp(top.value), hi: true },
             { label: `${cheapest.length} cheapest`, value: low.value, display: gbp(low.value) },

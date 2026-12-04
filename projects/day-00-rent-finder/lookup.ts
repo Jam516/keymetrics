@@ -23,7 +23,7 @@ const median = rentLookup.median
 /** "£400 above London's median" / "exactly London's median": the result text's comparison. */
 const vsMedian = (value: number) => {
   const diff = value - median
-  return diff === 0 ? "exactly London's median" : `${gbp(Math.abs(diff))} ${diff > 0 ? "above" : "below"} London's median`
+  return diff === 0 ? "exactly London’s median" : `${gbp(Math.abs(diff))} ${diff > 0 ? "above" : "below"} London’s median`
 }
 /** Short name for a card bar: "K&C" for "X and Y", otherwise the first word. */
 const shortName = (name: string) =>
@@ -42,7 +42,7 @@ const ordinal = (n: number) => {
 const data: LookupData = {
   rows,
   format: { prefix: "£" },
-  median: { value: rentLookup.median, label: "London's median" },
+  median: { value: rentLookup.median, label: "London’s median" },
   text: {
     context: "a month for a one-bed in {name}, the median agreed rent",
     post: "A one-bed in {name} costs {value} a month: {rank} of {total} London boroughs, {rel}.",
@@ -52,7 +52,7 @@ const data: LookupData = {
     title: `The priciest borough costs ${ratio}× the cheapest`,
     subtitle: "Median monthly rent, one-bedroom homes, by London borough, Apr 2025–Mar 2026",
     source: `${rentLookup.source}. Agreed rents, not asking prices. ${rentLookup.licence}.`,
-    alt: `Ranked bar chart of median one-bed rent in London's 33 boroughs. ${top.name} is highest at ${gbp(top.value)} a month, ${ratio} times the ${gbp(min)} paid in ${and(cheapest)}. The London median is ${gbp(rentLookup.median)}.`,
+    alt: `Ranked bar chart of median one-bed rent in London’s 33 boroughs. ${top.name} is highest at ${gbp(top.value)} a month, ${ratio} times the ${gbp(min)} paid in ${and(cheapest)}. The London median is ${gbp(rentLookup.median)}.`,
     rows: rows.map((r) => ({ name: r.name, label: r.label, value: r.value, key: r.key })),
     highlight: [top.name],
     compare: cheapest,
