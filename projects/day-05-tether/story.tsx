@@ -319,7 +319,7 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
         </p>
 
         <ChartFrame
-          title={`Since ${monthShort(moveFrame)}, an unnamed Latin American line in the Treasury’s data has run just under Tether’s bills`}
+          title={`Since ${monthShort(moveFrame)}, an unnamed Latin American line in the Treasury’s data has equalled ${range(shareSince)} of Tether’s bills`}
           subtitle={`Tether’s directly held T-bills against the TIC short-term holdings of the British Virgin Islands (dashed) and of Latin American countries TIC does not list separately, US$ billion, quarter-ends, ${monthShort(firstQ.date)} to ${monthShort(lastQ.date)}. Bracket: the gap in ${monthShort(lastQ.date)}`}
           source={`${tetherShort}; ${ticShort}`}
           alt={`Line chart, ${monthShort(firstQ.date)} to ${monthShort(lastQ.date)}. Tether’s T-bills rise from ${bnLong(firstQ.tetherBills)} to ${bnLong(lastQ.tetherBills)}. The British Virgin Islands line, dashed, stays well below Tether until ${monthShort("2024-06")}, then holds ${range(bviShare2024)} of Tether’s bills until it drops in ${monthShort(moveFrame)}, when the unlisted Latin America line jumps to ${bnLong(postMove.latamUnlistedBills)}. Since then that line has been ${range(shareSince)} of Tether’s bills, ${bnLong(lastQ.latamUnlistedBills)} in ${monthShort(lastQ.date)}.`}
