@@ -10,7 +10,7 @@ import type {
   TemplateId,
 } from "@/kit/project/types"
 import { skins, type SkinId } from "@/kit/skins"
-import type { BuildCost } from "@/kit/story/how-i-built-this"
+import type { BuildCost, ShipOverride } from "@/kit/story/how-i-built-this"
 import type { DayEntry } from "@/kit/story/prev-next"
 
 /*
@@ -200,7 +200,20 @@ function validate(raw: unknown, dir: string, file: string): LoadedProject {
       const minutes = cc.num(o, "minutes", "")
       const tokens = cc.num(o, "tokens", "", true)
       const usd = cc.num(o, "usd", "", true)
-      if (minutes !== undefined) cost = { minutes, tokens, usd }
+      // Ship-gate overrides (pnpm ship --override): shown in the footer.
+      const overrides: ShipOverride[] = []
+      cc.arr(o, "overrides", "", true)?.forEach((ov, i) => {
+        const at = `overrides[${i}].`
+        const oo = cc.obj(ov, `overrides[${i}]`)
+        if (!oo) return
+        const reason = cc.str(oo, "reason", at)
+        const date = cc.isoDate(oo, "date", at)
+        const failed = cc.arr(oo, "failed", at) ?? []
+        if (failed.some((f) => typeof f !== "string")) cc.fail(`${at}failed`, "must be a list of strings")
+        if (reason && date) overrides.push({ reason, date, failed: failed as string[] })
+      })
+      if (minutes !== undefined)
+        cost = { minutes, tokens, usd, ...(overrides.length ? { overrides } : {}) }
     }
     c.errors.push(...cc.errors)
   }

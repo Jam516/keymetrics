@@ -1,6 +1,18 @@
-import { formatMinutes } from "@/kit/story/format"
+import { formatDate, formatMinutes } from "@/kit/story/format"
 
 import "./story.css"
+
+/**
+ * A ship-gate override, from cost.json `overrides` (written by
+ * `pnpm ship --override "<reason>"`, Kofi's call only).
+ */
+export type ShipOverride = {
+  reason: string
+  /** YYYY-MM-DD */
+  date: string
+  /** The gate checks that failed and were skipped. */
+  failed: string[]
+}
 
 export type BuildCost = {
   /** Wall-clock time from first commit to publish. */
@@ -9,6 +21,8 @@ export type BuildCost = {
   tokens?: number
   /** What those tokens cost, in US dollars. */
   usd?: number
+  /** Times the ship gate was overridden. Shown plainly: it's an honesty line. */
+  overrides?: ShipOverride[]
 }
 
 const compact = (n: number) =>
@@ -17,8 +31,9 @@ const dollars = (n: number) =>
   new Intl.NumberFormat("en-GB", { style: "currency", currency: "USD" }).format(n)
 
 /**
- * Footer that shows the working: tools, time taken, a link to the code, and
- * an optional cost line (tokens and dollars) when they are known.
+ * Footer that shows the working: tools, time taken, a link to the code, an
+ * optional cost line (tokens and dollars) when they are known, and every
+ * ship-gate override (date, reason, the checks it skipped), stated plainly.
  */
 export function HowIBuiltThis({
   tools,
@@ -66,6 +81,27 @@ export function HowIBuiltThis({
           </dd>
         </div>
       </dl>
+      {build.overrides?.length ? (
+        <div className="k-story-built-override">
+          <h3 className="k-story-built-override-h">Shipped without passing every check</h3>
+          <ul>
+            {build.overrides.map((o, i) => (
+              <li key={i}>
+                <p>
+                  On <time dateTime={o.date}>{formatDate(o.date)}</time> I overrode the ship
+                  gate: {o.reason}
+                  {/[.!?]$/.test(o.reason) ? null : "."}
+                </p>
+                {o.failed.length ? (
+                  <p className="k-story-built-override-skipped">
+                    Skipped: {o.failed.join("; ")}.
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </footer>
   )
 }
