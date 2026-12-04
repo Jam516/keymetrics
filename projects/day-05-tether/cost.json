@@ -163,6 +163,12 @@
       "lever": "outside-judge",
       "change": "FAIL (re-judge after the kit DumbbellChart fix): design 1 must-fix (\"2\" and \"nd\" in different typefaces on hero and portrait); copy 2 overclaims (\"foreign holders\" for country lines; thread 4/6 \"agrees\") and 3 must-fix (like-for-like caveat at the lede, thread 1/6 must say what Tether is, BVI survey sentence); numbers PASS 31/31 (FACTCHECK reused); performance/a11y PASS",
       "date": "2026-12-04"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: Copy, 1 overclaim (line chart title says the Latin American line ran \"just under\" Tether bills; it is 76-87%). Numbers PASS 31/31 (reused fact-check, tree c72e5a2a), Design PASS (0 must-fix), Perf/a11y PASS for /20/tether.",
+      "date": "2026-12-04"
     }
   ],
   "overrides": [],

@@ -1,30 +1,25 @@
 ---
 verdict: FAIL
-tree: 79cca2f493005971617bb908cea527d5d916df51
+tree: c72e5a2a6924d48564bb7bfa9c536bd7b233170f
 date: 2026-12-04
 ---
 
-# JUDGE: Among foreign holders of US Treasury bills, only the Cayman Islands has more than Tether’s $122.8 billion
+# JUDGE: Ranked against every country’s US Treasury bills, Tether’s $122.8 billion is second only to the Cayman Islands
 
 | Check | Result | Details |
 | --- | --- | --- |
 | AIM.md present | PASS | |
 | CREW.md present | PASS | |
-| Numbers | PASS | 31 of 31 claims verified, 0 unclaimed (FACTCHECK.md verdict: PASS, claude-opus-5-5, tree 79cca2f4 = this tree; reused) |
-| Design | FAIL | 1 must-fix, 12 should-fix (screens at 375 and 1440 px from dev server :3111 with kit commit 3eafdee, hero, portrait, live page) |
-| Copy | FAIL | 2 overclaims, 3 must-fix, 5 should-fix |
-| Performance / a11y | PASS | /20/tether LCP median 927 ms (runs 916 / 927 / 934) vs 1,200 ms; Lighthouse performance 1.0, accessibility 1.0, best practices 1.0, SEO 1.0 (medians of 3), all assertions pass; JS 152.2 KB of 210 KB; axe 26/26; links 0 broken, OG tags and card sizes pass (11/11). Built in a temporary worktree at 3eafdee’s content with projects/day-02-street-ticker removed (Day 2 breaks the main tree’s build). |
+| Numbers | PASS | 31 of 31 claims verified, 0 unclaimed (FACTCHECK.md verdict: PASS, claude-opus-5-5, $8.14, tree c72e5a2a = this tree; reused) |
+| Design | PASS | 0 must-fix, 9 should-fix (screens at 375 and 1440 px from dev server :3114 at fc0eba6, hero, portrait, live page) |
+| Copy | FAIL | 1 overclaim (the only must-fix), 4 should-fix |
+| Performance / a11y | PASS | /20/tether LCP median 946 ms (runs 946 / 954 / 943) vs 1,200 ms; Lighthouse performance 0.99, accessibility 1.0, best practices 1.0, SEO 1.0 (medians of 3); JS 152.2 KB of 210 KB; axe 26/26; links 0 broken, OG tags and card sizes pass (11/11). Built in a temporary worktree at b16c49f (same project content) with projects/day-02-street-ticker removed (Day 2’s committed state doesn’t typecheck). Not this project: /kit’s performance median was 0.93 (runs 1.0 / 0.93 / 0.93, TBT 74–336 ms on a busy machine), so `pnpm ci:lighthouse` exited 1 on /kit alone. |
 
 ## Failures to fix
 
-- **Design, must fix: “2nd” on hero.png and portrait.png mixes two typefaces.** The “2” sets in the light display serif and the “nd” in Geist 700 (the card’s `suffix` slot, kit/share/card-fit.ts), so the first thing the eye lands on reads as a font-fallback bug. Fix: set `card.big` to “2nd” and drop `suffix`, or give alphabetic suffixes a display-serif face in the kit; then `pnpm assets 5` and look at both images.
-- **Copy, overclaim: “foreign holders” treats TIC country lines as holders.** The ranking claims are against countries’ holdings; a country line sums every holder its custodians report, and individual holders are not in the data. Fix in all seven places (project.json title, hook, card.before, card.alt; story.tsx finding and race chart title; THREAD.md 1/6 and 6/6), e.g. “Ranked against every country’s US Treasury bills, Tether’s $122.8 billion is second only to the Cayman Islands”, then regenerate the cards.
-- **Copy, overclaim: THREAD 4/6 “The Treasury’s annual survey agrees”.** The survey counts $88bn in El Salvador but does not tie it to Tether. Fix: “points the same way”, as the page says.
-- **Copy, must fix: like-for-like caveat at the lede.** That a country line adds up many holders arrives only in body paragraph 4; put it in the finding sentence and trim the repeat in paragraph 4.
-- **Copy, must fix: THREAD 1/6 must work alone.** Say what Tether is (“Tether, the stablecoin company, …”); move the 19th-on-all-Treasuries sentence to 2/6 if it needs to be under 200 characters.
-- **Copy, must fix: BVI step (story.tsx ~line 360).** “The survey does not confirm that step” understates it: the June 2024 survey’s $22bn against the line’s $70.9bn cuts against the reading. Say so once, without the duplicated clause.
+- **Copy, overclaim (rubric 2): the line chart’s title says the Latin American line “has run just under Tether’s bills”** (story.tsx line 322). Claims `latam-unlisted-share-range` and `latam-unlisted-gap-2026-09` put it at 76% to 87% of Tether’s bills, $18.5bn short in Sep 2026, and the body itself says “The match is not perfect”. Fix: state the range, e.g. “Since Mar 2025, an unnamed Latin American line in the Treasury’s data has equalled 76% to 87% of Tether’s bills”, with the percentages computed from the data, then `pnpm check 5` and `/judge 5` again.
 
-Should-fix items (not required to pass). Design: dumbbell, rows with a small change (Saudi Arabia, France, Hong Kong, Bermuda, Canada) merge ring, dot and arrowhead into one glyph; add a reference line at Tether’s $122.8bn so “passed 12 of 13” is visible; draw the Latin America line in ink-2 and bracket its gap to Tether; the line chart title’s 76–87% share is not drawn; ~70–80 px dead space under the race; race slider 16 px tall at 375 px (44 px target); race may open with no Tether row for Q1 2020–Q1 2021; Tether and Circle bars too close in colour; race note typo “Q4 2024(taken” and “no rank of Tether’s changes”; “Cayman Is.” vs “Cayman Islands”; dumbbell period heads read as table columns; race resets to Q1 2020 on hydration before autoplay. Copy: “a match in size, not proof” repeated in 4/6 and 5/6; no method line in the thread; “on that basis … 19th” mixes bases; lead “The last step was not Tether’s doing” with Japan; “at 30 September 2026” instead of “in September 2026”.
+Should-fix items (not required to pass). Design: race label truncates to “Cayman Islan…” in the Q3 2026 frame at 375 px (fixed label width or “Cayman Is.”); dot chart arrowhead and end dot cover the ring on small changes (Bermuda, Canada, Hong Kong, France, Saudi Arabia); “Passed” column header reads ambiguously over “not yet” (“Tether passed in”); line chart “$18.5bn gap” label crowds the Tether peak, and no first x tick (Jun ’21); the El Salvador marker sits where the Latin Am. and BVI lines meet (anchor on Mar 2025, rule at Jan 2025); pull quote runs ~13 lines at 375 px; card source line doesn’t say bills; footer links tight as tap targets; ~600 px of empty page under the footer at 1440 px. Copy: “every country” is every country TIC Table 3 names (say so in title or hook); the sentence that Cayman, Ireland, Luxembourg and Belgium “largely stand for funds and custodians” has no claim or source; thread puts method (2/6) before the second finding (4/6); tweet 1 drops the many-holders caveat until 6/6.
 
 ## Cannot verify
 - None.
