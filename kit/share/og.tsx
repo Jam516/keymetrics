@@ -69,6 +69,10 @@ export type OgAccent = {
     bigWeight: 600 | 700 | 800
     bigScale: number
     bigTrack: string
+    /** Room above the number, in em of its size (faces whose figures rise above a 0.82 line box). */
+    bigRoom?: number
+    /** Face for the suffix ("×") when the display face's is too light. */
+    suffix?: { family: string; weight: 600 | 700 | 800 }
   }
   /** A dark band across the top holding the Day mark and wordmark (After Dark). */
   band?: { bg: string; ink: string; on: string; off: string }
@@ -117,7 +121,20 @@ export const skinOgAccent: Record<SkinId, OgAccent> = {
     accent: "#483c95",
     accentInk: "#3e3383",
     bar: textileBar,
-    type: { line: "Newsreader", lineWeight: 600, lineScale: 1.04, big: "Newsreader", bigWeight: 600, bigScale: 0.9, bigTrack: "-0.02em" },
+    // Newsreader's figures rise well above the 0.82 line box: give them room
+    // under the sentence. Its × is a hairline at this size, so the suffix
+    // is set in Geist 700.
+    type: {
+      line: "Newsreader",
+      lineWeight: 600,
+      lineScale: 1.04,
+      big: "Newsreader",
+      bigWeight: 600,
+      bigScale: 0.9,
+      bigTrack: "-0.02em",
+      bigRoom: 0.16,
+      suffix: { family: "Geist", weight: 700 },
+    },
   },
 }
 
@@ -127,6 +144,116 @@ export const skinOgAccent: Record<SkinId, OgAccent> = {
  * ampersand to the word after it, so no line ends on "&".
  */
 export const noWidow = (s: string) => s.replace(/ & /g, " & ").replace(/ (\S+)\s*$/, " $1")
+
+/*
+ * Advance widths (em) of the big number's glyphs in each card face, read from
+ * the hmtx tables of the TTFs in kit/fonts/og (the weight the number uses).
+ * `digit` is the widest figure, so a fit is never short. Used to size the
+ * number from the width actually free beside the bars.
+ */
+type Advances = { digit: number; narrow: number; currency: number; percent: number; times: number }
+const advances: Record<string, Advances> = {
+  // Geist ExtraBold (800); Geist Bold is a hair narrower
+  Geist: { digit: 0.703, narrow: 0.248, currency: 0.683, percent: 0.833, times: 0.553 },
+  // Geist Mono: every glyph in a 0.6em cell
+  [MONO_FACE]: { digit: 0.6, narrow: 0.6, currency: 0.6, percent: 0.6, times: 0.6 },
+  // Barlow Condensed Bold (700)
+  "Barlow Condensed": { digit: 0.484, narrow: 0.223, currency: 0.517, percent: 0.766, times: 0.399 },
+  // Newsreader SemiBold (600, opsz 72): tabular figures
+  Newsreader: { digit: 0.642, narrow: 0.254, currency: 0.642, percent: 0.82, times: 0.575 },
+}
+
+const advance = (face: string, ch: string) => {
+  const a = advances[face] ?? advances.Geist
+  if (/[.,]/.test(ch)) return a.narrow
+  if (/[£$€]/.test(ch)) return a.currency
+  if (ch === "%") return a.percent
+  if (ch === "×") return a.times
+  return a.digit
+}
+
+/** Letter-spacing for the number: a point or comma needs air, or "2.1" closes up to "21". */
+const bigTrack = (big: string, track: string) => {
+  if (!/[.,]/.test(big)) return track
+  const em = parseFloat(track)
+  return em < -0.01 ? "-0.01em" : track
+}
+
+/**
+ * The big number's size: its design size, or smaller if that would not fit
+ * the width free for it. Width = Σ advances + tracking, plus the suffix at
+ * 0.6× in its own face; a 4% margin covers side bearings and rounding.
+ */
+function fitBig(big: string, suffix: string | undefined, design: number, avail: number, accent: OgAccent) {
+  const t = accent.type
+  const face = t?.big ?? "Geist"
+  const track = parseFloat(bigTrack(big, t?.bigTrack ?? "-0.03em"))
+  const chars = [...big]
+  let em = chars.reduce((n, c) => n + advance(face, c), 0) + track * chars.length
+  if (suffix) em += 0.6 * [...suffix].reduce((n, c) => n + advance(t?.suffix?.family ?? face, c), 0) + 0.02
+  return Math.min(design, (avail * 0.96) / em)
+}
+
+/** Average advance (em) of sentence text in each line face, spaces included (measured as above). */
+const lineEm: Record<string, number> = { Geist: 0.53, [MONO_FACE]: 0.58, "Barlow Condensed": 0.38, Newsreader: 0.51 }
+
+/** Lines a sentence wraps to at `size` in `width`: greedy word wrap on average advances, 4% wide to be safe. */
+function lineCount(text: string, size: number, width: number, face: string) {
+  const em = (lineEm[face] ?? lineEm.Geist) * 1.04 * size
+  let lines = 1
+  let cur = 0
+  for (const w of noWidow(text).split(" ")) {
+    const ww = w.length * em
+    if (cur && cur + em + ww > width) {
+      lines++
+      cur = ww
+    } else cur += (cur ? em : 0) + ww
+  }
+  return lines
+}
+
+/**
+ * Size the sentence and the number so the text column fits its height as
+ * well as its width: the number shrinks first; if it would fall under 1.8×
+ * the sentence size, the sentence steps down (to 0.88 at most) to keep the
+ * number the loudest thing on the card.
+ */
+function fitColumn(o: {
+  before: string
+  after: string
+  big: string
+  suffix?: string
+  line: number
+  design: number
+  width: number
+  /** Width free for the number (the column, less a price tag's frame). */
+  bigWidth: number
+  height: number
+  /** Gaps between the three parts, plus a price tag's vertical frame. */
+  extra: number
+  accent: OgAccent
+}) {
+  const t = o.accent.type
+  const face = t?.line ?? "Geist"
+  const room = t?.bigRoom ?? 0
+  const wide = fitBig(o.big, o.suffix, o.design, o.bigWidth, o.accent)
+  let fit = { lineSize: o.line, bigSize: wide }
+  for (const k of [1, 0.94, 0.88]) {
+    const lineSize = Math.round(o.line * k)
+    const lines = lineCount(o.before, lineSize, o.width, face) + lineCount(o.after, lineSize, o.width, face)
+    const tall = (o.height - lines * lineSize * 1.08 - o.extra) / (0.82 + room)
+    fit = { lineSize, bigSize: Math.min(wide, tall) }
+    if (fit.bigSize >= 1.8 * lineSize) break
+  }
+  return fit
+}
+
+/** Natural width of the bar block: each column is its min width or its widest text (mono, 0.6em). */
+const barsWidth = (bars: CardBar[], minWidth: number, font: number, colGap: number) =>
+  bars.length
+    ? bars.reduce((n, b) => n + Math.max(minWidth, Math.max(b.label.length, b.display.length) * 0.6 * font), 0) +
+      colGap * (bars.length - 1)
+    : 0
 
 const files = [
   ["Barlow Condensed", 600, "BarlowCondensed-SemiBold.ttf"],
@@ -255,14 +382,25 @@ function BigNumber({ big, suffix, size, accent, s = 1 }: { big: string; suffix?:
         alignItems: "baseline",
         fontSize: size,
         lineHeight: 0.82,
-        letterSpacing: t?.bigTrack ?? "-0.03em",
+        letterSpacing: bigTrack(big, t?.bigTrack ?? "-0.03em"),
         fontWeight: t?.bigWeight ?? 800,
         fontFamily: t?.big ?? "Geist",
         color: accent.accent,
+        ...(t?.bigRoom ? { paddingTop: Math.round(size * t.bigRoom) } : {}),
       }}
     >
       {big}
-      {suffix ? <span style={{ fontSize: size * 0.6, marginLeft: 2 * s }}>{suffix}</span> : null}
+      {suffix ? (
+        <span
+          style={{
+            fontSize: size * 0.6,
+            marginLeft: 2 * s,
+            ...(t?.suffix ? { fontFamily: t.suffix.family, fontWeight: t.suffix.weight } : {}),
+          }}
+        >
+          {suffix}
+        </span>
+      ) : null}
     </div>
   )
   if (!tag) return number
@@ -379,8 +517,27 @@ export function SocialCardImage(props: CardProps) {
   // smaller numeral and less padding, so the card keeps its margins. A money
   // figure ("£1,250") is wider than a ratio ("2.1×").
   const long = before.length > 38
-  const lineSize = Math.round((long ? 52 : 56) * (t?.lineScale ?? 1) * s) // card minimum for sentence lines
-  const bigSize = (big.length > 4 ? 168 : 228) * (long ? 0.82 : 1) * (t?.bigScale ?? 1) * (tag ? 0.8 : 1) * s
+  const design = (big.length > 4 ? 168 : 228) * (long ? 0.82 : 1) * (t?.bigScale ?? 1) * (tag ? 0.8 : 1) * s
+  // The number never runs into the bars: it is sized from the width free
+  // beside them (content width − bar block − gap), less the price tag's
+  // frame, and from the height the sentence leaves it.
+  const bar = { minWidth: r(138), font: r(36), colGap: r(29) }
+  const textWidth = cardFormats[format].width - r(84) - r(54) - (bars.length ? barsWidth(bars, bar.minWidth, bar.font, bar.colGap) + r(48) : 0)
+  const gap = r(long ? 8 : 14)
+  const { lineSize, bigSize } = fitColumn({
+    before,
+    after,
+    big,
+    suffix,
+    line: Math.round((long ? 52 : 56) * (t?.lineScale ?? 1) * s), // card minimum for sentence lines
+    design,
+    width: textWidth,
+    bigWidth: textWidth - (tag ? r(124) : 0),
+    // card height less padding, head (or band), credit line and body padding
+    height: height - (band ? 0 : r(44)) - r(34) - (band ? r(128) : r(50)) - r(53) - (long || band ? r(32) : r(48)),
+    extra: 2 * gap + (tag ? r(42) : 0),
+    accent,
+  })
   // The hero is 60 px taller than the og card scaled: give most of it to the bars.
   const barMax = r((long ? 200 : 228) - (band ? 40 : 0)) + (hero ? 48 : 0)
   const lineStyle = {
@@ -417,12 +574,12 @@ export function SocialCardImage(props: CardProps) {
         head
       )}
       <div style={{ display: "flex", flex: 1, minHeight: 0, alignItems: "flex-end", gap: r(48), padding: long || band ? `${r(14)}px 0 ${r(18)}px` : `${r(24)}px 0` }}>
-        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: r(long ? 8 : 14), flex: 1, alignSelf: "center" }}>
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap, flex: 1, minWidth: 0, alignSelf: "center" }}>
           <div style={lineStyle}>{noWidow(before)}</div>
           <BigNumber big={big} suffix={suffix} size={bigSize} accent={accent} s={s} />
           <div style={lineStyle}>{noWidow(after)}</div>
         </div>
-        {bars.length ? <BarColumns bars={bars} accent={accent} max={barMax} minWidth={r(138)} font={r(36)} gap={r(12)} colGap={r(29)} /> : null}
+        {bars.length ? <BarColumns bars={bars} accent={accent} max={barMax} minWidth={bar.minWidth} font={bar.font} gap={r(12)} colGap={bar.colGap} /> : null}
       </div>
       {/* Full-width credit band under both columns, as on the HTML card. */}
       <div
@@ -449,7 +606,7 @@ export function SocialCardImage(props: CardProps) {
  * where it shows at about 375 px wide (a third of its size). Head, then the
  * sentence and number filling the width, then the bars side by side, then
  * the source line and @0xKofi. Sentence type is 76 px (about 26 px in the
- * feed), the source line 36 px (about 12 px).
+ * feed); the head and the source line 40 px (about 14 px).
  */
 function PortraitCard({ day, before, big, suffix, after, bars = [], source, accent = skinOgAccent.instrument }: CardProps) {
   const { height } = cardFormats.portrait
@@ -457,10 +614,25 @@ function PortraitCard({ day, before, big, suffix, after, bars = [], source, acce
   const band = accent.band
   const tag = accent.tag
   const long = before.length > 38
-  const lineSize = Math.round((long ? 70 : 76) * (t?.lineScale ?? 1))
-  // 944 px of text width: "£1,600" at 240 px and "2.1×" at 330 px both fit.
-  const bigSize = (big.length > 4 ? 240 : 330) * (t?.bigScale ?? 1) * (tag ? 0.8 : 1)
+  const pad = { t: 56, r: 56, b: 48, l: 88 }
   const barMax = (bars.length ? 300 : 0) - (band ? 40 : 0) - (long ? 30 : 0)
+  const width = cardFormats.portrait.width - pad.l - pad.r
+  const gap = long ? 22 : 30
+  // The full text width (936 px), less the price tag's frame; the height
+  // left by the head, the bars (with their value and label lines) and the credit.
+  const { lineSize, bigSize } = fitColumn({
+    before,
+    after,
+    big,
+    suffix,
+    line: Math.round((long ? 70 : 76) * (t?.lineScale ?? 1)),
+    design: (big.length > 4 ? 240 : 330) * (t?.bigScale ?? 1) * (tag ? 0.8 : 1),
+    width,
+    bigWidth: width - (tag ? 124 * 1.3 : 0),
+    height: height - (band ? 0 : pad.t) - pad.b - (band ? 150 : 50) - 72 - (bars.length ? barMax + 40 + 110 + 28 : 0) - 80,
+    extra: 2 * gap + (tag ? 42 * 1.3 : 0),
+    accent,
+  })
   const lineStyle = {
     display: "flex",
     fontSize: lineSize,
@@ -469,8 +641,7 @@ function PortraitCard({ day, before, big, suffix, after, bars = [], source, acce
     fontFamily: t?.line ?? "Geist",
     ...(t?.line === MONO ? { letterSpacing: "-0.02em" } : {}),
   } as const
-  const pad = { t: 56, r: 56, b: 48, l: 88 }
-  const head = <CardHead day={day} accent={accent} h={34} seg={10} gap={3} size={34} globe={32} />
+  const head = <CardHead day={day} accent={accent} h={40} seg={10} gap={3} size={40} globe={38} />
   return (
     <div
       style={{
@@ -494,7 +665,7 @@ function PortraitCard({ day, before, big, suffix, after, bars = [], source, acce
       ) : (
         head
       )}
-      <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, justifyContent: "center", gap: long ? 22 : 30, padding: "40px 0" }}>
+      <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, minWidth: 0, justifyContent: "center", gap, padding: "40px 0" }}>
         <div style={lineStyle}>{noWidow(before)}</div>
         <BigNumber big={big} suffix={suffix} size={bigSize} accent={accent} s={1.3} />
         <div style={lineStyle}>{noWidow(after)}</div>
@@ -512,7 +683,7 @@ function PortraitCard({ day, before, big, suffix, after, bars = [], source, acce
           alignItems: "baseline",
           paddingTop: 22,
           borderTop: `2px solid ${ink.rule}`,
-          fontSize: 36,
+          fontSize: 40,
           fontFamily: MONO,
           color: ink.muted,
         }}
@@ -583,7 +754,7 @@ export function RankedChartImage({
           </div>
           <div style={{ display: "flex", fontSize: 24, lineHeight: 1.35, color: ink.muted }}>{subtitle}</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 16 }}>
-            <div style={{ display: "flex", fontSize: 120, lineHeight: 0.85, fontWeight: 800, letterSpacing: "-0.03em", color: ink.accent }}>{callout}</div>
+            <div style={{ display: "flex", fontSize: 120, lineHeight: 0.85, fontWeight: 800, letterSpacing: bigTrack(callout, "-0.03em"), color: ink.accent }}>{callout}</div>
             <div style={{ display: "flex", fontSize: 24, lineHeight: 1.35, color: ink.ink2 }}>{calloutNote}</div>
           </div>
         </div>

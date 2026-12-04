@@ -89,6 +89,8 @@
   --k-display-track: -0.035em;
   --k-kicker-case: uppercase;
   --k-display-scale: 1;
+  --k-card-line-scale: 1; /* social card sentence size (kit/share/og.tsx lineScale) */
+  --k-card-big-scale: 1; /* social card number size (og.tsx bigScale) */
 
   /* hero band and motif (read by <StoryHero>, kit/components/hero.tsx).
      Defaults = plain paper hero, no motif, no hero stat. Only the hero band
@@ -175,6 +177,8 @@
   --k-display-weight: 600;
   --k-display-track: -0.03em;
   --k-display-scale: 0.78;
+  --k-card-line-scale: 0.8; /* social card sentence size (kit/share/og.tsx lineScale) */
+  --k-card-big-scale: 0.92; /* social card number size (og.tsx bigScale) */
   /* below the hero: a terminal, not Instrument recoloured. Mono names and
      labels, caps mono chart titles, and a double rule (1px + 1px) on the
      chart frame. */
@@ -199,6 +203,8 @@
   --k-display-weight: 600;
   --k-display-track: -0.005em;
   --k-display-scale: 1.14; /* condensed: set larger for the same colour */
+  --k-card-line-scale: 1.14; /* social card sentence size (kit/share/og.tsx lineScale) */
+  --k-card-big-scale: 1; /* og.tsx bigScale is 1.12, but the PNG then fits the column's height; the HTML card has no fit step */
 
   --k-hero-bg: oklch(0.17 0.012 265); /* night */
   --k-hero-ink: oklch(0.96 0.012 80); /* 17.0:1 on hero bg; 12.1:1 inside the glow */
@@ -280,6 +286,8 @@
   --k-display-weight: 560;
   --k-display-track: -0.012em;
   --k-display-scale: 1.02;
+  --k-card-line-scale: 1.04; /* social card sentence size (kit/share/og.tsx lineScale) */
+  --k-card-big-scale: 0.9; /* social card number size (og.tsx bigScale) */
 
   --k-hero-bg: oklch(0.965 0.008 85); /* undyed cotton; ink 17.0:1 */
   --k-hero-muted: oklch(0.48 0.02 60); /* 5.9:1 on hero bg */
@@ -661,13 +669,17 @@
   inset: 0 auto 0 0;
   background: var(--k-grey);
 }
+/* The value label is a paper halo over the full row pitch, 1px into the row
+   below (whose bar is shorter, so never under it) so no sub-pixel seam is
+   left: the reference (median) line passes behind a column of labels, never
+   through them. */
 .k-bar-val {
   position: absolute;
   top: calc(var(--rowgap) / -2);
-  height: calc(var(--rowh) + var(--rowgap));
+  height: calc(var(--rowh) + var(--rowgap) + 1px);
   display: flex;
   align-items: center;
-  padding: 0 3px 0 5px;
+  padding: 0 4px 0 5px;
   background: var(--k-paper);
   font: 12px/1 var(--k-font-mono);
   font-variant-numeric: tabular-nums;
@@ -908,20 +920,31 @@
   gap: 1.2cqw;
   align-self: center;
 }
+/* The sentence and the number in the skin's display face, as on the PNG
+   (kit/share/og.tsx): Terminal sets both in Geist Mono, After Dark in Barlow
+   Condensed, Textile in Newsreader. */
 .k-og-line {
-  font: 650 4.7cqw/1.08 var(--k-font-text);
+  font: var(--k-display-weight) calc(4.7cqw * var(--k-card-line-scale, 1)) / 1.08 var(--k-font-display);
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
 .k-og-big {
-  font-family: var(--k-font-text); /* text face in every skin; see .k-lookup-num */
-  font-weight: 800;
-  font-size: 19cqw;
+  font-family: var(--k-font-display);
+  font-weight: calc(var(--k-display-weight) + 100);
+  font-synthesis: none; /* a one-weight face stays itself, never faux bold */
+  font-size: calc(19cqw * var(--k-card-big-scale, 1));
   line-height: 0.8;
-  letter-spacing: -0.045em;
+  letter-spacing: var(--k-display-track);
   font-variant-numeric: lining-nums;
   color: var(--k-accent);
   white-space: nowrap;
+}
+.k-og[data-long] .k-og-big {
+  font-size: calc(19cqw * 0.82 * var(--k-card-big-scale, 1));
+}
+/* a point or comma needs air, or "2.1" closes up to read "21" */
+.k-og-big[data-sep] {
+  letter-spacing: -0.01em;
 }
 .k-og-x {
   margin-left: 0.04em;
@@ -938,7 +961,8 @@
   justify-content: flex-end;
   align-items: stretch;
   gap: 1cqw;
-  width: 11.5cqw;
+  min-width: 11.5cqw; /* a longer label ("3 cheapest") widens its column, as on the PNG */
+  white-space: nowrap;
   font: 600 3cqw/1.05 var(--k-font-mono);
   font-variant-numeric: tabular-nums;
   text-align: center;

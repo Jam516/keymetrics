@@ -18,6 +18,9 @@
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--k-accent-ink);
 }
+.k-numbers-stat-num[data-sep] {
+  letter-spacing: -0.01em;
+}
 .k-numbers-stat[data-size="md"] .k-numbers-stat-num {
   font-size: clamp(40px, 9vw, 60px);
 }

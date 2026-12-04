@@ -29,7 +29,7 @@ export function SocialCard({
 }: {
   day: number
   before: string
-  /** The number, e.g. "2.1". Always set in the text face so the point survives at feed size. */
+  /** The number, e.g. "2.1". Set in the skin's display face, as on the PNG. */
   big: string
   suffix?: string
   after: string
@@ -41,7 +41,8 @@ export function SocialCard({
   const top = bars ? Math.max(...bars.map((b) => b.value)) : 0
   return (
     <div className="k-og-wrap">
-      <div className="k-og" role="img" aria-label={alt}>
+      {/* data-long: a sentence that wraps to three lines takes a smaller number, as on the PNG */}
+      <div className="k-og" role="img" aria-label={alt} data-long={before.length > 38 ? "" : undefined}>
         <div className="k-og-top">
           <DayMark day={day} />
           <span className="k-og-mark">
@@ -52,7 +53,7 @@ export function SocialCard({
         <div className="k-og-body">
           <div className="k-og-text">
             <p className="k-og-line">{before}</p>
-            <p className="k-og-big">
+            <p className="k-og-big" data-sep={/[.,]/.test(big) ? "" : undefined}>
               {big}
               {suffix ? <span className="k-og-x">{suffix}</span> : null}
             </p>

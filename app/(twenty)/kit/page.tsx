@@ -151,7 +151,7 @@ function Specimen({ skin, day }: { skin: SkinId; day: number }) {
           after="London's cheapest rent"
           bars={[
             { label: "K&C", value: top.value, display: gbp(top.value), hi: true },
-            { label: "Cheapest", value: low.value, display: gbp(low.value) },
+            { label: `${cheapest.length} cheapest`, value: low.value, display: gbp(low.value) },
           ]}
           source="ONS · Apr 2025–Mar 2026"
           alt={`A one-bed in Kensington and Chelsea costs ${ratio} times the rent in Bexley, Croydon or Havering: ${gbp(top.value)} against ${gbp(low.value)} a month.`}
