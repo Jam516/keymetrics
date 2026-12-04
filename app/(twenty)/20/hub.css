@@ -98,8 +98,14 @@
   /* --k-grey (1.6:1) failed WCAG 1.4.3 for 32px text; --k-muted is 4.6:1. */
   color: var(--k-muted);
 }
-.k-hub-slot[data-empty] .k-hub-day {
-  color: var(--k-ink-2);
+/* visually hidden, read by screen readers ("Day 01") */
+.k-hub-vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 /* Phones: empty days pack two to a row; a story's card takes the full row. */
 @media (max-width: 639px) {

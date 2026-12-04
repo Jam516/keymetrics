@@ -35,7 +35,9 @@ export default function HubPage() {
           <Wordmark />
           <span>Series</span>
         </p>
-        <h1 className="k-hub-title">20 Days, 20 Data Stories</h1>
+        {/* Non-breaking spaces hold "20 Days," and "20 Data Stories" together:
+            at 375 px it breaks after the comma, never inside either half. */}
+        <h1 className="k-hub-title">{"20\u00a0Days, 20\u00a0Data\u00a0Stories"}</h1>
         <p className="k-hub-lede">
           One story a day for twenty days, each built on public data: a chart,
           the finding, and the sources and code behind it.
@@ -75,13 +77,12 @@ export default function HubPage() {
             return (
               <li key={d} className="k-hub-slot" data-empty="">
                 <span className="k-hub-tile">
-                  <span className="k-hub-num" aria-hidden="true">
+                  {/* One label per tile: the big numeral, read as "Day N". */}
+                  <span className="k-hub-num">
+                    <span className="k-hub-vh">Day </span>
                     {String(d).padStart(2, "0")}
                   </span>
-                  <span className="k-hub-row">
-                    <span className="k-hub-day">Day {d}</span>
-                    <span className="k-hub-status">Coming</span>
-                  </span>
+                  <span className="k-hub-status">Coming</span>
                 </span>
               </li>
             )
