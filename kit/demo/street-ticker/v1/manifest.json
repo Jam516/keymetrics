@@ -1,0 +1,18 @@
+{
+  "version": "fixture-1",
+  "built": "2026-12-04",
+  "districts": {
+    "e8": {
+      "streets": 4,
+      "bytes": 8433
+    },
+    "ls6": {
+      "streets": 4,
+      "bytes": 6133
+    },
+    "cf10": {
+      "streets": 4,
+      "bytes": 5697
+    }
+  }
+}

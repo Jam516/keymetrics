@@ -215,6 +215,16 @@
   text-decoration-color: var(--k-grey);
   text-underline-offset: 3px;
 }
+/* Remote mode (RemoteLookupTemplate): a status line under the input, then the project's own result. */
+.k-lt-status {
+  margin-top: var(--k-3);
+  font-size: var(--k-text-base);
+  line-height: 1.45;
+  color: var(--k-ink-2);
+}
+.k-lt-remote {
+  margin-top: var(--k-5);
+}
 /* JS off: the no-match note is the :target; keep the input above it in view */
 .k-lt-nomatch {
   scroll-margin-top: 180px;

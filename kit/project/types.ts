@@ -21,7 +21,10 @@
  * page with its own title and description), /20/<slug>/<key>/card (its
  * 1200×630 card), and /20/<slug>/find?q= (the JS-off form target, a 303 to
  * the best match). The story.tsx default export is the story under the
- * context chart. Keys "card" and "find" are reserved.
+ * context chart. Keys "card", "find" and "data" are reserved. With remote
+ * data (LookupData.remote) result pages and cards render on demand and are
+ * cached, and /20/<slug>/data/<partition> serves the partition files to the
+ * browser (kit/templates/lookup/remote.ts).
  */
 import type { SkinId } from "@/kit/skins"
 
@@ -50,7 +53,9 @@ export type ProjectSource = {
  *
  * `data` names a module in the project folder, e.g. "lookup.ts", whose
  * default export is a LookupData (kit/templates/lookup/project.tsx): the rows
- * (inline, or a partitioned index and files under public/), the number
+ * (inline, a partitioned index and files under public/, or `remote`
+ * partition files on a data host with the project's own result component;
+ * see kit/templates/lookup/remote.ts), the number
  * format, median, result text, context chart, and per-result card and
  * metadata. gen-registry adds it to kit/project/registry.ts.
  */
