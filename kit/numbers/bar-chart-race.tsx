@@ -30,9 +30,14 @@ import { formatNum, type NumFormat } from "@/kit/numbers/format"
  *   prefers-reduced-motion.
  *
  * The server HTML is one period (the last, or `initial`) as a static ranked
- * chart, with its annotation. It autoplays once, from the first period, when
- * it scrolls into view, unless it is already on screen at load or the reader
- * prefers reduced motion; then the reader steps with the scrubber.
+ * chart, with its annotation, and hydration keeps it: the race only goes back
+ * to the first period at the moment it starts to autoplay, once, when it
+ * scrolls into view (unless it is already on screen at load or the reader
+ * prefers reduced motion; then the reader steps with the scrubber).
+ *
+ * `scale`: "frame" (default) fills the track with each period's leader;
+ * "all" fixes the scale at the largest value of any period, so growth over
+ * time shows as longer bars.
  *
  * Two entities are always on screen: the `highlight` (accent) and an
  * optional `compare` (ink-2, ink label, never a second accent). When either
@@ -91,6 +96,7 @@ export function BarChartRace({
   annotations = [],
   initial,
   holdMs = 1100,
+  scale: scaleMode = "frame",
   ...format
 }: NumFormat & {
   frames: RaceFrame[]
@@ -114,6 +120,8 @@ export function BarChartRace({
   initial?: string
   /** Milliseconds each period holds while playing. Default 1100. */
   holdMs?: number
+  /** "frame": each period's leader fills the track (default). "all": one scale for every period, so growth shows. */
+  scale?: "frame" | "all"
 }) {
   const last = frames.length - 1
   const start = Math.max(
@@ -172,11 +180,13 @@ export function BarChartRace({
             first = false
             // on screen at load: no autoplay (unless ?race=start)
             if (!forced && entry.isIntersecting) return io!.disconnect()
-            // otherwise wait at the start
-            setPos({ index: 0, from: 0 })
+            // ?race=start (recording) waits at the first period; otherwise
+            // the server's period stays until the race starts to play
+            if (forced) setPos({ index: 0, from: 0 })
           }
           if (!entry.isIntersecting) return
           io!.disconnect()
+          setPos({ index: 0, from: 0 })
           setPlaying(true)
         },
         { threshold: 0.5 }
@@ -230,7 +240,11 @@ export function BarChartRace({
   }
   // the leader's bar fills the track; the track stops short of the row's
   // end by the widest value label (--valw), so no value is ever clipped
-  const scale = (ranked[0]?.value ?? 1) * 1.04
+  const top1 =
+    scaleMode === "all"
+      ? Math.max(0, ...frames.flatMap((f) => f.rows.map((r) => r.value)))
+      : (ranked[0]?.value ?? 0)
+  const scale = (top1 || 1) * 1.04
   const pins = pinsOf(frame)
   const wasPinned = new Set(pinsOf(frames[from]).map((p) => `${p.kind}-${p.name}`))
   // reserve the pinned area for the most rows any period pins: no jumps

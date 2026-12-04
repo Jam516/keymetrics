@@ -124,6 +124,9 @@ const charts: {
       ["format · tickFormat?", "value labels · grid labels"],
       ["annotation?", "{ series, index, label, dx?, dy? }: ring + leader + note"],
       ["height? · endWidth? · domain? · includeZero?", "260 · 108 · auto · true"],
+      ["compare?", "one series in ink-2 with an ink end label: what the highlight is measured against"],
+      ["bracket?", "{ from, to, label }: a labelled bracket between two series at their last point (e.g. the gap)"],
+      ["baseline? · yGutter?", "zero as the dark rule (default true) · y labels in a left gutter, clear of every line (default false)"],
     ],
     render: (skin) => (
       <ChartFrame
@@ -203,10 +206,12 @@ const charts: {
     id: "dumbbell",
     name: "DumbbellChart",
     usage:
-      "Before and after for many rows. Hollow dot = before, filled = after, and an arrowhead just past the filled dot points the way each row moved, so direction reads even where the dots overlap. Values sit outside each pair.",
+      "Before and after for many rows. Ring = before, smaller filled dot = after, and an arrowhead past the dot points the way each row moved. The arrow has a minimum length and the ring is larger than the dot, so a small change still reads as ring, dot and arrow, not one glyph. Values sit outside each pair.",
     props: [
       ["data", "{ name, label?, before, after }[]"],
-      ["beforeLabel · afterLabel", "period names, set over the first row"],
+      ["beforeLabel · afterLabel", "period names, set over the first row (or over keyRow)"],
+      ["keyRow? · reference?", "the row the period names sit over · a dashed rule at one value through every row"],
+      ["nameWidth? · labelRoom?", "name column width (default 190px) · px kept clear for outer values under 480px"],
       ["highlight?", "row names drawn in accent"],
       ["sort?", "\"after\" | \"change\" | \"growth\" | \"none\""],
       ["format", "value labels"],

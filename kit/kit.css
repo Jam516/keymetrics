@@ -386,6 +386,9 @@
   --k-accent: oklch(0.24 0.025 170); /* engraving ink: 15.6:1 */
   --k-accent-ink: oklch(0.24 0.025 170); /* 15.6:1; 14.6:1 on the hero bg */
   --k-accent-soft: oklch(0.95 0.02 165); /* pale green ground, #e3f3eb */
+  /* the comparison mark (race, RankedBars compare): ink-2 is too near the
+     engraving-ink accent (0.12 OKLab), so it takes muted, 0.26 from it */
+  --k-compare: var(--k-muted);
   --k-font-display: var(--kit-font-banknote, var(--k-font-text));
   --k-display-weight: 600;
   --k-display-track: -0.015em;

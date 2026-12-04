@@ -168,7 +168,7 @@
   align-items: center;
   gap: 8px;
   min-width: 104px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border: 1.5px solid var(--k-ink);
   border-radius: 0;
@@ -270,12 +270,13 @@
   color: var(--k-ink);
   font-weight: 600;
 }
-/* …and a slimmer bar: a second cue besides colour, so the comparison never
-   reads as the highlight when a skin's accent is itself dark (Treasury's
-   engraving ink sits 0.12 OKLab from ink-2) */
+/* …and a slimmer bar: a second cue besides colour. A skin whose accent is
+   itself dark sets --k-compare lighter than ink-2 (Treasury: its engraving
+   ink sat 0.12 OKLab from ink-2, and Day 5's judge read Tether and Circle
+   as one colour) */
 .k-numbers-race-row[data-cmp] .k-numbers-race-bar {
   inset: 25% 0;
-  background: var(--k-ink-2);
+  background: var(--k-compare, var(--k-ink-2));
 }
 .k-numbers-race-row[data-cmp] .k-numbers-race-val {
   color: var(--k-ink);
@@ -364,10 +365,14 @@
   font-size: 13px;
   color: var(--k-muted);
 }
+/* a 44px touch target: the track stays thin, the hit area is the box */
 .k-numbers-race-scrub {
+  display: block;
   width: 100%;
-  margin: var(--k-3) 0 0;
+  height: 44px;
+  margin: var(--k-1) 0 0;
   accent-color: var(--k-accent);
+  cursor: pointer;
 }
 .k-numbers-race-ends {
   display: flex;

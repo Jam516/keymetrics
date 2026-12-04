@@ -12,6 +12,9 @@ import {
   MONO_FACE,
   ogCardFit,
   skinOgAccent,
+  suffixFace,
+  barColWidth,
+  barLabelLines,
   type OgAccent,
 } from "@/kit/share/card-fit"
 
@@ -173,6 +176,7 @@ type CardProps = Omit<CardSpec, "alt" | "bars"> & {
 function BigNumber({ big, suffix, size, accent, s = 1 }: { big: string; suffix?: string; size: number; accent: OgAccent; s?: number }) {
   const t = accent.type
   const tag = accent.tag
+  const sf = suffix ? suffixFace(suffix, accent) : undefined
   const number = (
     <div
       style={{
@@ -193,7 +197,7 @@ function BigNumber({ big, suffix, size, accent, s = 1 }: { big: string; suffix?:
           style={{
             fontSize: size * 0.6,
             marginLeft: 2 * s,
-            ...(t?.suffix ? { fontFamily: t.suffix.family, fontWeight: t.suffix.weight } : {}),
+            ...(sf ? { fontFamily: sf.family, fontWeight: sf.weight } : {}),
           }}
         >
           {suffix}
@@ -259,9 +263,15 @@ function Band({ accent, height, padL, padR, border, children }: { accent: OgAcce
   )
 }
 
-/** Value over bar over label, the bar's height relative to the largest value. */
+/**
+ * Value over bar over label, the bar's height relative to the largest value.
+ * A label wraps at spaces (its column is barColWidth wide), and every label
+ * box is as tall as the most lines any label takes, so the bars' feet stay
+ * on one line.
+ */
 function BarColumns({ bars, accent, max, minWidth, font, gap, colGap, fill = false }: { bars: CardBar[]; accent: OgAccent; max: number; minWidth: number; font: number; gap: number; colGap: number; fill?: boolean }) {
   const top = Math.max(1, ...bars.map((b) => b.value))
+  const lines = Math.max(1, ...bars.map((b) => barLabelLines(b.label, barColWidth(b, minWidth, font), font)))
   return (
     <div style={{ display: "flex", alignItems: "flex-end", gap: colGap, ...(fill ? { flex: 1 } : {}) }}>
       {bars.map((b) => (
@@ -274,15 +284,15 @@ function BarColumns({ bars, accent, max, minWidth, font, gap, colGap, fill = fal
             justifyContent: "flex-end",
             gap,
             minWidth,
-            ...(fill ? { flex: 1 } : {}),
+            ...(fill ? { flex: 1 } : b.label.length > 12 ? { width: Math.ceil(barColWidth(b, minWidth, font)) } : {}),
             fontSize: font,
             fontFamily: MONO,
             textAlign: "center",
           }}
         >
-          <div style={{ display: "flex", justifyContent: "center", fontWeight: 600, color: b.hi ? accent.accentInk : ink.ink2 }}>{b.display}</div>
+          <div style={{ display: "flex", justifyContent: "center", fontWeight: 600, color: b.hi ? accent.accentInk : ink.muted }}>{b.display}</div>
           <div style={{ height: Math.round((max * b.value) / top), background: b.hi ? accent.accent : ink.grey }} />
-          <div style={{ display: "flex", justifyContent: "center", color: ink.muted }}>{b.label}</div>
+          <div style={{ display: "flex", justifyContent: "center", alignItems: "flex-start", height: Math.ceil(lines * font * 1.2), lineHeight: 1.2, color: ink.muted }}>{b.label}</div>
         </div>
       ))}
     </div>

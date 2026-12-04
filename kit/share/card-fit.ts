@@ -42,7 +42,7 @@ export type OgAccent = {
     bigTrack: string
     /** Room above the number, in em of its size (faces whose figures rise above a 0.82 line box). */
     bigRoom?: number
-    /** Face for the suffix ("×") when the display face's is too light. */
+    /** Face for a symbol suffix ("×") when the display face's is too light; never for letters (suffixFace). */
     suffix?: { family: string; weight: 600 | 700 | 800 }
   }
   /** A dark band across the top holding the Day mark and wordmark (After Dark). */
@@ -170,6 +170,15 @@ const advance = (face: string, ch: string) => {
   return a.digit
 }
 
+/**
+ * The face a card suffix sets in. A symbol ("×") may take the skin's
+ * suffix face when the display face's is a hairline; letters (the "nd" of
+ * "2nd") always keep the number's face, or the ordinal reads as two fonts
+ * (Day 5's judge: "2" in the serif, "nd" in Geist).
+ */
+export const suffixFace = (suffix: string, accent: OgAccent) =>
+  /\p{L}/u.test(suffix) ? undefined : accent.type?.suffix
+
 /** Letter-spacing for the number: a point or comma needs air, or "2.1" closes up to "21". */
 export const bigTrack = (big: string, track: string) => {
   if (!/[.,]/.test(big)) return track
@@ -188,7 +197,7 @@ function fitBig(big: string, suffix: string | undefined, design: number, avail: 
   const track = parseFloat(bigTrack(big, t?.bigTrack ?? "-0.03em"))
   const chars = [...big]
   let em = chars.reduce((n, c) => n + advance(face, c), 0) + track * chars.length
-  if (suffix) em += 0.6 * [...suffix].reduce((n, c) => n + advance(t?.suffix?.family ?? face, c), 0) + 0.02
+  if (suffix) em += 0.6 * [...suffix].reduce((n, c) => n + advance(suffixFace(suffix, accent)?.family ?? face, c), 0) + 0.02
   return Math.min(design, (avail * 0.96) / em)
 }
 
@@ -246,11 +255,39 @@ export function fitColumn(o: {
   return fit
 }
 
-/** Natural width of the bar block: each column is its min width or its widest text (mono, 0.6em). */
+/**
+ * A bar column's width: its min width, its value, or its label (mono, 0.6em
+ * a character). A label over 12 characters is sized by its longest word and
+ * wraps at spaces, so a long name ("Cayman Islands") takes two lines instead
+ * of widening the bar block and squeezing the sentence and the number beside
+ * it; shorter labels ("3 cheapest") stay on one line.
+ */
+export const barColWidth = (b: { label: string; display: string }, minWidth: number, font: number) =>
+  Math.max(
+    minWidth,
+    b.display.length * 0.6 * font,
+    ...(b.label.length > 12 ? b.label.split(" ") : [b.label]).map((w) => w.length * 0.6 * font)
+  )
+
+/** Lines a bar label wraps to in its column (greedy, at spaces). */
+export function barLabelLines(label: string, width: number, font: number) {
+  const ch = 0.6 * font
+  let lines = 1
+  let cur = 0
+  for (const w of label.split(" ")) {
+    const ww = w.length * ch
+    if (cur && cur + ch + ww > width) {
+      lines++
+      cur = ww
+    } else cur += (cur ? ch : 0) + ww
+  }
+  return lines
+}
+
+/** Natural width of the bar block: the columns (barColWidth) and the gaps between them. */
 export const barsWidth = (bars: { label: string; display: string }[], minWidth: number, font: number, colGap: number) =>
   bars.length
-    ? bars.reduce((n, b) => n + Math.max(minWidth, Math.max(b.label.length, b.display.length) * 0.6 * font), 0) +
-      colGap * (bars.length - 1)
+    ? bars.reduce((n, b) => n + barColWidth(b, minWidth, font), 0) + colGap * (bars.length - 1)
     : 0
 
 /**

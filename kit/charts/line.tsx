@@ -1,10 +1,11 @@
 import { area, line } from "d3-shape"
-import type { CSSProperties } from "react"
+import type { CSSProperties, ReactNode } from "react"
 
 import { pct, spread } from "@/kit/charts/layout"
 import {
   Annotation,
   ChartTable,
+  gutterWidth,
   Layer,
   Plot,
   XTicks,
@@ -87,9 +88,15 @@ export function yearTicks(
  * Line chart: the highlight series in accent, the rest in context grey
  * (dashed where a series sets `dashed`), with an optional uncertainty band
  * around one series (`band`: an index with its 80% interval, Day 2).
+ * `compare` draws one series in ink-2 with an ink label: what the
+ * highlight is measured against (never a second accent). `bracket` marks
+ * the gap between two series at their last point with a labelled bracket.
  * Direct end labels in a right gutter (collision-avoided, no legend), an
  * optional annotation on one point, a 3–5 line recessive y grid, and a zero
- * baseline whenever zero is inside the domain.
+ * baseline whenever zero is inside the domain (`baseline={false}` draws zero
+ * as an ordinary grid line, when a series runs along it and would hide under
+ * the dark rule). `yGutter` sets the y labels in a left gutter, so no line
+ * can run through them.
  */
 export function LineChart({
   series,
@@ -105,6 +112,10 @@ export function LineChart({
   includeZero = true,
   caption,
   band,
+  compare,
+  bracket,
+  baseline = true,
+  yGutter = false,
 }: {
   series: LineSeries[]
   /** Name of the series drawn in accent. */
@@ -124,6 +135,14 @@ export function LineChart({
   /** Screen-reader table caption. */
   caption?: string
   band?: LineBand
+  /** Name of the series drawn in ink-2 with an ink end label: the comparison. */
+  compare?: string
+  /** A bracket between two series at their last point, labelled to its left (e.g. the gap). */
+  bracket?: { from: string; to: string; label: ReactNode }
+  /** Draw zero as the dark baseline rule. Default true. */
+  baseline?: boolean
+  /** Y labels in a left gutter outside the plot. Default false. */
+  yGutter?: boolean
 }) {
   const n = x.length
   const xAt = (i: number) => (n <= 1 ? 50 : (i / (n - 1)) * 100)
@@ -177,18 +196,38 @@ export function LineChart({
         })()
       : null
 
+  // the bracket: from one series' last value to the other's
+  const bkt = (() => {
+    if (!bracket) return null
+    const a = series.find((s) => s.name === bracket.from)
+    const b = series.find((s) => s.name === bracket.to)
+    if (!a || !b) return null
+    const i = Math.min(lastIndex(a), lastIndex(b))
+    if (i < 0) return null
+    const ya = ys.at(a.values[i] as number)
+    const yb = ys.at(b.values[i] as number)
+    return { x: xAt(i), top: Math.min(ya, yb), h: Math.abs(ya - yb) }
+  })()
+
   // A grid label sits above its line: when the top line is at the plot's
-  // top edge, its label needs headroom or it crowds the subtitle.
+  // top edge, its label needs headroom or it crowds the subtitle (in a
+  // gutter too: there it is centred on the line, half above the plot).
   const topTick = Math.min(...ys.ticks.map((t) => ys.at(t.value)))
   return (
     <div
       className="k-ch k-ch-line"
       data-ytop={topTick < 6 ? "" : undefined}
-      style={{ "--ends": `${endWidth}px` } as CSSProperties}
+      data-gut={yGutter ? "" : undefined}
+      style={
+        {
+          "--ends": `${endWidth}px`,
+          ...(yGutter ? { "--k-ch-gut": `${gutterWidth(ys.ticks)}px` } : {}),
+        } as CSSProperties
+      }
     >
       <div className="k-ch-grid2">
         <Plot height={height}>
-          <YGrid ticks={ys.ticks} y={ys.at} baseline={ys.zero} />
+          <YGrid ticks={ys.ticks} y={ys.at} baseline={baseline ? ys.zero : null} gutter={yGutter} />
           <Layer>
             {bandPath ? (
               <path className="k-ch-band" data-hi={band!.series === highlight ? "" : undefined} d={bandPath} />
@@ -198,6 +237,7 @@ export function LineChart({
                 key={s.name}
                 className="k-ch-path"
                 data-hi={s.name === highlight ? "" : undefined}
+                data-cmp={s.name === compare && s.name !== highlight ? "" : undefined}
                 data-dash={s.dashed ? "" : undefined}
                 d={path(s.values) ?? ""}
                 vectorEffect="non-scaling-stroke"
@@ -209,10 +249,20 @@ export function LineChart({
               key={e.s.name}
               className="k-ch-dot k-ch-dot-end"
               data-hi={e.s.name === highlight ? "" : undefined}
+              data-cmp={e.s.name === compare && e.s.name !== highlight ? "" : undefined}
               style={{ left: pct(xAt(e.i)), top: pct(ys.at(e.s.values[e.i] as number)) }}
               aria-hidden="true"
             />
           ))}
+          {bkt ? (
+            <span
+              className="k-ch-bkt"
+              style={{ left: pct(bkt.x), top: pct(bkt.top), height: pct(bkt.h) }}
+              aria-hidden="true"
+            >
+              <span className="k-ch-bkt-note">{bracket!.label}</span>
+            </span>
+          ) : null}
           {ann && annotation ? (
             <Annotation x={ann.x} y={ann.y} {...annotation} />
           ) : null}
@@ -223,6 +273,7 @@ export function LineChart({
               key={e.s.name}
               className="k-ch-end"
               data-hi={e.s.name === highlight ? "" : undefined}
+              data-cmp={e.s.name === compare && e.s.name !== highlight ? "" : undefined}
               style={
                 // percentages of the plot height, so a page may resize the
                 // plot in CSS (e.g. the scrolly stage) and labels follow

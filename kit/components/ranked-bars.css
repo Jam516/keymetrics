@@ -11,7 +11,7 @@
    dark (Treasury's engraving ink). */
 .k-bar-row[data-compare] .k-bar {
   inset: 25% auto 25% 0;
-  background: var(--k-ink-2);
+  background: var(--k-compare, var(--k-ink-2));
 }
 .k-bar-row[data-compare] .k-bar-name {
   color: var(--k-ink);

@@ -330,6 +330,7 @@ export default function NumbersPage() {
             ["annotations?", "[{ at, until?, name?, text }]: one note tied to a period label (shown from at to until, default the end), with a † on the named row"],
             ["initial?", "label of the period the server renders (and JS-off readers see); default the last"],
             ["holdMs?", "ms per period while playing, default 1100"],
+            ["scale?", "\"frame\": each period's leader fills the track (default); \"all\": one scale for every period, so growth shows"],
             ["prefix / suffix / decimals", "value format"],
           ]}
         />

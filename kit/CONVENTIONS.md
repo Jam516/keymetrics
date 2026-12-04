@@ -74,7 +74,9 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
   gets `resultKey` in its props and leaves `day` off).
 - Direct labels, no legends. One highlight against grey: one accent thing
   per chart. What it is compared with (e.g. "the cheapest") is
-  `--k-ink-2` with ink labels, never a second accent (RankedBars `compare`). Annotate the one
+  `--k-ink-2` with ink labels, never a second accent (RankedBars `compare`);
+  a skin whose accent is itself dark sets `--k-compare` lighter (Treasury:
+  `--k-muted`). Annotate the one
   point that matters (bracket, callout or marker). Few gridlines, no chart junk.
 - Server-rendered SVG or HTML: zero client JS unless the chart is an island
   people interact with. Islands are `"use client"` files, kept small, and they

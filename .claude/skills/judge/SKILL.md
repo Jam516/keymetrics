@@ -18,6 +18,14 @@ You coordinate the checks; you do not perform or fix them yourself. The work bei
 
 Run 2a, 2b and 2c as independent subagents in parallel. None of them may read `analysis/`, `AIM.md`, `CREW.md` or any previous `JUDGE.md`.
 
+**Severity rubric.** Paste this into the 2b and 2c prompts verbatim, and grade every item by it, so the same issue gets the same grade on every run. An item is MUST FIX (or, for copy, an overclaim) only if it is one of:
+1. a factual error: a number, name, date or claim that is wrong;
+2. an overclaim: wording that says more than the data supports;
+3. a chart a reader can misread: the marks or labels lead an attentive reader to a wrong value, direction, order or comparison;
+4. a legibility or accessibility failure against `kit/CONVENTIONS.md` (text under 12 px at 375 px, contrast, touch target, missing alt, colour as the only cue, overlap that hides text);
+5. a performance target missed (2d).
+Everything else is SHOULD FIX: style, polish, wording, layout preference, a missing extra. Each MUST FIX names which of 1–5 it is. Severity follows the rubric, not how often an item has come up.
+
 **2a. Numbers (fact-check).** If `FACTCHECK.md` already says `verdict: PASS` and its `tree` equals `node kit/cli/tree.mjs <day>`, it checked exactly this folder: reuse it and say so in the Numbers row. Otherwise run `pnpm check <day>`. The fact-check agent takes the `claims` list in `project.json`, fetches the raw sources listed there, and re-derives each number independently. Each claim is PASS, FAIL (with the correct value) or CANNOT VERIFY (with the reason). Also have it scan `story.tsx` and `THREAD.md` for numbers that are not in `claims`; each one found is a FAIL until added and checked. It writes `FACTCHECK.md` (front matter `verdict: PASS` only when every claim is PASS and `unclaimed: 0`) and appends its run to `cost.json`.
 
 **2b. Design.** Spawn `data-viz-designer` in review mode with only the screenshots (375 px and 1440 px, light theme only; take them with the recipe under "Screenshots" in `CLAUDE.md` and save them to `projects/<dir>/.judge/screens/`, which is gitignored), `assets/hero.png`, `assets/portrait.png` and the preview URL (or `http://localhost:3000/20/<slug>` from `pnpm dev`). It returns MUST FIX and SHOULD FIX items. Any MUST FIX is a FAIL.

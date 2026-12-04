@@ -110,6 +110,11 @@
 .k-ch-path[data-dash] {
   stroke-dasharray: 4 3;
 }
+/* LineChart compare: what the highlight is measured against, in ink-2 */
+.k-ch-path[data-cmp] {
+  stroke: var(--k-compare, var(--k-ink-2));
+  stroke-width: 2;
+}
 /* LineChart band: an interval around one series, behind every line. */
 .k-ch-band {
   fill: var(--k-grey);
@@ -148,6 +153,33 @@
 }
 .k-ch-dot-end:not([data-hi]):not([data-sm]) {
   background: var(--k-muted);
+}
+.k-ch-dot-end[data-cmp] {
+  background: var(--k-compare, var(--k-ink-2));
+}
+
+/* LineChart bracket: the gap between two series at their last point, a
+   "[" just left of the end dots, its label over its top end (the lines
+   reach the end from the left, so the space between them there is taken) */
+.k-ch-bkt {
+  position: absolute;
+  z-index: 3;
+  width: 5px;
+  transform: translateX(-12px);
+  border: 1px solid var(--k-ink);
+  border-right: 0;
+}
+.k-ch-bkt-note {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  right: -6px;
+  width: max-content;
+  padding: 1px 3px;
+  background: var(--k-paper);
+  font: 600 12px/1.2 var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-ink);
+  text-align: right;
 }
 
 /* ---------------------------------------------------------- annotation */
@@ -228,6 +260,9 @@
 .k-ch-end[data-hi] {
   color: var(--k-accent-ink);
   font-weight: 600;
+}
+.k-ch-end[data-cmp] {
+  color: var(--k-ink);
 }
 .k-ch-end[data-hi] b {
   font-weight: 600;
@@ -342,9 +377,44 @@
 .k-ch-db-track {
   position: relative;
   height: 100%;
-  /* room for the outer value labels (DumbbellChart labelRoom), plus the
-     arrowhead that sits between the after dot and its value */
-  margin-inline: calc(var(--db-room, 0px) + 14px);
+  /* room for the arrowhead that sits between the after dot and its value
+     (and, under 480px, the outer value labels: DumbbellChart labelRoom) */
+  margin-inline: 14px;
+}
+/* DumbbellChart keyRow: the period labels in a line of their own, just over
+   the row they label */
+.k-ch-db-keyrow {
+  height: 14px;
+  margin-bottom: -2px;
+}
+.k-ch-db-keyrow .k-ch-db-track > span {
+  position: absolute;
+  bottom: 0;
+  z-index: 1;
+  padding-inline: 2px;
+  background: var(--k-paper);
+  font: 12px/1 var(--k-chart-label-font);
+  color: var(--k-muted);
+  white-space: nowrap;
+}
+.k-ch-db-keyrow .k-ch-db-track > span[data-hi] {
+  color: var(--k-ink);
+  font-weight: 600;
+}
+.k-ch-db-keyrow [data-side="start"] {
+  transform: translateX(calc(-100% + 6px));
+}
+.k-ch-db-keyrow [data-side="end"] {
+  transform: translateX(-6px);
+}
+/* DumbbellChart reference: a dashed vertical rule through every row (it
+   spans the row gap too, so the rows join into one line) */
+.k-ch-db-ref {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 0;
+  border-left: 1px dashed var(--k-ink-2);
 }
 .k-ch-db-link {
   position: absolute;
@@ -357,24 +427,37 @@
   position: absolute;
   top: 50%;
   z-index: 1;
-  width: 9px;
-  height: 9px;
   border-radius: 50%;
   transform: translate(-50%, -50%);
 }
-/* the hollow dot is a ring on top: it stays visible where the dots overlap */
+/* the hollow ring is larger than the filled dot and drawn on top: where the
+   two overlap they read as a dot inside a ring, never as one blob */
 .k-ch-db-dot[data-t="before"] {
   z-index: 2;
+  width: 13px;
+  height: 13px;
   border: 1.5px solid var(--k-muted);
   background: transparent;
   box-shadow: 0 0 0 1px var(--k-paper), inset 0 0 0 1px var(--k-paper);
 }
+/* context marks a step lighter than muted (about 3.3:1 on paper), so a dark
+   accent (Treasury's engraving ink) still stands apart from them */
+.k-ch-db {
+  --db-mark: color-mix(in oklch, var(--k-muted) 70%, var(--k-grey));
+}
 .k-ch-db-dot[data-t="after"] {
-  background: var(--k-muted);
+  width: 8px;
+  height: 8px;
+  background: var(--db-mark);
 }
 .k-ch-db-v {
   position: absolute;
   top: 50%;
+  z-index: 1;
+  /* on paper, so a reference rule never runs through a value */
+  padding: 1px 2px;
+  margin-inline: -2px;
+  background: var(--k-paper);
   font: 12px/1 var(--k-font-mono);
   font-variant-numeric: tabular-nums;
   color: var(--k-muted);
@@ -386,17 +469,17 @@
   font-weight: 600;
 }
 .k-ch-db-v[data-side="start"] {
-  transform: translate(calc(-100% - 9px), -50%);
+  transform: translate(calc(-100% - 10px), -50%);
 }
 .k-ch-db-v[data-side="end"] {
-  transform: translate(9px, -50%);
+  transform: translate(10px, -50%);
 }
-/* the after value clears the arrowhead (dot edge 4.5px, head 5px to 11px) */
+/* a moved row's after value is placed at the arrowhead's tip (inline left) */
 .k-ch-db-v[data-t="after"][data-moved][data-side="start"] {
-  transform: translate(calc(-100% - 14px), -50%);
+  transform: translate(-100%, -50%);
 }
 .k-ch-db-v[data-t="after"][data-moved][data-side="end"] {
-  transform: translate(14px, -50%);
+  transform: translate(0, -50%);
 }
 /* the arrowhead: just past the filled dot, pointing the way the value moved */
 .k-ch-db-head {
@@ -407,13 +490,14 @@
   height: 0;
   border-block: 4px solid transparent;
 }
+/* placed at its base (inline left); it points away from the ring */
 .k-ch-db-head[data-side="end"] {
-  border-left: 6px solid var(--k-muted);
-  transform: translate(5px, -50%);
+  border-left: 6px solid var(--db-mark);
+  transform: translate(0, -50%);
 }
 .k-ch-db-head[data-side="start"] {
-  border-right: 6px solid var(--k-muted);
-  transform: translate(-11px, -50%);
+  border-right: 6px solid var(--db-mark);
+  transform: translate(-6px, -50%);
 }
 .k-ch-db-row[data-hi] .k-ch-db-name {
   color: var(--k-ink);
@@ -584,8 +668,16 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
   }
-  .k-ch-db-key .k-ch-db-name {
+  .k-ch-db-key .k-ch-db-name,
+  .k-ch-db-keyrow .k-ch-db-name {
     display: none;
+  }
+  .k-ch-db-track {
+    margin-inline: calc(var(--db-room, 0px) + 14px);
+  }
+  .k-ch-db[data-change] .k-ch-db-keyrow .k-ch-db-track {
+    grid-row: 1;
+    height: 14px;
   }
   /* name and change on one line, the track under them */
   .k-ch-db[data-change] :is(.k-ch-db-key, .k-ch-db-row) {
