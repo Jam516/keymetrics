@@ -245,7 +245,6 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
         </p>
 
         <ChartFrame
-          day={project.day}
           title={`Tether has passed ${passed.length} of the ${aheadThen.length} countries that held more bills in ${monthShort(tetherFirst.label)}`}
           subtitle={`Short-term US Treasury holdings (bills), US$ billion, ${month(tetherFirst.label)} (hollow dot) and ${month(headline)} (filled), Tether and the ${aheadThen.length} countries that held more in ${month(tetherFirst.label)}. Right: the quarter Tether moved ahead of each for good`}
           source={`${ticShort}, ${monthShort(tetherFirst.label)} and ${monthShort(headline)}; ${tetherShort}`}
@@ -312,7 +311,6 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
         </p>
 
         <ChartFrame
-          day={project.day}
           title={`Since ${monthShort(moveFrame)}, an unnamed Latin American line in the Treasury’s data has matched ${range(shareSince)} of Tether’s bills`}
           subtitle={`Tether’s directly held T-bills against the TIC short-term holdings of the British Virgin Islands (dashed) and of Latin American countries TIC does not list separately, US$ billion, quarter-ends, ${monthShort(firstQ.date)} to ${monthShort(lastQ.date)}`}
           source={`${tetherShort}; ${ticShort}`}

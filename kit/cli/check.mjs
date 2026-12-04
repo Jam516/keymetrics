@@ -77,8 +77,23 @@ export function buildWorkspace(projectDir, { root = tmpdir(), pageText, scan } =
 
 const MONTHS =
   "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?"
-const NUM_RE = /(?<![\w.,/-])([£$€]?)(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(?:\s?(%|×|bn\b|m\b|k\b|x(?![a-z])))?/gi
-const SCALE = { bn: 1e9, m: 1e6, k: 1e3 }
+// Currency ($, £, €, US$) is dropped; a magnitude suffix (bn, billion, m, mn,
+// million, k, thousand, tn, trillion) scales the value, so "$122.8bn" and
+// "$122.8 billion" are both 122.8e9. %, ×, x, pts and points keep the value.
+const NUM_RE =
+  /(?<![\w.,/-])((?:US)?[£$€]|)(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(?:\s?(%|×|trillion\b|billion\b|million\b|thousand\b|points?\b|pts?\b|tn\b|bn\b|mn\b|m\b|k\b|x(?![a-z])))?/gi
+const SCALE = { tn: 1e12, trillion: 1e12, bn: 1e9, billion: 1e9, m: 1e6, mn: 1e6, million: 1e6, k: 1e3, thousand: 1e3 }
+
+/** The magnitude a claim's `unit` states ("US$ billion", "$bn", "£m"): 1 when none. */
+export function unitScale(unit = "") {
+  const u = String(unit).toLowerCase()
+  const has = (w) => new RegExp(`(^|[^a-z])(${w})([^a-z]|$)`).test(u)
+  if (has("tn|trillions?")) return 1e12
+  if (has("bn|billions?")) return 1e9
+  if (has("m|mn|millions?")) return 1e6
+  if (has("k|thousands?")) return 1e3
+  return 1
+}
 
 /** Numbers stated in a string, with the exclusions (years, dates, Day N/20, list indices). */
 export function findNumbers(text) {
@@ -110,12 +125,22 @@ export function findNumbers(text) {
   return out
 }
 
-/** Every number a claim covers: its value and the numbers in its published text. */
+/**
+ * Every number a claim covers: its value (as written, and scaled by its
+ * unit's magnitude, so 122.84 "US$ billion" also covers "$122.8bn") and the
+ * numbers in its published text (scaled by their suffix, and as written, so
+ * "$122.8 billion" covers both "$122.8bn" and a bare "122.8" on a $bn axis).
+ */
 export function coveredValues(claims) {
   const vals = []
   for (const c of claims) {
     vals.push(c.value)
-    for (const n of findNumbers(c.text ?? "")) vals.push(n.value)
+    const scale = unitScale(c.unit)
+    if (scale !== 1 && typeof c.value === "number") vals.push(c.value * scale)
+    for (const n of findNumbers(c.text ?? "")) {
+      vals.push(n.value)
+      if (n.scale !== 1) vals.push(n.value / n.scale)
+    }
   }
   return vals
 }

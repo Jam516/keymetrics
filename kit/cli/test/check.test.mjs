@@ -15,6 +15,7 @@ import {
   recordRun,
   scanNumbers,
   storyText,
+  unitScale,
   usageFromResult,
   validateFactcheck,
   WORKSPACE_FILES,
@@ -119,6 +120,28 @@ describe("number scan", () => {
     assert.ok(!isCovered(findNumbers("2.2×")[0], [2.062]))
     assert.ok(isCovered(findNumbers("£1.3m")[0], [1_328_000]))
     assert.ok(isCovered(findNumbers("£1,250")[0], [1250]))
+  })
+
+  test("normalises magnitude suffixes and currency on both sides", () => {
+    assert.deepEqual(
+      ["$122.8bn", "$122.8 billion", "US$122.8bn", "£3m", "3 million", "3mn", "4k", "4 thousand", "1.2tn", "1.2 trillion", "5 pts", "5 points"].map(
+        (t) => findNumbers(t)[0].value
+      ),
+      [122.8e9, 122.8e9, 122.8e9, 3e6, 3e6, 3e6, 4e3, 4e3, 1.2e12, 1.2e12, 5, 5]
+    )
+    assert.deepEqual(["US$ billion", "$bn", "£m", "million", "thousand", "tn", "%", "times", "rank", "GBP/month"].map(unitScale), [1e9, 1e9, 1e6, 1e6, 1e3, 1e12, 1, 1, 1, 1])
+    const claims = [
+      { id: "a", value: 122.84, unit: "US$ billion", text: "Tether held $122.8 billion." },
+      { id: "b", value: 85, unit: "%", text: "That equals 85% of it." },
+      { id: "c", value: 2.5, unit: "points", text: "Up 2.5 points." },
+    ]
+    const scan = (text) => scanNumbers({ "THREAD.md": text }, claims).map((f) => f.number)
+    // Same number, any spelling: covered.
+    assert.deepEqual(scan("$122.8bn, $122.8 billion, US$122.8bn, 122.8, 85%, 85, 2.5pts, 2.5 points"), [])
+    // A number no claim states is still flagged, whatever its suffix.
+    assert.deepEqual(scan("$105.9bn, 122.8m, $124bn, 86%, 4 pts"), ["$105.9bn", "122.8m", "$124bn", "86%", "4 pts"])
+    // The claim's value alone, scaled by its unit, covers it too.
+    assert.deepEqual(scanNumbers({ "THREAD.md": "$191.5bn" }, [{ id: "r", value: 191.45, unit: "US$ billion", text: "Reserves." }]), [])
   })
 
   test("reads JSX text and literals, not code", () => {
