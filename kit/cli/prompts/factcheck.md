@@ -13,6 +13,8 @@ Nothing else from the author is available, by design. Do not search the web or G
 ## What to do
 
 1. For each claim, open `sources[claim.sourceIndex].url`. Find the raw data file (spreadsheet, CSV, API) the publisher offers there, download it into this folder (for example `curl -L -o data.xlsx <url>`), and re-derive the value yourself with Python (`uv run --with pandas --with openpyxl python script.py`, or plain `python`). Follow the claim's `derivation`, but compute it independently: do not trust the claim's own arithmetic.
+
+   PDFs (reports, surveys, attestations): download each one with `curl -L -o <name>.pdf <url>` into this folder (not via WebFetch, whose saved copies are outside it), write a Python script here that opens it with `pypdf.PdfReader` and prints `page.extract_text()`, and run it with exactly `{{PDF_RUN}} {{WORKSPACE}}/<script>.py <name>.pdf`. This is the supported route and it reads compressed PDFs and encrypted ones that open without a password (for example AES-encrypted audit opinions; if `reader.is_encrypted`, call `reader.decrypt("")` first). Do not hand-parse PDF streams with zlib. Your working directory is already this folder: run each command on its own, without a leading `cd`, and use paths relative to this folder or the absolute path `{{WORKSPACE}}`. A source counts as unreadable only if this route fails; then say what it printed.
 2. Mark each claim:
    - **PASS**: your value matches the claim at the precision it is stated (2.1 matches 2.062; £1,250 matches 1250).
    - **FAIL**: it does not match. Give the correct value.

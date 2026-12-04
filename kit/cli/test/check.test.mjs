@@ -15,7 +15,9 @@ import {
   mergeScan,
   parseArgs,
   parseFrontMatter,
+  PDF_RUN,
   recordRun,
+  renderPrompt,
   scanNumbers,
   storyText,
   unitScale,
@@ -104,6 +106,31 @@ describe("agent flags", () => {
     assert.ok(s.permissions.deny.includes("Bash(*keymetrics*)"))
     const posix = agentSettings(["/home/k/keymetrics"])
     assert.ok(posix.permissions.deny.includes("Grep(//home/k/keymetrics/**)"))
+  })
+
+  test("PDF route: pinned pypdf + cryptography, scoped to the workspace; repo still denied", () => {
+    assert.equal(PDF_RUN, "uv run --no-project --with pypdf==7.2.0 --with cryptography==51.0.1 python -I")
+    const ws = "C:\\Users\\k\\AppData\\Local\\Temp\\kit-check-day-05-x-AbC123"
+    const args = agentArgs({ ws })
+    const allow = args.slice(args.indexOf("--allowedTools") + 1, args.indexOf("--settings"))
+    for (const f of ["C:/Users/k/AppData/Local/Temp/kit-check-day-05-x-AbC123", "/c/Users/k/AppData/Local/Temp/kit-check-day-05-x-AbC123"]) {
+      assert.ok(allow.includes(`Bash(${PDF_RUN} ${f}/*)`), f)
+      // cd only to the workspace itself: exact rules, no wildcard.
+      assert.ok(allow.includes(`Bash(cd ${f})`) && allow.includes(`Bash(cd "${f}")`))
+    }
+    assert.ok(!allow.some((a) => /^Bash\(cd[^)]*\*/.test(a) || a === "Bash(cd:*)"))
+    // Without a workspace there are no workspace rules.
+    assert.ok(!agentArgs().some((a) => a.startsWith("Bash(cd")))
+    // The settings still deny the repo, and ".." in the PDF route.
+    const s = JSON.parse(args[args.indexOf("--settings") + 1])
+    const deny = agentSettings(["C:\\work\\keymetrics"]).permissions.deny
+    for (const d of ["Read(//C:/work/keymetrics/**)", "Read(//c/work/keymetrics/**)", "Bash(*keymetrics*)", "Bash(git:*)", `Bash(${PDF_RUN} *..*)`])
+      assert.ok(deny.includes(d), d)
+    assert.ok(s.permissions.deny.includes("Bash(*keymetrics*)") && s.permissions.deny.includes(`Bash(${PDF_RUN} *..*)`))
+    // The prompt names the exact form and the workspace.
+    const prompt = renderPrompt({ title: "T", claims: [] }, "2026-12-04", ws)
+    assert.ok(prompt.includes(`${PDF_RUN} C:/Users/k/AppData/Local/Temp/kit-check-day-05-x-AbC123/<script>.py`))
+    assert.ok(!prompt.includes("{{"))
   })
 
   test("pins the model: claude-opus-5-5 unless --model overrides it", () => {

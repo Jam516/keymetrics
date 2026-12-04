@@ -15,7 +15,9 @@
  *   - `claude -p` with cwd = that folder, `--tools` limited to Read, Write,
  *     Glob, Grep, WebFetch, WebSearch and Bash; `--permission-mode dontAsk`
  *     so anything not allowed is refused, never prompted; `--allowedTools`
- *     allowing Bash only for python/uv/curl-style commands; `--settings`
+ *     allowing Bash only for python/uv/curl-style commands, the pinned PDF
+ *     route (PDF_RUN on a script in the workspace) and `cd` to exactly the
+ *     workspace (workspaceAllow); `--settings`
  *     denying Read/Glob/Grep/Edit/Write on the repo and any Bash command that
  *     names it; `--setting-sources ""` so no user or project settings (allow
  *     rules, hooks, plugins) are loaded; `--no-session-persistence`.
@@ -485,6 +487,8 @@ export function agentSettings(dirs = blockedDirs()) {
   const names = new Set(dirs.map((d) => basename(d)).concat("keymetrics", "Jam516"))
   for (const n of names) deny.push(`Bash(*${n}*)`)
   deny.push("Bash(git:*)", "Bash(gh:*)")
+  // The PDF route (PDF_RUN) may only run a script in the workspace: no "..".
+  deny.push(`Bash(${PDF_RUN} *..*)`)
   return { permissions: { deny, defaultMode: "dontAsk" } }
 }
 
@@ -495,18 +499,43 @@ export const AGENT_ALLOW = [
 ]
 
 /**
+ * The one sanctioned way to read a PDF the reviewer downloaded itself: pypdf,
+ * pinned, with cryptography so AES-encrypted reports that open with an empty
+ * password (Tether's BDO opinions) decrypt. Without cryptography pypdf stops
+ * with "cryptography>=3.1 is required for AES algorithm"; that and
+ * hand-rolled zlib parsing of Circle's and the Treasury's PDFs are how Day 5's
+ * fourth check ended with 7 CANNOT VERIFY. prompts/factcheck.md names the form.
+ */
+export const PDF_DEPS = { pypdf: "7.2.0", cryptography: "51.0.1" }
+export const PDF_RUN = `uv run --no-project --with pypdf==${PDF_DEPS.pypdf} --with cryptography==${PDF_DEPS.cryptography} python -I`
+
+/**
+ * Allow rules tied to the workspace `ws`: PDF_RUN on a script inside it, and
+ * `cd` to exactly the workspace (never elsewhere: these are exact-match rules,
+ * so `cd ..` or `cd <ws>/..` matches none of them and is refused).
+ */
+export function workspaceAllow(ws) {
+  const allow = []
+  for (const f of pathForms(ws)) {
+    allow.push(`Bash(${PDF_RUN} ${f}/*)`)
+    allow.push(`Bash(cd ${f})`, `Bash(cd "${f}")`)
+  }
+  return allow
+}
+
+/**
  * The reviewer's model, pinned so a run never inherits whatever the user's
  * default is. Override with --model <id>.
  */
 export const DEFAULT_MODEL = "claude-opus-5-5"
 
-export function agentArgs({ model = DEFAULT_MODEL, budget } = {}) {
+export function agentArgs({ model = DEFAULT_MODEL, budget, ws } = {}) {
   const args = [
     "-p",
     "--output-format", "json",
     "--permission-mode", "dontAsk",
     "--tools", AGENT_TOOLS.join(","),
-    "--allowedTools", ...AGENT_ALLOW,
+    "--allowedTools", ...AGENT_ALLOW, ...(ws ? workspaceAllow(ws) : []),
     "--settings", JSON.stringify(agentSettings()),
     "--setting-sources", "",
     "--no-session-persistence",
@@ -516,9 +545,11 @@ export function agentArgs({ model = DEFAULT_MODEL, budget } = {}) {
   return args
 }
 
-export function renderPrompt(project, date = today()) {
+export function renderPrompt(project, date = today(), ws = ".") {
   return readFileSync(join(HERE, "prompts", "factcheck.md"), "utf8")
     .replaceAll("{{TITLE}}", project.title)
+    .replaceAll("{{PDF_RUN}}", PDF_RUN)
+    .replaceAll("{{WORKSPACE}}", toPosix(ws))
     .replaceAll("{{DATE}}", date)
     .replaceAll("{{CLAIMS}}", String(project.claims.length))
 }
@@ -528,7 +559,7 @@ function runAgent(ws, prompt, opts) {
   delete env.CLAUDECODE
   delete env.CLAUDE_CODE_ENTRYPOINT
   return new Promise((resolvePromise, reject) => {
-    const child = spawn("claude", agentArgs(opts), { cwd: ws, env, stdio: ["pipe", "pipe", "pipe"], windowsHide: true })
+    const child = spawn("claude", agentArgs({ ...opts, ws }), { cwd: ws, env, stdio: ["pipe", "pipe", "pipe"], windowsHide: true })
     let out = ""
     let err = ""
     child.stdout.on("data", (d) => (out += d))
@@ -608,10 +639,10 @@ async function main() {
   for (const [i, f] of scan.entries()) console.log(`  ${scanId(f, i)} ${f.file}:${f.line} ${f.number}  "${f.text}"`)
   console.log(`workspace ${ws}`)
   console.log(`tree ${tree}`)
-  const prompt = renderPrompt(project)
+  const prompt = renderPrompt(project, today(), ws)
   if (opts.dryRun) {
     writeFileSync(join(ws, "..", `${basename(ws)}.prompt.md`), prompt)
-    console.log(`dry run: would run in that folder:\n  claude ${agentArgs(opts).map((a) => (/[\s"{}*()]/.test(a) || a === "" ? JSON.stringify(a) : a)).join(" ")}`)
+    console.log(`dry run: would run in that folder:\n  claude ${agentArgs({ ...opts, ws }).map((a) => (/[\s"{}*()]/.test(a) || a === "" ? JSON.stringify(a) : a)).join(" ")}`)
     console.log(`prompt: ${join(ws, "..", `${basename(ws)}.prompt.md`)}`)
     return 0
   }
