@@ -8,8 +8,6 @@ import { HowIBuiltThis } from "@/kit/story/how-i-built-this"
 import { PrevNext } from "@/kit/story/prev-next"
 import { SourcesDrawer } from "@/kit/story/sources-drawer"
 
-import "./shell.css"
-
 const REPO = "https://github.com/Jam516/keymetrics/tree/master/projects"
 
 /** Byline for a story without a publish date yet (drafts): Day mark, author, status. */

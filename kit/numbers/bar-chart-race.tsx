@@ -10,8 +10,6 @@ import {
 
 import { formatNum, type NumFormat } from "@/kit/numbers/format"
 
-import "@/kit/numbers/numbers.css"
-
 /*
  * BarChartRace island. Horizontal bars ranked by value, one period at a time.
  * Every entity that is ever in the top N has one stable row, positioned by

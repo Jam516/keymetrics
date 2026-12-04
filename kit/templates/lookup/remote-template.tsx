@@ -8,8 +8,6 @@ import { SourcesDrawer } from "@/kit/story/sources-drawer"
 import type { LookupTemplateProps } from "./lookup-template"
 import { RemoteLookupIsland, type RemoteIslandProps } from "./remote-island"
 
-import "./lookup-template.css"
-
 export type RemoteLookupTemplateProps = RemoteIslandProps & {
   topic: string
   skin?: SkinId

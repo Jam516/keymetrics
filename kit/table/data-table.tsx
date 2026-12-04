@@ -11,8 +11,6 @@ import {
 } from "@/kit/table/data"
 import { DataTableIsland } from "@/kit/table/data-table-island"
 
-import "./table.css"
-
 export type { Column, SortSpec } from "@/kit/table/data"
 export { Sparkline } from "@/kit/table/sparkline"
 

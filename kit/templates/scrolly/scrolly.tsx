@@ -8,8 +8,6 @@ import {
 
 import { ScrollyLive } from "@/kit/templates/scrolly/scrolly-island"
 
-import "./scrolly.css"
-
 /*
  * Scrollytelling template (Days 7, 8, 14, 18).
  *

@@ -4,8 +4,6 @@ import { CountUp } from "@/kit/numbers/count-up"
 import { DeltaBadge } from "@/kit/numbers/delta-badge"
 import { formatNum, type NumFormat } from "@/kit/numbers/format"
 
-import "@/kit/numbers/numbers.css"
-
 /**
  * One big number with a one-line context and an optional delta.
  * The numeral uses the text face (Geist 800) in every skin, never mono: mono

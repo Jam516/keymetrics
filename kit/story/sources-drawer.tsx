@@ -2,8 +2,6 @@ import type { ReactNode } from "react"
 
 import { formatDate } from "@/kit/story/format"
 
-import "./story.css"
-
 export type Source = {
   name: string
   url: string

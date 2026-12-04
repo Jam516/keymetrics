@@ -13,8 +13,6 @@ import { RemoteLookupTemplate } from "./remote-template"
 import { indexEntries, readPartitionedIndex, readPartitionedRow } from "./server"
 import type { IndexEntry, LookupIslandProps, LookupRow } from "./types"
 
-import "@/kit/project/shell.css"
-
 /*
  * Lookup template wired into /20 projects (server only). A project with
  * template "lookup" names a data module in project.json `lookup.data`

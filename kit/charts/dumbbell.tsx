@@ -4,8 +4,6 @@ import type { CSSProperties } from "react"
 import { pad, pct } from "@/kit/charts/layout"
 import { ChartTable } from "@/kit/charts/primitives"
 
-import "./charts.css"
-
 export type DumbbellDatum = {
   name: string
   /** Shorter display label. */

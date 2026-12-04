@@ -2,8 +2,6 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 
-import "./share.css"
-
 /*
  * CopyLink island. Copies the canonical URL plus the current query string,
  * so a Lookup result (?b=hackney) stays shareable. Server HTML (and JS off)

@@ -11,8 +11,6 @@ import { SourcesDrawer, type Source } from "@/kit/story/sources-drawer"
 import { LookupIsland } from "./lookup-island"
 import type { LookupIslandProps } from "./types"
 
-import "./lookup-template.css"
-
 export type LookupTemplateProps = LookupIslandProps & {
   day: number
   topic: string

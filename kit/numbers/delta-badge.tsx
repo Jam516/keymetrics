@@ -1,7 +1,5 @@
 import { formatNum, type NumFormat } from "@/kit/numbers/format"
 
-import "@/kit/numbers/numbers.css"
-
 /** Which direction is good. Omit (or null) when neither is: the badge stays ink. */
 export type DeltaBetter = "up" | "down" | null
 

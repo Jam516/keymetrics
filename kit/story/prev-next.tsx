@@ -1,4 +1,3 @@
-import "./story.css"
 
 export type DayEntry = {
   day: number

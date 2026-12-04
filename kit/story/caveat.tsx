@@ -1,7 +1,5 @@
 import type { ReactNode } from "react"
 
-import "./story.css"
-
 /**
  * Caveat callout. One style for the whole series: an icon and a text label
  * carry the meaning, so it never relies on colour alone.

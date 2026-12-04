@@ -4,8 +4,6 @@ import { useEffect, useRef } from "react"
 
 import { formatNum, type NumFormat } from "@/kit/numbers/format"
 
-import "@/kit/numbers/numbers.css"
-
 /*
  * CountUp island. The server HTML is the final value, so it reads correctly
  * with JS off and in screenshots. A hidden copy of the final value reserves

@@ -4,8 +4,6 @@ import { useEffect, useRef, type ReactNode } from "react"
 
 import { formatNum } from "@/kit/numbers/format"
 
-import "@/kit/numbers/numbers.css"
-
 /*
  * LiveCounter island. The hero is always the rate per second implied by a
  * real annual (or daily) total ("$33,881 a second"): true with JS off, in

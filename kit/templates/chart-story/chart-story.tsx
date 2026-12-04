@@ -2,8 +2,6 @@ import type { LoadedProject } from "@/kit/project/load"
 import type { ChartStoryParts } from "@/kit/project/story"
 import { StoryShell } from "@/kit/project/story-shell"
 
-import "./chart-story.css"
-
 /**
  * Chart story template (Days 5 and 20). One chart carries the story, and its
  * frame carries the page's one Day N/20 mark (as on Lookup pages), so a

@@ -1,4 +1,3 @@
-import "./share.css"
 
 /** https://x.com/intent/post with prefilled text and url. */
 export function xIntent(text: string, url: string) {

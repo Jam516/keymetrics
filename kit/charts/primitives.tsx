@@ -2,8 +2,6 @@ import type { CSSProperties, ReactNode } from "react"
 
 import { pct } from "@/kit/charts/layout"
 
-import "./charts.css"
-
 /**
  * Shared chart primitives (server components, no JS).
  *

@@ -91,8 +91,11 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
 
 - Components live in `kit/<area>/` (for example `kit/charts/line.tsx`). Each
   area has its own CSS file next to the components (`kit/charts/charts.css`),
-  imported from the component file. Class prefix: `k-<area>-`. Do not edit
-  `kit/kit.css` unless you own it.
+  imported once, by `app/(twenty)/layout.tsx`, never by the component: a CSS
+  file a component imports becomes its own render-blocking request on every
+  page that uses it (one more stylesheet costs ~20-40 ms of simulated LCP).
+  Only rare, heavy areas (`kit/live`, `kit/maps`) import their own. Class
+  prefix: `k-<area>-`. Do not edit `kit/kit.css` unless you own it.
 - Demo data: `kit/demo/<name>.ts`, small derived values only, with
   `source`, `url`, `retrieved` (ISO date) and `licence` fields. Never commit
   raw downloads. Scripts that fetch or derive them go in `kit/demo/scripts/`

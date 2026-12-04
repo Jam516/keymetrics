@@ -1,8 +1,6 @@
 import { DayMark } from "@/kit/components/marks"
 import { formatDate } from "@/kit/story/format"
 
-import "./story.css"
-
 /**
  * Byline: the Day N/20 mark, author, published and updated dates (as <time>),
  * and reading time. Dates go through formatDate (en-GB, UTC). `mark={false}`

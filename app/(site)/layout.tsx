@@ -3,6 +3,9 @@ import { Fraunces, Inter } from "next/font/google"
 import { Footer } from "@/components/footer"
 import { SiteNav } from "@/components/site-nav"
 
+// Tailwind for the portfolio only: /20 pages never load it (see app/layout.tsx).
+import "../globals.css"
+
 const fontSans = Inter({
   subsets: ["latin"],
   variable: "--font-sans",

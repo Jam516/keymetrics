@@ -1,4 +1,3 @@
-import "./share.css"
 
 /**
  * Downloads a chart as a PNG with the title, source and credit baked in.

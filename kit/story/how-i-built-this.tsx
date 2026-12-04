@@ -1,7 +1,5 @@
 import { formatDate, formatMinutes } from "@/kit/story/format"
 
-import "./story.css"
-
 /**
  * A ship-gate override, from cost.json `overrides` (written by
  * `pnpm ship --override "<reason>"`, Kofi's call only).
