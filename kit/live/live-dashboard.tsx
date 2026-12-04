@@ -3,7 +3,7 @@
 import type { ReactNode } from "react"
 
 import { DayMark } from "@/kit/components/marks"
-import { ChartFrame } from "@/kit/components/story"
+import { ChartFrame, Figures } from "@/kit/components/story"
 import { clockTime, DEFAULT_TZ, fullTime } from "@/kit/live/format"
 import { HistoryLine } from "@/kit/live/history-line"
 import { LivePulse, StaleBanner } from "@/kit/live/status"
@@ -92,9 +92,13 @@ export function LiveDashboard({
       </header>
       <p className="k-live-topic">{topic}</p>
       {headingLevel === 1 ? (
-        <h1 className="k-live-headline">{headline}</h1>
+        <h1 className="k-live-headline">
+          <Figures>{headline}</Figures>
+        </h1>
       ) : (
-        <h2 className="k-live-headline">{headline}</h2>
+        <h2 className="k-live-headline">
+          <Figures>{headline}</Figures>
+        </h2>
       )}
       {dek ? <p className="k-dek">{dek}</p> : null}
 

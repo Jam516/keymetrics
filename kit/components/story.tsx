@@ -2,6 +2,28 @@ import type { ReactNode } from "react"
 
 import { DayMark, Wordmark } from "@/kit/components/marks"
 
+/**
+ * Display text with every run of figures ("2.1", "£2,578" → "2,578") in a
+ * .k-fig span, which sets no tracking: a display face's negative tracking
+ * closes "2.1" up until it reads "21". StoryHeader and the live headline use
+ * it; use it for any display-size text that carries a number.
+ */
+export function Figures({ children }: { children: string }) {
+  return (
+    <>
+      {children.split(/(\d(?:[\d.,]*\d)?)/).map((part, i) =>
+        i % 2 ? (
+          <span key={i} className="k-fig">
+            {part}
+          </span>
+        ) : (
+          part
+        )
+      )}
+    </>
+  )
+}
+
 export function StoryHeader({
   topic,
   headline,
@@ -24,7 +46,9 @@ export function StoryHeader({
         <Wordmark />
         <span>{topic}</span>
       </p>
-      <h1 className="k-headline">{headline}</h1>
+      <h1 className="k-headline">
+        <Figures>{headline}</Figures>
+      </h1>
       {dek ? <p className="k-dek">{dek}</p> : null}
       {byline ? <p className="k-byline">{byline}</p> : null}
       {children}

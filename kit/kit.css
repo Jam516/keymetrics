@@ -593,6 +593,11 @@
   line-height: 1.05;
   text-wrap: balance;
 }
+/* figures in display text (<Figures>): no tracking, so "2.1" never closes
+   up to read "21" under a skin's negative --k-display-track */
+.k-fig {
+  letter-spacing: 0;
+}
 .k-dek {
   margin-top: var(--k-4);
   max-width: var(--k-measure);
