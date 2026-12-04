@@ -124,11 +124,14 @@ export const skinOgAccent: Record<SkinId, OgAccent> = {
     bar: textileBar,
     // Newsreader's figures rise well above the 0.82 line box: give them room
     // under the sentence. Its × is a hairline at this size, so the suffix
-    // is set in Geist 700.
+    // is set in Geist 700. Lines at 0.96: "A one-bed in Kensington" then fits
+    // one line, so with the room above the number the sentence still starts
+    // ~60 px under the head, as in the other skins (at 1.04 it took three
+    // lines and sat ~20 px under it).
     type: {
       line: "Newsreader",
       lineWeight: 600,
-      lineScale: 1.04,
+      lineScale: 0.96,
       big: "Newsreader",
       bigWeight: 600,
       bigScale: 0.9,

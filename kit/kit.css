@@ -318,7 +318,7 @@
   --k-display-weight: 560;
   --k-display-track: -0.012em;
   --k-display-scale: 1.02;
-  --k-card-line-scale: 1.04; /* social card sentence size (kit/share/og.tsx lineScale) */
+  --k-card-line-scale: 0.96; /* social card sentence size (kit/share/og.tsx lineScale) */
   --k-card-big-scale: 0.9; /* social card number size (og.tsx bigScale) */
 
   --k-hero-bg: oklch(0.965 0.008 85); /* undyed cotton; ink 17.0:1 */
