@@ -95,7 +95,8 @@
   font: 600 var(--k-text-2xl) / 1 var(--k-font-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
-  color: var(--k-grey);
+  /* --k-grey (1.6:1) failed WCAG 1.4.3 for 32px text; --k-muted is 4.6:1. */
+  color: var(--k-muted);
 }
 .k-hub-slot[data-empty] .k-hub-day {
   color: var(--k-ink-2);

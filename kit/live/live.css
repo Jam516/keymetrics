@@ -344,6 +344,10 @@
 }
 .k-live-foot a {
   color: var(--k-ink-2);
+  /* Links in running text need more than colour (WCAG 1.4.1, axe link-in-text-block). */
+  text-decoration: underline;
+  text-decoration-color: var(--k-grey);
+  text-underline-offset: 3px;
 }
 .k-live-foot time {
   color: var(--k-ink);

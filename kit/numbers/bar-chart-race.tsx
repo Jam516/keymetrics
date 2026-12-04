@@ -245,7 +245,6 @@ export function BarChartRace({
           className="k-numbers-race-play"
           onClick={toggle}
           disabled={!live}
-          aria-label={playing ? "Pause" : "Play"}
         >
           <span aria-hidden="true">{playing ? "❚❚" : "▶"}</span>
           {playing ? "Pause" : index >= last ? "Replay" : "Play"}

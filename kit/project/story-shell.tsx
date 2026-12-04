@@ -60,7 +60,8 @@ export function StoryShell({
     )
   return (
     <SkinScope skin={project.skin} className="k-shell">
-      <article className="k-shell-page">
+      {/* <main>: one main landmark per page (axe/Lighthouse landmark-one-main). */}
+      <main className="k-shell-page">
         <nav className="k-shell-series" aria-label="Series">
           {/* A plain link like PrevNext's: story pages add no client components for navigation. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
@@ -81,7 +82,7 @@ export function StoryShell({
           ) : null}
           <PrevNext prev={prev} next={next} />
         </div>
-      </article>
+      </main>
     </SkinScope>
   )
 }
