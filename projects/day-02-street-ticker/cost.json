@@ -69,6 +69,102 @@
       "lever": "depth",
       "change": "Checks: LA reconciliation with UK HPI (hedonic) and a 2025-26 holdout test, street vs district vs E&W",
       "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Robust street fit: price-level noise term, per-street overdispersion, drop first prices <0.3x district median; calibrate bands by split-half (coverage was 51-69%)",
+      "raised_by": "house-price-index statistician",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Leaderboard: rank on corrected posterior mean, show overlapping streets as joint first; remove 'clears every other street'",
+      "raised_by": "house-price-index statistician, editor, investigative-journalist",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Neighbours: exclude series spanning demolition/rebuild (Norton vs King St is a CPO artefact); add neighbour-separation claim (3.8% of pairs)",
+      "raised_by": "investigative-journalist, house-price-index statistician, editor",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Title, hook, card, tweet 1 and a landing lede state street-by-street divergence (spread of best vs worst), not the single 2,110% outlier",
+      "raised_by": "editor, investigative-journalist, house-price-index statistician",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Lookup: exact-only matches for full postcodes, district+Enter opens a list, no-match message survives /find redirect",
+      "raised_by": "ux-researcher",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Remove better='up' green/red from excess-return badges; footer 'Past rises say nothing about future ones'",
+      "raised_by": "data-viz-designer",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Regenerate street cards (Dixons card contradicts page) and test card text equals page title; add pair count to card and chart",
+      "raised_by": "data-viz-designer, editor, ux-researcher",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Streets starting after 1995: label own-sales start year, annotate or extend line; correct interval for non-1995 spans",
+      "raised_by": "investigative-journalist, data-viz-designer, house-price-index statistician",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Street page leads with the answer as a plain h2; label index level so it isn't read as a price",
+      "raised_by": "ux-researcher, data-viz-designer",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Show 'in line with' when excess is inside the band; add an interval to excess return",
+      "raised_by": "data-viz-designer, house-price-index statistician",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "District fallback page for unindexed postcodes and zero-street districts",
+      "raised_by": "ux-researcher",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Copy: cut ~30%, drop 'priced like a stock'/'honest estimates'/'beat', 6-tweet thread, shorter methods; claim every page number",
+      "raised_by": "editor",
+      "status": "proposed",
+      "date": "2026-12-04"
     }
   ],
   "overrides": [],
