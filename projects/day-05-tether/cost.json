@@ -139,6 +139,12 @@
       "status": "applied",
       "date": "2026-12-04",
       "note": "Kit DumbbellChart with a 'Passed' column (quarter Tether moved ahead for good); small kit fix: changeWidth prop for word-width change columns."
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: numbers PASS 29/29; design 1 must-fix (375 px line-chart x-axis); copy 2 overclaims ('confirms', Tether 'is already' in TIC); LCP 1,219 ms vs 1,200 ms",
+      "date": "2026-12-04"
     }
   ],
   "overrides": [],
