@@ -157,6 +157,12 @@
       "lever": "outside-judge",
       "change": "FAIL: numbers 31/31 PASS (reused), copy PASS (0 overclaims), perf PASS (LCP 921 ms, JS 152.2 KB); design must-fix: dumbbell ▲/▼ glyphs on only 5 of 14 rows, undefined and 9 px at 375 px",
       "date": "2026-12-04"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL (re-judge after the kit DumbbellChart fix): design 1 must-fix (\"2\" and \"nd\" in different typefaces on hero and portrait); copy 2 overclaims (\"foreign holders\" for country lines; thread 4/6 \"agrees\") and 3 must-fix (like-for-like caveat at the lede, thread 1/6 must say what Tether is, BVI survey sentence); numbers PASS 31/31 (FACTCHECK reused); performance/a11y PASS",
+      "date": "2026-12-04"
     }
   ],
   "overrides": [],
