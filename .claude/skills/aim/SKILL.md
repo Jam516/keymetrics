@@ -45,8 +45,8 @@ Pick the single most ambitious version of the core build that is still achievabl
 ## 6. Rewrite the plan
 
 - Copy the current plan to `PLAN.v0.md`, then rewrite `PLAN.md`. Keep Kofi's story and voice; change the substance.
-- Add a **Claims to verify** list: every number the headline or thread will rely on. Copy it into the `claims` array in `project.json`.
-- Keep the plan buildable within the project's tier budget (see `project.json`). If the deeper version won't fit, cut scope (fewer countries, one city) rather than rigour, and say what you cut.
+- Add a **Claims to verify** list: every number the headline or thread will rely on. Copy it into the `claims` array in `project.json` (the `Claim` shape in `kit/project/types.ts`: `id`, `text`, `value`, `unit`, `derivation`, `sourceIndex`).
+- Keep the plan buildable within the project's budget: one day of work, and its template's data and JS budgets (`kit/CONVENTIONS.md`, `kit/ci/`). If the deeper version won't fit, cut scope (fewer countries, one city) rather than rigour, and say what you cut.
 
 ## 7. Write AIM.md
 

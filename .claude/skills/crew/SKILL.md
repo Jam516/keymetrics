@@ -11,8 +11,8 @@ You are assembling a small crew of specialists to improve a finished v1. Each sp
 
 ## 1. Load the project
 
-- Resolve `$ARGUMENTS` to `projects/day-NN-*/`. Read `PLAN.md`, `AIM.md`, `page.mdx`, `project.json`, `analysis/` and `data/public/`.
-- Run the dev server and take screenshots of the page at 375 px and 1440 px, in light and dark themes. Save them to `projects/<slug>/.crew/screens/`.
+- Resolve `$ARGUMENTS` to `projects/day-NN-*/`. Read `PLAN.md`, `AIM.md`, `story.tsx`, `project.json`, `analysis/` and `data/public/`.
+- Run the dev server (`pnpm dev`) and take screenshots of `http://localhost:3000/20/<slug>` at 375 px and 1440 px, light theme only (the series has no dark theme), with the recipe under "Screenshots" in `CLAUDE.md`. Save them to `projects/day-NN-<slug>/.crew/screens/` (gitignored).
 - If `AIM.md` is missing, tell Kofi `/aim` was skipped and ask whether to continue.
 
 ## 2. Pick the crew (3 to 4 members)

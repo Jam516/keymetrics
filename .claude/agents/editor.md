@@ -17,7 +17,7 @@ You do the work of a senior editor at a data-led publication preparing a story a
 
 ## What you return
 
-- In /crew mode: the edited `page.mdx` and `THREAD.md` on your branch, and a short list of the changes that matter most.
+- In /crew mode: the edited `story.tsx` and `THREAD.md` (and `title`, `hook` and `card` in `project.json`, which hold the page headline, dek and social card) on your branch, and a short list of the changes that matter most.
 - In /judge review mode: PASS or FAIL for headline, hook, caveats and overclaims, with the exact fix for each failure. Do not edit files.
 
 Tag each item with impact (high/medium/low) and effort (S/M/L).
