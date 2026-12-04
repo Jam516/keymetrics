@@ -6,6 +6,10 @@
 
 Run from the repo root: uv run projects/day-02-street-ticker/upload.py [--verify-only]
 
+The prefix comes from analysis/common.py VERSION (one constant for build.py and this script).
+Published objects are immutable: an object whose remote bytes differ from the local file is never
+overwritten; the script refuses and asks for a new VERSION instead.
+
 Credentials: R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY from keymetrics/.env.local
 (read here, never printed). District files are gzip bytes, uploaded with
 Content-Encoding: gzip; objects whose ETag already equals the local MD5 are skipped.
@@ -24,9 +28,12 @@ import boto3
 from botocore.config import Config
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "analysis"))
+from common import R2DIR, VERSION  # noqa: E402
+
 REPO = HERE.parents[1]
-SRC = HERE / "data" / "raw" / "r2" / "v1"
-PREFIX = "v1/"
+SRC = R2DIR
+PREFIX = f"{VERSION}/"
 BUCKET = "street-ticker-bucket"
 ENDPOINT = "https://bcc9fd2ec6f9ccf3259f6fde03d3f245.r2.cloudflarestorage.com"
 IMMUTABLE = "public, max-age=86400, immutable"
@@ -67,9 +74,9 @@ def plan() -> list[tuple[str, Path, dict]]:
     for f in sorted((SRC / "districts").glob("*.json")):
         items.append((f"{PREFIX}districts/{f.name}", f, {
             "ContentType": "application/json", "ContentEncoding": "gzip", "CacheControl": IMMUTABLE}))
-    # The manifest is small plain JSON and changes with every build, so a short cache.
+    # The manifest is plain JSON, immutable like the rest (a new build means a new VERSION).
     items.append((f"{PREFIX}manifest.json", SRC / "manifest.json", {
-        "ContentType": "application/json", "CacheControl": "public, max-age=300"}))
+        "ContentType": "application/json", "CacheControl": IMMUTABLE}))
     return items
 
 
@@ -98,12 +105,19 @@ def main() -> None:
     remote = remote_etags(s3)
     todo = []
     skipped = 0
+    conflicts = []
     for key, path, extra in plan():
         md5 = hashlib.md5(path.read_bytes()).hexdigest()
         if remote.get(key) == md5:
             skipped += 1
+        elif key in remote:
+            conflicts.append(key)
         else:
             todo.append((key, path, extra))
+    if conflicts:
+        raise SystemExit(f"upload.py: refusing: {len(conflicts)} objects under {PREFIX} already exist with "
+                         f"different bytes (e.g. {conflicts[0]}). Published objects are immutable; bump "
+                         "VERSION in analysis/common.py, rebuild and upload to the new prefix.")
     print(f"upload.py: {len(todo)} to upload, {skipped} unchanged (skipped)")
 
     def put(item):

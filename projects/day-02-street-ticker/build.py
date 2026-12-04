@@ -31,7 +31,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "analysis"))
-from common import FIRST_YEAR, PUBLIC, R2DIR, RAW, WORK, connect  # noqa: E402
+from common import FIRST_YEAR, PUBLIC, R2DIR, RAW, VERSION, WORK, connect  # noqa: E402
 from model import Z80, cs_fit, overlaps, street_fit  # noqa: E402
 
 FILE_LIMIT = 200 * 1024
@@ -41,6 +41,7 @@ MIN_PAIRS_DISTRICT = 30
 SOURCE_LAST_MODIFIED = "2026-11-27"
 CLUSTER_KM = 1.0
 NEIGHBOUR_KM = 0.4
+REDEV_MIN = 3  # new-build sales in the pair's postcode between its two sales
 GROUPS = ["houses", "flats"]
 REGIONS = {
     "E12000001": "North East", "E12000002": "North West", "E12000003": "Yorkshire and The Humber",
@@ -49,6 +50,10 @@ REGIONS = {
 }
 SAMPLE_LAS = ["E09000012", "E09000033", "E08000035", "E08000025", "E08000003", "E06000023",
               "E06000043", "E07000178", "E06000018", "W06000015", "E06000052", "E08000021"]
+ENCODING = ("streets[].types.<type>: start = index into periods of the street's first period; "
+            "index[0] is the value at periods[start] (whole points, base 100) and index[i] the change from "
+            "index[i-1]; band likewise (80% interval log half-width x 1000); value = cumulative sum; "
+            "lo = value * exp(-band / 1000), hi = value * exp(band / 1000)")
 T0 = time.time()
 
 
@@ -82,8 +87,19 @@ def load(con):
     ons = (WORK / "onspd.parquet").as_posix()
     con.execute(f"""
       CREATE TABLE pr AS
-      SELECT p.*, o.lad, o.rgn, o.lat, o.lon
+      SELECT row_number() OVER () AS pid, p.*, o.lad, o.rgn, o.lat, o.lon
       FROM '{pairs}' p LEFT JOIN (SELECT * FROM '{ons}' WHERE lat < 90) o USING (postcode)
+    """)
+    # Redevelopment marker: category A new-build sales in the pair's own postcode strictly between
+    # its two sales (a burst of new homes in an existing postcode usually means demolition and
+    # rebuild or conversion, so the later home may not be the earlier one).
+    con.execute(f"""
+      CREATE TABLE nbspan AS
+      SELECT pr.pid, count(*) n FROM pr JOIN (
+        SELECT postcode, date FROM '{(WORK / 'ppd.parquet').as_posix()}'
+        WHERE ppd_cat = 'A' AND old_new = 'Y' AND ptype IN ('D','S','T','F')) nb
+      ON nb.postcode = pr.postcode AND nb.date > pr.d1 AND nb.date < pr.d2
+      GROUP BY pr.pid
     """)
     con.execute("""
       CREATE TABLE dmaj AS
@@ -112,15 +128,16 @@ def load(con):
       SELECT dd.di, ld.li, (pr.grp = 'flats')::INT g, pr.y,
         year(d1) + (dayofyear(d1) - 0.5) / 365.25 t1, year(d2) + (dayofyear(d2) - 0.5) / 365.25 t2,
         year(d1) - 1995 y1, year(d2) - 1995 y2, pr.newbuild::INT nb, coalesce(sp.spi, -1) spi, pc.pci,
-        lc.lci, tc.tci, year(d1) * 12 + month(d1) - 1 m1, year(d2) * 12 + month(d2) - 1 m2
-      FROM pr JOIN dd USING (district) JOIN ld ON ld.lad = pr.lad JOIN pc USING (postcode)
+        lc.lci, tc.tci, year(d1) * 12 + month(d1) - 1 m1, year(d2) * 12 + month(d2) - 1 m2,
+        coalesce(nbspan.n, 0) nbspan
+      FROM pr LEFT JOIN nbspan USING (pid) JOIN dd USING (district) JOIN ld ON ld.lad = pr.lad JOIN pc USING (postcode)
         LEFT JOIN sp ON sp.district = pr.district AND sp.street = pr.street AND sp.postcode = pr.postcode
         JOIN lc USING (locality) JOIN tc USING (town)
     """).fetchnumpy()
     A = {k: np.asarray(v) for k, v in cols.items()}
     A["h"] = A["t2"] - A["t1"]
     con.execute("DROP TABLE pr")
-    for k in ("di", "li", "g", "y1", "y2", "nb", "spi", "pci", "lci", "tci", "m1", "m2"):
+    for k in ("di", "li", "g", "y1", "y2", "nb", "spi", "pci", "lci", "tci", "m1", "m2", "nbspan"):
         A[k] = A[k].astype(np.int64)
     D = {
         "dd": con.execute("SELECT district, di, lad, rgn FROM dd ORDER BY di").fetchall(),
@@ -285,63 +302,67 @@ def holdout(A, D_meta, full, fit_args):
 
 
 def reconcile(con, full, D_meta, la_names):
-    """Our LA (all types) and flats indices vs UK HPI (hedonic), annual averages."""
+    """Our LA indices vs UK HPI (hedonic), annual means: all types vs Index, flats vs FlatIndex,
+    houses vs the equal-weighted mean of DetachedIndex, SemiDetachedIndex and TerracedIndex
+    (UK HPI publishes no single houses index)."""
     src = (RAW / "uk-hpi.csv").as_posix()
     rows = con.execute(f"""
       SELECT AreaCode, year(strptime(Date, '%d/%m/%Y')) yr, avg(TRY_CAST("Index" AS DOUBLE)) idx,
-             avg(TRY_CAST(FlatIndex AS DOUBLE)) fidx, count(*) nmonths
+             avg(TRY_CAST(FlatIndex AS DOUBLE)) fidx,
+             (avg(TRY_CAST(DetachedIndex AS DOUBLE)) + avg(TRY_CAST(SemiDetachedIndex AS DOUBLE))
+              + avg(TRY_CAST(TerracedIndex AS DOUBLE))) / 3 hidx, count(*) nmonths
       FROM read_csv('{src}', header=true, all_varchar=true) GROUP BY ALL
     """).fetchall()
     hpi: dict = {}
-    for code, yr, idx, fidx, months in rows:
-        hpi.setdefault(code, {})[yr] = (idx, fidx, months)
+    for code, yr, idx, fidx, hidx, months in rows:
+        if months == 12:
+            hpi.setdefault(code, {})[yr] = {"all": idx, "flats": fidx, "houses": hidx}
     li = {c: i for i, c in enumerate(D_meta["ld"])}
-    L, Lf = full["la_all"]["logidx"], full["la"]["logidx"]
     yi = lambda yr: yr - FIRST_YEAR  # noqa: E731
-    ours, theirs, oursf, theirsf, codes = [], [], [], [], []
-    for code, i in li.items():
-        hv = hpi.get(code, {})
-        if hv.get(2005, (None,))[0] and hv.get(2025, (None,))[0] and hv[2025][2] == 12:
-            ours.append(np.exp(L[i, yi(2025)] - L[i, yi(2005)]))
-            theirs.append(hv[2025][0] / hv[2005][0])
-            codes.append(code)
-            if hv[2005][1] and hv[2025][1]:
-                oursf.append(np.exp(Lf[i * 2 + 1, yi(2025)] - Lf[i * 2 + 1, yi(2005)]))
-                theirsf.append(hv[2025][1] / hv[2005][1])
-    ours, theirs = np.array(ours), np.array(theirs)
-    gap = (ours - theirs) * 100
-    res = {
-        "las_matched": len(codes), "las_ours": len(li),
-        "all_types_2005_2025": {"pearson_r": float(np.corrcoef(ours, theirs)[0, 1]),
-                                "median_gap_pp": float(np.median(gap)),
-                                "median_abs_gap_pp": float(np.median(np.abs(gap))),
-                                "ours_median_growth_pct": float(np.median(ours - 1) * 100),
-                                "hpi_median_growth_pct": float(np.median(theirs - 1) * 100)},
-        "flats_2005_2025": {"pearson_r": float(np.corrcoef(oursf, theirsf)[0, 1]),
-                            "median_gap_pp": float(np.median((np.array(oursf) - np.array(theirsf)) * 100)),
-                            "las": len(oursf)},
-        "samples": [],
-    }
+    ours_log = {"all": lambda i: full["la_all"]["logidx"][i],
+                "houses": lambda i: full["la"]["logidx"][i * 2],
+                "flats": lambda i: full["la"]["logidx"][i * 2 + 1]}
+    nat_log = {"all": full["nat_all"]["logidx"][0], "houses": full["nat"]["logidx"][0],
+               "flats": full["nat"]["logidx"][1]}
+    res: dict = {"las_ours": len(li)}
+    for kind in ("all", "houses", "flats"):
+        o, t = [], []
+        for code, i in li.items():
+            hv = hpi.get(code, {})
+            if hv.get(2005, {}).get(kind) and hv.get(2025, {}).get(kind):
+                L = ours_log[kind](i)
+                o.append(np.exp(L[yi(2025)] - L[yi(2005)]))
+                t.append(hv[2025][kind] / hv[2005][kind])
+        o, t = np.array(o), np.array(t)
+        gap = (o - t) * 100
+        res[f"{kind}_2005_2025"] = {"las": len(o), "pearson_r": round(float(np.corrcoef(o, t)[0, 1]), 4),
+                                    "median_gap_pp": round(float(np.median(gap)), 2),
+                                    "median_abs_gap_pp": round(float(np.median(np.abs(gap))), 2),
+                                    "ours_median_growth_pct": round(float(np.median(o - 1) * 100), 2),
+                                    "hpi_median_growth_pct": round(float(np.median(t - 1) * 100), 2)}
+    res["las_matched"] = res["all_2005_2025"]["las"]
 
-    def series_check(name, code, ours_log):
+    def series_check(name, code, kind, ours):
         hv = hpi.get(code, {})
-        yrs = [y for y in range(1995, 2026) if hv.get(y, (None,))[0] and hv[y][2] == 12]
+        yrs = [y for y in range(1995, 2026) if hv.get(y, {}).get(kind)]
         if len(yrs) < 10:
             return None
-        h = np.log([hv[y][0] for y in yrs])
-        o = np.array([ours_log[yi(y)] for y in yrs])
-        return {"name": name, "code": code, "from": yrs[0], "to": yrs[-1],
+        h = np.log([hv[y][kind] for y in yrs])
+        o = np.array([ours[yi(y)] for y in yrs])
+        return {"name": name, "code": code, "type": kind, "from": yrs[0], "to": yrs[-1],
                 "ours_growth_pct": round(float(np.exp(o[-1] - o[0]) - 1) * 100, 1),
                 "hpi_growth_pct": round(float(np.exp(h[-1] - h[0]) - 1) * 100, 1),
                 "annual_change_corr": round(float(np.corrcoef(np.diff(o), np.diff(h))[0, 1]), 3)}
 
-    ew = series_check("England and Wales", "K04000001", full["nat_all"]["logidx"][0])
-    res["england_and_wales"] = ew
+    res["england_and_wales"] = [series_check("England and Wales", "K04000001", k, nat_log[k])
+                                for k in ("all", "houses", "flats")]
+    res["samples"] = []
     for code in SAMPLE_LAS:
         if code in li:
-            s = series_check(la_names.get(code, code), code, L[li[code]])
-            if s:
-                res["samples"].append(s)
+            for kind in ("all", "flats"):
+                sc = series_check(la_names.get(code, code), code, kind, ours_log[kind](li[code]))
+                if sc:
+                    res["samples"].append(sc)
     return res
 
 
@@ -385,6 +406,18 @@ def main() -> None:
     log(f"loading pairs (cutoff {cut}, {P} annual periods)")
     A, Dm = load(con)
     log(f"{len(A['y']):,} pairs loaded")
+    # Pairs whose first sale was a new build are excluded (new-build premium: the first price
+    # includes a premium the resale does not, which understates growth). Standard practice.
+    nb_drop = {g: int(((A["nb"] == 1) & (A["g"] == i)).sum()) for i, g in enumerate(GROUPS)}
+    A_with_new = A
+    keep_mask = A["nb"] == 0
+    A = {k: v[keep_mask] for k, v in A.items()}
+    log(f"dropped new-build first-sale pairs {nb_drop}; {len(A['y']):,} pairs remain")
+    # Redevelopment rule: drop pairs spanning >= REDEV_MIN new-build sales in their own postcode.
+    redev = A["nbspan"] >= REDEV_MIN
+    redev_drop = {g: int((redev & (A["g"] == i)).sum()) for i, g in enumerate(GROUPS)}
+    A = {k: v[~redev] for k, v in A.items()}
+    log(f"dropped redevelopment-spanning pairs {redev_drop}; {len(A['y']):,} pairs remain")
     cluster_of_spi, cl_stats = cluster_streets(Dm)
     log(f"street clusters: {cl_stats}")
     dd = Dm["dd"]
@@ -413,17 +446,18 @@ def main() -> None:
     # ---- checks
     log("checks: HPI reconciliation")
     recon = reconcile(con, full, Dm, la_names)
-    log(json.dumps(recon["all_types_2005_2025"]))
+    log(json.dumps({k: recon[f"{k}_2005_2025"] for k in ("all", "houses", "flats")}))
     log("checks: holdout refit")
     hold = holdout(A, Dm, full, fit_args)
     log(json.dumps(hold["street_subset"]))
     log("checks: Oct 2013 category B break and new-build pairs")
     ab = con.execute(f"""SELECT (grp='flats')::INT g, year(d1)-1995 y1, year(d2)-1995 y2, y,
-        (d2 - d1) / 365.25 h FROM '{(WORK / 'pairs_ab.parquet').as_posix()}'""").fetchnumpy()
+        (d2 - d1) / 365.25 h FROM '{(WORK / 'pairs_ab.parquet').as_posix()}' WHERE NOT newbuild""").fetchnumpy()
     nat_ab = cs_fit(np.asarray(ab["g"]).astype(np.int64), np.asarray(ab["y1"]).astype(np.int64),
                     np.asarray(ab["y2"]).astype(np.int64), np.asarray(ab["y"]), np.asarray(ab["h"]).astype(float), 2, P)
-    nb = A["nb"] == 0
-    nat_nonew = cs_fit(A["g"][nb], A["y1"][nb], A["y2"][nb], A["y"][nb], A["h"][nb], 2, P)
+    Aw = A_with_new
+    nat_withnew = cs_fit(Aw["g"], Aw["y1"], Aw["y2"], Aw["y"], Aw["h"], 2, P)
+    del Aw, A_with_new
     i13 = 2013 - FIRST_YEAR
     chk_break, chk_new = {}, {}
     for gi, gname in enumerate(GROUPS):
@@ -433,9 +467,9 @@ def main() -> None:
             "a_plus_b_growth_2013_to_last_pct": round(float(np.exp(nat_ab["logidx"][gi][-1] - nat_ab["logidx"][gi][i13]) - 1) * 100, 2),
             "max_abs_index_gap_pct": round(float(np.max(np.abs(np.exp(nat_ab["logidx"][gi] - base) - 1))) * 100, 2)}
         chk_new[gname] = {
-            "with_newbuild_growth_1995_to_last_pct": round(float(np.exp(base[-1]) - 1) * 100, 1),
-            "without_newbuild_growth_1995_to_last_pct": round(float(np.exp(nat_nonew["logidx"][gi][-1]) - 1) * 100, 1),
-            "newbuild_first_sale_pairs": int(((A["nb"] == 1) & (A["g"] == gi)).sum())}
+            "excluded_growth_1995_to_last_pct": round(float(np.exp(base[-1]) - 1) * 100, 1),
+            "with_newbuild_and_redevelopment_pairs_growth_1995_to_last_pct": round(float(np.exp(nat_withnew["logidx"][gi][-1]) - 1) * 100, 1),
+            "newbuild_first_sale_pairs_dropped": nb_drop[gname]}
 
     # ---- CPI
     cpi_m = cpi_series()
@@ -562,7 +596,7 @@ def main() -> None:
     for s in range(st["n"]):
         series_by_dist.setdefault(int(s_du[s] // 2), []).append(s)
     dist_pairs = full["dist"]["n"]
-    manifest = {"version": "v1", "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    manifest = {"version": VERSION, "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "source_last_modified": SOURCE_LAST_MODIFIED, "districts": {}}
     sizes = []
     for di_ in range(n_dist):
@@ -588,17 +622,17 @@ def main() -> None:
                               "lat": r4(cl_lat[c]), "lon": r4(cl_lon[c]), "types": {}}
                 for p_ in cl_pcs.get(c, []):
                     postcodes.setdefault(Dm["pc"][p_][0], set()).add(cl_key[c])
-            mid = 100 * np.exp(S[s])
-            sd = np.sqrt(Svar[s])
-            lo = 100 * np.exp(S[s] - Z80 * sd)
-            hi = 100 * np.exp(S[s] + Z80 * sd)
             a0 = int(pa[s])
-            # street lines as whole index points (base 100): keeps the largest district file small
-            nul = lambda arr: [None if p < a0 else int(round(float(v))) for p, v in enumerate(arr)]  # noqa: E731
+            # v2 compact encoding (see ENCODING): from the street's first period only; index in whole
+            # points (base 100), band = 80% log half-width x 1000; both delta-coded.
+            ix = np.rint(100 * np.exp(S[s][a0:])).astype(np.int64)
+            bd = np.rint(1000 * Z80 * np.sqrt(Svar[s][a0:])).astype(np.int64)
             fm, lm = int(st["first_m"][s]), int(st["last_m"][s])
             streets[c]["types"][gname] = {
                 "pairs": int(st["pairs"][s]),
-                "index": nul(mid), "lo": nul(lo), "hi": nul(hi),
+                "start": a0,
+                "index": np.r_[ix[:1], np.diff(ix)].tolist(),
+                "band": np.r_[bd[:1], np.diff(bd)].tolist(),
                 "total_return": r4(np.exp(span_log[s]) - 1),
                 "annualised": r4(ann[s]),
                 "excess_vs_district": r4(ann[s] - ann_d[s]),
@@ -609,6 +643,7 @@ def main() -> None:
             "district": code,
             "la": {"code": lad, "name": la_names.get(lad, lad)},
             "base": str(FIRST_YEAR),
+            "encoding": ENCODING,
             "periods": periods,
             "district_index": d_idx,
             "la_index": l_idx,
@@ -714,6 +749,9 @@ def main() -> None:
         "pairs_used": int(len(A["y"])),
         "pairs_by_type": {g: int((A["g"] == i).sum()) for i, g in enumerate(GROUPS)},
         "pairs_dropped_no_onspd_la": int(Dm["unmatched_postcode_pairs_dropped"]),
+        "pairs_dropped_newbuild_first_sale": nb_drop,
+        "pairs_dropped_redevelopment": redev_drop,
+        "redevelopment_rule": f"pairs with >= {REDEV_MIN} category A new-build sales in their own postcode between the two sales",
         "districts": int(n_dist), "districts_with_streets": int(sum(1 for v in manifest["districts"].values() if v["streets"])),
         "local_authorities": int(n_lad),
         "street_clusters": cl_stats,
