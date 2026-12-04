@@ -381,7 +381,8 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
         Tether only with foreign holders: US money funds and the Federal Reserve
         are not in TIC. Tether’s figures are its own quarterly reports, each with
         an accountant’s reasonable-assurance opinion on one day’s reserves
-        report (BDO under ISAE 3000 since December 2021), not an audit.
+        report under ISAE 3000 (Moore Cayman and MHA Cayman to March 2022, BDO
+        since June 2022), not an audit.
       </Caveat>
     ),
   }

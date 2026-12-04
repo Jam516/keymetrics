@@ -1,5 +1,6 @@
 """Tether: US Treasury bills held directly, at each quarter-end, from the
-assurance reports (Moore Cayman 2021, BDO Italia 2021 Q4 onward) listed on
+assurance reports (Moore Cayman Jun-Sep 2021, MHA Cayman Dec 2021-Mar 2022,
+BDO Italia Jun 2022-Sep 2025, BDO Advisory Services Dec 2025 onward) listed on
 https://tether.to/en/transparency/ (Reports tab). PDFs in data/raw/tether/.
 
 Every figure below was read by hand from the PDF text (pdftotext -layout) and
@@ -189,6 +190,21 @@ REPORT_TEXT = [
 ]
 
 
+# Who signed each quarterly opinion (first quarter-end, firm as printed).
+# All are reasonable-assurance engagements under ISAE 3000 (Revised); verify()
+# checks every report names its signer and no other.
+SIGNERS = [
+    ("2021-06", "Moore Cayman"),
+    ("2021-12", "MHA Cayman"),
+    ("2022-06", "BDO Italia S.p.A."),
+    ("2025-12", "BDO Advisory Services S.r.l."),
+]
+
+
+def signer(date: str) -> str:
+    return [f for start, f in SIGNERS if start <= date][-1]
+
+
 def layout_pages(pdf: Path) -> list[str]:
     out = subprocess.run(["pdftotext", "-layout", str(pdf), "-"], capture_output=True, check=True)
     return out.stdout.decode("utf-8", "replace").split("\f")
@@ -209,6 +225,15 @@ def verify(raw: Path) -> None:
             raise ValueError(f"tether {date}: tbills not among the components")
         if r.get("total_reserves") and f"{r['total_reserves']:,}" not in page:
             raise ValueError(f"tether {date}: total reserves not on page {r['page']}")
+    for date, r in TETHER.items():
+        text = " ".join(" ".join(layout_pages(raw / "tether" / r["file"])).split())
+        firm = signer(date)
+        for phrase in (firm, "ISAE 3000", "reasonable assurance"):
+            if phrase not in text:
+                raise ValueError(f"tether {date}: '{phrase}' not in {r['file']}")
+        others = [f for _, f in SIGNERS if f != firm and f in text]
+        if others:
+            raise ValueError(f"tether {date}: expected signer {firm}, also found {others}")
     for key, file, phrase in REPORT_TEXT:
         text = " ".join(" ".join(layout_pages(raw / "tether" / file)).split())
         if phrase not in text:

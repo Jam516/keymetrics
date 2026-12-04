@@ -146,7 +146,7 @@ def build_race(names, data, teth, circ):
         "note": ("TIC Table 3 short-term holdings (for_st_treas_pos) at each quarter-end month, every individual "
                  "country; region totals, memo lines and international organisations excluded. Ranks are over all "
                  f"{frames[-1]['ranks']['countries']} countries plus Tether and Circle; the file keeps countries ever in "
-                 f"the top {RACE_KEEP}, and in each frame every country ranked above Tether or Circle. Tether: directly held US T-bills from its BDO-assured reserves reports, from "
+                 f"the top {RACE_KEEP}, and in each frame every country ranked above Tether or Circle. Tether: directly held US T-bills from its quarterly assured reserves reports, from "
                  "Q2 2021 (no earlier figure). Circle: US Treasury securities owned in the Circle Reserve Fund and "
                  "outside it, from Q3 2022 (the first itemised report). British Virgin Islands Jun 2024 to Feb 2025: "
                  "Tether's part removed (field tetherRemoved). From Mar 2025 Tether sits in the unlisted remainder "
@@ -314,8 +314,8 @@ def build_dataset(teth, circ_rows, hist_diffs):
         "circle": c_rows,
         "notes": [
             "Tether: 'U.S. Treasury Bills' line of each quarterly reserves report with the independent "
-            "accountant's assurance opinion (Moore Cayman to Sep 2021, BDO Italia from Dec 2021; BDO's are "
-            "reasonable-assurance opinions under ISAE 3000 (Revised) on one day's figures, not audits), "
+            "accountant's assurance opinion (Moore Cayman Jun-Sep 2021, MHA Cayman Dec 2021-Mar 2022, BDO from "
+            "Jun 2022; all reasonable-assurance opinions under ISAE 3000 (Revised) on one day's figures, not audits), "
             "https://tether.to/en/transparency/. Figures read by hand and checked: each appears on the stated "
             "PDF page, and the cash-and-equivalents components add to the report's subtotal to the dollar.",
             "Tether's Feb and Mar 2021 reports give no Treasury bill figure in their text; no 2020 report is "

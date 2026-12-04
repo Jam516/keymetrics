@@ -17,7 +17,7 @@ data/raw/manifest.json with its URL and retrieval date.
              the TIC country-code list (which region El Salvador is in), and the
              June 2024 and June 2025 annual surveys (shl2024r.pdf, shl2025r.pdf).
   tether/    every PDF linked from tether.to/en/transparency (Reports tab):
-             the quarterly BDO / Moore assurance opinions with the reserves
+             the quarterly Moore / MHA Cayman and BDO assurance opinions with the reserves
              report, 2021 to 2026, plus the older 2017-2018 letters.
   circle/    Circle's USDC monthly examination reports (circle.com/transparency)
              for the quarter-end months, 2021-03 to 2026-09.
