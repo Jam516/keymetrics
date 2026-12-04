@@ -212,6 +212,9 @@
   font-size: 15px;
   line-height: 1.45;
 }
+.k-story-built-tool {
+  white-space: nowrap;
+}
 /* Ship-gate overrides: plain text in the same column, set off by a rule. */
 .k-story-built-override {
   margin-top: var(--k-4);

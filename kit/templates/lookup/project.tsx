@@ -137,15 +137,14 @@ export async function LookupProjectPage({
       chart={data.chart}
       sources={p.sources.map((s) => ({ ...s }))}
       methods={p.methods}
-      build={
-        p.cost
-          ? {
-              tools: p.tools ?? [],
-              cost: p.cost,
-              code: { href: p.code ?? `https://github.com/Jam516/keymetrics/tree/master/projects/${p.dir}` },
-            }
-          : undefined
-      }
+      build={{
+        tools: p.tools ?? [],
+        cost: p.cost,
+        code: {
+          href: p.code ?? `https://github.com/Jam516/keymetrics/tree/master/projects/${p.dir}`,
+          label: p.code ? undefined : `projects/${p.dir} on GitHub`,
+        },
+      }}
       footer={<PrevNext prev={prev} next={next} />}
       series={
         <nav className="k-shell-series" aria-label="Series">

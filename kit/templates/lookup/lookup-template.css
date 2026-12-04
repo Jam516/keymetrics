@@ -9,9 +9,6 @@
   margin: 0 auto;
   padding: var(--k-5) var(--k-gutter) var(--k-8);
 }
-.k-lt-day {
-  margin-top: var(--k-3);
-}
 
 /* ------------------------------ question ------------------------------ */
 .k-lt-form {
@@ -152,6 +149,16 @@
 }
 .k-lt-card .k-numbers-stat {
   border-top-width: 1px;
+}
+/* The result's number in the skin's display face (Terminal: Geist Mono). */
+.k-lt-card .k-numbers-stat-num {
+  font-family: var(--k-font-display);
+  font-weight: calc(var(--k-display-weight) + 100);
+  font-synthesis: none;
+  letter-spacing: var(--k-display-track);
+}
+.k-lt-card .k-numbers-stat-num[data-sep] {
+  letter-spacing: -0.01em;
 }
 .k-lt-rank {
   margin-top: var(--k-3);

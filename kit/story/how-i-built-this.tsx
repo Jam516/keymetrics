@@ -34,6 +34,9 @@ const dollars = (n: number) =>
  * Footer that shows the working: tools, time taken, a link to the code, an
  * optional cost line (tokens and dollars) when they are known, and every
  * ship-gate override (date, reason, the checks it skipped), stated plainly.
+ * Always rendered: without cost data (`build` omitted, no cost.json, or the
+ * scaffold's zeros not yet filled in) it shows Tools and Code only, never an
+ * invented time or cost.
  */
 export function HowIBuiltThis({
   tools,
@@ -41,13 +44,14 @@ export function HowIBuiltThis({
   code,
 }: {
   tools: { name: string; url?: string }[]
-  build: BuildCost
+  /** From cost.json; omit when there is none and the Time and Cost rows are left out. */
+  build?: BuildCost
   /** Link to the code for this story. */
   code: { href: string; label?: string }
 }) {
   const cost = [
-    build.tokens !== undefined ? `${compact(build.tokens)} tokens` : null,
-    build.usd !== undefined ? dollars(build.usd) : null,
+    build?.tokens ? `${compact(build.tokens)} tokens` : null,
+    build?.usd ? dollars(build.usd) : null,
   ].filter(Boolean)
   return (
     <footer className="k-story-built">
@@ -59,15 +63,18 @@ export function HowIBuiltThis({
             {tools.map((t, i) => (
               <span key={t.name}>
                 {i ? ", " : null}
-                {t.url ? <a href={t.url}>{t.name}</a> : t.name}
+                {/* one tool never breaks across lines ("Claude / Code") */}
+                <span className="k-story-built-tool">{t.url ? <a href={t.url}>{t.name}</a> : t.name}</span>
               </span>
             ))}
           </dd>
         </div>
-        <div>
-          <dt>Time</dt>
-          <dd className="k-num">{formatMinutes(build.minutes)}</dd>
-        </div>
+        {build?.minutes ? (
+          <div>
+            <dt>Time</dt>
+            <dd className="k-num">{formatMinutes(build.minutes)}</dd>
+          </div>
+        ) : null}
         {cost.length ? (
           <div>
             <dt>Cost</dt>
@@ -81,7 +88,7 @@ export function HowIBuiltThis({
           </dd>
         </div>
       </dl>
-      {build.overrides?.length ? (
+      {build?.overrides?.length ? (
         <div className="k-story-built-override">
           <h3 className="k-story-built-override-h">Shipped without passing every check</h3>
           <ul>

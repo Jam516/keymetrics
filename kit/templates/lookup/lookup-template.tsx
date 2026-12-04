@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 
-import { DayMark, SkinScope, Wordmark } from "@/kit/components/marks"
+import { SkinScope, Wordmark } from "@/kit/components/marks"
 import { RankedBars, type BarDatum } from "@/kit/components/ranked-bars"
 import { ChartFrame } from "@/kit/components/story"
 import { formatNum } from "@/kit/numbers/format"
@@ -37,8 +37,8 @@ export type LookupTemplateProps = LookupIslandProps & {
   }
   sources: Source[]
   methods: ReactNode
-  /** "How I built this"; omitted when the project has no cost.json yet. */
-  build?: { tools: { name: string; url?: string }[]; cost: BuildCost; code: { href: string; label?: string } }
+  /** "How I built this"; `cost` is omitted when the project has no cost.json yet (Tools and Code still show). */
+  build?: { tools: { name: string; url?: string }[]; cost?: BuildCost; code: { href: string; label?: string } }
   /** The story under the chart. */
   children?: ReactNode
   /** Anything after "How I built this", e.g. <PrevNext>. */
@@ -48,7 +48,9 @@ export type LookupTemplateProps = LookupIslandProps & {
 }
 
 /**
- * The Lookup app template (Days 1, 2, 4, 9, 16, 17). Order, top to bottom:
+ * The Lookup app template (Days 1, 2, 4, 9, 16, 17). The page's one Day N/20
+ * mark is the context chart frame's (as on chart-story pages), never above
+ * the question. Order, top to bottom:
  * the question and a big input (above the fold at 375px), the reader's
  * result card with its share links, the context chart with their row
  * marked, the story, sources and how it was built.
@@ -80,9 +82,6 @@ export function LookupTemplate({
           <Wordmark />
           <span>{topic}</span>
         </p>
-        <div className="k-lt-day">
-          <DayMark day={day} />
-        </div>
         <LookupIsland {...island} />
         <section className="k-lt-context" aria-label="How every result compares">
           <ChartFrame

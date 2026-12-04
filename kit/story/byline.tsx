@@ -5,7 +5,8 @@ import "./story.css"
 
 /**
  * Byline: the Day N/20 mark, author, published and updated dates (as <time>),
- * and reading time. Dates go through formatDate (en-GB, UTC).
+ * and reading time. Dates go through formatDate (en-GB, UTC). `mark={false}`
+ * leaves the Day mark out when the page's hero chart carries it.
  */
 export function Byline({
   day,
@@ -14,6 +15,7 @@ export function Byline({
   readingMinutes,
   author = "Kofi Kufuor",
   handle = "0xKofi",
+  mark = true,
 }: {
   day: number
   /** ISO date, YYYY-MM-DD. */
@@ -24,10 +26,12 @@ export function Byline({
   author?: string
   /** X handle without the @. */
   handle?: string
+  /** Show the Day N/20 mark. Default true. */
+  mark?: boolean
 }) {
   return (
     <div className="k-story-byline">
-      <DayMark day={day} />
+      {mark ? <DayMark day={day} /> : null}
       <p className="k-story-byline-meta">
         <span>
           By <b>{author}</b>{" "}

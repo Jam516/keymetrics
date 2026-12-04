@@ -43,8 +43,9 @@
     padding-top: var(--k-6);
   }
 }
-/* One Day N/20 mark per story page: the byline's. A chart frame keeps its
-   own on /kit and in the downloadable PNG (kit/share/og.tsx), not here. */
+/* One Day N/20 mark per story page: the byline's, or (chart-story) the hero
+   chart frame's, which the template shows again (chart-story.css). Other
+   chart frames in the body hide theirs. */
 .k-shell-body .k-chart > figcaption > .k-day {
   display: none;
 }
