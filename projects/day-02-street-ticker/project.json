@@ -11,120 +11,128 @@
     {
       "name": "HM Land Registry, Price Paid Data (complete file)",
       "url": "https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads",
-      "period": "DRAFT: January 1995 to the last fully registered month (measure in build.py)",
+      "period": "January 1995 to April 2026 (sales registered by the file of 27 November 2026; later months dropped as not yet fully registered)",
       "retrieved": "2026-12-04",
-      "licence": "Open Government Licence v3.0; address data Royal Mail and Ordnance Survey rights"
+      "licence": "Open Government Licence v3.0 (Contains HM Land Registry data © Crown copyright and database right 2026); address data also subject to Royal Mail PAF and Ordnance Survey rights, used under Land Registry's terms for residential property price information"
     },
     {
       "name": "ONS, CPI INDEX 00: ALL ITEMS 2015=100 (D7BT)",
       "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23",
-      "period": "January 1988 to October 2026",
+      "period": "January 1995 to April 2026 (monthly series January 1988 to October 2026)",
       "retrieved": "2026-12-04",
       "licence": "Open Government Licence v3.0"
     },
     {
       "name": "ONS, ONS Postcode Directory (November 2026)",
       "url": "https://www.arcgis.com/home/item.html?id=c30935856807445cb57da840abf54b29",
-      "period": "November 2026",
+      "period": "November 2026 edition (live and terminated postcodes)",
       "retrieved": "2026-12-04",
-      "licence": "Open Government Licence v3.0; contains OS data and Royal Mail data"
+      "licence": "Open Government Licence v3.0; contains OS data © Crown copyright and database right 2026 and Royal Mail data © Royal Mail copyright and database right 2026"
     },
     {
       "name": "HM Land Registry and ONS, UK House Price Index (full file, September 2026)",
-      "url": "https://www.gov.uk/government/statistical-data-sets/uk-house-price-index-data-downloads-september-2026",
-      "period": "DRAFT: January 1995 to September 2026 (confirm the first month in the file)",
+      "url": "https://publicdata.landregistry.gov.uk/market-trend-data/house-price-index-data/UK-HPI-full-file-2026-09.csv",
+      "period": "January 1995 to September 2026 (annual means 1995 to 2025 used)",
       "retrieved": "2026-12-04",
       "licence": "Open Government Licence v3.0"
     }
   ],
-  "methods": "DRAFT: how the numbers were made, in plain words.",
+  "methods": "We used every sale in HM Land Registry's Price Paid file from January 1995 to April 2026: category A (standard sales at market value) only, houses (detached, semi-detached, terraced) and flats kept apart. Sales after April 2026 are left out because they are not yet fully registered (each of May to October 2026 had under 90% of the sales of the same month in the two previous years). The same home is the same house number or name, flat number, street and postcode. Each pair of consecutive sales of a home is a repeat sale; we dropped pairs held under six months, pairs where the property type or freehold/leasehold changed, and pairs whose price change was more than five median absolute deviations from similar pairs in the same postcode district and years. That leaves 12.8 million pairs. Indices use the Case-Shiller weighted repeat-sales method (a Bailey-Muth-Nourse regression of log price changes on year dummies, then weights that fall with the time between sales). England and Wales is fitted on its own; each local authority is fitted as a deviation from England and Wales, and each postcode district as a deviation from its main local authority, with the year-to-year deviations pulled toward zero by an amount estimated from the data (empirical Bayes). A street is a street name within a postcode district, split where its postcodes are more than 1 km apart (ONS Postcode Directory coordinates). A street's line is its district's index plus its own trend in four periods (1995-2001, 2002-2007, 2008-2015, 2016-2026), shrunk toward the district in proportion to how little data the street has; the band is an 80% interval. A street gets a line with at least 10 repeat sales of that type. The leaderboard ranks streets that also have a repeat sale starting before 2002 and one ending in 2016 or later, on the shrunk annualised change from 1995 to 2026. Neighbours are streets whose centres are within 400 m and whose 80% intervals do not overlap. Returns are price changes only: no rent, costs or improvements. Real values divide by the ONS CPI (D7BT), not CPIH, which contains housing costs. Checks: our local-authority indices against the UK House Price Index (a hedonic index on the same sales); a holdout test refitting on sales up to 2024 and predicting 2025-26 resales; and the October 2013 change in category A, rerun with category B added, which moved the 2013-2026 change by less than 0.3 points.",
   "claims": [
     {
       "id": "pairs-total",
-      "text": "DRAFT: Repeat-sale pairs used after filters (category A, flats and houses).",
-      "value": 0,
+      "text": "12,846,337 repeat-sale pairs after filters (category A, flats and houses, 1995 to April 2026).",
+      "value": 12846337,
       "unit": "pairs",
-      "derivation": "Price Paid complete file, category A, property types D/S/T/F; consecutive sales of the same address (SAON+PAON+street+town); drop holds under 6 months, type or tenure changes, and pairs beyond 5 MADs of their district-period log return; count the rest.",
+      "derivation": "Price Paid complete file (27 Nov 2026), category A, property types D/S/T/F, sales to April 2026; key a home on normalised PAON + SAON + street + full postcode; pair consecutive sales; drop holds under 183 days, property-type changes and tenure changes; drop pairs whose log price ratio is more than 5 x 1.4826 x MAD from the median of their postcode district x group x first-sale year x resale year cell (postcode area when the cell has under 20 pairs); drop 2 pairs whose postcode district has no ONSPD local authority. 13,854,473 raw pairs - 386,164 type changes - 113,880 tenure changes - 297,751 short holds - 210,339 outliers - 2 = 12,846,337.",
       "sourceIndex": 0
     },
     {
       "id": "streets-indexed",
-      "text": "DRAFT: Street series with at least 10 repeat sales, flats and houses counted separately.",
-      "value": 0,
-      "unit": "streets",
-      "derivation": "From the pairs above, group by normalised street + postcode outward code + group (flats F; houses D/S/T); count groups with 10 or more pairs.",
+      "text": "362,001 street indices (307,209 for houses, 54,792 for flats) on 333,010 streets with at least 10 repeat sales.",
+      "value": 362001,
+      "unit": "street series",
+      "derivation": "From the pairs above: street = normalised street name within a postcode district, split into separate streets where its postcodes (ONSPD Nov 2026 coordinates) are more than 1 km apart (single linkage); group flats (F) and houses (D/S/T); count street-group combinations with 10 or more pairs.",
       "sourceIndex": 0
     },
     {
       "id": "ew-return",
-      "text": "DRAFT: England and Wales prices (repeat-sales index) changed by X% from January 1995 to the last complete month, nominal.",
-      "value": 0,
+      "text": "England and Wales home prices rose 435.5% from 1995 to January-April 2026 (repeat-sales index, nominal).",
+      "value": 435.5,
       "unit": "%",
-      "derivation": "Case-Shiller weighted repeat-sales index on all pairs, England and Wales; (index at last complete month / index at Jan 1995 - 1) x 100.",
+      "derivation": "Case-Shiller three-stage weighted repeat-sales index on all 12,846,337 pairs, annual periods (year of each sale), 1995 = 100; stage 2 regresses squared stage-1 residuals on years held; (index for 2026, i.e. January-April sales, / 100 - 1) x 100.",
       "sourceIndex": 0
     },
     {
       "id": "cpi-change",
-      "text": "DRAFT: Consumer prices rose X% over the same period.",
-      "value": 0,
+      "text": "Consumer prices rose 109.4% over the same period.",
+      "value": 109.4,
       "unit": "%",
-      "derivation": "ONS D7BT monthly CPI index: (value at the last complete month / value at January 1995 - 1) x 100.",
+      "derivation": "ONS D7BT monthly CPI index: (mean of January-April 2026 / mean of the 12 months of 1995 - 1) x 100.",
       "sourceIndex": 1
     },
     {
       "id": "best-street-return",
-      "text": "DRAFT: The best-performing street rose X% since 1995 (shrunk estimate).",
-      "value": 0,
+      "text": "The best-performing street for houses since 1995, Bosworth Street in M11 (Manchester), rose 2008%, 10.4% a year (80% interval 9.8% to 11.1%), on 21 repeat sales.",
+      "value": 2008,
       "unit": "%",
-      "derivation": "Street index = district Case-Shiller index plus ridge-shrunk piecewise street deviations (penalty = empirical-Bayes variance ratio per region); rank streets with at least 10 pairs and pairs in the first and last periods by annualised return over the common span; report the top street's total return.",
+      "derivation": "Street index = district index (Case-Shiller, as a shrunk deviation from its local authority, itself a deviation from E&W) plus the street's own piecewise-linear trend over 1995-2001, 2002-2007, 2008-2015, 2016-2026, ridge-shrunk with prior variances estimated per region and group by a Paule-Mandel moment estimator. Eligible: >= 10 pairs, at least one pair with a first sale before 2002 and one with a resale in 2016 or later. Rank by annualised change 1995 to 2026 (period midpoints, 30.67 years); total return = index 2026 / index 1995 - 1. Top house street across flats and houses.",
       "sourceIndex": 0
     },
     {
       "id": "best-street-excess",
-      "text": "DRAFT: The top street beat its borough by X percentage points a year.",
-      "value": 0,
+      "text": "Bosworth Street beat Manchester as a whole by 3.8 percentage points a year.",
+      "value": 3.8,
       "unit": "pp a year",
-      "derivation": "Top street's annualised return minus its local authority's repeat-sales index annualised return over the same span; local authority from ONSPD lad26cd by postcode.",
+      "derivation": "Top street's annualised change 1995-2026 minus its local authority's (houses) annualised change over the same span; local authority = the majority ONSPD lad26cd of the district's sales.",
       "sourceIndex": 0
     },
     {
       "id": "neighbour-gap",
-      "text": "DRAFT: Two streets within 400 m differ by X percentage points a year.",
-      "value": 0,
+      "text": "Norton Street and King Street in M7 (Salford), 166 m apart, differ by 5.5 percentage points a year since 1995 (8.9% vs 3.4% a year).",
+      "value": 5.5,
       "unit": "pp a year",
-      "derivation": "Street centroid = mean ONSPD lat/long of its postcodes; among pairs of indexed streets (same group) within 400 m whose 80% intervals do not overlap, the largest difference in annualised return over the common span.",
+      "derivation": "Street centre = mean ONSPD lat/long of the street's postcodes; among leaderboard-eligible streets of the same group whose centres are within 400 m and whose 80% intervals of annualised change 1995-2026 do not overlap, the largest difference in annualised change.",
       "sourceIndex": 0
     },
     {
       "id": "below-cpi-share",
-      "text": "DRAFT: X% of indexed streets did not beat CPI inflation.",
-      "value": 0,
+      "text": "18,778 street indices (5.2%) did not beat CPI inflation over the years they cover (10,521 for flats, 8,257 for houses).",
+      "value": 5.2,
       "unit": "%",
-      "derivation": "Share of indexed streets whose street index change over their indexed span is below the D7BT CPI change over the same months.",
+      "derivation": "For each street index, its change from the year of its first sale to the year of its last resale, against the change in calendar-year mean D7BT CPI over the same years (2026 = January-April mean); share whose real change is below zero.",
       "sourceIndex": 0
     },
     {
       "id": "hpi-reconciliation",
-      "text": "DRAFT: Our local-authority index and the UK HPI agree with a correlation of X across local authorities.",
-      "value": 0,
+      "text": "Our local-authority indices and the UK House Price Index agree with a correlation of 0.92 across 317 local authorities (growth 2005-2025).",
+      "value": 0.92,
       "unit": "correlation",
-      "derivation": "For each England and Wales local authority, cumulative growth Jan 2005 to the last month in both: our LA repeat-sales index vs UK HPI Index (AreaCode); Pearson correlation across LAs.",
+      "derivation": "For each local authority in both (317), our all-types repeat-sales index (fitted as a deviation from E&W) growth from the 2005 mean to the 2025 mean vs UK HPI 'Index' annual means for its AreaCode; Pearson correlation across LAs. Our growth is lower by a median 3.7 points (76.5% vs 80.9%).",
       "sourceIndex": 3
     },
     {
       "id": "holdout-error-street",
-      "text": "DRAFT: Street index: median absolute error X% predicting 2025-26 resale prices.",
-      "value": 0,
+      "text": "Street index: median error 9.1% predicting 2025-26 resale prices.",
+      "value": 9.1,
       "unit": "%",
-      "derivation": "Refit with sales up to Dec 2024; for each 2025-26 repeat sale predict the second price as first price x street index ratio; median absolute log error x 100.",
+      "derivation": "Refit every index on pairs whose resale was before 2025; for the 521,768 pairs with a first sale before 2025 and a resale in January 2025-April 2026 on a street with an index, predict log(resale price) = log(first price) + street index change from the first sale's year to 2024 + E&W full-sample change from 2024 to the resale year (the same for every method); median absolute log error x 100.",
       "sourceIndex": 0
     },
     {
       "id": "holdout-error-district",
-      "text": "DRAFT: District index: median absolute error X% on the same resales.",
-      "value": 0,
+      "text": "District index: median error 9.5% on the same resales.",
+      "value": 9.5,
       "unit": "%",
-      "derivation": "As holdout-error-street, using the postcode district index instead of the street index.",
+      "derivation": "As holdout-error-street, with the postcode district index instead of the street index.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "holdout-error-ew",
+      "text": "England and Wales index: median error 11.2% on the same resales.",
+      "value": 11.2,
+      "unit": "%",
+      "derivation": "As holdout-error-street, with the England and Wales index (houses or flats) instead of the street index.",
       "sourceIndex": 0
     }
   ],
