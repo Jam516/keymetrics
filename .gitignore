@@ -53,3 +53,5 @@ day0-review/
 /test-results/
 /playwright-report/
 /.lighthouseci/
+
+.vercel
