@@ -793,6 +793,14 @@
   margin-top: var(--k-4);
   min-height: 108px;
 }
+/* No result yet (the server render, or an empty query): the result area is
+   only as tall as the hint. The card grows when a result appears, which only
+   happens after the reader types, so nothing shifts under them unasked.
+   (Was kit/components/lookup.css: a 52-byte stylesheet of its own cost every
+   page with a Lookup one more render-blocking request.) */
+.k-lookup-result:has(> .k-lookup-hint) {
+  min-height: 0;
+}
 .k-lookup-hint {
   font-size: 14px;
   color: var(--k-muted);
