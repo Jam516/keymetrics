@@ -361,9 +361,12 @@
   border-radius: 50%;
   transform: translate(-50%, -50%);
 }
+/* the hollow dot is a ring on top: it stays visible where the dots overlap */
 .k-ch-db-dot[data-t="before"] {
+  z-index: 2;
   border: 1.5px solid var(--k-muted);
-  background: var(--k-paper);
+  background: transparent;
+  box-shadow: 0 0 0 1px var(--k-paper), inset 0 0 0 1px var(--k-paper);
 }
 .k-ch-db-dot[data-t="after"] {
   background: var(--k-muted);
@@ -375,6 +378,16 @@
   font-variant-numeric: tabular-nums;
   color: var(--k-muted);
   white-space: nowrap;
+}
+/* the later value reads first: ink semibold, as in the key; the earlier one muted */
+.k-ch-db-v[data-t="after"] {
+  color: var(--k-ink);
+  font-weight: 600;
+}
+.k-ch-db-dir {
+  margin-inline-end: 2px;
+  font-size: 9px;
+  vertical-align: 1px;
 }
 .k-ch-db-v[data-side="start"] {
   transform: translate(calc(-100% - 9px), -50%);

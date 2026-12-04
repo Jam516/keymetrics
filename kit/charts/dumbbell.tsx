@@ -12,6 +12,9 @@ export type DumbbellDatum = {
   after: number
 }
 
+/** Dots closer than this (% of the track) get a ▲/▼ on the after value. */
+const CLOSE = 6
+
 const sorters = {
   after: (a: DumbbellDatum, b: DumbbellDatum) => b.after - a.after,
   change: (a: DumbbellDatum, b: DumbbellDatum) => b.after - b.before - (a.after - a.before),
@@ -129,6 +132,7 @@ export function DumbbellChart({
       <ol className="k-ch-db-rows" aria-hidden="true">
         {rows.map((r, i) => {
           const up = r.after >= r.before
+          const close = Math.abs(x(r.after) - x(r.before)) < CLOSE && r.after !== r.before
           const a = x(Math.min(r.before, r.after))
           const b = x(Math.max(r.before, r.after))
           return (
@@ -140,7 +144,11 @@ export function DumbbellChart({
             >
               <span className="k-ch-db-name">{r.label ?? r.name}</span>
               <span className="k-ch-db-track">
-                <span className="k-ch-db-link" style={{ left: pct(a), width: pct(b - a) }} />
+                {/* the link runs between the dots' edges, not through the ring */}
+                <span
+                  className="k-ch-db-link"
+                  style={{ left: `calc(${pct(a)} + 4.5px)`, width: `max(0px, calc(${pct(b - a)} - 9px))` }}
+                />
                 <span className="k-ch-db-dot" data-t="before" style={{ left: pct(x(r.before)) }} />
                 <span className="k-ch-db-dot" data-t="after" style={{ left: pct(x(r.after)) }} />
                 <span
@@ -157,6 +165,7 @@ export function DumbbellChart({
                   data-side={up ? "end" : "start"}
                   style={{ left: pct(x(r.after)) }}
                 >
+                  {close ? <span className="k-ch-db-dir">{up ? "▲" : "▼"}</span> : null}
                   {format(r.after)}
                 </span>
               </span>
