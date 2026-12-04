@@ -63,6 +63,78 @@
       "lever": "altitude",
       "change": "Spec a treasury skin as a kit addition, with the --k-good green collision flagged",
       "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Say Tether reached 2nd only in Jun 2026, because Japan's bills fell from $151.8bn to $32.4bn; race title 'since June 2026'",
+      "raised_by": "forensic-accountant",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Add the June 2025 SHL survey (El Salvador $88bn short-term) as independent confirmation of the Latin America reading",
+      "raised_by": "tic-specialist",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Rewrite BVI/Bahamas evidence: June 2024 SHL counts $22bn BVI vs monthly $70.9bn; Bahamas line tracked Tether 2021-22",
+      "raised_by": "tic-specialist",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Title, hook and card state the basis: bills, among foreign holders",
+      "raised_by": "investigative-journalist, data-viz-designer",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Recording last frame: show chart title, hide controls, 2 s final hold (about 18.5 s)",
+      "raised_by": "data-viz-designer",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Fingerprint chart: dashed BVI line so the two grey lines can be told apart",
+      "raised_by": "data-viz-designer",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Fix copy errors: 'almost nothing else', El Salvador timing (Jan 2025), reasonable (not limited) assurance",
+      "raised_by": "forensic-accountant",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Name custodian bias and Tether's own 17th-19th rank claims",
+      "raised_by": "investigative-journalist",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Replace chart 2 RankedBars with a Jun 2021 to Sep 2026 dumbbell",
+      "raised_by": "data-viz-designer",
+      "status": "proposed",
+      "date": "2026-12-04"
     }
   ],
   "overrides": [],
