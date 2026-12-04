@@ -12,6 +12,8 @@ Important correction: **do not assume every link points to `bundlebear.com`**. T
 
 Use this file as the first stop for future coding agents working in the repo.
 
+**/20 ("20 Days, 20 Data Stories").** For anything under `app/(twenty)/`, `kit/` or `projects/`, read the "20 Days, 20 Data Stories" and "Ambition" sections of `CLAUDE.md` and `kit/CONVENTIONS.md` as well. To build a day, use the `build-day` skill.
+
 ## Repository map
 
 ```text
@@ -19,6 +21,11 @@ app/             Next.js App Router routes, layout, global CSS, icon
   (site)/        Portfolio routes (/, /projects, /writing) and their shell
   (twenty)/      "20 Days, 20 Data Stories" routes (/kit, later /20/*) and their shell
 kit/             /20 design system: tokens (kit.css), skins, palettes, components
+  cli/           /20 commands: pnpm new | check | assets | ship (gate.mjs, tree.mjs)
+  ci/            /20 CI: bundle budget, Playwright (axe, visual, links), Lighthouse
+projects/        /20 projects, one folder each: projects/day-NN-<slug>/
+.claude/skills/  Skills: /20 pipeline (aim, crew, judge, day-*, build-day) and site skills
+.claude/agents/  /20 specialist subagents used by /crew and /judge
 components/      Site components and shadcn/base-ui component files
 content/         JSON data for projects and writing
 lib/             Typed content loading, sorting, and date formatting
