@@ -195,6 +195,18 @@
       "lever": "depth",
       "change": "Claims rebuilt from v3 data (holdout, regional counts, E&W annual rates, flats caveat, Dixons Bank Price Paid facts)",
       "date": "2026-12-04"
+    },
+    {
+      "command": "kofi",
+      "lever": "altitude",
+      "change": "Reframe: Day 2 is about the best and worst postcode districts since 1995 (v3 showed street returns mostly can't be told apart: 694 house streets joint first, 0.15% of nearby house-street pairs clearly differ). The street lookup stays as the app: your street's line inside its district, with its band and whether it clearly differs; story, title, card, boards and thread lead with districts.",
+      "date": "2026-12-05"
+    },
+    {
+      "command": "reframe",
+      "lever": "depth",
+      "change": "District board: Case-Shiller district index ranked on 1995-2026 annualised change with 80% pairs-bootstrap intervals (200 refits of the whole E&W -> LA -> district chain), a minimum-pairs rule, joint ranks, low-price and redevelopment robustness refits, UK HPI spot checks; streets that clearly break away from their district counted and listed",
+      "date": "2026-12-05"
     }
   ],
   "overrides": [],

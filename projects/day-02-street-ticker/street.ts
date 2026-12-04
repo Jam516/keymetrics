@@ -1,19 +1,23 @@
 /*
- * Day 2: the v2 district file shape (build.py, analysis/common.py VERSION)
- * and everything derived from one street for its page, card and metadata.
- * Pure: imported by lookup.ts, result.tsx and story.tsx (server only).
+ * Day 2: the district file shape (build.py; the R2 prefix is
+ * analysis/common.py VERSION, which build.py copies into summary.json) and
+ * everything derived from one street, or one district, for its page, card
+ * and metadata. Pure: imported by lookup.ts, result.tsx and story.tsx
+ * (server only).
  *
- * Every figure here is computed the way build.py computes the leaderboard
- * (common span), so a street's page and its leaderboard row agree:
- *   periods are calendar years; a period's time is its mid-year, except the
- *   last (January to the cut-off month), whose time is its own midpoint;
- *   total = index(latest) / index(first year) - 1;
- *   annualised = (1 + total) ^ (1 / years) - 1;
- *   80% interval of the annualised figure from the band at the latest year;
- *   excess = street annualised - district (or borough) annualised, same years;
- *   real = deflated by calendar-year mean CPI D7BT (cpi.json `annual`).
+ * A street's figures are build.py's, stored in its district file over the
+ * street's page span (1995 to the last period when the street's own first
+ * sale is before 2002, otherwise from that first-sale year):
+ *   total, annualised, 80% interval, and the excess a year over its district
+ *   and local authority with their 80% intervals.
+ * Real terms deflate every series by calendar-year mean CPI D7BT (cpi.json
+ * `annual`): ratios scale by cpi[a] / cpi[b], annualised figures by
+ * g = (cpi[a] / cpi[b]) ^ (1 / years).
+ * A district's rank and 80% interval come from district-ranks.json (build.py:
+ * a pairs bootstrap of the whole E&W → LA → district chain).
  */
 import cpiJson from "./data/public/cpi.json"
+import ranksJson from "./data/public/district-ranks.json"
 import leaderboard from "./data/public/leaderboard.json"
 import summary from "./data/public/summary.json"
 
@@ -21,17 +25,28 @@ export type Group = "houses" | "flats"
 export const GROUPS: Group[] = ["houses", "flats"]
 type Series = (number | null)[]
 
-/** One street-type as stored (v2): delta-coded from `start`; see the file's `encoding`. */
+/** The R2 prefix of the district files (analysis/common.py VERSION via build.py). */
+export const VERSION: string = summary.version
+
+/** One street-type as stored (v3): delta-coded from `start`; see the file's `encoding`. */
 type RawType = {
   pairs: number
   start: number
+  first: number
   index: number[]
   band: number[]
   total_return: number
   annualised: number
+  lo: number
+  hi: number
   excess_vs_district: number
+  excess_vs_district_lo: number
+  excess_vs_district_hi: number
   excess_vs_la: number
+  excess_vs_la_lo: number
+  excess_vs_la_hi: number
   span: [string, string]
+  rebuilt?: 1
 }
 
 export type RawStreet = {
@@ -39,12 +54,18 @@ export type RawStreet = {
   street: string
   town: string
   locality?: string
+  /** Set when the name repeats in the district: the locality, town or first postcode that tells them apart. */
+  disambig?: string
+  /** "Locality, Local authority", or the local authority alone. */
+  place: string
+  /** The street's own LA when it differs from the district's main one. */
+  la?: { code: string; name: string }
   lat: number | null
   lon: number | null
   types: Partial<Record<Group, RawType>>
 }
 
-/** `v2/districts/<district>.json` (gzip). */
+/** `<VERSION>/districts/<district>.json` (gzip). */
 export type DistrictFile = {
   district: string
   la: { code: string; name: string }
@@ -52,13 +73,19 @@ export type DistrictFile = {
   encoding: string
   periods: string[]
   district_index: Record<Group, number[] | null>
+  district_pairs: Record<Group, number>
   la_index: Record<Group, number[] | null>
   national_index: Record<Group, number[]>
   postcodes: Record<string, string[]>
   streets: RawStreet[]
 }
 
-export type StreetResult = { file: DistrictFile; street: RawStreet }
+export type StreetResult = { kind: "street"; file: DistrictFile; street: RawStreet }
+export type DistrictResult = { kind: "district"; file: DistrictFile }
+export type TickerResult = StreetResult | DistrictResult
+
+/** Key of a district's own page: "m11-district". */
+export const districtKey = (district: string) => `${district.toLowerCase()}-district`
 
 /** Index data release: the last period is January to this month. */
 export const CUTOFF = summary.cutoff_month // "2026-04"
@@ -86,12 +113,16 @@ const cumsum = (a: number[]) => {
   return a.map((v) => (s += v))
 }
 
-/** "MARE STREET" → "Mare Street". */
+/** "MARE STREET" → "Mare Street"; "ST JAMES'S STREET" → "St James's Street". */
 export const titleCase = (s: string) =>
   s
     .toLowerCase()
-    .replace(/(^|[\s'(-])([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase())
+    .replace(/(^|[\s(-])([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase())
     .replace(/ (In|On|Upon|The|And|Of|By|Under|Le) /g, (w) => w.toLowerCase())
+    .replace(/['’]/g, "’")
+
+/** Labels build.py title-cased ("St John'S Wood") → "St John’s Wood". */
+export const fixApos = (s: string) => s.replace(/['’]([A-Z])(?![a-z])/g, (_, c: string) => `’${c.toLowerCase()}`)
 
 const ABBR: Record<string, string> = {
   STREET: "ST", ROAD: "RD", AVENUE: "AVE", LANE: "LN", CLOSE: "CL", DRIVE: "DR",
@@ -105,18 +136,20 @@ export const tickerSymbol = (district: string, street: string) =>
     .map((w) => ABBR[w] ?? w)
     .join(" ")}`
 
-/** One property group of one street, decoded and summarised. */
+/** One property group of one street, decoded. */
 export type StreetSeries = {
   group: Group
   pairs: number
-  /** Index on the file's base (1995 = 100), aligned to periods; null before the street's first year. */
+  /** Index on the file's base (1995 = 100), aligned to periods; null before the stored start. */
   index: Series
   lo: Series
   hi: Series
-  /** Index of the first period with data (the street's first sale year). */
+  /** First stored period (0 = 1995). */
   start: number
   /** The street's own repeat sales: first sale and last resale, "YYYY-MM". */
   sales: [string, string]
+  rebuilt: boolean
+  raw: RawType
 }
 
 export function decode(file: DistrictFile, street: RawStreet, group: Group): StreetSeries | undefined {
@@ -135,8 +168,11 @@ export function decode(file: DistrictFile, street: RawStreet, group: Group): Str
     lo[p] = v * Math.exp(-band[i] / 1000)
     hi[p] = v * Math.exp(band[i] / 1000)
   })
-  return { group, pairs: t.pairs, index, lo, hi, start: t.start, sales: t.span }
+  return { group, pairs: t.pairs, index, lo, hi, start: t.start, sales: t.span, rebuilt: !!t.rebuilt, raw: t }
 }
+
+/** An excess a year with its 80% interval; `clear` when the interval excludes zero. */
+export type Excess = { value: number; lo: number; hi: number; clear: boolean }
 
 /** Returns over one span, nominal or real. Fractions (0.106 = 10.6%). */
 export type Returns = {
@@ -149,26 +185,9 @@ export type Returns = {
   district?: number
   la?: number
   national: number
-  excessDistrict?: number
-  excessLa?: number
+  vsDistrict?: Excess
+  vsLa?: Excess
 }
-
-/** A street with a first sale before this year is measured from 1995 (the leaderboard's rule). */
-const FROM_1995_BEFORE = "2002"
-
-type BoardEntry = (typeof leaderboard.national.houses.best)[number]
-/** Every leaderboard row by "key group" (national, regional and neighbour lists). */
-const BOARD = new Map<string, BoardEntry>()
-{
-  const add = (e: BoardEntry) => BOARD.set(`${e.key} ${e.type}`, e)
-  for (const g of Object.values(leaderboard.national)) [...g.best, ...g.worst].forEach(add)
-  for (const r of Object.values(leaderboard.regions))
-    for (const g of Object.values(r)) [...g.best, ...g.worst].forEach(add)
-  for (const g of Object.values(leaderboard.neighbours)) for (const p of g.top) [p.higher, p.lower].forEach(add)
-}
-
-/** Every street key on the leaderboard (prerendered at build). */
-export const boardKeys = () => [...new Set([...BOARD.values()].map((e) => e.key))]
 
 /** A comparison series' annualised change over [a, b]. */
 function annOf(s: number[] | null | undefined, a: number, b: number, years: number) {
@@ -177,54 +196,38 @@ function annOf(s: number[] | null | undefined, a: number, b: number, years: numb
   return x && y ? Math.pow(y / x, 1 / years) - 1 : undefined
 }
 
-/**
- * The street's returns to the latest year, with its 80% interval and the
- * same span for its district, borough and E&W. The span starts in 1995 (the
- * index base, 100 for every series) when the street has a sale before 2002,
- * as on the leaderboard; otherwise in the year of its first sale, since
- * before then its line would only be its district's.
- * `real`: every series deflated by the same CPI, so ratios scale by
- * cpi[a] / cpi[b] and annualised figures by g = (cpi[a] / cpi[b]) ^ (1 / years).
- */
-export function returns(file: DistrictFile, s: StreetSeries, key: string, real = false): Returns {
+/** The street's returns over its page span (build.py's figures), nominal or after CPI. */
+export function returns(file: DistrictFile, s: StreetSeries, real = false): Returns {
+  const t = s.raw
   const n = file.periods.length
-  const a = s.start < file.periods.indexOf(FROM_1995_BEFORE) ? 0 : s.start
+  const a = t.start
   const b = n - 1
   const years = periodTime(b, n) - periodTime(a, n)
   const g = real ? Math.pow(CPI[a] / CPI[b], 1 / years) : 1
   const deflate = (v: number | undefined) => (v === undefined ? undefined : (1 + v) * g - 1)
-  const national = annOf(file.national_index[s.group], a, b, years)!
-  // A leaderboard street: build.py's unrounded figures (the file's index is
-  // in whole points, which moves a small total by up to half a point).
-  const lb = a === 0 ? BOARD.get(`${key} ${s.group}`) : undefined
-  let total: number, ann: number, lo: number, hi: number
-  let district: number | undefined, la: number | undefined
-  if (lb) {
-    ;({ total_return: total, annualised: ann, lo, hi } = lb)
-    district = ann - lb.excess_vs_district
-    la = ann - lb.excess_vs_la
-  } else {
-    const ratio = (s.index[b] as number) / (a === s.start ? (s.index[a] as number) : 100)
-    const halfLog = Math.log((s.hi[b] as number) / (s.index[b] as number))
-    total = ratio - 1
-    ann = Math.pow(ratio, 1 / years) - 1
-    lo = Math.exp((Math.log(ratio) - halfLog) / years) - 1
-    hi = Math.exp((Math.log(ratio) + halfLog) / years) - 1
-    district = annOf(file.district_index[s.group], a, b, years)
-    la = annOf(file.la_index[s.group], a, b, years)
-  }
+  const district = file.district_index[s.group] ? t.annualised - t.excess_vs_district : undefined
+  const la = t.annualised - t.excess_vs_la
+  const ex = (v: number, lo: number, hi: number): Excess => ({
+    value: v * g,
+    lo: lo * g,
+    hi: hi * g,
+    clear: lo > 0 || hi < 0,
+  })
   return {
     from: file.periods[a],
     to: file.periods[b],
-    total: (1 + total) * (real ? CPI[a] / CPI[b] : 1) - 1,
-    annualised: deflate(ann)!,
-    lo: deflate(lo)!,
-    hi: deflate(hi)!,
+    total: (1 + t.total_return) * (real ? CPI[a] / CPI[b] : 1) - 1,
+    annualised: deflate(t.annualised)!,
+    lo: deflate(t.lo)!,
+    hi: deflate(t.hi)!,
     district: deflate(district),
     la: deflate(la),
-    national: deflate(national)!,
-    excessDistrict: district === undefined ? undefined : (ann - district) * g,
-    excessLa: la === undefined ? undefined : (ann - la) * g,
+    national: deflate(annOf(file.national_index[s.group], a, b, years))!,
+    vsDistrict:
+      district === undefined
+        ? undefined
+        : ex(t.excess_vs_district, t.excess_vs_district_lo, t.excess_vs_district_hi),
+    vsLa: ex(t.excess_vs_la, t.excess_vs_la_lo, t.excess_vs_la_hi),
   }
 }
 
@@ -240,8 +243,11 @@ export function streetSeries(r: StreetResult): StreetSeries[] {
     .sort((x, y) => y.pairs - x.pairs)
 }
 
-export const streetName = (r: StreetResult) => titleCase(r.street.street)
+/** "Glyn Road", or "High Street (Redbourn)" when the name repeats in its district. */
+export const streetName = (r: Pick<StreetResult, "street">) =>
+  `${titleCase(r.street.street)}${r.street.disambig ? ` (${fixApos(titleCase(r.street.disambig))})` : ""}`
 export const groupWord = (g: Group) => (g === "houses" ? "Houses" : "Flats")
+export const groupNoun = (g: Group) => (g === "houses" ? "house" : "flat")
 
 /** 21.1 → "2,110%"; 0.0246 → "2.5%". */
 export function pct(v: number, decimals?: number) {
@@ -254,10 +260,77 @@ export const pctYear = (v: number) => pct(v, 1)
 /** Percentage points a year: 0.0377 → "3.8". */
 export const pts = (v: number) => Math.abs(v * 100).toFixed(1)
 export const int = (v: number) => Math.round(v).toLocaleString("en-GB")
+/** 512345 → "£512,000"; rounded to the nearest thousand. */
+export const pounds = (v: number) => `£${(Math.round(v / 1000) * 1000).toLocaleString("en-GB")}`
+/** An 80% range, short: "9.2–9.8%", or "−0.8% to 1.0%" when it crosses zero. */
+export const range = (lo: number, hi: number) =>
+  lo < 0 ? `${pctYear(lo).replace("-", "−")} to ${pctYear(hi)}` : `${(lo * 100).toFixed(1)}–${pctYear(hi)}`
 
-/** "3.8 points a year ahead of Manchester" / "in line with M11". */
-export function versus(excess: number | undefined, place: string) {
-  if (excess === undefined) return undefined
-  if (Math.abs(excess * 100) < 0.05) return `in line with ${place}`
-  return `${pts(excess)} points a year ${excess > 0 ? "ahead of" : "behind"} ${place}`
+/**
+ * "in line with E5" when the 80% interval of the excess includes zero;
+ * otherwise "2.0 points a year ahead of E5" / "… behind E5".
+ */
+export function versus(x: Excess | undefined, place: string) {
+  if (!x) return undefined
+  if (!x.clear) return `in line with ${place}`
+  return `${pts(x.value)} points a year ${x.value > 0 ? "ahead of" : "behind"} ${place}`
+}
+
+/** One district's place on the national board: rank and 80% interval (district-ranks.json). */
+export type DistrictRank = {
+  annualised: number
+  lo: number
+  hi: number
+  rank: number
+  of: number
+  /** 1 joint first, -1 joint last, 0 neither. */
+  joint: number
+}
+
+export function districtRank(district: string, g: Group): DistrictRank | undefined {
+  const row = (ranksJson[g] as Record<string, number[]>)[district]
+  if (!row) return undefined
+  const [ann, lo, hi, rank, joint] = row
+  return { annualised: ann / 1e4, lo: lo / 1e4, hi: hi / 1e4, rank, of: ranksJson.eligible[g], joint }
+}
+
+/** "No. 1 of 2,136 house districts (joint first)" */
+export function rankText(r: DistrictRank, g: Group) {
+  const where = `${groupNoun(g)} districts in England and Wales`
+  const fromEnd = r.rank <= r.of / 2 ? r.rank : r.of - r.rank + 1
+  // Joint: the 80% range overlaps the leader's (or the last place's), so the
+  // order inside the tie is not known; the central estimate's place is noted.
+  if (r.joint === 1 || r.joint === -1) {
+    const end = r.joint === 1 ? "first" : "last"
+    const note = fromEnd > 1 ? ` (No. ${int(fromEnd)} ${r.joint === 1 ? "" : "from the bottom "}on its central estimate)` : ""
+    return `Joint ${end} of ${int(r.of)} ${where}${note}`
+  }
+  const pos = r.rank <= r.of / 2 ? `No. ${int(r.rank)} of ${int(r.of)}` : `No. ${int(r.of - r.rank + 1)} from the bottom of ${int(r.of)}`
+  return `${pos} ${where}`
+}
+
+/** A district's annualised change and total over 1995 to the last period, from its own file. */
+export function districtReturns(file: DistrictFile, g: Group, real = false) {
+  const s = file.district_index[g]
+  if (!s) return undefined
+  const n = file.periods.length
+  const years = periodTime(n - 1, n) - periodTime(0, n)
+  const ratio = (s[n - 1] / s[0]) * (real ? CPI[0] / CPI[n - 1] : 1)
+  return { total: ratio - 1, annualised: Math.pow(ratio, 1 / years) - 1 }
+}
+
+type Breakaway = (typeof leaderboard.breakaway.houses.best)[number]
+/** Every breakaway street on the board (prerendered at build), by key. */
+const BREAKAWAY = new Map<string, Breakaway>()
+for (const g of GROUPS) for (const e of [...leaderboard.breakaway[g].best, ...leaderboard.breakaway[g].worst]) BREAKAWAY.set(e.key, e)
+
+/** Keys prerendered at build: the breakaway streets and every board district's own page. */
+export function boardKeys(): string[] {
+  const d = new Set<string>()
+  const add = (e: { district: string }) => d.add(districtKey(e.district))
+  for (const g of GROUPS) {
+    leaderboard.districts.national[g].best.forEach(add)
+    leaderboard.districts.national[g].worst.forEach(add)
+  }
+  return [...BREAKAWAY.keys(), ...d]
 }

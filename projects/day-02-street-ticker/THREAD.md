@@ -1,50 +1,46 @@
-<!-- Drafted from pnpm assets on 2026-12-04, then rewritten by hand. Every number
+<!-- Drafted from pnpm assets on 2026-12-05, then rewritten by hand. Every number
      is a claim in project.json. The editor agent sharpens it before posting:
      check every number against FACTCHECK.md, keep the link last. Lengths count
      URLs as 23 characters; X's limit is 280. -->
-# Thread: Since 1995, home prices in England and Wales rose 467.5%. The best street rose 2,110%
+# Thread: Since 1995, house prices rose 16.2 times in Hackney’s E5 and 2.8 times in Middlesbrough’s TS1
 
 ## 1/7
 <!-- attach: assets/interaction.mp4 (or assets/hero.png); alt text in assets/alt.txt -->
 
-Since 1995, home prices in England and Wales rose 467.5%.
+Since 1995, house prices rose 16.2 times in Hackney’s E5 postcode district and 2.8 times in Middlesbrough’s TS1.
 
-The best street rose 2,110%.
-
-I priced every street like a stock: 323,024 street indices from 11.1 million repeat sales. Type your postcode and see yours.
+I ranked 2,136 postcode districts in England and Wales from 11.1 million repeat sales, each with an error bar.
 
 ## 2/7
 
-The top street is Bosworth Street in east Manchester: houses up 2,110% since 1995, 10.6% a year, 3.8 points a year ahead of Manchester as a whole.
+E5 houses rose 9.5% a year (80% range 9.3% to 9.7%). It shares first place with E8, SE15 and SE22: their ranges overlap, so no one district is clearly the best.
 
-A caveat: it rests on 12 repeat sales, and its late-1990s terraces sold for a few thousand pounds.
+TS1 rose 3.5% a year and shares last place with DL4 and TS3.
 
 ## 3/7
 
-Streets a few hundred metres apart have had very different returns.
+In money: a typical E5 house sold for £70,000 in 1995 and is now worth about £1,136,000. A typical TS1 house went from £25,000 to about £71,000.
 
-Norton Street and King Street in Salford are 166 m apart. Since 1995 one rose 9.0% a year, the other 3.6%: a gap of 5.4 points a year, with error bands that don't overlap.
+Flats: E8 up 12.1 times, Sunderland’s SR2 1.7 times.
 
 ## 4/7
 
-Most streets don't have many resales, so a raw street index is mostly noise.
+And your street? Almost certainly it moved with its district.
 
-Each street's line starts from its postcode district's index and moves away only as far as its own sales justify, with an 80% band. The leaderboard ranks those honest estimates.
+Of 264,426 house streets measured since 1995, only 3 clearly beat their district and 19 clearly trail it. The rest can’t be told apart from it.
 
 ## 5/7
 
-Does the street level add anything? I refit on sales before 2025 and predicted 2025–26 resales.
-
-Median error: street index 9.3%, district 9.5%, England and Wales 11.2%. A little better than the district: read every street with its band.
+Is the ranking just cheap sales or redevelopment? Dropping pairs bought at under 0.3 times the local median keeps 10 of the top 10 and 9 of the bottom 10. Dropping pairs that span new building in the postcode keeps 10 and 10.
 
 ## 6/7
 
-Consumer prices rose 109.4% over the same years, and 2.2% of street indices did not beat inflation over the years they cover.
+Where one district holds most of a local authority’s sales, the official UK House Price Index agrees with ours to a median 0.21 points a year.
 
-Price changes only: no rent, costs or improvements. Data: HM Land Registry Price Paid, ONS.
+Consumer prices rose 109.4% over the same years. Price changes only: no rent or costs. Data: HM Land Registry, ONS.
 
 ## 7/7
 
-Day 2/20 of 20 Days, 20 Data Stories. Look up your street:
+Day 2/20 of 20 Days, 20 Data Stories. See your district’s rank and your street’s line:
 
 https://keymetrics.world/20/street-ticker

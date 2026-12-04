@@ -70,6 +70,25 @@
   font-size: var(--k-text-xl);
   font-weight: 600;
 }
+.st-ticker-lab {
+  font-size: var(--k-text-sm);
+  font-weight: 400;
+  color: var(--k-ink-2);
+}
+/* The page's answer, above the toggle (CREW.md #9) */
+.st-lead {
+  margin-top: var(--k-3);
+  max-width: var(--k-measure);
+  font-family: var(--k-font-text);
+  font-size: var(--k-text-lg);
+  font-weight: 600;
+  line-height: 1.35;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.st-streets-h {
+  margin-top: var(--k-7);
+}
 
 .st-group {
   margin-top: var(--k-6);
@@ -82,9 +101,15 @@
 }
 .st-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  /* 2 x 2 on phones, 4 across on wide screens: never an orphan (CREW.md #26) */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--k-3) var(--k-4);
   margin-top: var(--k-3);
+}
+@media (min-width: 900px) {
+  .st-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .st-stats dt {
   font-size: var(--k-text-sm);
@@ -221,4 +246,15 @@
   color: var(--k-ink-2);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+
+/* Story: the district finding, stated before any table */
+.st-lede {
+  max-width: var(--k-measure);
+  font-size: var(--k-text-lg);
+  line-height: 1.45;
+}
+.st-joint {
+  font-family: var(--k-font-mono);
+  color: var(--k-ink-2);
 }

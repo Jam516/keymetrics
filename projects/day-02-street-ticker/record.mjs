@@ -1,8 +1,8 @@
 /**
  * Day 2 recording for pnpm assets (1080×1350, 432×540 CSS px at 2.5×):
- * type a real postcode (M7 4AJ, Norton Street in Salford, half of the
- * "closest neighbours, biggest gap" pair), pick the street, hold on its
- * ticker line and chart, then switch to the after-inflation view.
+ * type a real postcode (M7 4AJ, Norton Street in Salford), pick the street,
+ * hold on its ticker line and its chart against its postcode district, then
+ * switch to the after-inflation view.
  * About 15 s.
  */
 export default async function record(page, ctx) {

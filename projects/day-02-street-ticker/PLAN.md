@@ -21,7 +21,7 @@ People buying or selling a home in England and Wales look up their own street's 
 - N streets (share S%) did not beat CPI inflation over the period they are indexed.
 - The street index predicts 2025–26 resale prices better than the district index (holdout test). If it doesn't, the street-level story is mostly noise and the page says so.
 
-All numbers are placeholders until the analysis is done. Each one is a claim in `project.json` (values 0 and "DRAFT:" text until measured).
+All numbers are placeholders until the analysis is done. Each one is a claim in `project.json` (placeholder values and text until measured).
 
 ## Data (all opened and checked on 2026-12-04; see AIM.md for what is unverified)
 
@@ -110,3 +110,12 @@ Every number the headline, page, card or thread relies on. Mirrored in `project.
 8. `below-cpi-share`: share of indexed streets whose real return over their indexed span is below zero.
 9. `hpi-reconciliation`: correlation across local authorities between our index and UK HPI, cumulative growth 2005–latest.
 10. `holdout-error-street` and `holdout-error-district`: median absolute log error predicting 2025–26 resales.
+
+## Reframe (Kofi, 2026-12-05)
+
+After the crew's statistics fixes, the v3 data showed that street-level returns mostly can't be told apart: 694 house streets are joint first, and only 0.15% of pairs of house streets within 400 m have 80% ranges that don't overlap. Kofi's decision: Day 2 is about the best and worst postcode districts.
+
+- The story, title, card, boards and thread are about districts: best and worst nationally and by region, houses and flats separately, ranked on the district repeat-sales index's annualised change 1995 to April 2026, each with an 80% interval (pairs bootstrap of the whole E&W → local authority → district chain), a minimum-pairs rule and joint ranks where intervals overlap the leader's bound.
+- The street lookup stays as the app: type your postcode, see your street's line inside its district, with its band and whether it clearly differs from its district. A district's own page answers postcodes whose street has no line.
+- "Streets that clearly break away": streets whose 80% interval of excess over their own district excludes zero, best and worst, with counts; the share that moves with its district is a headline.
+- Unchanged: the data, the street model (v3), the real-terms toggle, the checks.
