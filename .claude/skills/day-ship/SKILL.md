@@ -1,0 +1,27 @@
+---
+name: day-ship
+description: Check whether a /20 project passes the ship gate, with pnpm ship --dry-run. Use when asked whether Day N is ready to ship, to run the gate, or to publish or deploy a /20 project. Agents only ever run the dry run; shipping to production is Kofi's call.
+argument-hint: <day>
+---
+
+# pnpm ship: the gate (agents: dry run only)
+
+Run only `pnpm ship <day> --dry-run`. It prints the gate result and deploys nothing.
+
+The gate (`kit/cli/gate.mjs`) refuses unless, in `projects/<dir>/`:
+
+- `AIM.md`, `CREW.md` and `JUDGE.md` exist;
+- `JUDGE.md` front matter says `verdict: PASS` and its `tree` equals `node kit/cli/tree.mjs <day>` (the folder's tree at HEAD without `JUDGE.md` and `cost.json`), so any later edit makes the verdict stale;
+- `FACTCHECK.md` says `verdict: PASS`;
+- `git status --porcelain projects/<dir>` is empty.
+
+If it fails, report each failure and its fix (usually: fix, commit, re-run `pnpm check` and `/judge`).
+
+Never:
+
+- run `pnpm ship <day>` without `--dry-run`: that deploys to production, which needs Kofi;
+- use `--override`, in any form, for any reason. It is Kofi's call only, and the CLI refuses it in agent shells;
+- edit `JUDGE.md`, `FACTCHECK.md` or a tree hash to get past the gate;
+- push, promote a deployment or change DNS.
+
+When the dry run passes, tell Kofi the project is ready and that `pnpm ship <day>` is his to run.
