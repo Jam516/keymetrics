@@ -342,8 +342,9 @@
 .k-ch-db-track {
   position: relative;
   height: 100%;
-  /* room for the outer value labels (DumbbellChart labelRoom) */
-  margin-inline: var(--db-room, 0);
+  /* room for the outer value labels (DumbbellChart labelRoom), plus the
+     arrowhead that sits between the after dot and its value */
+  margin-inline: calc(var(--db-room, 0px) + 14px);
 }
 .k-ch-db-link {
   position: absolute;
@@ -384,16 +385,35 @@
   color: var(--k-ink);
   font-weight: 600;
 }
-.k-ch-db-dir {
-  margin-inline-end: 2px;
-  font-size: 9px;
-  vertical-align: 1px;
-}
 .k-ch-db-v[data-side="start"] {
   transform: translate(calc(-100% - 9px), -50%);
 }
 .k-ch-db-v[data-side="end"] {
   transform: translate(9px, -50%);
+}
+/* the after value clears the arrowhead (dot edge 4.5px, head 5px to 11px) */
+.k-ch-db-v[data-t="after"][data-moved][data-side="start"] {
+  transform: translate(calc(-100% - 14px), -50%);
+}
+.k-ch-db-v[data-t="after"][data-moved][data-side="end"] {
+  transform: translate(14px, -50%);
+}
+/* the arrowhead: just past the filled dot, pointing the way the value moved */
+.k-ch-db-head {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  border-block: 4px solid transparent;
+}
+.k-ch-db-head[data-side="end"] {
+  border-left: 6px solid var(--k-muted);
+  transform: translate(5px, -50%);
+}
+.k-ch-db-head[data-side="start"] {
+  border-right: 6px solid var(--k-muted);
+  transform: translate(-11px, -50%);
 }
 .k-ch-db-row[data-hi] .k-ch-db-name {
   color: var(--k-ink);
@@ -407,6 +427,9 @@
 }
 .k-ch-db-row[data-hi] .k-ch-db-dot[data-t="after"] {
   background: var(--k-accent);
+}
+.k-ch-db-row[data-hi] .k-ch-db-head {
+  border-inline-color: var(--k-accent);
 }
 .k-ch-db-row[data-hi] .k-ch-db-v {
   color: var(--k-ink-2);

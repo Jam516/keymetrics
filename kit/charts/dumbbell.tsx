@@ -12,9 +12,6 @@ export type DumbbellDatum = {
   after: number
 }
 
-/** Dots closer than this (% of the track) get a ▲/▼ on the after value. */
-const CLOSE = 6
-
 const sorters = {
   after: (a: DumbbellDatum, b: DumbbellDatum) => b.after - a.after,
   change: (a: DumbbellDatum, b: DumbbellDatum) => b.after - b.before - (a.after - a.before),
@@ -23,8 +20,12 @@ const sorters = {
 
 /**
  * Dot (dumbbell) chart: a hollow dot for "before", a filled dot for "after",
- * one row each, sorted. Values sit outside each pair (before on the outer
- * side of its dot, after on the outer side of its dot), so they can't collide.
+ * one row each, sorted. Every row that changed is an arrow: the link runs
+ * from the ring through the filled dot to an arrowhead just past it, so the
+ * direction reads the same on every row, even where the two dots overlap
+ * (the ring is drawn on top, the arrowhead always sits clear of both).
+ * Values sit outside each pair (before on the outer side of its ring, after
+ * beyond the arrowhead), so they can't collide.
  * The two periods are labelled directly over the first row: no legend.
  * A value column on the right states the change the rows are sorted by
  * (the % rise for sort="growth", the difference for sort="change"), so the
@@ -132,9 +133,14 @@ export function DumbbellChart({
       <ol className="k-ch-db-rows" aria-hidden="true">
         {rows.map((r, i) => {
           const up = r.after >= r.before
-          const close = Math.abs(x(r.after) - x(r.before)) < CLOSE && r.after !== r.before
-          const a = x(Math.min(r.before, r.after))
-          const b = x(Math.max(r.before, r.after))
+          const moved = r.after !== r.before
+          const b = x(r.before)
+          const a = x(r.after)
+          // the shaft starts at the ring's edge and runs under the filled dot
+          // to the arrowhead's base, 5px past the after value
+          const link = up
+            ? { left: `calc(${pct(b)} + 4.5px)`, width: `max(0px, calc(${pct(a - b)} + 0.5px))` }
+            : { left: `calc(${pct(a)} - 5px)`, width: `max(0px, calc(${pct(b - a)} + 0.5px))` }
           return (
             <li
               key={r.name}
@@ -144,18 +150,17 @@ export function DumbbellChart({
             >
               <span className="k-ch-db-name">{r.label ?? r.name}</span>
               <span className="k-ch-db-track">
-                {/* the link runs between the dots' edges, not through the ring */}
-                <span
-                  className="k-ch-db-link"
-                  style={{ left: `calc(${pct(a)} + 4.5px)`, width: `max(0px, calc(${pct(b - a)} - 9px))` }}
-                />
-                <span className="k-ch-db-dot" data-t="before" style={{ left: pct(x(r.before)) }} />
-                <span className="k-ch-db-dot" data-t="after" style={{ left: pct(x(r.after)) }} />
+                {moved ? <span className="k-ch-db-link" style={link} /> : null}
+                {moved ? (
+                  <span className="k-ch-db-head" data-side={up ? "end" : "start"} style={{ left: pct(a) }} />
+                ) : null}
+                <span className="k-ch-db-dot" data-t="before" style={{ left: pct(b) }} />
+                <span className="k-ch-db-dot" data-t="after" style={{ left: pct(a) }} />
                 <span
                   className="k-ch-db-v"
                   data-t="before"
                   data-side={up ? "start" : "end"}
-                  style={{ left: pct(x(r.before)) }}
+                  style={{ left: pct(b) }}
                 >
                   {format(r.before)}
                 </span>
@@ -163,9 +168,9 @@ export function DumbbellChart({
                   className="k-ch-db-v"
                   data-t="after"
                   data-side={up ? "end" : "start"}
-                  style={{ left: pct(x(r.after)) }}
+                  data-moved={moved ? "" : undefined}
+                  style={{ left: pct(a) }}
                 >
-                  {close ? <span className="k-ch-db-dir">{up ? "▲" : "▼"}</span> : null}
                   {format(r.after)}
                 </span>
               </span>

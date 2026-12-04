@@ -203,7 +203,7 @@ const charts: {
     id: "dumbbell",
     name: "DumbbellChart",
     usage:
-      "Before and after for many rows. Hollow dot = before, filled = after; values sit outside each pair.",
+      "Before and after for many rows. Hollow dot = before, filled = after, and an arrowhead just past the filled dot points the way each row moved, so direction reads even where the dots overlap. Values sit outside each pair.",
     props: [
       ["data", "{ name, label?, before, after }[]"],
       ["beforeLabel · afterLabel", "period names, set over the first row"],
