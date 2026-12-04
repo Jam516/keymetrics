@@ -63,7 +63,10 @@ export const rentLookup = {
       delta: p
         ? {
             value: Number((((p.after - p.before) / p.before) * 100).toFixed(1)),
-            period: "average rent since Oct 2021",
+            // Named in full: a different measure (average, PIPR) and period from
+            // the median beside it, so the reader is never left to assume it is
+            // the same rent.
+            period: "average one-bed rent, Oct 2021–Oct 2026 (ONS PIPR)",
             // No `better`: whether a rent rise is good depends on who reads it,
             // so the change stays ink (kit rule: colour only when better is set).
           }
