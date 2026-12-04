@@ -1,10 +1,21 @@
 #!/usr/bin/env node
 /**
  * pnpm check <day|slug> [--model <id>] [--base <url>] [--budget <usd>] [--keep] [--dry-run]
+ * pnpm check <day|slug> --from <ws>.result.json
  *
  * The fact-check gate. A reviewer agent (Claude Code, headless) that cannot
  * see the analysis re-derives every number in project.json `claims` from the
- * raw sources and writes FACTCHECK.md (format: day 0/step5-interfaces.md).
+ * raw sources and replies with a fenced JSON block (prompts/factcheck.md:
+ * claims [{ id, status, value_found, how }], unclaimed [{ text, file }],
+ * notes). This script renders FACTCHECK.md from it (renderFactcheck: counts,
+ * verdict and tree computed here). Older replies, or a FACTCHECK.md the
+ * reviewer wrote itself, fall back to a table parser that finds columns by
+ * header name (tableRecords), so an extra "#" column can't void a run.
+ *
+ * The raw result is saved next to the workspace as <ws>.result.json with a
+ * `kit_check` record (project, tree, date, model, scan). `--from` re-parses
+ * it without calling claude, and refuses unless that tree equals the
+ * folder's current tree (staleResult).
  *
  * Isolation:
  *   - The agent runs in a fresh folder under the OS temp dir holding ONLY
@@ -27,7 +38,7 @@
  * Also runs a deterministic scan (scanProject below) of reader-facing text
  * for numbers that match no claim, hands it to the agent as SCAN.md, and
  * after the run adds any scan finding the agent did not rule on to
- * "Numbers not in claims". Then it validates the front matter, copies
+ * "Numbers not in claims". Then it validates the front matter, writes
  * FACTCHECK.md into the project with `tree:` (the judged tree of the folder
  * it checked, `node kit/cli/tree.mjs <day> --worktree`; pnpm ship requires it
  * to equal the tree at HEAD), and logs the run in cost.json (runs[]: model,
@@ -36,7 +47,7 @@
  * The model is pinned: --model, default DEFAULT_MODEL (claude-opus-5-5).
  *
  * Exit: 0 verdict PASS, 1 verdict FAIL, 2 error (bad arguments, agent failed,
- * invalid FACTCHECK.md).
+ * invalid result, --from refused).
  */
 import { execFileSync, spawn } from "node:child_process"
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -302,14 +313,14 @@ export function validateFactcheck(md, claims) {
       errors.push(`verdict: ${data.verdict}, but it is PASS only when every claim passes and unclaimed is 0`)
   }
   // One table row per claim, with a known status.
-  const rows = tableRows(body)
+  const rows = tableRecords(body)
   for (const c of claims) {
-    const row = rows.find((r) => r[0] === c.id)
+    const row = rows.find((r) => r.id === c.id)
     if (!row) errors.push(`table: no row for claim "${c.id}"`)
-    else if (!/^(PASS|FAIL|CANNOT VERIFY)$/.test(row[2] ?? "")) errors.push(`table: claim "${c.id}" has status "${row[2] ?? ""}"`)
+    else if (!/^(PASS|FAIL|CANNOT VERIFY)$/.test(row.status ?? "")) errors.push(`table: claim "${c.id}" has status "${row.status ?? ""}"`)
   }
   if (!errors.length) {
-    const count = (s) => rows.filter((r) => claims.some((c) => c.id === r[0]) && r[2] === s).length
+    const count = (s) => rows.filter((r) => claims.some((c) => c.id === r.id) && r.status === s).length
     if (count("PASS") !== data.pass || count("FAIL") !== data.fail || count("CANNOT VERIFY") !== data.cannot_verify)
       errors.push("front-matter counts don't match the table's statuses")
   }
@@ -317,17 +328,188 @@ export function validateFactcheck(md, claims) {
   return { ok: !errors.length, errors, data }
 }
 
-function tableRows(body) {
-  return body
-    .split(/\r?\n/)
-    .filter((l) => /^\s*\|/.test(l) && !/^\s*\|\s*-{3}/.test(l))
-    .map((l) =>
-      l
-        .trim()
-        .replace(/^\||\|$/g, "")
-        .split("|")
-        .map((c) => c.trim().replace(/^\*\*|\*\*$/g, ""))
-    )
+const splitRow = (l) =>
+  l
+    .trim()
+    .replace(/^\||\|$/g, "")
+    .split(/(?<!\\)\|/)
+    .map((c) => c.trim().replace(/\\\|/g, "|").replace(/^\*\*|\*\*$/g, "").replace(/^`|`$/g, ""))
+
+/** A header cell's canonical name: id, claim, status, value_found or how (anything else is ignored). */
+function headerKey(cell) {
+  const h = cell.toLowerCase().replace(/[^a-z ]/g, "").trim()
+  if (/^(claim )?id$/.test(h)) return "id"
+  if (/^status|^result$|^verdict$/.test(h)) return "status"
+  if (/^value/.test(h)) return "value_found"
+  if (/^how|derivation|method|rederived/.test(h)) return "how"
+  if (/^claim/.test(h)) return "claim"
+  return null
+}
+
+/**
+ * The claims table(s) in a FACTCHECK.md body, as records keyed by header
+ * name ({ id, claim, status, value_found, how }): columns are found by their
+ * header, so a leading "#" column, reordered or extra columns don't matter.
+ * Tables without an id and a status column are skipped.
+ */
+export function tableRecords(body) {
+  const lines = body.split(/\r?\n/)
+  const out = []
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^\s*\|/.test(lines[i]) || !/^\s*\|?\s*:?-{3}/.test(lines[i + 1] ?? "")) continue
+    const keys = splitRow(lines[i]).map(headerKey)
+    if (!keys.includes("id") || !keys.includes("status")) continue
+    for (i += 2; i < lines.length && /^\s*\|/.test(lines[i]); i++) {
+      const cells = splitRow(lines[i])
+      const rec = {}
+      keys.forEach((k, j) => k && !(k in rec) && (rec[k] = cells[j] ?? ""))
+      rec.status = normalizeStatus(rec.status)
+      out.push(rec)
+    }
+  }
+  return out
+}
+
+/** "pass", "Cannot_verify", "**FAIL**" → "PASS" | "FAIL" | "CANNOT VERIFY"; anything else as given. */
+export function normalizeStatus(s = "") {
+  const t = String(s).replace(/[*_`]/g, " ").replace(/\s+/g, " ").trim().toUpperCase()
+  return ["PASS", "FAIL", "CANNOT VERIFY"].includes(t) ? t : String(s).trim()
+}
+
+/* ------------------------------------------------------------------ */
+/* The reviewer's result                                                */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The review in the reviewer's reply: the fenced JSON block of
+ * prompts/factcheck.md, { claims: [{ id, status, value_found, how }],
+ * unclaimed: [{ text, file }], notes }. The last block that parses with a
+ * claims array wins. Returns the normalised review, or null.
+ */
+export function reviewFromJson(text = "") {
+  const blocks = [...String(text).matchAll(/```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n?```/gi)].map((m) => m[1])
+  blocks.push(String(text).trim())
+  for (const b of blocks.reverse()) {
+    let o
+    try {
+      o = JSON.parse(b)
+    } catch {
+      continue
+    }
+    if (!o || !Array.isArray(o.claims)) continue
+    const str = (v) => (v === undefined || v === null ? "" : typeof v === "string" ? v : JSON.stringify(v))
+    const notes = Array.isArray(o.notes) ? o.notes.map(str) : str(o.notes).split(/\r?\n/)
+    return {
+      claims: o.claims.map((c) => ({ id: str(c?.id).trim(), status: normalizeStatus(str(c?.status)), value_found: str(c?.value_found ?? c?.value), how: str(c?.how) })),
+      unclaimed: (Array.isArray(o.unclaimed) ? o.unclaimed : []).map((u) =>
+        typeof u === "string" ? { text: u, file: "" } : { text: str(u?.text), file: str(u?.file), number: str(u?.number), needs: str(u?.needs) }
+      ),
+      notes: notes.map((n) => n.replace(/^\s*-\s+/, "").trim()).filter((n) => n && !/^none\.?$/i.test(n)),
+    }
+  }
+  return null
+}
+
+/**
+ * The review in an older reviewer's Markdown (a FACTCHECK.md it wrote, or a
+ * table in its reply): the claims table by header name, "Numbers not in
+ * claims" and "Scan notes" bullets. Returns the review, or null without a
+ * claims table.
+ */
+export function reviewFromTable(md = "") {
+  const { body } = parseFrontMatter(String(md))
+  const rows = tableRecords(body)
+  if (!rows.length) return null
+  return {
+    claims: rows.map((r) => ({ id: r.id ?? "", status: r.status ?? "", value_found: r.value_found ?? "", how: r.how ?? "" })),
+    unclaimed: sectionBullets(body, "Numbers not in claims").map((text) => ({ text, file: "" })),
+    notes: sectionBullets(body, "Scan notes"),
+  }
+}
+
+/** The review from the reply (JSON, else a table), else from a FACTCHECK.md the reviewer wrote. */
+export function parseReview(replyText, factcheckMd) {
+  const fromJson = reviewFromJson(replyText)
+  if (fromJson) return { review: fromJson, format: "json" }
+  const fromReply = reviewFromTable(replyText)
+  if (fromReply) return { review: fromReply, format: "table (reply)" }
+  const fromFile = factcheckMd ? reviewFromTable(factcheckMd) : null
+  if (fromFile) return { review: fromFile, format: "table (FACTCHECK.md)" }
+  return null
+}
+
+const cell = (s) => String(s ?? "").replace(/\r?\n+/g, " ").replace(/\|/g, "\\|").trim()
+
+/**
+ * FACTCHECK.md rendered by the CLI from a review: front matter (counts and
+ * verdict computed here, tree), one table row per claim in project.json
+ * order (a claim the review has no entry for gets no row, so validation
+ * fails), "Numbers not in claims" and "Scan notes".
+ */
+export function renderFactcheck(review, project, { date = today(), tree } = {}) {
+  const claims = project.claims ?? []
+  const byId = new Map()
+  for (const r of review.claims) if (r.id && !byId.has(r.id)) byId.set(r.id, r)
+  const rows = claims.filter((c) => byId.has(c.id)).map((c) => ({ c, r: byId.get(c.id) }))
+  const n = (s) => rows.filter(({ r }) => r.status === s).length
+  const data = {
+    checked: date,
+    claims: claims.length,
+    pass: n("PASS"),
+    fail: n("FAIL"),
+    cannot_verify: n("CANNOT VERIFY"),
+    unclaimed: review.unclaimed.length,
+  }
+  data.verdict = data.pass === claims.length && data.unclaimed === 0 ? "PASS" : "FAIL"
+  if (tree) data.tree = tree
+  const lines = [
+    `# Fact-check: ${project.title}`,
+    "",
+    "| id | claim | status | value found | how it was re-derived |",
+    "| --- | --- | --- | --- | --- |",
+    ...rows.map(({ c, r }) => `| ${cell(c.id)} | ${cell(c.text)} | ${cell(r.status)} | ${cell(r.value_found)} | ${cell(r.how)} |`),
+    "",
+    "## Numbers not in claims",
+    ...(review.unclaimed.length
+      ? review.unclaimed.map((u) => {
+          const text = /^"/.test(u.text) || !u.file ? u.text : `"${u.text}"`
+          const tail = [u.number, u.needs].filter(Boolean).join(": ")
+          return `- ${cell(text)}${u.file ? ` (${cell(u.file)})` : ""}${tail ? `: ${cell(tail)}` : ""}`
+        })
+      : ["- None"]),
+    "",
+    "## Scan notes",
+    ...(review.notes.length ? review.notes.map((x) => `- ${cell(x)}`) : ["- None"]),
+    "",
+  ]
+  return frontMatter(data) + lines.join("\n")
+}
+
+/**
+ * Raw result → validated FACTCHECK.md: parse the review, render, merge the
+ * scan findings it did not rule on, set the tree, validate. Returns
+ * { ok, md, errors, data, format, added }.
+ */
+export function factcheckFromResult({ replyText, factcheckMd, project, scan = [], tree, date }) {
+  const parsed = parseReview(replyText, factcheckMd)
+  if (!parsed) return { ok: false, errors: ["no JSON result block and no claims table (with id and status columns) in the reviewer's output"], md: null, data: null, format: null, added: [] }
+  const merged = mergeScan(renderFactcheck(parsed.review, project, { date, tree }), scan)
+  const md = tree ? withTree(merged.md, tree) : merged.md
+  const v = validateFactcheck(md, project.claims ?? [])
+  return { ...v, md, format: parsed.format, added: merged.added }
+}
+
+/**
+ * Whether a saved result (`<ws>.result.json`, with the kit_check record
+ * main() adds) can be re-parsed for `project` at `tree`. Returns an error
+ * message, or null when it can.
+ */
+export function staleResult(saved, name, tree) {
+  const k = saved?.kit_check
+  if (!k?.tree) return "it records no tree (saved before pnpm check recorded one), so it can't be matched to the current folder; run pnpm check again"
+  if (k.project && k.project !== name) return `it is a check of ${k.project}, not ${name}`
+  if (k.tree !== tree) return `it checked tree ${k.tree.slice(0, 12)}, but projects/${name} is now ${tree.slice(0, 12)}; run pnpm check again`
+  return null
 }
 
 /** Bullets under a "## <heading>" section (until the next "## "). "None" bullets are dropped. */
@@ -617,12 +799,67 @@ export function parseArgs(argv) {
     }
     else if (a === "--base") o.base = argv[++i]
     else if (a === "--budget") o.budget = Number(argv[++i])
+    else if (a === "--from") {
+      o.from = argv[++i]
+      if (!o.from || o.from.startsWith("--")) throw new Error("--from needs a saved result, e.g. --from <tmp>/kit-check-day-05-tether-XXXX.result.json")
+    }
     else if (a.startsWith("--")) throw new Error(`Unknown option ${a}`)
     else rest.push(a)
   }
-  if (rest.length !== 1) throw new Error("Usage: pnpm check <day|slug> [--model <id>] [--base <url>] [--budget <usd>] [--keep] [--dry-run]")
+  if (rest.length !== 1) throw new Error("Usage: pnpm check <day|slug> [--model <id>] [--base <url>] [--budget <usd>] [--keep] [--dry-run] [--from <result.json>]")
   o.target = rest[0]
   return o
+}
+
+/** The workspace a saved `<ws>.result.json` belongs to (it may hold a FACTCHECK.md an older reviewer wrote). */
+export const workspaceOf = (resultFile) => resultFile.replace(/\.result\.json$/i, "")
+
+/**
+ * Re-parse a saved result (`<ws>.result.json`) for projects/<name> at `tree`,
+ * without calling claude. Refused unless the result records the same tree
+ * (staleResult). Returns factcheckFromResult's output, or { ok: false, refused }.
+ */
+export function reparse(saved, { project, name, tree, factcheckMd }) {
+  const refused = staleResult(saved, name, tree)
+  if (refused) return { ok: false, refused, errors: [refused] }
+  const k = saved.kit_check
+  return factcheckFromResult({ replyText: saved.result, factcheckMd, project, scan: k.scan ?? [], tree, date: k.date })
+}
+
+function report(proj, v, run, cost) {
+  const d = v.data
+  console.log(
+    `${d.verdict}: ${d.pass}/${d.claims} pass, ${d.fail} fail, ${d.cannot_verify} cannot verify, ${d.unclaimed} unclaimed` +
+      (v.added.length ? ` (${v.added.length} added from the scan)` : "") +
+      ` [parsed from ${v.format}]`
+  )
+  if (run.usd || run.tokens)
+    console.log(`${run.model} · ${run.tokens.toLocaleString("en-GB")} tokens · $${run.usd.toFixed(2)} · ${run.seconds}s (project total $${cost.usd.toFixed(2)})`)
+  console.log(`wrote projects/${proj.name}/FACTCHECK.md`)
+}
+
+async function mainFrom(opts, proj, project) {
+  const file = resolve(opts.from)
+  if (!existsSync(file)) throw new Error(`--from: no such file ${file}`)
+  const saved = readJson(file)
+  const tree = workingTree(proj.name)
+  const wsFile = join(workspaceOf(file), "FACTCHECK.md")
+  const factcheckMd = existsSync(wsFile) ? readFileSync(wsFile, "utf8") : undefined
+  const v = reparse(saved, { project, name: proj.name, tree, factcheckMd })
+  if (v.refused) {
+    console.error(`check --from: refused: ${basename(file)}: ${v.refused}`)
+    return 2
+  }
+  if (!v.ok) {
+    console.error(`check --from: ${basename(file)} is still invalid:\n  - ${v.errors.join("\n  - ")}`)
+    return 2
+  }
+  writeFileSync(join(proj.dir, "FACTCHECK.md"), v.md)
+  // Re-parsing is free: logged with 0 tokens and $0 so the verdict's origin is on record.
+  const run = { command: "check --from", date: today(), model: saved.kit_check.model ?? "none", tokens: 0, usd: 0, seconds: 0, from: basename(file), verdict: v.data.verdict }
+  const cost = recordRun(proj.dir, run)
+  report(proj, v, run, cost)
+  return v.data.verdict === "PASS" ? 0 : 1
 }
 
 async function main() {
@@ -630,6 +867,7 @@ async function main() {
   const proj = findProject(opts.target)
   const project = readJson(join(proj.dir, "project.json"))
   if (!project.claims?.length) throw new Error(`${proj.name}: project.json has no claims to check.`)
+  if (opts.from) return mainFrom(opts, proj, project)
   const pageText = opts.base ? await fetchPageText(opts.base, project.slug) : undefined
   // The tree being checked, hashed before the agent starts (tree.mjs; works before a commit too).
   const tree = workingTree(proj.name)
@@ -639,7 +877,8 @@ async function main() {
   for (const [i, f] of scan.entries()) console.log(`  ${scanId(f, i)} ${f.file}:${f.line} ${f.number}  "${f.text}"`)
   console.log(`workspace ${ws}`)
   console.log(`tree ${tree}`)
-  const prompt = renderPrompt(project, today(), ws)
+  const date = today()
+  const prompt = renderPrompt(project, date, ws)
   if (opts.dryRun) {
     writeFileSync(join(ws, "..", `${basename(ws)}.prompt.md`), prompt)
     console.log(`dry run: would run in that folder:\n  claude ${agentArgs({ ...opts, ws }).map((a) => (/[\s"{}*()]/.test(a) || a === "" ? JSON.stringify(a) : a)).join(" ")}`)
@@ -656,46 +895,45 @@ async function main() {
   }
   const seconds = Math.round((Date.now() - t0) / 1000)
   const { json } = result
-  // The isolation record: every tool call the permission rules refused.
-  writeFileSync(join(ws, "..", `${basename(ws)}.result.json`), JSON.stringify(json, null, 2))
+  // The raw result, kept next to the workspace: the isolation record (every
+  // tool call the permission rules refused) and, with kit_check (the tree it
+  // checked and the scan), what `pnpm check <day> --from <file>` re-parses.
+  const resultFile = join(ws, "..", `${basename(ws)}.result.json`)
+  writeFileSync(resultFile, JSON.stringify({ ...json, kit_check: { project: proj.name, tree, date, model: opts.model, scan } }, null, 2))
+  console.log(`result ${resultFile}`)
   const denials = denialLines(json)
   console.log(`permission denials: ${denials.length}${denials.length ? "\n  " + denials.join("\n  ") : ""}`)
   const usage = usageFromResult(json, opts.model)
   if (usage.model !== opts.model)
     console.warn(`check: asked for ${opts.model}, but the result reports ${Object.keys(usage.models).join(", ") || "no model usage"}`)
-  const run = { command: "check", date: today(), model: usage.model, tokens: usage.tokens, usd: usage.usd, models: usage.models, seconds }
-  const outFile = join(ws, "FACTCHECK.md")
-  if (json.is_error || !existsSync(outFile)) {
+  const run = { command: "check", date, model: usage.model, tokens: usage.tokens, usd: usage.usd, models: usage.models, seconds }
+  const wsFile = join(ws, "FACTCHECK.md")
+  const factcheckMd = existsSync(wsFile) ? readFileSync(wsFile, "utf8") : undefined
+  if (json.is_error) {
     if (run.tokens || run.usd) recordRun(proj.dir, { ...run, verdict: "ERROR" }) // spend is logged even when the run fails
-    console.error(`check: no FACTCHECK.md (${json.subtype ?? "error"}): ${String(json.result ?? "").slice(0, 500)}`)
+    console.error(`check: the agent failed (${json.subtype ?? "error"}): ${String(json.result ?? "").slice(0, 500)}`)
     if (/authenticate|log ?in|oauth|api key/i.test(String(json.result ?? "")))
       console.error("check: the Claude CLI isn't signed in. Run `claude`, then /login (or set ANTHROPIC_API_KEY), and retry.")
     console.error(`workspace kept: ${ws}`)
     return 2
   }
-  let md = readFileSync(outFile, "utf8")
-  const merged = mergeScan(md, scan)
-  md = withTree(merged.md, tree)
-  const v = validateFactcheck(md, project.claims)
+  const v = factcheckFromResult({ replyText: json.result, factcheckMd, project, scan, tree, date })
   if (!v.ok) {
     recordRun(proj.dir, { ...run, verdict: "INVALID" })
-    console.error(`check: FACTCHECK.md is invalid:\n  - ${v.errors.join("\n  - ")}\nworkspace kept: ${ws}`)
+    console.error(
+      `check: the reviewer's result is invalid${v.format ? ` (parsed from ${v.format})` : ""}:\n  - ${v.errors.join("\n  - ")}\n` +
+        `workspace kept: ${ws}\nfix the parser, then re-parse without a new run: pnpm check ${opts.target} --from "${resultFile}"`
+    )
     return 2
   }
-  writeFileSync(join(proj.dir, "FACTCHECK.md"), md)
+  writeFileSync(join(proj.dir, "FACTCHECK.md"), v.md)
   if (workingTree(proj.name) !== tree)
     console.warn(`check: projects/${proj.name} changed during the check; FACTCHECK.md records the tree it checked (${tree.slice(0, 12)}), so pnpm ship will want a new check.`)
   const cost = recordRun(proj.dir, { ...run, verdict: v.data.verdict })
-  const d = v.data
-  console.log(
-    `${d.verdict}: ${d.pass}/${d.claims} pass, ${d.fail} fail, ${d.cannot_verify} cannot verify, ${d.unclaimed} unclaimed` +
-      (merged.added.length ? ` (${merged.added.length} added from the scan)` : "")
-  )
-  console.log(`${run.model} · ${run.tokens.toLocaleString("en-GB")} tokens · $${run.usd.toFixed(2)} · ${seconds}s (project total $${cost.usd.toFixed(2)})`)
-  console.log(`wrote projects/${proj.name}/FACTCHECK.md`)
+  report(proj, v, run, cost)
   if (opts.keep) console.log(`workspace kept: ${ws}`)
   else rmSync(ws, { recursive: true, force: true })
-  return d.verdict === "PASS" ? 0 : 1
+  return v.data.verdict === "PASS" ? 0 : 1
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

@@ -10,6 +10,7 @@ import {
   DEFAULT_MODEL,
   buildWorkspace,
   denialLines,
+  factcheckFromResult,
   findNumbers,
   isCovered,
   mergeScan,
@@ -18,12 +19,15 @@ import {
   PDF_RUN,
   recordRun,
   renderPrompt,
+  reparse,
+  reviewFromTable,
   scanNumbers,
   storyText,
   unitScale,
   usageFromResult,
   validateFactcheck,
   withTree,
+  workspaceOf,
   WORKSPACE_FILES,
 } from "../check.mjs"
 
@@ -338,5 +342,97 @@ describe("FACTCHECK.md tree", () => {
     assert.ok(validateFactcheck(md, claims).ok)
     assert.equal(parseFrontMatter(withTree(md, "a".repeat(40))).data.tree, "a".repeat(40))
     assert.ok(!validateFactcheck(withTree(md, "nothex"), claims).ok)
+  })
+})
+
+describe("reviewer result → FACTCHECK.md", () => {
+  const project = { title: "Test", claims }
+  const tree = "5f4ec2255cc8ad619f2ce1803c66b8f58da6a223"
+  const review = {
+    claims: [
+      { id: "top", status: "PASS", value_found: "£2,578", how: "max of col B" },
+      { id: "ratio", status: "pass", value_found: "2.06×", how: "2578 / 1250 | rounded" },
+      { id: "gap", status: "PASS", value_found: "£15,936", how: "1328 × 12" },
+    ],
+    unclaimed: [],
+    notes: ["S1: 33 is the row count of the source table"],
+  }
+  const reply = (o) => "Done.\n\n```json\n" + JSON.stringify(o, null, 2) + "\n```\n"
+
+  test("JSON path: renders a valid FACTCHECK.md with computed counts, verdict and tree", () => {
+    const v = factcheckFromResult({ replyText: reply(review), project, scan: [{ file: "project.json", line: "hook", number: "33", text: "in 33 boroughs" }], tree, date: "2026-12-04" })
+    assert.ok(v.ok, v.errors.join("; "))
+    assert.equal(v.format, "json")
+    assert.deepEqual([v.data.pass, v.data.fail, v.data.unclaimed, v.data.verdict, v.data.tree], [3, 0, 0, "PASS", tree])
+    assert.equal(v.data.checked, "2026-12-04")
+    assert.match(v.md, /\| ratio \| It costs 2\.1× the cheapest\. \| PASS \| 2\.06× \| 2578 \/ 1250 \\\| rounded \|/)
+    assert.match(v.md, /## Scan notes\n- S1: 33 is the row count/)
+    // Round trip: the rendered table parses back by header name.
+    assert.deepEqual(reviewFromTable(v.md).claims.map((c) => c.status), ["PASS", "PASS", "PASS"])
+  })
+
+  test("JSON path: a FAIL and unclaimed numbers give verdict FAIL", () => {
+    const r = { ...review, claims: [review.claims[0], { ...review.claims[1], status: "FAIL" }, { ...review.claims[2], status: "CANNOT VERIFY" }], unclaimed: [{ text: "9 boroughs rose", file: "story.tsx" }] }
+    const v = factcheckFromResult({ replyText: reply(r), project, tree, date: "2026-12-04" })
+    assert.ok(v.ok, v.errors.join("; "))
+    assert.deepEqual([v.data.pass, v.data.fail, v.data.cannot_verify, v.data.unclaimed, v.data.verdict], [1, 1, 1, 1, "FAIL"])
+    assert.match(v.md, /- "9 boroughs rose" \(story\.tsx\)/)
+  })
+
+  test("missing claim IDs → INVALID", () => {
+    const v = factcheckFromResult({ replyText: reply({ ...review, claims: review.claims.slice(0, 2) }), project, tree, date: "2026-12-04" })
+    assert.ok(!v.ok)
+    assert.ok(v.errors.some((e) => /no row for claim "gap"/.test(e)))
+    const wrongIds = factcheckFromResult({ replyText: reply({ ...review, claims: review.claims.map((c, i) => ({ ...c, id: String(i + 1) })) }), project, tree })
+    assert.ok(!wrongIds.ok)
+    const nothing = factcheckFromResult({ replyText: "PASS: 3/3", project, tree })
+    assert.ok(!nothing.ok)
+    assert.match(nothing.errors[0], /no JSON result block/)
+  })
+
+  test("table fallback: a leading # column, reordered and extra columns", () => {
+    // Day 5's INVALID run: the reviewer added a leading "#" column.
+    const hashCol = factcheck({ rows: ["| 1 | top | … | PASS | 2578 | max |", "| 2 | ratio | … | PASS | 2.06 | ÷ |", "| 3 | gap | … | PASS | 15936 | ×12 |"] })
+      .replace("| id | claim |", "| # | id | claim |").replace("| --- | --- |", "| --- | --- | --- |")
+    const a = factcheckFromResult({ replyText: "PASS — 3 pass", factcheckMd: hashCol, project, tree, date: "2026-12-04" })
+    assert.ok(a.ok, a.errors.join("; "))
+    assert.equal(a.format, "table (FACTCHECK.md)")
+    assert.equal(a.data.verdict, "PASS")
+    const reordered = [
+      "| Status | Value found | Claim ID | Notes | How it was re-derived |",
+      "|:---|---|---|---|---|",
+      "| **PASS** | 2578 | top | x | max |",
+      "| Pass | 2.06 | ratio | y | ÷ |",
+      "| CANNOT_VERIFY | — | gap | z | no file |",
+      "",
+      "## Numbers not in claims",
+      "- None",
+    ].join("\n")
+    const b = factcheckFromResult({ replyText: reordered, project, tree, date: "2026-12-04" })
+    assert.ok(b.ok, b.errors.join("; "))
+    assert.equal(b.format, "table (reply)")
+    assert.deepEqual([b.data.pass, b.data.cannot_verify, b.data.verdict], [2, 1, "FAIL"])
+    assert.match(b.md, /\| gap \| .* \| CANNOT VERIFY \| — \| no file \|/)
+    // validateFactcheck reads a hand-made table by header name too.
+    assert.ok(validateFactcheck(hashCol, claims).ok)
+  })
+
+  test("--from: re-parses a saved result whose tree matches, refuses a stale one", () => {
+    const saved = { result: reply(review), total_cost_usd: 8.92, kit_check: { project: "day-07-x", tree, date: "2026-12-04", model: DEFAULT_MODEL, scan: [] } }
+    const ok = reparse(saved, { project, name: "day-07-x", tree })
+    assert.ok(ok.ok, (ok.errors ?? []).join("; "))
+    assert.equal(ok.data.verdict, "PASS")
+    assert.equal(ok.data.tree, tree)
+    const stale = reparse(saved, { project, name: "day-07-x", tree: "a".repeat(40) })
+    assert.ok(!stale.ok)
+    assert.match(stale.refused, /checked tree 5f4ec2255cc8, but projects\/day-07-x is now aaaaaaaaaaaa/)
+    assert.match(reparse({ result: reply(review) }, { project, name: "day-07-x", tree }).refused, /records no tree/)
+    assert.match(reparse(saved, { project, name: "day-08-y", tree }).refused, /day-07-x, not day-08-y/)
+    assert.equal(workspaceOf("C:/t/kit-check-day-05-tether-6Cha92.result.json"), "C:/t/kit-check-day-05-tether-6Cha92")
+  })
+
+  test("--from parses as an option", () => {
+    assert.equal(parseArgs(["5", "--from", "x.result.json"]).from, "x.result.json")
+    assert.throws(() => parseArgs(["5", "--from"]), /--from needs/)
   })
 })

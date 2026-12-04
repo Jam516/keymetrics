@@ -22,31 +22,24 @@ Nothing else from the author is available, by design. Do not search the web or G
    Also check the claim's `text` says what the number is (a FAIL if the sentence misdescribes a correct number, for example "average" for a median).
 3. Read the reader-facing text: `title`, `hook` and `card` in project.json, the text in story.tsx, THREAD.md and PAGE.txt if present. Every number stated to readers must be covered by a claim (its value, or a number in a claim's `text`). List each number that is not covered under "Numbers not in claims"; each one is a FAIL until a claim is added. Not numbers for this purpose: years and dates, "Day N/20" and the series name "20 Days, 20 Data Stories", list or step numbers, and the individual data rows of a chart or table drawn straight from a cited source (spot-check a few of those against the source and report any mismatch as unclaimed).
 4. Rule on every entry in SCAN.md: either list it under "Numbers not in claims", or list it under "Scan notes" with why it is covered or excluded.
-5. Write `FACTCHECK.md` in this folder, in exactly this format, and nothing else after it:
+5. Do not write FACTCHECK.md: the CLI renders it from your reply. When you finish, reply with exactly one fenced `json` block and nothing else, in this schema:
 
-```
----
-checked: {{DATE}}
-claims: {{CLAIMS}}
-pass: <number of claims marked PASS>
-fail: <number marked FAIL>
-cannot_verify: <number marked CANNOT VERIFY>
-unclaimed: <number of entries under "Numbers not in claims">
-verdict: <PASS or FAIL>
----
-# Fact-check: {{TITLE}}
-
-| id | claim | status | value found | how it was re-derived |
-| --- | --- | --- | --- | --- |
-| <claim id> | <claim text> | PASS / FAIL / CANNOT VERIFY | <your value, with unit> | <source file, sheet or table, rows or columns used, and the arithmetic> |
-
-## Numbers not in claims
-- "<sentence containing the number>" (story.tsx | THREAD.md | project.json | PAGE.txt): <the number and what it would need>
-
-## Scan notes
-- <SCAN.md entry>: <covered by claim id, or why it is excluded>
+```json
+{
+  "claims": [
+    { "id": "<claim id>", "status": "PASS", "value_found": "<your value, with unit>", "how": "<source file, sheet or table, rows or columns used, and the arithmetic>" }
+  ],
+  "unclaimed": [
+    { "text": "<sentence containing the number>", "file": "story.tsx", "number": "<the number>", "needs": "<what it would need>" }
+  ],
+  "notes": ["<SCAN.md id, e.g. S3>: <covered by claim id, or why it is excluded>"]
+}
 ```
 
-One table row per claim, in the order of `claims`, using the claim `id`. Write "- None" under a section with nothing in it. `verdict` is PASS only when every claim is PASS and `unclaimed` is 0; otherwise FAIL. The counts must add up: pass + fail + cannot_verify = {{CLAIMS}}.
+- `claims`: one entry per claim in project.json, in the order of `claims` ({{CLAIMS}} in all), keyed by the claim `id` exactly as written there. `status` is exactly "PASS", "FAIL" or "CANNOT VERIFY"; for a FAIL put the correct value in `value_found`, for CANNOT VERIFY the reason in `how`.
+- `unclaimed`: every entry for "Numbers not in claims" (step 3 and step 4); `file` is one of story.tsx, THREAD.md, project.json, PAGE.txt. Empty list if none.
+- `notes`: one string per SCAN.md entry you did not list under `unclaimed`, starting with its id. Empty list if none.
 
-Be exact and terse. When you finish, reply with one line: the verdict and the counts.
+Use plain strings for every value (no Markdown tables, no extra keys needed). The verdict, counts and date are computed by the CLI ({{DATE}}): PASS only when every claim is PASS and `unclaimed` is empty.
+
+Be exact and terse. Your whole reply is the JSON block.
