@@ -46,9 +46,43 @@ export async function typeSlowly(page, selector, text, delay = 140) {
   await el.pressSequentially(text, { delay })
 }
 
+/**
+ * Bar-chart races (kit/numbers/bar-chart-race.tsx) play deterministically
+ * from their first period: `holdRace` puts the race on its first period and
+ * cancels its autoplay (call it before scrolling to it); `playRace` plays it
+ * from the first period and resolves when the last period shows
+ * (data-race-state="done"), after frames × holdMs plus a margin at most.
+ * Returns false when the page has no race.
+ */
+export async function holdRace(page, selector = ".k-numbers-race") {
+  const el = page.locator(selector).first()
+  if (!(await el.count())) return false
+  await el.evaluate((e) => e.dispatchEvent(new Event("k-race:hold")))
+  await page.waitForFunction((e) => e.dataset.raceFrame === "0", await el.elementHandle())
+  return true
+}
+
+export async function playRace(page, selector = ".k-numbers-race") {
+  const el = page.locator(selector).first()
+  if (!(await el.count())) return false
+  const handle = await el.elementHandle()
+  const { frames, hold } = await el.evaluate((e) => ({
+    frames: Number(e.dataset.raceFrames),
+    hold: Number(e.dataset.holdMs),
+  }))
+  await el.evaluate((e) => e.dispatchEvent(new Event("k-race:play")))
+  await page.waitForFunction((e) => e.dataset.raceState === "playing", handle)
+  await page.waitForFunction((e) => e.dataset.raceState === "done", handle, {
+    timeout: frames * hold + 3000,
+  })
+  return true
+}
+
 export function makeContext(page, project) {
   return {
     project,
+    holdRace: (sel) => holdRace(page, sel),
+    playRace: (sel) => playRace(page, sel),
     wait: (ms) => wait(page, ms),
     scrollBy: (px, ms) => scrollBy(page, px, ms),
     scrollTo: (sel, ms, offset) => scrollTo(page, sel, ms, offset),

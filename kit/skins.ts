@@ -97,23 +97,33 @@ export const skins = {
     motif: "A woven stripe in the hero rule, the chart frame's top rule and the social card's bar",
     hero: "Undyed-cotton band, editorial serif headline",
   },
+  treasury: {
+    id: "treasury",
+    name: "Treasury Paper",
+    spirit: "Tether, Sovereign Nation (Day 5): the paper and engraving of a banknote, restrained.",
+    display: "Source Serif 4 600, lining tabular figures",
+    accent: "Engraving ink (near-black); banknote green only in the hero band and the motif",
+    motif: "A fine-line guilloche strip under the hero band, over the chart frame's top rule, and an engraved hatch in the social card's bar",
+    hero: "Currency-paper band, green kicker rule, a serif hero stat on a pale green ground",
+  },
 } as const satisfies Record<string, Skin>
 
 export type SkinId = keyof typeof skins
 
 /**
  * The house pair shown on /kit and the area docs pages, to keep those pages
- * short; /kit/skins shows all five. (Any page may render any skin: SkinScope
+ * short; /kit/skins shows them all. (Any page may render any skin: SkinScope
  * brings the display face, unpreloaded.)
  */
 export const houseSkinIds = ["instrument", "terminal"] as const satisfies readonly SkinId[]
 export type HouseSkinId = (typeof houseSkinIds)[number]
 
-/** Illustrative Day N/20 per skin. Only Terminal's (Street Ticker, Day 2) is scheduled. */
+/** Illustrative Day N/20 per skin. Scheduled: Terminal (Street Ticker, Day 2) and Treasury (Tether, Day 5). */
 export const skinDay: Record<SkinId, number> = {
   instrument: 1,
   terminal: 2,
   "after-dark": 3,
   storefront: 4,
   textile: 5,
+  treasury: 5,
 }

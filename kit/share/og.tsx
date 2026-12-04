@@ -29,6 +29,11 @@ import type { SkinId } from "@/kit/skins"
  *     a variable font (ofl/newsreader/Newsreader[opsz,wght].ttf), which
  *     Satori can't vary; this is that file instanced at wght 600, opsz 72
  *     with fontTools' varLib.instancer, unmodified otherwise.
+ *   SourceSerif4-SemiBold.ttf  (Treasury) the variable
+ *     ofl/sourceserif4/SourceSerif4[opsz,wght].ttf instanced at wght 600,
+ *     opsz 60 with varLib.instancer, then subset with pyftsubset to Latin-1,
+ *     general punctuation, € ™ arrows and minus (all layout features kept):
+ *     330 KB to 103 KB. Retrieved 2026-12-04.
  *
  * A skin is more than its hue on the card (OgSkin below): Terminal sets the
  * lines and the number in Geist Mono; After Dark puts the Day mark and
@@ -91,6 +96,14 @@ const textileBar = [
   ["#1a1512", 1],
 ] as const
 
+/** Treasury's engraved hatch (kit/kit.css --k-card-bar), as sRGB hex. */
+const treasuryBar = [
+  ["#1a533e", 2], // banknote green, oklch(0.4 0.07 165)
+  ["#f6f4eb", 2], // currency paper, oklch(0.965 0.012 95)
+  ["#1a533e", 1],
+  ["#f6f4eb", 3],
+] as const
+
 /**
  * Each skin's --k-accent and --k-accent-ink as sRGB hex (converted from the
  * OKLCH values in kit/kit.css; keep in step). The card body stays on paper in
@@ -140,6 +153,26 @@ export const skinOgAccent: Record<SkinId, OgAccent> = {
       suffix: { family: "Geist", weight: 700 },
     },
   },
+  treasury: {
+    // engraving ink, oklch(0.24 0.025 170): the data accent is near-black,
+    // banknote green only in the bar (kit/kit.css treasury)
+    accent: "#13231d",
+    accentInk: "#13231d",
+    bar: treasuryBar,
+    // Source Serif 4 is narrow (sentence ~0.44 em a character): lines at 1.02.
+    type: {
+      line: "Source Serif 4",
+      lineWeight: 600,
+      lineScale: 1.02,
+      big: "Source Serif 4",
+      bigWeight: 600,
+      bigScale: 1,
+      bigTrack: "-0.02em",
+      bigRoom: 0.06,
+      // the serif's × is a hairline at this size
+      suffix: { family: "Geist", weight: 700 },
+    },
+  },
 }
 
 export { noWidow }
@@ -160,6 +193,8 @@ const advances: Record<string, Advances> = {
   "Barlow Condensed": { digit: 0.484, narrow: 0.223, currency: 0.517, percent: 0.766, times: 0.399 },
   // Newsreader SemiBold (600, opsz 72): tabular figures
   Newsreader: { digit: 0.642, narrow: 0.254, currency: 0.642, percent: 0.82, times: 0.575 },
+  // Source Serif 4 SemiBold (600, opsz 60): tabular lining figures by default
+  "Source Serif 4": { digit: 0.488, narrow: 0.259, currency: 0.488, percent: 0.835, times: 0.504 },
 }
 
 const advance = (face: string, ch: string) => {
@@ -194,7 +229,7 @@ function fitBig(big: string, suffix: string | undefined, design: number, avail: 
 }
 
 /** Average advance (em) of sentence text in each line face, spaces included (measured as above). */
-const lineEm: Record<string, number> = { Geist: 0.53, [MONO_FACE]: 0.58, "Barlow Condensed": 0.38, Newsreader: 0.51 }
+const lineEm: Record<string, number> = { Geist: 0.53, [MONO_FACE]: 0.58, "Barlow Condensed": 0.38, Newsreader: 0.51, "Source Serif 4": 0.445 }
 
 /** Lines a sentence wraps to at `size` in `width`: greedy word wrap on average advances, 4% wide to be safe. */
 function lineCount(text: string, size: number, width: number, face: string) {
@@ -258,6 +293,7 @@ const files = [
   ["Barlow Condensed", 600, "BarlowCondensed-SemiBold.ttf"],
   ["Barlow Condensed", 700, "BarlowCondensed-Bold.ttf"],
   ["Newsreader", 600, "Newsreader-SemiBold.ttf"],
+  ["Source Serif 4", 600, "SourceSerif4-SemiBold.ttf"],
   ["Geist", 400, "Geist-Regular.ttf"],
   ["Geist", 600, "Geist-SemiBold.ttf"],
   ["Geist", 700, "Geist-Bold.ttf"],

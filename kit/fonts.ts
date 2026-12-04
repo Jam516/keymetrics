@@ -1,4 +1,4 @@
-import { Barlow_Condensed, Newsreader } from "next/font/google"
+import { Barlow_Condensed, Newsreader, Source_Serif_4 } from "next/font/google"
 
 /*
  * Display faces for skins (the text and mono faces live in
@@ -34,3 +34,15 @@ export const serif = Newsreader({
   variable: "--kit-font-serif",
 })
 
+
+/**
+ * treasury: banknote serif with lining tabular figures, variable weight axis
+ * (one latin file). The social card uses a static SemiBold instance of the
+ * same face (kit/fonts/og/SourceSerif4-SemiBold.ttf).
+ */
+export const banknote = Source_Serif_4({
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+  variable: "--kit-font-banknote",
+})

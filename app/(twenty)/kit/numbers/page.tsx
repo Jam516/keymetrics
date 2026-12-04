@@ -7,8 +7,9 @@ import { usInterest } from "@/kit/demo/us-interest"
 import { BarChartRace, type RaceFrame } from "@/kit/numbers/bar-chart-race"
 import { BigStat } from "@/kit/numbers/big-stat"
 import { DeltaBadge } from "@/kit/numbers/delta-badge"
+import { quarterLabel } from "@/kit/numbers/format"
 import { LiveCounter } from "@/kit/numbers/live-counter"
-import { houseSkinIds, skins, type SkinId } from "@/kit/skins"
+import { houseSkinIds, skinDay, skins, type SkinId } from "@/kit/skins"
 
 import "../kit-docs.css"
 
@@ -54,10 +55,16 @@ const ordinal = (n: number) => {
   return n + (s[(v - 20) % 10] || s[v] || s[0])
 }
 
-function Pair({ children }: { children: (skin: SkinId) => React.ReactNode }) {
+function Pair({
+  children,
+  ids = skinIds,
+}: {
+  children: (skin: SkinId) => React.ReactNode
+  ids?: SkinId[]
+}) {
   return (
     <div className="d-skin-cols" style={{ marginTop: "var(--k-6)" }}>
-      {skinIds.map((id) => (
+      {ids.map((id) => (
         <SkinScope key={id} skin={id}>
           <p className="d-label" style={{ marginTop: 0 }}>
             Skin: {skins[id].name}
@@ -80,6 +87,23 @@ function Props({ items }: { items: [string, string][] }) {
     </ul>
   )
 }
+
+// ---- the second race: the same data at its quarter ends (every period in
+// the demo ends a quarter: December, then Sep 2026), with a comparison entry
+// and one annotation, both derived from the data
+const monthNo: Record<string, string> = { Mar: "03", Jun: "06", Sep: "09", Dec: "12" }
+const toQuarter = (label: string) => {
+  const [mon, year] = label.split(" ")
+  return quarterLabel(`${year}-${monthNo[mon]}`)
+}
+const qFrames: RaceFrame[] = frames.map((f) => ({ ...f, label: toQuarter(f.label) }))
+const cmp = "Saudi Arabia"
+const cmpRank = rankOf(latest, cmp)
+// the first period the UK holds more than China, and stays ahead
+const ukAhead = (f: RaceFrame) => val(f, "United Kingdom")! > val(f, "China")!
+const ukFrom = frames.findIndex((f, i) => frames.slice(i).every(ukAhead))
+const ukPass = qFrames[ukFrom].label
+const ukLabel = frames[ukFrom].label
 
 const tic = "US Treasury, TIC Major Foreign Holders"
 const raceSource = (
@@ -299,11 +323,28 @@ export default function NumbersPage() {
             ["highlight", "the one entity in the accent"],
             ["top?", "rows shown, default 10"],
             ["labels?", "short display names"],
-            ["missingNote?", "pinned-row text when the highlight has no value"],
+            ["compare?", "one comparison entity in ink-2 with an ink label (never a second accent); pinned with its rank when below the cut"],
+            ["missingNote?", "pinned-row text when the highlight has no value (same as missing[highlight])"],
+            ["missing?", "{ [entity]: note } for periods with no value, e.g. before its first data point; without a note the entity shows nothing, never zero"],
+            ["annotations?", "[{ at, until?, name?, text }]: one note tied to a period label (shown from at to until, default the end), with a † on the named row"],
+            ["initial?", "label of the period the server renders (and JS-off readers see); default the last"],
             ["holdMs?", "ms per period while playing, default 1100"],
             ["prefix / suffix / decimals", "value format"],
           ]}
         />
+        <p className="d-note">
+          Quarter-end frames: label them with <code>quarterLabel(&quot;2026-09-30&quot;)</code>{" "}
+          (kit/numbers/format.ts) → &ldquo;Q3 2026&rdquo;. Recording:{" "}
+          <code>pnpm assets</code> (kit/cli/record/chart-story.mjs) calls{" "}
+          <code>ctx.holdRace()</code>, scrolls to the race, then{" "}
+          <code>ctx.playRace()</code>, which dispatches{" "}
+          <code>k-race:play</code> on <code>.k-numbers-race</code> and waits for{" "}
+          <code>data-race-state=&quot;done&quot;</code>: the whole race, from its
+          first period, every time. Budget frames × holdMs + about 3 s inside
+          the 20 s cap (27 × 600 ms fits). In a browser,{" "}
+          <code>?race=start</code> makes every race wait at its first period
+          and play when it scrolls into view, even if it is on screen at load.
+        </p>
         <Pair>
           {() => (
             <ChartFrame
@@ -319,6 +360,46 @@ export default function NumbersPage() {
                 highlight="Tether"
                 labels={raceLabels}
                 missingNote={`Tether: no comparable figure before ${treasuryHolders.tetherFrom}`}
+              />
+            </ChartFrame>
+          )}
+        </Pair>
+
+        <h3 className="d-h3" id="race-compare">
+          With a comparison, an annotation and quarter labels
+        </h3>
+        <p className="d-note">
+          The same TIC data at its quarter ends. {cmp} is the comparison:
+          dark ink, never in the top 10, so it is always pinned with its rank.
+          Tether shows its note until its first figure. One annotation, tied
+          to {ukPass}, marks the row it names. Shown in Instrument and in
+          Treasury Paper, whose highlight is an engraving ink.
+        </p>
+        <Pair ids={["instrument", "treasury"]}>
+          {(id) => (
+            <ChartFrame
+              day={skinDay[id]}
+              title={`Tether would rank ${ordinal(tetherRank)}, just behind ${justAbove.name}; ${cmp} is ${ordinal(cmpRank)}`}
+              subtitle={`US Treasury securities held, US$ billion, top 10 plus Tether and ${cmp}, at quarter ends, ${qFrames[0].label}–${qFrames[qFrames.length - 1].label}`}
+              note={`Q4 periods are December holdings; ${qFrames[qFrames.length - 1].label} is September 2026. Tether's figure is its own reported direct and indirect exposure (T-bills plus reverse repos), not part of TIC.`}
+              source={raceSource}
+              alt={`Bar chart race of the largest foreign holders of US Treasury securities, ${qFrames[0].label} to ${qFrames[qFrames.length - 1].label}, with Tether highlighted and ${cmp} as the comparison. The United Kingdom holds more than China from ${ukLabel} on. In ${treasuryHolders.latest} Tether's reported exposure of $${tether}bn would rank ${ordinal(tetherRank)} and ${cmp}, at $${val(latest, cmp)}bn, ${ordinal(cmpRank)}.`}
+            >
+              <BarChartRace
+                frames={qFrames}
+                highlight="Tether"
+                compare={cmp}
+                labels={raceLabels}
+                missing={{
+                  Tether: `Tether: no comparable figure before ${toQuarter(treasuryHolders.tetherFrom)}`,
+                }}
+                annotations={[
+                  {
+                    at: ukPass,
+                    name: "United Kingdom",
+                    text: `UK custody holdings pass China's in ${ukPass} and stay ahead`,
+                  },
+                ]}
               />
             </ChartFrame>
           )}

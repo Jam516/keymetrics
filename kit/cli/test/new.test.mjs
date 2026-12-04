@@ -17,7 +17,7 @@ import { cleanup, tempDir } from "./fixture.mjs"
 const NEW = fileURLToPath(new URL("../new.mjs", import.meta.url))
 const REPO = fileURLToPath(new URL("../../../", import.meta.url))
 const TEMPLATES = ["chart-story", "scrolly", "lookup", "live", "map-story"]
-const SKINS = ["instrument", "terminal", "after-dark", "storefront", "textile"]
+const SKINS = ["instrument", "terminal", "after-dark", "storefront", "textile", "treasury"]
 
 let root
 const realProjects = existsSync(join(REPO, "projects")) ? readdirSync(join(REPO, "projects")).sort() : []
@@ -109,6 +109,14 @@ describe("pnpm new", () => {
     const r = pnpmNew("16", "titled", "--template", "chart-story", "--skin", "instrument", "--title", "Rents rose 9%", "--no-preview")
     assert.equal(r.status, 0, r.stderr)
     assert.equal(JSON.parse(read("projects/day-16-titled/project.json")).title, "DRAFT: Rents rose 9%")
+  })
+
+  test("accepts every skin in kit/skins.ts, treasury included", () => {
+    const r = pnpmNew("18", "t-treasury", "--template", "chart-story", "--skin", "treasury", "--no-preview")
+    assert.equal(r.status, 0, r.stdout + r.stderr)
+    assert.equal(JSON.parse(read("projects/day-18-t-treasury/project.json")).skin, "treasury")
+    const bad = pnpmNew("9", "x", "--template", "live", "--skin", "dark", "--no-preview")
+    assert.match(bad.stderr, new RegExp(SKINS.join(", ")))
   })
 
   test("without --no-preview and no .vercel/, prints how to link instead of failing", () => {
