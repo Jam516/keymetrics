@@ -1,0 +1,268 @@
+#!/usr/bin/env node
+/**
+ * pnpm new <day> <slug> --template <id> --skin <id> [--title "..."] [--no-preview]
+ *
+ * Scaffolds projects/day-NN-<slug>/ as a draft: project.json, story.tsx (the
+ * template's real kit components with placeholders that build), lookup.ts
+ * (lookup only), PLAN.md, cost.json, fetch.py, build.py, analysis/README.md
+ * and data/public/. Then regenerates the story registry so the hub shows the
+ * draft, and (unless --no-preview) deploys a Vercel preview.
+ *
+ * Every placeholder starts with SCAFFOLD_MARKER ("DRAFT:"): the ship gate
+ * refuses a project while any is left, and the claims list starts empty so
+ * the fact-check gate cannot pass it either.
+ */
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { join, dirname, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
+
+import { DATA_BUDGETS } from "./budgets.mjs"
+import {
+  ROOT,
+  SCAFFOLD_MARKER,
+  dirName,
+  parseDir,
+  readSkinIds,
+  readTemplateIds,
+  run,
+  today,
+  vercelLinked,
+  writeJson,
+} from "./lib.mjs"
+
+const T0 = Date.now()
+const SCAFFOLD = join(dirname(fileURLToPath(import.meta.url)), "scaffold")
+const SERIES_DAYS = 20
+const M = SCAFFOLD_MARKER
+
+/** Data files each template's story imports, written empty (never mock values). */
+const DATA_FILES = {
+  "chart-story": { "rows.json": "[]\n" },
+  scrolly: { "rows.json": "[]\n" },
+  lookup: { "rows.json": "[]\n" },
+  live: { "snapshot.json": "null\n" },
+  "map-story": { "areas.json": "[]\n", "areas.topo.json": "null\n" },
+}
+
+const DATA_HINTS = {
+  "chart-story": 'write("rows.json", [{"name": ..., "value": ...}, ...])',
+  scrolly: 'write("rows.json", [{"name": ..., "value": ...}, ...])',
+  lookup: 'write("rows.json", [{"key": ..., "name": ..., "value": ..., "aliases": [...]}, ...])',
+  live: 'write("snapshot.json", snapshot)  # a LiveSnapshot (kit/live/types.ts)',
+  "map-story": 'write("areas.json", [{"name": ..., "value": ...}]); write("areas.topo.json", topo)',
+}
+
+export class UsageError extends Error {}
+
+/** Parse argv (after the script name) into options. Throws UsageError. */
+export function parseArgs(argv) {
+  const opts = { preview: true }
+  const pos = []
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]
+    const value = () => {
+      const v = argv[++i]
+      if (v === undefined || v.startsWith("--")) throw new UsageError(`${a} needs a value.`)
+      return v
+    }
+    if (a === "--template") opts.template = value()
+    else if (a === "--skin") opts.skin = value()
+    else if (a === "--title") opts.title = value()
+    else if (a === "--no-preview") opts.preview = false
+    else if (a.startsWith("--")) throw new UsageError(`Unknown option ${a}.`)
+    else pos.push(a)
+  }
+  if (pos.length !== 2) throw new UsageError("Give a day and a slug.")
+  opts.day = pos[0]
+  opts.slug = pos[1]
+  return opts
+}
+
+/** Check the options against the repo; returns { day, slug, template, skin, title }. Throws UsageError. */
+export function validate(opts, root = ROOT) {
+  const templates = readTemplateIds(root)
+  const skins = readSkinIds(root)
+  if (!/^\d{1,2}$/.test(String(opts.day)) || Number(opts.day) > SERIES_DAYS)
+    throw new UsageError(`Day must be a whole number from 0 to ${SERIES_DAYS} (0 = kit examples), got "${opts.day}".`)
+  const day = Number(opts.day)
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(opts.slug ?? ""))
+    throw new UsageError(`Slug must be lowercase letters, digits and single hyphens ([a-z0-9-]+), got "${opts.slug}".`)
+  if (!opts.template) throw new UsageError(`--template is required: ${templates.join(", ")}.`)
+  if (!templates.includes(opts.template))
+    throw new UsageError(`Unknown template "${opts.template}". Use one of: ${templates.join(", ")}.`)
+  if (!opts.skin) throw new UsageError(`--skin is required: ${skins.join(", ")}.`)
+  if (!skins.includes(opts.skin))
+    throw new UsageError(`Unknown skin "${opts.skin}". Use one of: ${skins.join(", ")}.`)
+  if (opts.title !== undefined && !opts.title.trim()) throw new UsageError("--title cannot be empty.")
+
+  const projects = join(root, "projects")
+  const name = dirName(day, opts.slug)
+  if (existsSync(join(projects, name))) throw new UsageError(`projects/${name} already exists.`)
+  const existing = existsSync(projects)
+    ? readdirSync(projects, { withFileTypes: true })
+        .filter((d) => d.isDirectory())
+        .map((d) => ({ name: d.name, ...parseDir(d.name) }))
+        .filter((p) => p.slug)
+    : []
+  const sameSlug = existing.find((p) => p.slug === opts.slug)
+  if (sameSlug) throw new UsageError(`Slug "${opts.slug}" is already used by projects/${sameSlug.name}.`)
+  const sameDay = day >= 1 ? existing.find((p) => p.day === day) : undefined
+  if (sameDay) throw new UsageError(`Day ${day} is already taken by projects/${sameDay.name}.`)
+  return { day, slug: opts.slug, template: opts.template, skin: opts.skin, title: opts.title?.trim() }
+}
+
+const fill = (text, vars) => text.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+
+/** The draft project.json: valid for kit/project/load.ts, every text field marked. */
+export function draftProject({ day, slug, template, skin, title }) {
+  const pj = {
+    day,
+    slug,
+    title: `${M} ${title ?? "the headline states the finding, with its number"}`,
+    hook: `${M} one line for the hub, the card and the thread`,
+    topic: `${M} topic`,
+    template,
+    skin,
+    status: "draft",
+    sources: [
+      {
+        name: `${M} publisher, dataset title`,
+        url: "https://example.org/draft-source",
+        period: `${M} period the data covers`,
+        retrieved: today(),
+        licence: `${M} licence`,
+      },
+    ],
+    methods: `${M} how the numbers were made, in plain words.`,
+    claims: [],
+    card: {
+      before: `${M} card line before the number`,
+      big: "?",
+      after: `${M} card line after the number`,
+      source: `${M} short source line`,
+      alt: `${M} card alt text stating the finding`,
+    },
+    tools: [
+      { name: "Next.js 16", url: "https://nextjs.org" },
+      { name: "Claude Code", url: "https://claude.com/claude-code" },
+    ],
+  }
+  if (template === "lookup")
+    pj.lookup = {
+      data: "lookup.ts",
+      question: `${M} the question above the input`,
+      placeholder: "Type a name",
+      hint: `${M} the line under the input, with examples`,
+      noun: "row",
+    }
+  return pj
+}
+
+/** Write the project folder. Returns its absolute path and the files written (relative). */
+export function scaffold(spec, root = ROOT) {
+  const name = dirName(spec.day, spec.slug)
+  const dir = join(root, "projects", name)
+  const budget = DATA_BUDGETS[spec.template]
+  const vars = {
+    DAY: spec.day,
+    SLUG: spec.slug,
+    DIR: name,
+    TEMPLATE: spec.template,
+    SKIN: spec.skin,
+    BUDGET: budget,
+    BUDGET_KB: Math.round(budget / 1024),
+    DATA_HINT: DATA_HINTS[spec.template],
+  }
+  const files = {}
+  files["project.json"] = JSON.stringify(draftProject(spec), null, 2) + "\n"
+  const tmpl = (p) => fill(readFileSync(join(SCAFFOLD, p), "utf8"), vars)
+  files["story.tsx"] = tmpl(`${spec.template}/story.tsx.tmpl`)
+  if (spec.template === "lookup") files["lookup.ts"] = tmpl("lookup/lookup.ts.tmpl")
+  files["PLAN.md"] = tmpl("common/PLAN.md.tmpl")
+  files["fetch.py"] = tmpl("common/fetch.py.tmpl")
+  files["build.py"] = tmpl("common/build.py.tmpl")
+  files["analysis/README.md"] = fill(ANALYSIS_README, vars)
+  files["data/public/.gitkeep"] = ""
+  for (const [f, body] of Object.entries(DATA_FILES[spec.template])) files[`data/public/${f}`] = body
+
+  mkdirSync(dir, { recursive: true })
+  for (const [rel, body] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, rel)), { recursive: true })
+    writeFileSync(join(dir, rel), body)
+  }
+  writeJson(join(dir, "cost.json"), {
+    started: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+    minutes: 0,
+    tokens: 0,
+    usd: 0,
+    ambition: [],
+    overrides: [],
+    runs: [],
+  })
+  return { dir, name, files: [...Object.keys(files), "cost.json"].sort() }
+}
+
+const ANALYSIS_README = `# Analysis: Day {{DAY}}, {{SLUG}}
+
+Notebooks, SQL and scripts that explore the data. The fact-checker never
+reads this folder: every number the page states must also be a claim in
+\`project.json\`, re-derivable from the raw source alone.
+
+- \`../fetch.py\` recreates \`../data/raw/\` (gitignored, never committed).
+- \`../build.py\` writes \`../data/public/\` (committed; budget {{BUDGET_KB}} KB).
+`
+
+/** Regenerate kit/project/registry.ts, when the repo has the generator. */
+function genRegistry(root) {
+  const gen = join(root, "kit", "project", "gen-registry.mjs")
+  if (!existsSync(gen)) return "skipped (no kit/project/gen-registry.mjs)"
+  const r = run(process.execPath, [gen], { cwd: root, capture: true })
+  if (r.code !== 0) throw new Error(`gen-registry failed:\n${r.stderr || r.stdout}`)
+  return r.stdout.trim()
+}
+
+/** Deploy a preview (never --prod). Returns a line to print. */
+function preview(root) {
+  if (!vercelLinked(root))
+    return "Preview: skipped. This repo is not linked to Vercel yet: run `vercel link` once at the repo root, then `vercel deploy` for a preview URL."
+  console.log("Preview: vercel deploy (preview) …")
+  const r = run("vercel", ["deploy"], { cwd: root, capture: true })
+  if (r.code !== 0) return `Preview: vercel deploy failed (exit ${r.code}).\n${(r.stderr || r.stdout).trim()}`
+  const url = r.stdout.trim().split(/\s+/).filter((s) => /^https?:\/\//.test(s)).at(-1)
+  return `Preview: ${url ?? r.stdout.trim()}/20/`
+}
+
+export function main(argv, root = ROOT) {
+  let spec
+  try {
+    const opts = parseArgs(argv)
+    spec = { ...validate(opts, root), preview: opts.preview }
+  } catch (e) {
+    if (!(e instanceof UsageError)) throw e
+    console.error(`pnpm new: ${e.message}`)
+    console.error(
+      'Usage: pnpm new <day> <slug> --template <chart-story|scrolly|lookup|live|map-story> --skin <id> [--title "..."] [--no-preview]'
+    )
+    return 1
+  }
+  const { dir, name, files } = scaffold(spec, root)
+  console.log(`Created projects/${name}/ (${spec.template}, ${spec.skin}, draft):`)
+  for (const f of files) console.log(`  ${f}`)
+  console.log(genRegistry(root))
+  if (spec.preview) console.log(preview(root))
+  else console.log("Preview: skipped (--no-preview).")
+  const secs = ((Date.now() - T0) / 1000).toFixed(1)
+  console.log(`\nDone in ${secs}s. Next:
+  1. Fill in projects/${name}/PLAN.md (story, the finding you hope is true, data).
+  2. /aim ${spec.day}   raise altitude and depth; writes AIM.md and rewrites PLAN.md.
+  3. fetch.py → build.py → story.tsx: build v1 (every "${M}" placeholder must go).
+  4. /crew ${spec.day}  specialists review v1; writes CREW.md. Revise.
+  5. pnpm check ${spec.day}  fact-check every claim (FACTCHECK.md).
+  6. pnpm assets ${spec.day} → /judge ${spec.day} → pnpm ship ${spec.day}.
+Dev: pnpm dev, then http://localhost:3000/20/${spec.slug}`)
+  void dir
+  return 0
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]))
+  process.exitCode = main(process.argv.slice(2))

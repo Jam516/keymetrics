@@ -1,0 +1,50 @@
+import { ChartFrame } from "@/kit/components/story"
+import { LiveDashboard } from "@/kit/live/live-dashboard"
+import type { LiveSnapshot } from "@/kit/live/types"
+import type { StoryProps } from "@/kit/project/story"
+
+import snapshotJson from "./data/public/snapshot.json"
+
+/*
+ * Day {{DAY}}: {{SLUG}} (template "live", scaffolded by pnpm new).
+ * Every placeholder starts with the draft marker (DRAFT and a colon); pnpm
+ * ship refuses while any is left.
+ *
+ * Data: a scheduled job writes a LiveSnapshot (kit/live/types.ts). build.py
+ * writes the latest one to data/public/snapshot.json, which is baked in at
+ * build time (the page works with JS off); the page then polls
+ * SNAPSHOT_URL, a public copy the job keeps fresh (public/ or R2).
+ */
+
+const initial = snapshotJson as unknown as LiveSnapshot | null
+// DRAFT: the public URL the job writes, e.g. "/20-data/{{SLUG}}/snapshot.json".
+const SNAPSHOT_URL = ""
+
+export default function Story({ project }: StoryProps) {
+  if (!initial || !SNAPSHOT_URL)
+    return (
+      <ChartFrame
+        day={project.day}
+        title="DRAFT: the live figure, stated as a finding"
+        subtitle="DRAFT: measure, unit, cadence"
+        source={project.sources[0].name}
+        alt="DRAFT: a text alternative that states the finding"
+      >
+        <p className="k-chart-note">
+          DRAFT: no snapshot yet. Write data/public/snapshot.json with build.py
+          and set SNAPSHOT_URL.
+        </p>
+      </ChartFrame>
+    )
+  return (
+    <LiveDashboard
+      url={SNAPSHOT_URL}
+      initial={initial}
+      day={project.day}
+      topic={project.topic}
+      headline="DRAFT: the static question this dashboard answers"
+      cadence="DRAFT: every 30 minutes"
+      headingLevel={2}
+    />
+  )
+}

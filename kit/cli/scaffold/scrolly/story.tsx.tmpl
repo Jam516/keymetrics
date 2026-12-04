@@ -1,0 +1,60 @@
+import { RankedBars, type BarDatum } from "@/kit/components/ranked-bars"
+import { ChartFrame } from "@/kit/components/story"
+import type { StoryProps } from "@/kit/project/story"
+import { Scrolly, ScrollyGraphic, ScrollyStep } from "@/kit/templates/scrolly/scrolly"
+
+import rowsJson from "./data/public/rows.json"
+
+/*
+ * Day {{DAY}}: {{SLUG}} (template "scrolly", scaffolded by pnpm new).
+ *
+ * Every placeholder below starts with the draft marker (DRAFT and a colon).
+ * pnpm ship refuses while any is left here, in project.json or in lookup.ts.
+ *
+ * Each graphic state is a server-rendered <ChartFrame>; steps point at a
+ * state by id. Data: build.py writes data/public/rows.json ({ name, value }[]).
+ */
+
+const rows = rowsJson as BarDatum[]
+const fmt = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 })
+const format = (v: number) => fmt.format(v)
+
+export default function Story({ project }: StoryProps) {
+  const source = project.sources[0]
+  const states = [
+    { state: "all", title: "DRAFT: state 1 title states what this view shows", highlight: [] as string[] },
+    { state: "focus", title: "DRAFT: state 2 title states the finding", highlight: rows.slice(0, 1).map((r) => r.name) },
+  ]
+  return (
+    <Scrolly
+      id="{{SLUG}}-scrolly"
+      label="DRAFT: what the scrollytelling section is about"
+      graphics={states.map((s) => (
+        <ScrollyGraphic key={s.state} state={s.state} alt={`DRAFT: alt for state "${s.state}"`}>
+          <ChartFrame
+            day={project.day}
+            title={s.title}
+            subtitle={`DRAFT: measure, unit, ${source.period}`}
+            source={source.name}
+            alt={`DRAFT: alt for state "${s.state}"`}
+          >
+            {rows.length ? (
+              <RankedBars id={`{{SLUG}}-${s.state}`} data={rows} highlight={s.highlight} format={format} noun="rows" />
+            ) : (
+              <p className="k-chart-note">
+                DRAFT: no data yet. Run fetch.py, then build.py, to write data/public/rows.json.
+              </p>
+            )}
+          </ChartFrame>
+        </ScrollyGraphic>
+      ))}
+    >
+      <ScrollyStep state="all">
+        <p>DRAFT: step 1 sets the scene.</p>
+      </ScrollyStep>
+      <ScrollyStep state="focus">
+        <p>DRAFT: step 2 lands the finding, with its number.</p>
+      </ScrollyStep>
+    </Scrolly>
+  )
+}

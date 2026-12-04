@@ -212,6 +212,35 @@
   font-size: 15px;
   line-height: 1.45;
 }
+/* Ship-gate overrides: plain text in the same column, set off by a rule. */
+.k-story-built-override {
+  margin-top: var(--k-4);
+  padding-top: var(--k-3);
+  border-top: 1px solid var(--k-rule);
+  max-width: var(--k-measure);
+}
+.k-story-built-override-h {
+  margin: 0;
+  font: var(--k-text-xs) / 1.4 var(--k-font-mono);
+  color: var(--k-muted);
+}
+.k-story-built-override ul {
+  margin: var(--k-2) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--k-3);
+}
+.k-story-built-override p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--k-ink);
+}
+.k-story-built-override .k-story-built-override-skipped {
+  margin-top: 2px;
+  color: var(--k-ink-2);
+}
 
 /* ----------------------------- prev / next --------------------------- */
 .k-story-pn {
