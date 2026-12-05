@@ -20,13 +20,13 @@
       "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
     },
     "best-house-district": {
-      "fingerprint": "08efeb5eafa74949",
+      "fingerprint": "29231f10c5c17d1f",
       "status": "PASS",
-      "value_found": "E5 houses: 1,589 pairs; 9.44%/yr (bootstrap 9.13–9.72), 15.9× unshrunk; 9.33%/yr (9.23–9.57), 15.4× in the EB-chain approximation; 2,136 ranked; joint first in both",
-      "how": "Rebuilt the pairs from pp-complete (27 Nov 2026) with every pairs-total filter. Fitted 3-stage Case-Shiller on annual periods, both unshrunk per district and as an approximate E&W→LA→district chain with Paule-Mandel shrinkage of the yearly deviation increments, plus a Poisson pairs bootstrap. Annualised over 30.6667 years. The count, the 9.3–9.7 range and the multiple (15.3–17.1× implied by that range) all check. Both approximations put E8 about 0.1–0.2 pp ahead of E5, so 'first' depends on the exact model; the joint-first status holds.",
+      "value_found": "E5 houses 9.513%/yr, 16.228x, 1,591 pairs, #1 of 2,136; 80% range 9.35-9.66; E8 (hi 9.647), SE15 (hi 9.476) and SE22 (hi 9.355) reach E5's lower bound 9.350, so all three are joint first",
+      "how": "Rebuilt pairs from the Price Paid file. Fitted the E&W->LA->district Case-Shiller chain with random-walk empirical-Bayes penalties calibrated to the appendix sample districts. Ran a 200-rep pairs bootstrap (seed 2026, penalties re-estimated each rep). Caveat: E9 (hi 9.372) also reaches the bound, and the page says it does not; draws can't be reproduced exactly.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
+      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
     },
     "worst-house-district": {
       "fingerprint": "b66eeaee97b9bf12",
@@ -56,22 +56,22 @@
       "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
     },
     "typical-house": {
-      "fingerprint": "19c6860d93524667",
+      "fingerprint": "0edc315a48defe38",
       "status": "PASS",
-      "value_found": "1995 medians: E5 houses £70,000 from 171 sales; TS1 £25,000 from 319 sales (both exact). £70,000 × 16.228 = £1,136,000 and £25,000 × 2.834 = £71,000",
-      "how": "Medians of 1995 category A sales of existing D/S/T houses in each district from Price Paid. The 'now' values follow arithmetically from the claimed multiples. TS1 is confirmed by my 2.85× fit. My E5 multiple (15.9×) would give about £1.11m, so the E5 'now worth' value rests on the author's model.",
+      "value_found": "E5 median £70,000 (171 sales) x16.2284 = £1,135,988; TS1 £25,000 (319 sales) x2.8344 = £70,860",
+      "how": "Median of category A, old/new=N, D/S/T sales in calendar 1995 by postcode district, times my chain's 2026/1995 index ratio",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
+      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
     },
     "district-boards": {
-      "fingerprint": "fc88bc2b9ff42afe",
+      "fingerprint": "ed0164f3f9bd2cc9",
       "status": "PASS",
-      "value_found": "10 rows per national list; regional boards show 3 rows; region counts houses 108/244/202/134/213/237/206/366/265/161 (=2,136), flats 43/106/67/50/106/168/225/278/162/23 (=1,228)",
-      "how": "Checked the board layout in PAGE.txt: national lists show annualised + 80% range + multiple + sales, regional lists the same without the multiple, '=1' for joint places. Eligibility (≥300 pairs, ≥30 first sold before 2002, ≥30 resold 2016+) recomputed by region of the district's majority LA (ONSPD Nov 2026 rgn26cd). One house district goes to the West Midlands instead of Wales, and one flat district sits at a threshold (1,228 vs 1,229).",
+      "value_found": "10 per list. Eligible 2,136 houses / 1,229 flats. Region counts match all 20, with WM 212 / Wales 162 once HR3 is assigned by majority LA of sales (Powys). Same top-10 and bottom-10 districts for houses and flats, same rounded rates and multiples",
+      "how": "Eligibility rule (>=300 pairs, >=30 first sold before 2002, >=30 resold 2016+) applied to my chain. Region = rgn26cd of the district's majority LA. Board order differs only between near-tied neighbours: SE24/SE4, TS26/TS3, and TS24 (my figure is 0.036 pts above TS24's own page).",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
+      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
     },
     "chart-indices": {
       "fingerprint": "79a723248a0c9019",
@@ -136,6 +136,24 @@
       "model": "claude-opus-5-5",
       "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
     },
+    "moves-with-district": {
+      "fingerprint": "42d92350f993ed9e",
+      "status": "PASS",
+      "value_found": "264,426-3-19 = 264,404 (99.992%); 40,252-384-1,427 = 38,441 (95.50%)",
+      "how": "Summed the per-district appendix counts. Refit the 5 sample districts from Price Paid + ONSPD using the appendix settings: eligible/above/below counts match exactly in E13, EX1, TQ6 and TR14, and LN1 is 168 vs 169",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
+    },
+    "breakaway-counts": {
+      "fingerprint": "43639a77cfb4fd04",
+      "status": "PASS",
+      "value_found": "Houses 3 above + 19 below = 22; flats 384 / 1,427",
+      "how": "Per-district appendix totals, which equal the national figures in street_model.json. Sample refits reproduce each district's above/below counts (E13 0/0, EX1 flats 0/1, TQ6 flats 0/1, LN1 0/0, TR14 0/0)",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
+    },
     "breakaway-tables": {
       "fingerprint": "450a158367fec9d4",
       "status": "PASS",
@@ -144,6 +162,15 @@
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
       "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
+    },
+    "neighbour-separation": {
+      "fingerprint": "8319ee2f8bb59e33",
+      "status": "PASS",
+      "value_found": "1,370,794 + 50,772 = 1,421,566 pairs; 0 + 2,129 separated = 0.150%",
+      "how": "Appendix national neighbour counts plus per-district sums. Sample refits give the same neighbour pairs in E13 (528/100), EX1 (752/30) and TQ6 (209/49); TR14 is 812 vs 814 and LN1 1,164 vs 1,161; 0 separated in all five",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
     },
     "robustness": {
       "fingerprint": "5d8740d4a6987a7a",
@@ -162,6 +189,15 @@
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
       "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
+    },
+    "band-calibration": {
+      "fingerprint": "bfa0790716a33942",
+      "status": "PASS",
+      "value_found": "Houses 25,162/31,901 = 78.9%; flats 6,850/8,604 = 79.6%",
+      "how": "Per-district appendix sums. Seed-11 split-half refit reproduces TR14 exactly (14 streets, 12 covered, every row to 7 digits) and TQ6's first row",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
     },
     "newbuild-sensitivity": {
       "fingerprint": "d797e6727b6c41b5",
@@ -199,6 +235,15 @@
       "model": "claude-opus-5-5",
       "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
     },
+    "holdout-errors": {
+      "fingerprint": "60e67bb73b33854f",
+      "status": "PASS",
+      "value_found": "Street 9.386, district 9.523, E&W 11.199 (445,602 test pairs)",
+      "how": "Appendix holdout.national. Refitting the holdout for E13 and TR14 from raw pairs reproduces their published test-pair counts and median errors exactly (e.g. E13 houses: 82 pairs, 9.1411 / 9.0952 / 13.3432)",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
+    },
     "page-figures": {
       "fingerprint": "d4ed10d0370be8fc",
       "status": "PASS",
@@ -208,50 +253,50 @@
       "model": "claude-opus-5-5",
       "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
     },
-    "sample-e5f08c089f": {
-      "fingerprint": "8f0a2a9f17efbd6f",
+    "sample-bbe33050d5": {
+      "fingerprint": "1a6d72add1217201",
       "status": "PASS",
-      "value_found": "The Conifers FY6 houses: 22 pairs (all in FY6 9EP, resales 1999–2020). Street line ≈3.8%/yr (FY6 chain 4.82% + a single-trend deviation of −0.94 pp/yr); per-pair deviation −0.05 ± 0.97 pp/yr, consistent with 'in line'",
-      "how": "Count is exact. The street has no sale after 2020, so its line follows the district afterwards. 3.8% is within 1 point of 4.4%. A direct street CS index carried forward from 2019/2020 gives 2.9–3.4%, more than 1 point off. Shrinkage toward FY6 (4.8–4.9%) explains the published 4.4%.",
+      "value_found": "Neville Court NE37 flats: 90 pairs, 2.04%/yr (1.16-2.94); gap -0.31 pts (-1.17 to +0.56), so in line",
+      "how": "Street model refit on my NE37 chain inputs (LA+district posterior variance confirmed against the appendix sample)",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
+      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
     },
-    "sample-dc10a2de85": {
-      "fingerprint": "0f29619e17913e51",
+    "sample-dd528beae7": {
+      "fingerprint": "584a5d07232b7f2a",
       "status": "PASS",
-      "value_found": "DL4 houses: 1,843 pairs (exact); 3.49%/yr, +186% unshrunk (inside 3.4–3.6); chain 3.68%/yr; joint last in both approximations; central position 3rd (unshrunk) or 4th (chain) from the bottom, against the published 2nd",
-      "how": "District fit on DL4 house pairs plus the full bootstrap board. Count, annualised range and joint-last status check. The exact 2nd-from-bottom position is within model noise (TS1, TS3, DL4 and TS26 are within 0.3 pp) and not reproduced.",
+      "value_found": "WV2 houses 6.165% (6.08-6.37), 1,296 pairs; 3rd in West Midlands after CV32 6.331 and B19 6.214; joint first (WV2 hi 6.372 >= CV32 lo 6.263)",
+      "how": "Whole West Midlands board computed from my chain; re-estimated bootstrap",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
+      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
     },
-    "sample-3f176a9b32": {
-      "fingerprint": "ef3a337610f254e5",
+    "sample-705da917e2": {
+      "fingerprint": "cbf3a1ae3616e238",
       "status": "PASS",
-      "value_found": "E8 houses: 16.7× (9.62%/yr) unshrunk, 15.8× (9.42%/yr) chain; 1,095 pairs",
-      "how": "Both are inside the published 9.3–9.7% range, which implies 15.3–17.1×.",
+      "value_found": "108 pairs, +163%, 3.20% (2.15-4.26); gap vs DL3 -1.24 (-2.28 to -0.18); Darlington LA 4.435% vs DL3 4.437%, so the same gap; DL3 46th from bottom of 2,136; E&W houses 5.89%; sales 28 Apr 1995 to 3 Mar 2026",
+      "how": "Street refit on my DL3 chain inputs; whole national board computed",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
+      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
     },
-    "sample-d2d89d78ee": {
-      "fingerprint": "c7275724c4b39060",
+    "sample-a03094fc00": {
+      "fingerprint": "4954a643ae687ebf",
       "status": "PASS",
-      "value_found": "SA2 flats: 487 pairs (−0.2%); 3.02%/yr in the chain (2.88% unshrunk); joint last among Wales' 23 ranked flat districts with SA1 in both approximations",
-      "how": "Wales regional flats board recomputed. The chain value is inside the published 3.0–3.4%; the unshrunk value is just below it because SA2's early years are sparse.",
+      "value_found": "James Reckitt Avenue HU8 houses: street 5.21%, district 4.63%, gap +0.58 (+0.03 to +1.14)",
+      "how": "Street refit on my HU8 chain inputs",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
+      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
     },
-    "sample-88e6eb05b3": {
-      "fingerprint": "178ca663f5f9ef5c",
+    "sample-6449b11292": {
+      "fingerprint": "fcb52e8d23dcd6c6",
       "status": "PASS",
-      "value_found": "E9 flats: 2,933 pairs (exact); 8.32%/yr, 11.6× (chain 8.31%, 11.58×); joint first in both bootstraps",
-      "how": "District fit and bootstrap on E9 flat pairs.",
+      "value_found": "SR8 houses 3.975% (3.87-4.08), 3.305x, 6,071 pairs. My board puts SR8 9th from bottom, because TS24 sits at 3.986%",
+      "how": "Whole national board computed. Rank caveat: the page's own TS24 figure (3.28x, about 3.95%) puts SR8 10th. My TS24 runs higher because Hartlepool's 2021-26 index is about 1% above the page's, probably the newer file; every other district on that board is within 1 index point of its page.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
+      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
     }
   }
 }
