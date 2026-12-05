@@ -132,6 +132,13 @@ export type Project = {
    * tokens and dollars come from the project's cost.json (BuildCost shape).
    */
   tools?: { name: string; url?: string }[]
+  /**
+   * pnpm check: committed files under data/public/ (e.g. "data/public/street_model.json") the
+   * fact-check reviewer gets in appendix/, for derivations that need more than the raw source: a
+   * model's settings and the quantities its fit estimated, written by build.py from the code. A
+   * claim whose derivation names one is re-verified when that file changes.
+   */
+  appendix?: string[]
   /** pnpm check, for a page that is not a lookup: as LookupSpec.sampleDerivation. */
   sampleDerivation?: string
   sampleSourceIndex?: number

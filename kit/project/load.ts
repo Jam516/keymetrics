@@ -176,6 +176,13 @@ function validate(raw: unknown, dir: string, file: string): LoadedProject {
     c.url(o, "url", `tools[${i}].`, true)
   })
 
+  // pnpm check: appendix files for the fact-check reviewer (data/public/ only, must exist).
+  const appendix = c.arr(p, "appendix", "", true)
+  appendix?.forEach((f, i) => {
+    if (typeof f !== "string" || !/^data\/public\/[^/]+$/.test(f)) c.fail(`appendix[${i}]`, "must be a path like data/public/<file>")
+    else if (!existsSync(join(ROOT, dir, f))) c.fail(`appendix[${i}]`, `names projects/${dir}/${f}, which is missing`)
+  })
+
   // Template "lookup": the lookup block (kit/project/types.ts LookupSpec).
   if (p.lookup !== undefined || template === "lookup") {
     const lk = c.obj(p.lookup, "lookup")

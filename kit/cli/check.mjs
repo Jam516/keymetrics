@@ -35,7 +35,8 @@
  *    fenced JSON block (prompts/factcheck.md: claims [{ id, status,
  *    value_found, how }], unclaimed, notes). Only claims without an earlier
  *    PASS for the same fingerprint (claimFingerprint: id, text, value, unit,
- *    derivation, source url and period) in FACTCHECK.cache.json are sent;
+ *    derivation, source url and period, and any appendix file the derivation
+ *    names) in FACTCHECK.cache.json are sent;
  *    the rest reuse that PASS, and FACTCHECK.md says from which run. --full
  *    re-verifies every claim. When nothing needs verifying, no model runs.
  *    The reviewer's own unclaimed list is advisory ("Reviewer notes"): part
@@ -56,8 +57,8 @@
  * Isolation (unchanged by the cache):
  *   - The agent runs in a fresh folder under the OS temp dir holding ONLY
  *     project.json (minus `code`, the link to the analysis), story.tsx,
- *     THREAD.md if present and PAGE.txt (the rendered pages' text, chart
- *     data included). Never analysis/, data/, lookup.ts,
+ *     THREAD.md if present, PAGE.txt (the rendered pages' text, chart
+ *     data included) and the project's appendix files (appendixFiles). Never analysis/, data/, lookup.ts,
  *     PLAN/AIM/CREW/JUDGE/FACTCHECK or the cache.
  *   - `claude -p` with cwd = that folder, `--tools` limited to Read, Write,
  *     Glob, Grep, WebFetch, WebSearch and Bash; `--permission-mode dontAsk`
@@ -84,7 +85,7 @@
  */
 import { execFileSync, spawn, spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { createServer } from "node:net"
 import { tmpdir } from "node:os"
@@ -96,8 +97,27 @@ import { judgedTree, workingTree } from "./tree.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 
-/** The only project files the agent ever sees. */
+/** The only project files the agent ever sees (plus the project's `appendix`, below). */
 export const WORKSPACE_FILES = ["project.json", "story.tsx", "THREAD.md"]
+
+/**
+ * project.json `appendix`: committed files under data/public/ that a derivation needs besides the raw
+ * source (a model's settings and the national quantities its fit estimated, written by build.py from the
+ * code). The reviewer gets them in appendix/<name>; they are published intermediate values, not the
+ * analysis. Returns [{ path, name }] for the files that exist.
+ */
+export function appendixFiles(projectDir, project) {
+  return (Array.isArray(project?.appendix) ? project.appendix : [])
+    .filter((f) => typeof f === "string" && /^data\/public\/[^/]+$/.test(f) && existsSync(join(projectDir, f)))
+    .map((f) => ({ path: join(projectDir, f), name: basename(f) }))
+}
+
+/** { name: sha256/16 } of the appendix files, for claimFingerprint. */
+export function appendixHashes(projectDir, project) {
+  return Object.fromEntries(
+    appendixFiles(projectDir, project).map((f) => [f.name, createHash("sha256").update(readFileSync(f.path)).digest("hex").slice(0, 16)])
+  )
+}
 
 /* ------------------------------------------------------------------ */
 /* Workspace                                                            */
@@ -120,6 +140,9 @@ export function buildWorkspace(projectDir, { root = tmpdir(), pageText, project 
       writeJson(join(ws, f), p)
     } else copyFileSync(src, join(ws, f))
   }
+  const app = appendixFiles(projectDir, project ?? readJson(join(projectDir, "project.json")))
+  if (app.length) mkdirSync(join(ws, "appendix"))
+  for (const f of app) copyFileSync(f.path, join(ws, "appendix", f.name))
   if (pageText) writeFileSync(join(ws, "PAGE.txt"), pageText)
   return ws
 }
@@ -864,8 +887,12 @@ const cell = (s) => String(s ?? "").replace(/\r?\n+/g, " ").replace(/\|/g, "\\|"
  */
 export const CACHE_FILE = "FACTCHECK.cache.json"
 
-/** A claim's fingerprint: a short sha256 of what the reviewer verified. */
-export function claimFingerprint(claim, sources = []) {
+/**
+ * A claim's fingerprint: a short sha256 of what the reviewer verified. `appendix` ({ name: hash },
+ * appendixHashes): an appendix file the derivation names is part of it, so a rebuilt model file
+ * re-verifies the claims that rest on it.
+ */
+export function claimFingerprint(claim, sources = [], appendix = {}) {
   const s = sources[claim.sourceIndex] ?? {}
   const basis = {
     id: claim.id ?? null,
@@ -875,6 +902,8 @@ export function claimFingerprint(claim, sources = []) {
     derivation: claim.derivation ?? null,
     source: { url: s.url ?? null, period: s.period ?? null },
   }
+  const named = Object.keys(appendix ?? {}).filter((f) => String(claim.derivation ?? "").includes(f)).sort()
+  if (named.length) basis.appendix = Object.fromEntries(named.map((f) => [f, appendix[f]]))
   return createHash("sha256").update(JSON.stringify(basis)).digest("hex").slice(0, 16)
 }
 
@@ -896,12 +925,12 @@ export function writeCache(dir, cache) {
  * { verify: [claim], reused: [{ id, ...entry }] }. With `full`, every claim
  * is verified.
  */
-export function planClaims(project, cache, { full = false } = {}) {
+export function planClaims(project, cache, { full = false, appendix = {} } = {}) {
   const verify = []
   const reused = []
   for (const c of project.claims ?? []) {
     const e = cache.claims?.[c.id]
-    if (!full && e?.status === "PASS" && e.fingerprint === claimFingerprint(c, project.sources)) reused.push({ id: c.id, ...e })
+    if (!full && e?.status === "PASS" && e.fingerprint === claimFingerprint(c, project.sources, appendix)) reused.push({ id: c.id, ...e })
     else verify.push(c)
   }
   return { verify, reused }
@@ -912,7 +941,7 @@ export function planClaims(project, cache, { full = false } = {}) {
  * added with their fingerprint and run, everything else (FAILs, CANNOT
  * VERIFYs, claims no longer in project.json) dropped.
  */
-export function updateCache(project, { reused = [], review, verifyIds, run }) {
+export function updateCache(project, { reused = [], review, verifyIds, run, appendix = {} }) {
   const out = emptyCache()
   const done = new Map()
   for (const r of review?.claims ?? []) if (verifyIds.has(r.id) && !done.has(r.id)) done.set(r.id, r)
@@ -926,7 +955,7 @@ export function updateCache(project, { reused = [], review, verifyIds, run }) {
     }
     const r = done.get(c.id)
     if (r?.status === "PASS")
-      out.claims[c.id] = { fingerprint: claimFingerprint(c, project.sources), status: "PASS", value_found: r.value_found, how: r.how, ...run }
+      out.claims[c.id] = { fingerprint: claimFingerprint(c, project.sources, appendix), status: "PASS", value_found: r.value_found, how: r.how, ...run }
   }
   return out
 }
@@ -1381,7 +1410,8 @@ function report(proj, v, run, cost) {
 /** Write FACTCHECK.md and the updated cache, log the run, report. */
 function finish(proj, project, v, { run, reused, verifyIds, tree }) {
   writeFileSync(join(proj.dir, "FACTCHECK.md"), v.md)
-  writeCache(proj.dir, updateCache(project, { reused, review: v.review, verifyIds, run: { checked: run.date, model: run.model, tree } }))
+  const appendix = appendixHashes(proj.dir, project)
+  writeCache(proj.dir, updateCache(project, { reused, review: v.review, verifyIds, appendix, run: { checked: run.date, model: run.model, tree } }))
   const cost = recordRun(proj.dir, { ...run, verified: v.data.verified, reused: v.data.reused, unclaimed: v.data.unclaimed, verdict: v.data.verdict })
   report(proj, v, run, cost)
   return v.data.verdict === "PASS" ? 0 : 1
@@ -1441,7 +1471,7 @@ async function main() {
   project = withSamples(project, samples)
 
   // B. Claims: reuse unchanged PASSes, verify the rest.
-  const { verify, reused } = planClaims(project, readCache(proj.dir), opts)
+  const { verify, reused } = planClaims(project, readCache(proj.dir), { ...opts, appendix: appendixHashes(proj.dir, project) })
   const verifyIds = new Set(verify.map((c) => c.id))
   console.log(`claims: ${verify.length} to verify, ${reused.length} reused${opts.full ? " (--full)" : ""}`)
   const date = today()

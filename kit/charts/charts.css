@@ -273,6 +273,31 @@
 .k-ch-end[data-hi] b {
   font-weight: 600;
 }
+/* leaders: from an end dot to its label when the label was pushed off the
+   line's end (drawn across the column gap; labels then start 6px in) */
+.k-ch-leads {
+  position: absolute;
+  top: 0;
+  left: -6px;
+  width: 10px;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.k-ch-leads path {
+  fill: none;
+  stroke: var(--k-muted);
+  stroke-width: 1;
+}
+.k-ch-leads path[data-hi] {
+  stroke: var(--k-accent);
+}
+.k-ch-leads[data-sm] {
+  display: none;
+}
+.k-ch-ends[data-leads] .k-ch-end {
+  left: 6px;
+}
 
 /* ------------------------------------------------- column + waterfall */
 .k-ch-val {
@@ -662,6 +687,20 @@
   .k-ch-line .k-ch-end {
     top: var(--top-sm) !important;
     line-height: 1.15;
+  }
+  .k-ch-line .k-ch-ends[data-leads] .k-ch-end {
+    left: 0;
+  }
+  .k-ch-line .k-ch-leads {
+    display: none;
+    left: -4px;
+    width: 8px;
+  }
+  .k-ch-line .k-ch-leads[data-sm] {
+    display: block;
+  }
+  .k-ch-line .k-ch-ends[data-leads-sm] .k-ch-end {
+    left: 5px;
   }
   .k-ch-line .k-ch-end > * {
     display: block;

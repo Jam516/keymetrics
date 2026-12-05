@@ -186,6 +186,34 @@ export function LineChart({
   const endsSm = new Map(
     spread(endItems, 30, 14, height - 14).map((e) => [e.s.name, e.pos])
   )
+  // A label pushed off its line's end gets a leader from the end dot, so the
+  // label order (always the end-value order) reads against the right dot.
+  const LEAD_PX = 3
+  const leads = (at: (e: (typeof ends)[number]) => number) =>
+    ends
+      .map((e) => ({ e, dot: (ys.at(e.s.values[e.i] as number) / 100) * height, to: at(e) }))
+      .filter((l) => Math.abs(l.to - l.dot) > LEAD_PX)
+  const leadsLg = leads((e) => e.pos)
+  const leadsSm = leads((e) => endsSm.get(e.s.name) ?? e.pos)
+  const leadSvg = (ls: typeof leadsLg, sm: boolean) =>
+    ls.length ? (
+      <svg
+        className="k-ch-leads"
+        data-sm={sm ? "" : undefined}
+        viewBox="0 0 10 100"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        {ls.map((l) => (
+          <path
+            key={l.e.s.name}
+            data-hi={l.e.s.name === highlight ? "" : undefined}
+            d={`M0 ${((l.dot / height) * 100).toFixed(3)} L10 ${((l.to / height) * 100).toFixed(3)}`}
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+      </svg>
+    ) : null
 
   const ann =
     annotation && series.find((s) => s.name === annotation.series)
@@ -267,7 +295,15 @@ export function LineChart({
             <Annotation x={ann.x} y={ann.y} {...annotation} />
           ) : null}
         </Plot>
-        <div className="k-ch-ends" style={{ height }} aria-hidden="true">
+        <div
+          className="k-ch-ends"
+          data-leads={leadsLg.length ? "" : undefined}
+          data-leads-sm={leadsSm.length ? "" : undefined}
+          style={{ height }}
+          aria-hidden="true"
+        >
+          {leadSvg(leadsLg, false)}
+          {leadSvg(leadsSm, true)}
           {ends.map((e) => (
             <span
               key={e.s.name}

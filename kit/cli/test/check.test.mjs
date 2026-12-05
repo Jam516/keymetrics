@@ -9,6 +9,7 @@ import { cleanup, git, NAME, passingRepo, write } from "./fixture.mjs"
 import {
   agentArgs,
   agentSettings,
+  appendixHashes,
   DEFAULT_MODEL,
   buildWorkspace,
   claimFingerprint,
@@ -90,6 +91,21 @@ describe("workspace", () => {
     const copied = JSON.parse(readFileSync(join(ws, "project.json"), "utf8"))
     assert.equal(copied.code, undefined)
     assert.deepEqual(WORKSPACE_FILES, ["project.json", "story.tsx", "THREAD.md"])
+  })
+
+  test("copies the project's appendix files (data/public only) into appendix/", () => {
+    const proj = join(tmp, "day-09-appendix")
+    for (const d of ["analysis", "data/public"]) mkdirSync(join(proj, d), { recursive: true })
+    const appendix = ["data/public/model.json", "analysis/notebook.py", "data/public/missing.json", "../x.json"]
+    writeFileSync(join(proj, "project.json"), JSON.stringify({ title: "T", claims, appendix }))
+    writeFileSync(join(proj, "data", "public", "model.json"), '{"k":3.4}')
+    writeFileSync(join(proj, "data", "public", "rows.json"), "[]")
+    writeFileSync(join(proj, "analysis", "notebook.py"), "secret")
+    const ws = buildWorkspace(proj, { root: tmp })
+    const files = readdirSync(ws, { recursive: true }).map((f) => String(f).split("\\").join("/")).sort()
+    assert.deepEqual(files, ["appendix", "appendix/model.json", "project.json"])
+    assert.equal(readFileSync(join(ws, "appendix", "model.json"), "utf8"), '{"k":3.4}')
+    assert.deepEqual(Object.keys(appendixHashes(proj, { appendix })), ["model.json"])
   })
 
   test("is outside the repo, in the given temp root", () => {
@@ -590,6 +606,19 @@ describe("claim cache", () => {
     assert.notEqual(claimFingerprint(claims[0], [{ ...sources[0], url: "https://example.org/v2.csv" }]), fp)
     assert.notEqual(claimFingerprint(claims[0], [{ ...sources[0], period: "2026" }]), fp)
     assert.equal(claimFingerprint(claims[0], [{ ...sources[0], name: "renamed", retrieved: "2027-01-01" }]), fp)
+  })
+
+  test("fingerprint covers an appendix file only when the derivation names it", () => {
+    const c = { ...claims[0], derivation: "refit with appendix/model.json" }
+    const fp = claimFingerprint(c, sources)
+    assert.equal(claimFingerprint(claims[0], sources, { "model.json": "aaaa" }), claimFingerprint(claims[0], sources))
+    const a = claimFingerprint(c, sources, { "model.json": "aaaa", "other.json": "cccc" })
+    assert.notEqual(a, fp)
+    assert.notEqual(claimFingerprint(c, sources, { "model.json": "bbbb" }), a, "a rebuilt model file re-verifies the claim")
+    assert.equal(claimFingerprint(c, sources, { "model.json": "aaaa", "other.json": "dddd" }), a)
+    const cache = updateCache({ ...project, claims: [c] }, { review: { claims: [{ id: c.id, status: "PASS" }] }, verifyIds: new Set([c.id]), run, appendix: { "model.json": "aaaa" } })
+    assert.equal(planClaims({ ...project, claims: [c] }, cache, { appendix: { "model.json": "aaaa" } }).reused.length, 1)
+    assert.equal(planClaims({ ...project, claims: [c] }, cache, { appendix: { "model.json": "bbbb" } }).verify.length, 1)
   })
 
   test("miss on an empty cache: every claim is verified; its PASSes are stored", () => {
