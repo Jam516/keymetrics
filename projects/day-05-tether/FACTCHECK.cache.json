@@ -152,14 +152,13 @@
       "seeded": true
     },
     "tether-headline-2026q3": {
-      "fingerprint": "0eba9081c924e161",
+      "fingerprint": "91d99dba7d581a54",
       "status": "PASS",
-      "value_found": "132.36",
-      "how": "30 Sep 2026 report p.9: bills 122,839,738,995 + overnight reverse repo 9,518,706,336 = 132,358,445,331 → $132.4bn. Term repo (7,177,537,907) is excluded, which agrees with 'counting overnight reverse repos'.",
-      "checked": "2026-12-04",
-      "commit": "6d8964d",
-      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
-      "seeded": true
+      "value_found": "US$132.4 billion",
+      "how": "I downloaded sources[9], the Tether press release (tether.io/news/tether-generates-1-5-billion-in-q3-net-operating-profit-as-reserve-buffer-doubles-to-almost-8-billion/), as dl/pr.html. Its paragraph on reserves at quarter-end reads: 'Total reserve assets at quarter-end were $191.5 billion ... Direct and indirect holdings of U.S. Treasury bills total $132.4 billion.' The claim gives 132.4, so it matches exactly. The release also names 'U.S. Treasury bills and reverse repurchase agreements' as the main source of income, which fits the sentence's description that the figure is bills plus overnight reverse repos.",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "3ae25f61c2b16c4f8b542350985591e8ce687d2d"
     },
     "cayman-ireland-bills-2026-09": {
       "fingerprint": "3dfa45a5033989f5",
