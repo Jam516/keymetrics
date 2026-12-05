@@ -7,6 +7,7 @@ import leaderboard from "./data/public/leaderboard.json"
 import national from "./data/public/national.json"
 import summary from "./data/public/summary.json"
 import {
+  bound,
   districtKey,
   fixApos,
   int,
@@ -66,6 +67,8 @@ const spotMedian = (() => {
 })()
 const noun = (g: Group) => (g === "houses" ? "house" : "flat")
 const word = (g: Group) => (g === "houses" ? "Houses" : "Flats")
+/** A model estimate, so two significant figures: £1,136,000 → "£1.1 million", £71,000 → "£71,000". */
+const roughPounds = (v: number) => (v >= 1e6 ? `£${(v / 1e6).toFixed(1)} million` : pounds(v))
 const times = (total: number) => `${(1 + total).toFixed(1)}×`
 
 function yearTicks(periods: string[]): IndexTick[] {
@@ -74,17 +77,24 @@ function yearTicks(periods: string[]): IndexTick[] {
     .filter((t) => Number(t.label) % 5 === 0)
 }
 
-function DistrictCell({ e }: { e: DEntry }) {
+function DistrictCell({ e, joint }: { e: DEntry; joint?: string }) {
   return (
     <>
       <a href={`${BASE}/${districtKey(e.district)}`}>{e.district}</a>
-      <span className="st-sub">{e.la}</span>
+      <span className="st-sub">
+        {e.la}
+        {joint ? <span className="st-tie"> · {joint}</span> : null}
+      </span>
     </>
   )
 }
 
-/** "1", or "=1" for a district the data cannot separate from first (or last) place. */
-const rankCell = (e: DEntry) => (e.joint_rank === 1 && e.rank !== 1 ? "=1" : String(e.rank))
+/**
+ * Joint first (or last): a district the data cannot separate from first (or last) place, marked
+ * beside its name, so the # column stays a plain ordinal rank. The end district itself is marked
+ * only when it shares the place.
+ */
+const isJoint = (e: DEntry, shared: number) => e.joint_rank === 1 && (e.rank !== 1 || shared > 1)
 
 // Regional boards (`compact`) leave out the "Since 1995" multiple and show REGION_ROWS rows:
 // 40 of them sit in the landing page's HTML and its RSC payload, which kept its LCP over
@@ -96,13 +106,19 @@ function DistrictBoard({
   title,
   rows,
   caption,
+  side,
+  shared,
   compact = false,
 }: {
   title: string
   rows: DEntry[]
   caption: string
+  side: "best" | "worst"
+  /** How many districts share the end place (joint_first or joint_last). */
+  shared: number
   compact?: boolean
 }) {
+  const joint = side === "best" ? "joint first" : "joint last"
   return (
     <div className="st-board">
       <h3>{title}</h3>
@@ -130,9 +146,9 @@ function DistrictBoard({
         <tbody>
           {rows.map((e) => (
             <tr key={e.district}>
-              <td className="st-n">{rankCell(e)}</td>
+              <td className="st-n">{e.rank}</td>
               <td>
-                <DistrictCell e={e} />
+                <DistrictCell e={e} joint={isJoint(e, shared) ? joint : undefined} />
               </td>
               <td className="st-n">
                 {pctYear(e.annualised)}
@@ -150,7 +166,7 @@ function DistrictBoard({
 
 function boardCaption(b: Board, g: Group, side: "best" | "worst", where: string, rows = b[side].length) {
   const n = side === "best" ? b.joint_first : b.joint_last
-  return `The ${Math.min(rows, b[side].length)} ${noun(g)} districts with the ${side === "best" ? "highest" : "lowest"} yearly change of ${int(b.eligible)} ranked in ${where}, ${D.span[0]} to ${monthLong(s.cutoff_month)}. Under each figure, its 80% range. =1: its range overlaps the ${side === "best" ? "leader’s" : "last place’s"} (${int(n)} districts in all)`
+  return `The ${Math.min(rows, b[side].length)} ${noun(g)} districts with the ${side === "best" ? "highest" : "lowest"} yearly change of ${int(b.eligible)} ranked in ${where}, ${D.span[0]} to ${monthLong(s.cutoff_month)}. # counts from the ${side === "best" ? "top" : "bottom"}. Under each figure, its 80% range. Joint ${side === "best" ? "first" : "last"}: its range overlaps the ${side === "best" ? "leader’s" : "last place’s"} (${int(n)} districts in all)`
 }
 
 function StreetCell({ e }: { e: SEntry }) {
@@ -203,8 +219,7 @@ function BreakawayBoard({ g, side }: { g: Group; side: "best" | "worst" }) {
                 {e.excess_vs_district > 0 ? "+" : "−"}
                 {pts(e.excess_vs_district)} pts
                 <span className="st-sub">
-                  {(e.excess_vs_district_lo * 100).toFixed(1).replace("-", "−")} to{" "}
-                  {(e.excess_vs_district_hi * 100).toFixed(1).replace("-", "−")}
+                  {bound(e.excess_vs_district_lo)} to {bound(e.excess_vs_district_hi)}
                 </span>
               </td>
             </tr>
@@ -236,10 +251,10 @@ export default function Story({ project, resultKey }: StoryProps) {
             Since 1995 a house in {hb.district} ({hb.la}) has gone up {times(hb.total_return)} in price; one in{" "}
             {hw.district} ({hw.la}) {times(hw.total_return)}.
             {"best_typical_1995" in hh
-              ? ` A typical ${hb.district} house sold for ${pounds(hh.best_typical_1995)} in 1995 and is now worth about ${pounds(hh.best_typical_now)}; a typical ${hw.district} house went from ${pounds(hh.worst_typical_1995)} to about ${pounds(hh.worst_typical_now)}.`
+              ? ` A typical ${hb.district} house sold for ${pounds(hh.best_typical_1995)} in 1995 and, on its district’s index, would now be worth about ${roughPounds(hh.best_typical_now)}; a typical ${hw.district} house went from ${pounds(hh.worst_typical_1995)} to about ${roughPounds(hh.worst_typical_now)}.`
               : ""}{" "}
-            Those are the ends of a ranking of {int(hh.eligible)} postcode districts. Your street almost certainly
-            moved with its district: type your postcode to see.
+            Those are the ends of a ranking of {int(hh.eligible)} postcode districts. Almost every street can’t be
+            told apart from its district: type your postcode to see yours.
           </p>
           <ul className="st-tape" data-k-data="" aria-label="Best and worst postcode districts since 1995, houses">
             <li className="st-tape-head" aria-hidden="true">
@@ -267,7 +282,7 @@ export default function Story({ project, resultKey }: StoryProps) {
       <ChartFrame
         day={resultKey ? undefined : project.day}
         title={chartTitle}
-        subtitle={`Repeat-sales price index, houses, 1995 = 100, ${span}, with England and Wales and consumer prices (CPI). Shaded: each district’s 80% range`}
+        subtitle={`Repeat-sales price index, houses, 1995 = 100, ${span}, with England and Wales and consumer prices (CPI). Shaded: ${ser.best.district}’s 80% range`}
         source="HM Land Registry Price Paid Data; ONS CPI (D7BT)"
         alt={`Line chart: ${chartTitle}. All houses in England and Wales rose ${times(s.ew_houses_growth_pct / 100)} and consumer prices ${times(s.cpi_growth_pct / 100)}.`}
       >
@@ -293,7 +308,8 @@ export default function Story({ project, resultKey }: StoryProps) {
         rose a year from {span}: {int(hh.eligible)} for houses and {int(head.flats.eligible)} for flats. Houses in{" "}
         {hb.district} rose {pctYear(hb.annualised)} a year and in {hw.district} {pctYear(hw.annualised)}, a gap of{" "}
         {hh.annualised_gap_pp.toFixed(1)} points a year. A district’s 80% range is narrow, a few tenths of a point,
-        because it rests on thousands of resales, so the two ends are far apart and clearly so. Next to each
+        because each rests on at least {s.district_board.min_pairs.pairs} resales ({hb.district}:{" "}
+        {int(hb.pairs)}), so the two ends are far apart and clearly so. Next to each
         other, though, the leaders can’t be separated: {int(hh.joint_first)} districts share first place and{" "}
         {int(hh.joint_last)} share last.
       </p>
@@ -303,11 +319,15 @@ export default function Story({ project, resultKey }: StoryProps) {
             title={`${word(g)}: best districts in England and Wales`}
             rows={D.national[g].best}
             caption={boardCaption(D.national[g], g, "best", "England and Wales")}
+            side="best"
+            shared={D.national[g].joint_first}
           />
           <DistrictBoard
             title={`${word(g)}: worst districts in England and Wales`}
             rows={D.national[g].worst}
             caption={boardCaption(D.national[g], g, "worst", "England and Wales")}
+            side="worst"
+            shared={D.national[g].joint_last}
           />
           {g === "flats" ? (
             <p className="st-note">
@@ -333,12 +353,16 @@ export default function Story({ project, resultKey }: StoryProps) {
                   title={`${word(g)}: best in ${region}`}
                   rows={r.best.slice(0, REGION_ROWS)}
                   caption={boardCaption(r, g, "best", region, REGION_ROWS)}
+                  side="best"
+                  shared={r.joint_first}
                   compact
                 />
                 <DistrictBoard
                   title={`${word(g)}: worst in ${region}`}
                   rows={r.worst.slice(0, REGION_ROWS)}
                   caption={boardCaption(r, g, "worst", region, REGION_ROWS)}
+                  side="worst"
+                  shared={r.joint_last}
                   compact
                 />
               </div>
@@ -347,7 +371,7 @@ export default function Story({ project, resultKey }: StoryProps) {
         </details>
       ))}
 
-      <h2>Your street moves with its district</h2>
+      <h2>Most streets can’t be told apart from their district</h2>
       <p>
         We also built a price line for every street with at least 10 repeat sales of the same kind of home:{" "}
         {int(s.street_series_total)} lines. For {movers("houses")} of the {int(brk.houses.eligible)} house streets
@@ -381,7 +405,7 @@ export default function Story({ project, resultKey }: StoryProps) {
         them first sold before 2002 and {s.district_board.min_pairs.late} resold since 2016.
       </p>
       <p>
-        Two checks on the ends of the board. Dropping sales at under 0.3 times the local median price (derelict
+        Two checks on the ends of the board. Dropping sales at under 0.3 times the local median price (often derelict
         or clearance-era homes, whose low starting price inflates any later rise) keeps{" "}
         {rob.houses.without_low_price_pairs.top10_kept} of the top 10 and{" "}
         {rob.houses.without_low_price_pairs.bottom10_kept} of the bottom 10 house districts. Dropping every pair

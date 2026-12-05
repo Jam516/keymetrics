@@ -432,7 +432,7 @@ export function DistrictResultView({ result: r }: { result: DistrictResult }) {
         <p className="st-note">
           {n.clear === 0
             ? `None of the ${int(n.all)} street lines here clearly breaks away from ${file.district}: each one’s 80% range of its gap with the district includes zero.`
-            : `${int(n.clear)} of the ${int(n.all)} street lines here clearly break away from ${file.district} (the 80% range of the gap excludes zero); the rest move with it.`}
+            : `${int(n.clear)} of the ${int(n.all)} street lines here clearly break away from ${file.district} (the 80% range of the gap excludes zero); the rest can’t be told apart from it.`}
         </p>
       ) : null}
       <StreetTable file={file} />

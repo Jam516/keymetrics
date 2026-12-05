@@ -265,8 +265,11 @@ def fit_streets(sid, n, X, w, r, sgroup, n_groups, q=None, robust=True, iters=2)
     gamma, Sigma, tau2 = _eb(M, v, sgroup, n_groups, npairs)
     phi = np.ones(n)
     ratio = np.ones(len(QEDGES) - 1)
+    # history: the national quantities of every iteration (prior variances, q-bin ratios before the floor),
+    # written to data/public/street_model.json so a street can be refitted from its own pairs alone.
+    history = [dict(tau2=tau2.copy(), qmult=None)]
     if not robust:
-        return dict(gamma=gamma, Sigma=Sigma, tau2=tau2, npairs=npairs, phi=phi, qmult=ratio)
+        return dict(gamma=gamma, Sigma=Sigma, tau2=tau2, npairs=npairs, phi=phi, qmult=ratio, history=history)
     nb = len(QEDGES) - 1
     for _ in range(iters):
         e = r - np.einsum("nk,nk->n", X, gamma[sid])
@@ -283,7 +286,8 @@ def fit_streets(sid, n, X, w, r, sgroup, n_groups, q=None, robust=True, iters=2)
         w3 = w2 / phi[sid]
         M, v = _moments(sid, n, X, w3, r)
         gamma, Sigma, tau2 = _eb(M, v, sgroup, n_groups, npairs)
-    return dict(gamma=gamma, Sigma=Sigma, tau2=tau2, npairs=npairs, phi=phi, qmult=ratio)
+        history.append(dict(tau2=tau2.copy(), qmult=ratio.copy()))
+    return dict(gamma=gamma, Sigma=Sigma, tau2=tau2, npairs=npairs, phi=phi, qmult=ratio, history=history)
 
 
 def split_half(sid, n, X, w, r, q, sgroup, n_groups, Bl, elig, grp, seed, robust=True):
@@ -318,8 +322,11 @@ def split_half(sid, n, X, w, r, q, sgroup, n_groups, Bl, elig, grp, seed, robust
     vB = np.einsum("k,nkl,l->n", Bl, V, Bl)
     vBm = np.einsum("k,nkl,l->n", Bl, Mi, Bl)
     ok = elig & (fA["npairs"] >= 10) & (nB >= 8) & (vBm < 0.5) & np.isfinite(vB) & (vB > 0) & (vA > 0)
-    return {gi: (cB[ok & (grp == gi)] - cA[ok & (grp == gi)], vA[ok & (grp == gi)], vB[ok & (grp == gi)],
-                 nB[ok & (grp == gi)]) for gi in (0, 1)}
+    out = {gi: (cB[ok & (grp == gi)] - cA[ok & (grp == gi)], vA[ok & (grp == gi)], vB[ok & (grp == gi)],
+                nB[ok & (grp == gi)], np.nonzero(ok & (grp == gi))[0]) for gi in (0, 1)}
+    out["history"] = fA["history"]  # street_model.json
+    out["half"] = half
+    return out
 
 
 def coverage(d, vA, vB, k=1.0):

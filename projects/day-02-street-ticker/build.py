@@ -38,6 +38,7 @@ from districts import (BOOT_REPS, MIN_EARLY, MIN_LATE, MIN_PAIRS, bootstrap, cha
                        spearman)
 from model import (DROP_Q, NU0, QEDGES, Z80, calibrate, coverage, cs_fit, fit_streets,  # noqa: E402
                    overlaps, rel_price, split_half)
+import street_model  # noqa: E402
 
 FILE_LIMIT = 200 * 1024
 BUDGET_BYTES = 1048576  # kit/cli/budgets.mjs, template "lookup"
@@ -296,7 +297,7 @@ def fit_chain(A, sel, P, tc, dist_lad, dist_rgn_i, n_rgn, cluster_of_spi, n_lad,
     out["streets"] = dict(compact=compact, n=n_s, du=s_du, grp=s_grp, S=S, Sigma=Sigma, B=B, pairs=npairs,
                           first_m=first_m, last_m=last_m, eligible=early & late & ~rebuilt,
                           eligible_before_rebuilt_rule=early & late, rebuilt=rebuilt, tau2=tau2, gamma=gamma,
-                          phi=f["phi"], qmult=f["qmult"], s_rg=s_rg)
+                          phi=f["phi"], qmult=f["qmult"], s_rg=s_rg, history=f["history"])
     out["street_pairs"] = dict(sid=sid[m], X=X, w=dist["w"][m], r=r[m], q=q[m])
     out["sid_of_pair_sel"] = sid
     return out
@@ -346,7 +347,11 @@ def holdout(A, D_meta, full, fit_args):
         mk = ms & (g == gi)
         res["by_group"][gname] = {"pairs": int(mk.sum()), "mdae_ew": e(p_ew, mk), "mdae_district": e(p_d, mk),
                                   "mdae_street": e(p_s, mk)}
-    return res
+    # for street_model.json: the training fit's national quantities and every test pair's predictions
+    ctx = {"tr_hist": tr["streets"]["history"], "tr_nat": tr["nat"]["logidx"],
+           "tr_dist": {k: tr["dist"][k] for k in ("logidx", "a", "b", "n")},
+           "du": du, "g": g, "y": y, "p_s": p_s, "p_d": p_d, "p_ew": p_ew, "ms": ms}
+    return res, ctx
 
 
 def reconcile(con, full, D_meta, la_names):
@@ -525,6 +530,8 @@ def main() -> None:
                             "coverage_robust_uncalibrated": round(coverage(*sub(sh_chk[gi])), 4),
                             "coverage_robust_calibrated": round(coverage(*sub(sh_chk[gi]), k=k), 4)}}
     log(json.dumps(calib))
+    cal_ctx = {"history": sh_chk["history"], "chk": {gi: sh_chk[gi] for gi in (0, 1)},
+               "pair_district": st["du"][spp["sid"]] // 2}
     del sh_cal, sh_chk, sh_plain, spp
     full.pop("street_pairs")
     st["Sigma"] = st["Sigma"] * (band_cal[st["grp"]] ** 2)[:, None, None]
@@ -546,7 +553,7 @@ def main() -> None:
     recon = reconcile(con, full, Dm, la_names)
     log(json.dumps({k: recon[f"{k}_2005_2025"] for k in ("all", "houses", "flats")}))
     log("checks: holdout refit")
-    hold = holdout(A, Dm, full, fit_args)
+    hold, hold_ctx = holdout(A, Dm, full, fit_args)
     log(json.dumps(hold["street_subset"]))
     log("checks: Oct 2013 category B break and new-build pairs")
     ab = con.execute(f"""SELECT (grp='flats')::INT g, year(d1)-1995 y1, year(d2)-1995 y2, y,
@@ -1216,6 +1223,32 @@ def main() -> None:
         "runtime_s": round(time.time() - T0),
     }
     PUBLIC.mkdir(parents=True, exist_ok=True)
+    # ---- street_model.json: every setting of the street fit, read from the code, and a seeded district sample
+    import inspect
+
+    from districts import BOOT_SEED
+
+    sm_ctx = {
+        "groups": GROUPS, "rg_codes": rg_codes, "district_code": district_code, "dist_rgn_i": dist_rgn_i,
+        "cutoff": cut, "periods": periods, "tc": tc, "redev_min": REDEV_MIN,
+        "pair_order_sql": street_model.order_sql(inspect.getsource(load)),
+        "cluster_km": CLUSTER_KM, "min_pairs_street": MIN_PAIRS_STREET, "stock_early": STOCK_EARLY,
+        "stock_late": STOCK_LATE, "neighbour_km": NEIGHBOUR_KM, "iters": inspect.signature(fit_streets)
+        .parameters["iters"].default, "cal_seeds": CAL_SEEDS, "cal_min_nb": CAL_MIN_NB, "band_scale": band_cal,
+        "boot_reps": BOOT_REPS, "boot_seed": BOOT_SEED, "full_hist": st["history"], "cal": cal_ctx,
+        "dist": {k: full["dist"][k] for k in ("logidx", "var", "a", "b", "n")},
+        "nat_logidx": full["nat"]["logidx"],
+        "hold": hold_ctx, "hold_summary": {k: hold[k] for k in ("test_pairs", "test_pairs_on_indexed_streets",
+                                                                 "street_subset", "by_group")},
+        "neigh_check": {g: {k: neigh_all[g][k] for k in ("pairs_within_400m", "separated_pairs")} for g in GROUPS},
+        "st": {"du": st["du"], "grp": st["grp"], "pairs": st["pairs"], "phi": st["phi"], "eligible": elig,
+               "eligible_before": st["eligible_before_rebuilt_rule"], "rebuilt": st["rebuilt"],
+               "key": [cl_key[int(c)] for c in s_cl], "name": [str(cl_name[int(c)]) for c in s_cl],
+               "lat": cl_lat[s_cl], "lon": cl_lon[s_cl], "cs_ann": cs_ann, "cs_lo": cs_lo, "cs_hi": cs_hi,
+               "pg_ann": pg_ann, "pg_d": pg_d, "xd_lo": xd_lo, "xd_hi": xd_hi},
+    }
+    street_model.save_ctx(sm_ctx)
+    sm_written = street_model.write(sm_ctx)
     written = {
         "cpi.json": write_json(PUBLIC / "cpi.json", cpi_json),
         "leaderboard.json": write_json(PUBLIC / "leaderboard.json",
@@ -1226,6 +1259,7 @@ def main() -> None:
         "summary.json": write_json(PUBLIC / "summary.json", summary),
         "districts.json": write_json(PUBLIC / "districts.json",
                                      sorted(k.upper() for k in manifest["districts"])),
+        **sm_written,
     }
     for name, b in written.items():
         log(f"data/public/{name}: {b / 1024:.1f} KB")
