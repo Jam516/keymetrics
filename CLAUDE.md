@@ -103,7 +103,7 @@ Every project moves through: `PLAN.md` -> `/aim` -> build v1 -> `/crew` -> revis
 
 - `/aim` writes `AIM.md` and rewrites `PLAN.md` (altitude + depth).
 - `/crew` writes `CREW.md` (range).
-- `/judge` writes `JUDGE.md` (outside judge).
+- `/judge` writes `JUDGE.md` (outside judge). Its first run is full; later runs are re-runs that check the last report's must-fixes and grade only what changed since (`/judge <day> --full` for a full one). Numbers and CI always check everything.
 - `pnpm ship` refuses to deploy to production unless all three files exist, `JUDGE.md` and `FACTCHECK.md` say `verdict: PASS`, and both their judged tree hashes match the current project folder. `pnpm ship --override "<reason>"` is Kofi's call only; agents never use it.
 
 Each command appends what it changed to the `ambition` array in the project's `cost.json`.
