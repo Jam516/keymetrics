@@ -105,9 +105,9 @@ function DistrictCell({ e, joint }: { e: DEntry; joint?: string }) {
  */
 const isJoint = (e: DEntry, shared: number) => e.joint_rank === 1 && (e.rank !== 1 || shared > 1)
 
-// Regional boards (`compact`) leave out the "Since 1995" multiple and show REGION_ROWS rows:
-// 40 of them sit in the landing page's HTML and its RSC payload, which kept its LCP over
-// 1,200 ms on the throttled mobile profile. The column is hidden at 375 px anyway.
+// Regional boards (`compact`) show REGION_ROWS rows, with the same columns as the national
+// boards: 40 rows of 10 sat in the landing page's HTML and its RSC payload and kept its LCP
+// over 1,200 ms on the throttled mobile profile. "Since 1995" is hidden under 480 px (.st-wide).
 // Their captions (each region's counts) are data like their rows (data-k-data); the national
 // boards' captions are scanned (data-k-text).
 const REGION_ROWS = 3
@@ -146,11 +146,9 @@ function DistrictBoard({
             <th scope="col" className="st-n">
               A year
             </th>
-            {compact ? null : (
-              <th scope="col" className="st-n st-wide">
-                Since {D.span[0]}
-              </th>
-            )}
+            <th scope="col" className="st-n st-wide">
+              Since {D.span[0]}
+            </th>
             <th scope="col" className="st-n">
               Sales
             </th>
@@ -167,7 +165,7 @@ function DistrictBoard({
                 {pctYear(e.annualised)}
                 <span className="st-sub">{range(e.lo, e.hi, dec[i])}</span>
               </td>
-              {compact ? null : <td className="st-n st-wide">{times(e.total_return)}</td>}
+              <td className="st-n st-wide">{times(e.total_return)}</td>
               <td className="st-n">{int(e.pairs)}</td>
             </tr>
           ))}
