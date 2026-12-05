@@ -1,8 +1,8 @@
 {
   "started": "2026-12-04T14:28:12Z",
   "minutes": 0,
-  "tokens": 984513,
-  "usd": 2.8827,
+  "tokens": 19087377,
+  "usd": 13.3726,
   "ambition": [
     {
       "command": "aim",
@@ -236,6 +236,28 @@
       "verified": 28,
       "reused": 0,
       "unclaimed": 6252,
+      "verdict": "FAIL"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tokens": 18102864,
+      "usd": 10.4899,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 18088583,
+          "usd": 10.4879
+        },
+        "claude-haiku-5-5": {
+          "tokens": 14281,
+          "usd": 0.002
+        }
+      },
+      "seconds": 1953,
+      "verified": 32,
+      "reused": 1,
+      "unclaimed": 0,
       "verdict": "FAIL"
     }
   ]

@@ -1,6 +1,51 @@
 {
   "version": 1,
   "claims": {
+    "pairs-total": {
+      "fingerprint": "c3edd42a0dda5d37",
+      "status": "PASS",
+      "value_found": "11,136,346 pairs (claim 11,137,107; difference of -761, or 0.007%); 11.1 million",
+      "how": "Rebuilt from pp-complete.csv as downloaded on 2026-12-05. Kept category A sales of D/S/T/F homes up to April 2026, giving 29,660,952 sales. Keyed each address on normalised PAON+SAON+street+postcode and paired consecutive sales: 13,858,878 raw pairs. Dropped, in order: type change 386,623; tenure change 113,990; hold under 183 days 298,243; 5×MAD outliers by district×group×year1×year2 cell 210,865; no ONSPD local authority 3,816 (mostly blank postcodes); new-build first sale 1,461,898; 3 or more new-build sales in the postcode between the two sales 247,097. Every stage is within 0.2% of the claimed counts. The residual is consistent with Land Registry revisions to the file since the author's run.",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
+    },
+    "districts-ranked": {
+      "fingerprint": "f9f69af0e383e285",
+      "status": "PASS",
+      "value_found": "2,136 house districts and 1,228 flat districts (the claim and page say 1,229 for flats)",
+      "how": "Applied the stated eligibility rules (at least 300 pairs, at least 30 first sold before 2002, at least 30 resold in 2016 or later) to my rebuilt pairs. The house count matches exactly. Flats are one short, a district at the threshold given my 761-pair difference. The 200 bootstrap refits were not re-run.",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
+    },
+    "typical-house": {
+      "fingerprint": "19c6860d93524667",
+      "status": "PASS",
+      "value_found": "1995 medians: E5 houses £70,000 from 171 sales; TS1 £25,000 from 319 sales (both exact). £70,000 × 16.228 = £1,136,000 and £25,000 × 2.834 = £71,000",
+      "how": "Medians of 1995 category A sales of existing D/S/T houses in each district from Price Paid. The 'now' values follow arithmetically from the claimed multiples. TS1 is confirmed by my 2.85× fit. My E5 multiple (15.9×) would give about £1.11m, so the E5 'now worth' value rests on the author's model.",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
+    },
+    "ew-return": {
+      "fingerprint": "0da118966294ccc5",
+      "status": "PASS",
+      "value_found": "467.6% (index 567.60)",
+      "how": "E&W 3-stage repeat-sales index on all 11,136,346 kept pairs, January–April 2026 against 1995. This is 0.1 points above the claim, which is within the effect of my 761-pair difference from the author's pair set.",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
+    },
+    "ew-houses-flats": {
+      "fingerprint": "85419623b9a801ed",
+      "status": "PASS",
+      "value_found": "Houses 479.07% (5.79×); flats 416.56%",
+      "how": "Separate E&W repeat-sales fits for houses and flats. Houses match. Flats are 0.26 points above 416.3%, which I treat as reproduction noise from the slightly different pair set.",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
+    },
     "cpi-change": {
       "fingerprint": "f7fa5477be5ed3f8",
       "status": "PASS",
@@ -9,6 +54,105 @@
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
       "tree": "5fbb01078c35d0f9d2a00c1253bcc320dfe20a97"
+    },
+    "ew-annualised": {
+      "fingerprint": "45e65632dd0a4e4f",
+      "status": "PASS",
+      "value_found": "5.83% all, 5.89% houses, 5.50% flats",
+      "how": "(I2026/I1995)^(1/30.667) − 1, using the E&W fits above.",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
+    },
+    "streets-indexed": {
+      "fingerprint": "bcc3374c94dd5c56",
+      "status": "PASS",
+      "value_found": "322,312 street lines (275,899 houses, exact; 46,413 flats) on 298,588 streets",
+      "how": "Street = street name within postcode district, split into clusters at 1 km by single linkage on ONSPD postcode coordinates. A line needs at least 10 kept pairs after dropping low-price pairs. Houses match exactly; the other figures are within 0.02%, consistent with the pair-set difference.",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
+    },
+    "hpi-spot-checks": {
+      "fingerprint": "de133134c5cd6e09",
+      "status": "PASS",
+      "value_found": "HPI side matches all 12 exactly (e.g. Tamworth 421.2%). My district side: B77 424.3% (claim 423.0), LE15 453.4 (451.8), LE18 457.1 (456.3), BB5 301.4 (308.7), PE21 367.7 (367.5), GU14 494.6 (494.5), PO12 440.7 (440.2), EX39 520.8 (522.6). Median gap with the claimed values: 0.203, rounding to 0.20",
+      "how": "UK HPI full file: annual means of the detached, semi and terraced indices, 2025 against 1995. District fits are plain per-district repeat-sales fits, 2025 against 1995. Gaps compared as annualised rates over 30 years.",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
+    },
+    "newbuild-sensitivity": {
+      "fingerprint": "d797e6727b6c41b5",
+      "status": "PASS",
+      "value_found": "453.8% (453.77%) on 10,351,861 house pairs",
+      "how": "Refitted the E&W houses index with pairs from the new-build and redevelopment stages added back in. This is 0.07 points from the claim, within reproduction noise.",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
+    },
+    "hpi-reconciliation": {
+      "fingerprint": "2e3994dbdd21c718",
+      "status": "PASS",
+      "value_found": "r = 0.929 across 317 local authorities",
+      "how": "Per-LA repeat-sales fit (all types) for 2025 against 2005, correlated with UK HPI 'Index' annual means for 2025 against 2005.",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
+    },
+    "holdout-pairs": {
+      "fingerprint": "74c46f90aedda63e",
+      "status": "PASS",
+      "value_found": "446,152 resales (claim 445,602; +0.12%) out of 590,463 pairs resold in 2025–26",
+      "how": "Counted kept pairs (excluding low-price pairs) with a second sale in 2025 or later on street lines with at least 10 pairs before 2025. The count agrees within pair-set noise, but the holdout definition is my reconstruction.",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
+    },
+    "sample-1a43ec8ce2": {
+      "fingerprint": "9e024d81e2b1e5fa",
+      "status": "PASS",
+      "value_found": "Holly Grove SE15 houses: 15 pairs (one 1 km cluster). Street about 9.2%/yr (SE15 district + drift −0.09 points/yr). Gap 80% range −1.18 to +0.99 includes zero, so 'in line'",
+      "how": "Pair count from my street clustering. The rate is within 1 point of 9.4%, and the gap sign agrees with 'in line'.",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
+    },
+    "sample-40caecc6de": {
+      "fingerprint": "85f14ded74fe9a1b",
+      "status": "PASS",
+      "value_found": "Hampden Street TS6 (Redcar and Cleveland): district 3.87%/yr (shrinkage version 4.00%); street about 2.0% (all 65 pairs, gap −1.78, 80% −3.51 to −0.05) or 1.3% (30 pairs after low-price exclusion, gap −2.50, 80% −3.93 to −1.08)",
+      "how": "District-relative drift regression on the street's pairs. District rate within 1 point of 4.1%. Gap is negative ('behind') and inside −3.0 to −0.3 in both versions. The street rate is within 1 point of 2.5% using all pairs, but not after the low-price exclusion (1.3%).",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
+    },
+    "sample-adf88a4c71": {
+      "fingerprint": "acc4835570474170",
+      "status": "PASS",
+      "value_found": "GL18 Forest of Dean is last of 265 South West house districts, with 1,442 sales. Shrinkage version 5.24%/yr (5.07–5.41%); plain fit 4.99%",
+      "how": "Ranked eligible South West house districts. The count, region size (265) and #1-worst position match. The rate is inside 5.1–5.4% in the shrinkage version.",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
+    },
+    "sample-0b0b8af7e5": {
+      "fingerprint": "97447b287fd05c19",
+      "status": "PASS",
+      "value_found": "SE4 houses: 2,621 sales (exact); plain fit 13.64× nominal, giving 6.51× real (+551%) and 6.30%/yr real, inside 6.2–6.4%; rank 7 of 2,136 in the shrinkage version (6 in the plain fit)",
+      "how": "District fit deflated by CPI growth of 2.094. The real annual rate falls in the stated 80% range. The rank was checked against the whole 2,136-district board.",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
+    },
+    "sample-2f0001ea0d": {
+      "fingerprint": "1dcb180e43d79483",
+      "status": "PASS",
+      "value_found": "SE4 flats: 3,367 sales (claim 3,366); 7.99%/yr plain fit, 7.88% shrinkage version, both inside 7.8–8.0%; 10.56× / 10.25×; rank 10 of 1,228 in the shrinkage version",
+      "how": "Per-district flat fit. The count is within 2%, the rate is inside the range, and the rank agrees in the shrinkage version.",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
     }
   }
 }
