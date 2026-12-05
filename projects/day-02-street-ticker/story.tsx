@@ -177,7 +177,14 @@ function DistrictBoard({
   )
 }
 
-function boardCaption(b: Board, g: Group, side: "best" | "worst", where: string, rows = b[side].length) {
+/**
+ * A board's caption. Regional boards (`rows` given) leave out the "#" and rounding notes the national
+ * boards above already give: 40 of these captions sit in the landing page's HTML and RSC payload, and
+ * the full text pushed the document past a TCP round trip (LCP 1,212 ms on the throttled profile).
+ */
+function boardCaption(b: Board, g: Group, side: "best" | "worst", where: string, rows?: number) {
+  const compact = rows !== undefined
+  rows ??= b[side].length
   const n = side === "best" ? b.joint_first : b.joint_last
   const shown = Math.min(rows, b[side].length)
   const end = side === "best" ? "first" : "last"
@@ -186,7 +193,10 @@ function boardCaption(b: Board, g: Group, side: "best" | "worst", where: string,
     n > 1
       ? ` Joint ${end}: its range overlaps the ${side === "best" ? "leader’s" : "last place’s"} (${int(n)} districts in all${n > shown ? `, ${int(shown)} shown` : ""})`
       : ""
-  return `The ${shown} ${noun(g)} districts with the ${side === "best" ? "highest" : "lowest"} yearly change of ${int(b.eligible)} ranked in ${where}, ${D.span[0]} to ${lastPeriod}. # counts from the ${side === "best" ? "top" : "bottom"}. Under each figure, its 80% range, to two decimals, or three where two would make it seem to meet the end’s range; ranges are compared before rounding.${joint}`
+  const notes = compact
+    ? ""
+    : ` # counts from the ${side === "best" ? "top" : "bottom"}. Under each figure, its 80% range, to two decimals, or three where two would make it seem to meet the end’s range; ranges are compared before rounding.`
+  return `The ${shown} ${noun(g)} districts with the ${side === "best" ? "highest" : "lowest"} yearly change of ${int(b.eligible)} ranked in ${where}, ${D.span[0]} to ${lastPeriod}.${notes}${joint}`
 }
 
 function StreetCell({ e }: { e: SEntry }) {
