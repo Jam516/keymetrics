@@ -110,6 +110,12 @@
 .k-ch-path[data-dash] {
   stroke-dasharray: 4 3;
 }
+/* A dashed reference line has gaps, so grey would leave it under 3:1 on
+   paper; it takes the muted ink (4.6:1) unless it is the highlight or compare. */
+.k-ch-path[data-dash]:not([data-hi]):not([data-cmp]) {
+  stroke: var(--k-muted);
+  stroke-width: 1.5;
+}
 /* LineChart compare: what the highlight is measured against, in ink-2 */
 .k-ch-path[data-cmp] {
   stroke: var(--k-compare, var(--k-ink-2));

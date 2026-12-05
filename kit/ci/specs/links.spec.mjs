@@ -27,6 +27,19 @@ const SITE = "https://keymetrics.world"
 const CRAWL_ROOTS = ["/20", "/kit"]
 const MAX_PAGES = 2000
 
+// A lookup result page (/20/<slug>/<key>) can link to hundreds of other
+// results (a district to every street in it), and those render on demand, so
+// crawling them all never ends. From a result page, links to other results of
+// the same lookup are sampled (first, middle, last) and only checked, not
+// crawled. The landing page's own links to results are all followed.
+const LOOKUPS = new Set(projects().filter((p) => p.template === "lookup").map((p) => `/20/${p.slug}`))
+const RESERVED = new Set(["card", "find", "data"])
+function lookupOf(pathname) {
+  const m = pathname.match(/^(\/20\/[^/]+)\/([^/]+)$/)
+  return m && LOOKUPS.has(m[1]) && !RESERVED.has(m[2]) ? m[1] : undefined
+}
+const sample = (xs) => [...new Set([xs[0], xs[Math.floor(xs.length / 2)], xs[xs.length - 1]])].filter(Boolean)
+
 const local = (href) => (href.startsWith(SITE) ? href.slice(SITE.length) || "/" : href)
 const unescape = (s) =>
   s.replace(/&amp;/g, "&").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">")
@@ -60,6 +73,7 @@ test("internal links from /20 and /kit all return 200", async ({ request }) => {
   test.setTimeout(10 * 60_000)
   const seen = new Map() // path → status
   const linkedFrom = new Map() // path → first page linking to it
+  const checkOnly = new Set() // sampled lookup results: checked, not crawled
   const queue = [...CRAWL_ROOTS]
   CRAWL_ROOTS.forEach((r) => linkedFrom.set(r, "(start)"))
   while (queue.length && seen.size < MAX_PAGES) {
@@ -73,10 +87,17 @@ test("internal links from /20 and /kit all return 200", async ({ request }) => {
         const pathname = path.split("?")[0]
         const crawl = CRAWL_ROOTS.some((r) => pathname === r || pathname.startsWith(r + "/"))
         const type = res.headers()["content-type"] ?? ""
-        if (!crawl || res.status() !== 200 || !type.includes("text/html")) return
-        for (const link of internalLinks(await res.text(), path)) {
+        if (!crawl || checkOnly.has(path) || res.status() !== 200 || !type.includes("text/html")) return
+        const links = internalLinks(await res.text(), path)
+        const base = lookupOf(pathname)
+        const sameLookup = base ? links.filter((l) => lookupOf(l.split("?")[0]) === base) : []
+        const sampled = new Set(sample(sameLookup))
+        for (const link of links) {
+          if (sameLookup.includes(link) && !sampled.has(link)) continue
           if (!linkedFrom.has(link)) linkedFrom.set(link, path)
-          if (!seen.has(link) && !queue.includes(link)) queue.push(link)
+          if (seen.has(link) || queue.includes(link)) continue
+          if (sampled.has(link)) checkOnly.add(link)
+          queue.push(link)
         }
       })
     )
