@@ -1,36 +1,50 @@
 /*
- * keymetrics /20 kit: "Instrument" design system (picked 2026-12-03).
+ * keymetrics /20 kit: design tokens and the shared story parts.
  *
- * One skeleton, many skins. Everything in SKELETON is fixed for the series;
- * a skin ([data-skin="..."]) may only override the tokens listed under SKIN.
+ * One look for every day, and it is keymetrics.world's (Kofi, 2026-12-05):
+ * the site's header and footer, Inter for text, Fraunces (light) for display
+ * headings and big numbers, a white ground, ink #1f2328, muted #6b7280,
+ * rules #e5e7eb, and the writing reports' blue as the data accent. There are
+ * no skins: a project never restyles the page.
  * Light theme only (dark mode is out of scope by Kofi's decision).
- * Colours are OKLCH; chart palettes are validated with the dataviz skill's
- * validate_palette.js against --k-paper (see kit/palettes.ts).
+ * Chart palettes are validated with the dataviz skill's validate_palette.js
+ * against --k-paper (see kit/palettes.ts).
  */
 
-/* ============================== SKELETON =============================== */
 .kit {
-  /* neutrals: cool grey ramp */
-  --k-paper: oklch(0.985 0.002 250);
-  --k-surface: oklch(1 0 0);
-  --k-ink: oklch(0.18 0.01 260);
-  --k-ink-2: oklch(0.36 0.012 260);
-  --k-muted: oklch(0.5 0.015 260); /* 4.6:1 on paper: smallest text colour allowed */
-  --k-rule: oklch(0.915 0.004 260);
-  --k-grey: oklch(0.84 0.007 260); /* context marks in charts */
+  /* neutrals: the writing reports' (content/reports/*.html :root) */
+  --k-paper: #ffffff;
+  --k-surface: #ffffff;
+  --k-panel: oklch(98.5% 0 0); /* the site's card ground, Tailwind neutral-50 */
+  --k-panel-hover: oklch(97% 0 0); /* neutral-100, the site's card hover */
+  --k-soft: #f0f1f3; /* the reports' highlighted row */
+  --k-ink: #1f2328; /* 15.8:1 on white */
+  --k-ink-2: #4b5563; /* 7.6:1: secondary text and the comparison mark */
+  --k-muted: #6b7280; /* 4.8:1: smallest text colour allowed */
+  --k-rule: #e5e7eb;
+  --k-grey: #d1d5db; /* context marks in charts (1.5:1, always direct-labelled) */
+  --k-focus: oklch(88.2% 0.059 254.128); /* the site's focus ring, blue-200 */
 
-  /* type families: text and mono are fixed; display is a skin slot */
-  --k-font-text: var(--kit-font-sans), ui-sans-serif, system-ui, sans-serif;
-  --k-font-mono: var(--kit-font-mono), ui-monospace, monospace;
+  /* type: Inter and Fraunces, from next/font in app/(twenty)/layout.tsx,
+     under the same variable names as the site (app/(site)/layout.tsx) */
+  --k-font-text: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  /* values and figures: Inter with tabular figures (the site has no mono) */
+  --k-font-mono: var(--k-font-text);
+  /* display headings and big numbers: Fraunces light, as the site's
+     "writing." heading, its card titles and the reports' big numbers */
+  --k-font-display: var(--font-serif), ui-serif, Georgia, serif;
+  --k-display-weight: 300;
+  --k-display-track: 0em;
+  --k-chart-label-font: var(--k-font-text);
 
-  /* type scale (px at 375 → 1440), tabular figures for every number */
+  /* type scale (px), tabular figures for every number */
   --k-text-xs: 12px; /* floor for any text in the kit */
-  --k-text-sm: 13px;
-  --k-text-base: 17px;
-  --k-text-lg: 19px;
-  --k-text-xl: 22px;
-  --k-text-2xl: clamp(26px, 4vw, 32px);
-  --k-text-hero: clamp(34px, 7.6vw, 56px);
+  --k-text-sm: 14px; /* the site's text-sm */
+  --k-text-base: 16px;
+  --k-text-lg: 18px;
+  --k-text-xl: 20px;
+  --k-text-2xl: clamp(24px, 4vw, 30px);
+  --k-text-hero: clamp(34px, 6vw, 52px);
 
   /* spacing: 4px base */
   --k-1: 4px;
@@ -39,534 +53,66 @@
   --k-4: 16px;
   --k-5: 24px;
   --k-6: 32px;
-  --k-7: 48px;
+  --k-7: 44px; /* the reports' section gap */
   --k-8: 64px;
 
-  /* layout: ~65-character reading column; charts may break out */
-  --k-measure: 32em; /* ~65 characters at body and dek sizes */
-  --k-column: 680px;
-  --k-wide: 1040px;
-  --k-gutter: 20px;
+  /* layout: the writing pages' reading column (760 px) for text and charts */
+  --k-column: 760px;
+  --k-measure: 760px;
+  --k-wide: 1040px; /* scrolly's two-column stage only */
+  --k-gutter: 4px; /* inside the site frame's own 32 px padding (px-1, as /writing/<slug>) */
+  --k-radius: 8px; /* the site's rounded-lg: panels, inputs, cards */
+  --k-radius-sm: 4px;
 
   /* motion: 150–250 ms ease-out, never decorative */
   --k-dur: 180ms;
   --k-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
+  /* data colour: the writing reports' blue. #4f8df5 is 3.25:1 on white, so
+     it marks bars, lines and dots; text in the accent takes --k-accent-ink,
+     the ramp's #1c5cab (6.6:1). Highlight vs --k-grey: ΔE 23.8 normal
+     vision, 21.3 worst CVD (validate_palette.js, kit/palettes.ts). */
+  --k-accent: #4f8df5;
+  --k-accent-ink: #1c5cab;
+  --k-accent-soft: #e8f0fe; /* tints: a selected option, a highlighted row */
+  /* the comparison mark (RankedBars compare, the race): ink-2, never a
+     second accent */
+  --k-compare: var(--k-ink-2);
+  /* chart frame's top rule: none (the reports' figures sit under their
+     heading with no rule); kept as a token for project CSS */
+  --k-frame-rule: 0 solid transparent;
+
   /* chart palettes (validated; see kit/palettes.ts) */
   --k-cat-1: var(--k-accent);
-  --k-cat-2: #17559b;
+  --k-cat-2: #cc7d1b;
   --k-cat-3: #009589;
-  --k-cat-4: #cc7d1b;
-  --k-seq-1: #8fb4e4;
-  --k-seq-2: #6a98d2;
-  --k-seq-3: #467cc0;
-  --k-seq-4: #2460a8;
-  --k-seq-5: #184687;
-  --k-seq-6: #0e2e62;
-  --k-div-neg-3: #17559b;
-  --k-div-neg-2: #5c88c1;
-  --k-div-neg-1: #a2bad8;
-  --k-div-mid: #d6d7da;
+  --k-cat-4: #8a4fc9;
+  /* the reports' ramp #86b6ef → #0d366b, one step added before the dark end */
+  --k-seq-1: #86b6ef;
+  --k-seq-2: #5598e7;
+  --k-seq-3: #2a78d6;
+  --k-seq-4: #1c5cab;
+  --k-seq-5: #144a8c;
+  --k-seq-6: #0d366b;
+  --k-div-neg-3: #1c5cab;
+  --k-div-neg-2: #5598e7;
+  --k-div-neg-1: #b4d0f3;
+  --k-div-mid: #e5e7eb;
   --k-div-pos-1: #e1a79f;
   --k-div-pos-2: #d86357;
   --k-div-pos-3: #be241f;
 
   /* change judgement: colour means good or bad, never direction. Used only
      when the caller says which direction is better (DeltaBadge, Ticker,
-     Waterfall `better`); otherwise a change is ▲/▼ and text in ink. Skins do
-     not override these. */
-  --k-good: oklch(0.52 0.14 150); /* green, 4.95:1 on paper */
-  --k-bad: oklch(0.44 0.16 8); /* brick crimson, 8.1:1: darker and bluer than
-     Instrument's signal red (OKLab ΔE 0.17 vs accent, 0.10 vs accent-ink) */
-
-  /* ================================ SKIN ================================ */
-  /* default skin: instrument */
-  --k-accent: oklch(0.58 0.22 28); /* signal red: marks, ≥3:1 on paper */
-  --k-accent-ink: oklch(0.5 0.2 28); /* accent for text, ≥4.5:1 on paper */
-  --k-accent-soft: oklch(0.94 0.04 28); /* focus rings, tints */
-  --k-font-display: var(--k-font-text);
-  --k-display-weight: 700;
-  --k-display-track: -0.035em;
-  --k-kicker-case: uppercase;
-  --k-display-scale: 1;
-  /* social card sentence size (kit/share/og.tsx lineScale). The page's Geist
-     (next/font) sets about 4% wider than the static TTF the PNG uses, so the
-     HTML card takes 0.95 where og.tsx takes 1: both then wrap "A one-bed in
-     Kensington / & Chelsea costs" on two lines. */
-  --k-card-line-scale: 0.95;
-  --k-card-big-scale: 1; /* social card number size (og.tsx bigScale) */
-  --k-card-band: 0; /* 1 = a dark masthead band on the card (--k-card-head-*) */
-  --k-card-tag: 0; /* 1 = the card's number hangs on a price tag (--k-card-tag-*) */
-  --k-card-tag-hole: none; /* none | block: the tag's punched hole */
-
-  /* hero band and motif (read by <StoryHero>, kit/components/hero.tsx).
-     Defaults = plain paper hero, no motif, no hero stat. Only the hero band
-     may go dark; the body, charts and cards always stay on --k-paper. */
-  --k-hero-bg: transparent; /* any solid colour; text inks below must be ≥4.5:1 on it */
-  --k-hero-pad: 0px; /* padding inside the band; 0 = flush, as a plain header */
-  --k-hero-rule-width: 2px; /* the kicker rule */
-  --k-motif: none; /* ONE CSS/SVG image (gradients or data-URI SVG, never raster) */
-  --k-motif-size: auto;
-  --k-motif-position: 0 0;
-  --k-motif-repeat: repeat;
-  --k-hero-texture: none; /* set to var(--k-motif) to put the motif behind the band… */
-  --k-hero-rule-image: none; /* …or here, to weave it into the kicker rule only */
-  --k-hero-stat: none; /* display of the hero stat: none | flex */
-  --k-stat-bg: transparent;
-  --k-stat-edge: 0 solid transparent; /* border shorthand */
-  --k-stat-pad: 0px;
-  --k-stat-hole: none; /* none | block: punched hole, for a price-tag stat */
-  --k-radius: 0px; /* corners of hero furniture only; the skeleton stays square */
-  --k-now-bg: transparent; /* behind the hero stat's number */
-  --k-was-line: none; /* none | line-through, on the comparison value */
-  --k-was-prefix: "vs ";
-  --k-was-order: 0; /* -1 puts the comparison line above the price */
-  --k-sticker: none; /* none | inline-flex: the stat's change as a sticker */
-  --k-sticker-bg: transparent;
-  --k-frame-rule-width: 2px;
-  --k-frame-rule-image: none; /* e.g. var(--k-motif), drawn over the frame rule */
-  /* below-the-hero type slots: names and labels in charts and tables, and
-     the chart frame's title (Terminal sets them in mono, titles in caps) */
-  --k-chart-label-font: var(--k-font-text);
-  --k-chart-title-font: var(--k-font-text);
-  --k-chart-title-case: none;
-  --k-chart-title-size: 18px;
-  --k-chart-title-track: -0.01em;
+     Waterfall `better`); otherwise a change is ▲/▼ and text in ink. */
+  --k-good: oklch(0.52 0.14 150); /* green, 5.1:1 on white */
+  --k-bad: oklch(0.44 0.16 8); /* brick crimson, 8.3:1 */
 
   background: var(--k-paper);
   color: var(--k-ink);
   font-family: var(--k-font-text);
   font-size: var(--k-text-base);
-  line-height: 1.5;
-  min-height: 100dvh;
-}
-/* Hero slots that default to other skin tokens. Declared on every skin scope
-   too, so they resolve against that skin's accent and inks, not the house
-   default's. A skin overrides them in its own block (same specificity, later). */
-.kit,
-.kit [data-skin],
-.kit[data-skin] {
-  --k-hero-ink: var(--k-ink); /* ≥4.5:1 on --k-hero-bg */
-  --k-hero-muted: var(--k-muted); /* byline; ≥4.5:1 on --k-hero-bg */
-  --k-hero-rule: var(--k-ink);
-  --k-hero-accent: var(--k-accent-ink); /* accent text in the band; ≥4.5:1 */
-  --k-now-ink: var(--k-hero-accent);
-  /* categorical slot 1 follows the skin's accent; re-declared here so it
-     resolves against the scoped skin, not the root default */
-  --k-cat-1: var(--k-accent);
-  /* below-the-hero motif slots: the social card's left bar and the chart
-     frame's top rule (a border shorthand, plus an optional image over it) */
-  --k-card-bar: var(--k-accent);
-  /* the social card's head (Day mark, wordmark) and its number's tag; a skin
-     with --k-card-band: 1 points the head slots at its hero band */
-  --k-card-head-bg: transparent;
-  --k-card-head-ink: var(--k-ink);
-  --k-card-head-day: var(--k-accent-ink);
-  --k-card-head-on: var(--k-accent);
-  --k-card-head-off: var(--k-grey);
-  --k-card-tag-bg: transparent;
-  --k-card-tag-edge: transparent;
-  --k-frame-rule: var(--k-frame-rule-width) solid var(--k-ink);
-}
-
-/* ================================ SKINS ================================ */
-/*
- * A skin block may set only SKIN tokens (accent, display face, hero and
- * motif slots). Never --k-good / --k-bad: those are skeleton. Contrast
- * ratios are WCAG 2.x against --k-paper oklch(0.985 0.002 250) unless noted;
- * marks need ≥3:1, text ≥4.5:1. Accents must stay clearly apart from each
- * other, from --k-good / --k-bad and from the chart ramps.
- * instrument (default, in .kit above): accent 4.58, accent-ink 6.38.
- */
-/* terminal: Street Ticker. Mono numerals and headlines, a terminal-cyan
-   highlight (a cursor, not a price move: good/bad stay green/brick). */
-.kit [data-skin="terminal"],
-.kit[data-skin="terminal"] {
-  --k-accent: oklch(0.62 0.11 215); /* terminal cyan: 3.35:1 */
-  --k-accent-ink: oklch(0.5 0.09 220); /* 5.58:1 */
-  --k-accent-soft: oklch(0.95 0.03 215);
-  /* categorical override: the cyan accent (cat-1) sits on the house teal
-     (OKLab ΔE 0.059), so cat-3 becomes violet. Validated with --pairs all on
-     paper: #0096af,#17559b,#8a4fc9,#cc7d1b all pass (kit/palettes.ts). */
-  --k-cat-3: #8a4fc9;
-  --k-font-display: var(--k-font-mono);
-  --k-display-weight: 600;
-  --k-display-track: -0.03em;
-  --k-display-scale: 0.78;
-  --k-card-line-scale: 0.8; /* social card sentence size (kit/share/og.tsx lineScale) */
-  --k-card-big-scale: 0.92; /* social card number size (og.tsx bigScale) */
-  /* below the hero: a terminal, not Instrument recoloured. Mono names and
-     labels, caps mono chart titles, and a double rule (1px + 1px) on the
-     chart frame. */
-  --k-chart-label-font: var(--k-font-mono);
-  --k-chart-title-font: var(--k-font-mono);
-  --k-chart-title-case: uppercase;
-  --k-chart-title-size: 15px;
-  --k-chart-title-track: 0.01em;
-  --k-frame-rule-width: 3px;
-  --k-frame-rule: 3px double var(--k-ink);
-}
-
-/* after-dark: Accra After Dark. A city at night: near-black hero band lit by
-   sodium-orange streetlight; condensed grotesk headlines. Needs
-   --kit-font-condensed (kit/fonts.ts) on an ancestor; falls back to the text face. */
-.kit [data-skin="after-dark"],
-.kit[data-skin="after-dark"] {
-  --k-accent: oklch(0.65 0.16 55); /* sodium orange: 3.2:1 */
-  --k-accent-ink: oklch(0.54 0.14 50); /* 5.1:1 */
-  --k-accent-soft: oklch(0.94 0.045 65);
-  --k-font-display: var(--kit-font-condensed, var(--k-font-text));
-  --k-display-weight: 600;
-  --k-display-track: -0.005em;
-  --k-display-scale: 1.14; /* condensed: set larger for the same colour */
-  /* social card sentence and number sizes. og.tsx sets lineScale 1.14 and
-     bigScale 1.12, then its fit step shrinks both to the height the night
-     band leaves; the HTML card has no fit step, so it takes the fitted sizes. */
-  --k-card-line-scale: 1.06;
-  --k-card-big-scale: 0.94;
-
-  --k-hero-bg: oklch(0.17 0.012 265); /* night */
-  --k-hero-ink: oklch(0.96 0.012 80); /* 17.0:1 on hero bg; 12.1:1 inside the glow */
-  --k-hero-muted: oklch(0.72 0.03 70); /* 7.7:1; 5.9:1 inside the glow */
-  --k-hero-rule: oklch(0.72 0.17 58); /* lamp-lit rule, 7.4:1 */
-  --k-hero-accent: oklch(0.8 0.15 65); /* 9.9:1 */
-  --k-hero-pad: clamp(28px, 6vw, 56px) clamp(20px, 5vw, 48px);
-  /* motif: one streetlamp's glow from the top right, and a low skyline of lit
-     windows along the bottom edge (SVG, 3px squares, 40% opacity) */
-  --k-motif:
-    radial-gradient(
-      ellipse 70% 90% at 100% 0%,
-      oklch(0.72 0.17 58 / 0.22),
-      transparent 70%
-    ),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='44'%3E%3Cg fill='%23f1840b' fill-opacity='.4'%3E%3Crect x='6' y='30' width='3' height='3'/%3E%3Crect x='12' y='30' width='3' height='3'/%3E%3Crect x='12' y='36' width='3' height='3'/%3E%3Crect x='31' y='18' width='3' height='3'/%3E%3Crect x='31' y='36' width='3' height='3'/%3E%3Crect x='37' y='24' width='3' height='3'/%3E%3Crect x='58' y='33' width='3' height='3'/%3E%3Crect x='80' y='12' width='3' height='3'/%3E%3Crect x='86' y='12' width='3' height='3'/%3E%3Crect x='86' y='24' width='3' height='3'/%3E%3Crect x='80' y='36' width='3' height='3'/%3E%3Crect x='109' y='30' width='3' height='3'/%3E%3Crect x='131' y='21' width='3' height='3'/%3E%3Crect x='137' y='33' width='3' height='3'/%3E%3Crect x='131' y='39' width='3' height='3'/%3E%3C/g%3E%3C/svg%3E");
-  --k-motif-size: 100% 100%, 160px 44px;
-  --k-motif-position: 0 0, 0 100%;
-  --k-motif-repeat: no-repeat, repeat-x;
-  --k-hero-texture: var(--k-motif);
-  --k-hero-stat: flex;
-  /* the social card's masthead: the hero's night band, lamp-lit rule and
-     segments, sodium text (kit/share/og.tsx skinOgAccent["after-dark"].band) */
-  --k-card-band: 1;
-  --k-card-head-bg: var(--k-hero-bg);
-  --k-card-head-ink: var(--k-hero-accent);
-  --k-card-head-day: var(--k-hero-accent);
-  --k-card-head-on: var(--k-hero-rule);
-  --k-card-head-off: oklch(0.37 0.014 268); /* unlit segments, #3a3d45 */
-}
-
-/* storefront: Uncle Sam's Shopping Spree. A deadpan, generic product page:
-   white shelf, sentence-case breadcrumb kicker, and a plain shelf label: the
-   comparison ("London average £1,600") small on top, the price in a chip and
-   the mark-up as a round sticker. Clearance magenta is generic on purpose:
-   no retailer's colours, marks or names. */
-.kit [data-skin="storefront"],
-.kit[data-skin="storefront"] {
-  --k-accent: oklch(0.56 0.2 350); /* clearance magenta: 5.0:1 */
-  --k-accent-ink: oklch(0.5 0.18 350); /* 6.4:1; white on it 6.7:1 */
-  --k-accent-soft: oklch(0.95 0.03 350);
-  --k-display-weight: 600;
-  --k-display-track: -0.025em;
-  --k-display-scale: 0.88;
-  --k-kicker-case: none;
-
-  --k-hero-bg: oklch(1 0 0); /* the shelf; ink 17.9:1, muted 6.0:1 on it */
-  --k-hero-rule: oklch(0.36 0.012 260);
-  --k-hero-rule-width: 1px;
-  --k-hero-pad: clamp(24px, 4vw, 40px) clamp(20px, 4vw, 40px);
-  /* motif: a tear-off perforation along the bottom of the band */
-  --k-motif: repeating-linear-gradient(
-    90deg,
-    oklch(0.5 0.015 260) 0 6px,
-    transparent 6px 11px
-  );
-  --k-motif-size: 100% 1.5px;
-  --k-motif-position: 0 100%;
-  --k-motif-repeat: no-repeat;
-  --k-hero-texture: var(--k-motif);
-  --k-hero-stat: flex;
-  --k-stat-bg: oklch(0.97 0.012 90); /* shelf-edge label; ink 17.3:1, muted 5.5:1 */
-  --k-stat-edge: 1px solid oklch(0.82 0.01 260);
-  --k-stat-pad: 14px 18px 16px;
-  --k-radius: 4px;
-  --k-now-bg: var(--k-accent-ink);
-  --k-now-ink: oklch(1 0 0); /* 6.7:1 on the chip */
-  --k-was-prefix: "";
-  --k-was-order: -1;
-  --k-sticker: inline-flex;
-  --k-sticker-bg: oklch(0.88 0.16 95); /* sticker yellow; ink 13.1:1 on it */
-  /* the social card's number on the same shelf label (og.tsx storefront.tag) */
-  --k-card-tag: 1;
-  --k-card-tag-bg: var(--k-stat-bg);
-  --k-card-tag-edge: oklch(0.82 0.01 260);
-  --k-card-tag-hole: block;
-}
-
-/* textile: The Remittance Tax. West African textiles, restrained: an
-   adire-indigo accent on undyed-cotton paper, an editorial serif, and one
-   woven stripe (indigo, ochre, pale indigo, black thread) that runs through
-   the hero rule, the chart frame's top rule and the social card's bar.
-   Needs --kit-font-serif (kit/fonts.ts) on an ancestor; falls back to the
-   text face. The indigo sits at hue 285, well clear of the chart blues
-   (seq-4/5 and cat-2 sit at 255–258; OKLab ΔE ≥ 0.067) and of --k-bad. */
-.kit [data-skin="textile"],
-.kit[data-skin="textile"] {
-  --k-accent: oklch(0.42 0.14 285); /* adire indigo: 8.5:1 */
-  --k-accent-ink: oklch(0.38 0.13 285); /* 10.1:1; 9.5:1 on the hero bg */
-  --k-accent-soft: oklch(0.95 0.03 285);
-  --k-font-display: var(--kit-font-serif, var(--k-font-text));
-  --k-display-weight: 560;
-  --k-display-track: -0.012em;
-  --k-display-scale: 1.02;
-  --k-card-line-scale: 0.96; /* social card sentence size (kit/share/og.tsx lineScale) */
-  --k-card-big-scale: 0.9; /* social card number size (og.tsx bigScale) */
-
-  --k-hero-bg: oklch(0.965 0.008 85); /* undyed cotton; ink 17.0:1 */
-  --k-hero-muted: oklch(0.48 0.02 60); /* 5.9:1 on hero bg */
-  --k-hero-pad: clamp(24px, 5vw, 44px) clamp(20px, 4vw, 40px) clamp(24px, 4vw, 36px);
-  --k-hero-rule-width: 6px;
-  /* motif: two 3px rows of a 24px repeat, the second offset by half a
-     repeat, so the blocks interlace like warp and weft */
-  --k-motif:
-    repeating-linear-gradient(
-      90deg,
-      oklch(0.42 0.14 285) 0 10px,
-      oklch(0.2 0.01 60) 10px 11px,
-      oklch(0.72 0.12 75) 11px 17px,
-      oklch(0.2 0.01 60) 17px 18px,
-      oklch(0.72 0.06 285) 18px 23px,
-      oklch(0.2 0.01 60) 23px 24px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      oklch(0.42 0.14 285) 0 10px,
-      oklch(0.2 0.01 60) 10px 11px,
-      oklch(0.72 0.12 75) 11px 17px,
-      oklch(0.2 0.01 60) 17px 18px,
-      oklch(0.72 0.06 285) 18px 23px,
-      oklch(0.2 0.01 60) 23px 24px
-    );
-  --k-motif-size: 24px 50%, 24px 50%;
-  --k-motif-position: 0 0, 12px 100%;
-  --k-motif-repeat: repeat-x, repeat-x;
-  --k-hero-rule-image: var(--k-motif);
-  /* the same weave below the hero: the chart frame's top rule… */
-  --k-frame-rule-width: 6px;
-  --k-frame-rule-image: var(--k-motif);
-  /* …and the social card's bar, turned upright (rows of the same threads) */
-  --k-card-bar: repeating-linear-gradient(
-    180deg,
-    oklch(0.42 0.14 285) 0 10px,
-    oklch(0.2 0.01 60) 10px 11px,
-    oklch(0.72 0.12 75) 11px 17px,
-    oklch(0.2 0.01 60) 17px 18px,
-    oklch(0.72 0.06 285) 18px 23px,
-    oklch(0.2 0.01 60) 23px 24px
-  );
-}
-
-/* treasury: Tether, Sovereign Nation. The paper and engraving of a banknote,
-   restrained: a currency-paper hero band, banknote green in the band and in
-   one fine-line guilloche strip, Source Serif 4 figures. Needs
-   --kit-font-banknote (kit/fonts.ts) on an ancestor; falls back to the text
-   face.
-   The DATA accent is a near-black engraving ink, not green (AIM.md
-   fallback). A green accent cannot be separated from --k-good: greens that
-   keep ≥0.10 OKLab from ink-2 (the comparison colour) sit 0.08–0.11 from
-   --k-good, and validate_palette.js puts the banknote green #1a533e at
-   ΔE 9.0 from good with normal vision (floor 15). Green on a bar would also
-   read as "good" on this series. So green stays in the hero band and the
-   motif; the highlight is ink.
-   Engraving ink oklch(0.24 0.025 170) #13231d: 15.6:1 on paper. OKLab ΔE
-   0.30 from --k-good, 0.27 from --k-bad, 0.12 from ink-2 (comparison bars),
-   ≥0.23 from every other skin's accent, ≥0.13 from every ramp colour
-   (nearest seq-6 #0e2e62). */
-.kit [data-skin="treasury"],
-.kit[data-skin="treasury"] {
-  --k-accent: oklch(0.24 0.025 170); /* engraving ink: 15.6:1 */
-  --k-accent-ink: oklch(0.24 0.025 170); /* 15.6:1; 14.6:1 on the hero bg */
-  --k-accent-soft: oklch(0.95 0.02 165); /* pale green ground, #e3f3eb */
-  /* the comparison mark (race, RankedBars compare): ink-2 is too near the
-     engraving-ink accent (0.12 OKLab), so it takes muted, 0.26 from it */
-  --k-compare: var(--k-muted);
-  --k-font-display: var(--kit-font-banknote, var(--k-font-text));
-  --k-display-weight: 600;
-  --k-display-track: -0.015em;
-  --k-display-scale: 1;
-  /* social card sentence size. og.tsx sets lineScale 1.02 on the static
-     SemiBold (opsz 60); the web face sets heavier and wider at card sizes,
-     so the HTML card takes 0.9: both wrap "A one-bed in Kensington /
-     & Chelsea costs" on two lines. */
-  --k-card-line-scale: 0.9;
-  --k-card-big-scale: 1; /* social card number size (og.tsx bigScale) */
-
-  --k-hero-bg: oklch(0.965 0.012 95); /* currency paper #f6f4eb; ink 16.7:1 */
-  --k-hero-muted: oklch(0.48 0.02 150); /* 5.8:1 on hero bg */
-  --k-hero-rule: oklch(0.4 0.07 165); /* banknote green #1a533e, 8.0:1 */
-  --k-hero-accent: oklch(0.4 0.07 165); /* 8.0:1 on hero bg, 7.8:1 on the stat ground */
-  --k-hero-pad: clamp(24px, 5vw, 44px) clamp(20px, 4vw, 40px) clamp(34px, 5vw, 50px);
-  /* motif: one guilloche strip, 24×10 px, along the band's bottom edge: two
-     counter-phased fine waves and a long one between two hairlines, in
-     banknote green (data-URI SVG, under 1 KB) */
-  --k-motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10' fill='none' stroke='%231a533e'%3E%3Cpath stroke-width='.7' d='M0 5C2 1.5 4 1.5 6 5S10 8.5 12 5S16 1.5 18 5S22 8.5 24 5M0 5C2 8.5 4 8.5 6 5S10 1.5 12 5S16 8.5 18 5S22 1.5 24 5'/%3E%3Cpath stroke-width='.45' d='M0 5C4 0 8 0 12 5S20 10 24 5'/%3E%3Cpath stroke-width='.6' d='M0 .3H24M0 9.7H24'/%3E%3C/svg%3E");
-  --k-motif-size: 24px 10px;
-  --k-motif-position: 0 100%;
-  --k-motif-repeat: repeat-x;
-  --k-hero-texture: var(--k-motif);
-  --k-hero-stat: flex;
-  --k-stat-bg: var(--k-accent-soft);
-  --k-stat-edge: 1px solid oklch(0.4 0.07 165 / 0.45);
-  --k-stat-pad: 14px 18px 16px;
-  /* the same strip over the chart frame's top rule (no ink rule under it)… */
-  --k-frame-rule-width: 10px;
-  --k-frame-rule: 10px solid transparent;
-  --k-frame-rule-image: var(--k-motif);
-  /* …except on a chart story's lead chart, right under the band: the band's
-     own strip is its rule, so it is not drawn twice (chart-story.css) */
-  --k-lead-frame-rule: 0 solid transparent;
-  --k-lead-frame-rule-image: none;
-  /* …and an engraved hatch in the social card's bar (og.tsx treasuryBar) */
-  --k-card-bar: repeating-linear-gradient(
-    180deg,
-    oklch(0.4 0.07 165) 0 2px,
-    oklch(0.965 0.012 95) 2px 4px,
-    oklch(0.4 0.07 165) 4px 5px,
-    oklch(0.965 0.012 95) 5px 8px
-  );
-}
-
-/* ============================ HERO AND MOTIF =========================== */
-/* <StoryHero>: a band around <StoryHeader>. Inside the band the skeleton
-   inks are re-pointed at the hero inks, so the header needs no changes. */
-.k-hero {
-  --k-ink: var(--k-hero-ink);
-  --k-ink-2: var(--k-hero-ink);
-  --k-muted: var(--k-hero-muted);
-  --k-accent-ink: var(--k-hero-accent);
-  position: relative;
-  padding: var(--k-hero-pad);
-  background-color: var(--k-hero-bg);
-  background-image: var(--k-hero-texture);
-  background-size: var(--k-motif-size);
-  background-position: var(--k-motif-position);
-  background-repeat: var(--k-motif-repeat);
-  color: var(--k-ink);
-}
-.k-hero-in {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--k-6) var(--k-7);
-}
-.k-hero-head {
-  flex: 1 1 20em;
-  min-width: 0;
-  max-width: var(--k-column);
-}
-.k-hero .k-kicker {
-  position: relative;
-  border-bottom: var(--k-hero-rule-width) solid var(--k-hero-rule);
-}
-.k-hero .k-kicker::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 calc(-1 * var(--k-hero-rule-width));
-  height: var(--k-hero-rule-width);
-  background-image: var(--k-hero-rule-image);
-  background-size: var(--k-motif-size);
-  background-position: var(--k-motif-position);
-  background-repeat: var(--k-motif-repeat);
-}
-.k-hero-stat {
-  position: relative;
-  display: var(--k-hero-stat);
-  flex-direction: column;
-  gap: var(--k-2);
-  flex: 0 1 auto;
-  padding: var(--k-stat-pad);
-  border: var(--k-stat-edge);
-  border-radius: var(--k-radius);
-  background: var(--k-stat-bg);
-  color: var(--k-ink);
-}
-@media (min-width: 900px) {
-  .k-hero-stat {
-    margin-left: auto; /* beside the headline: hug the band's right edge */
-  }
-}
-.k-hero-stat::before {
-  /* the punched hole of a price tag */
-  content: "";
-  display: var(--k-stat-hole);
-  position: absolute;
-  top: 50%;
-  left: 16px;
-  width: 12px;
-  height: 12px;
-  margin-top: -6px;
-  border-radius: 50%;
-  background: var(--k-hero-bg);
-  border: var(--k-stat-edge);
-}
-.k-hero-stat-label {
-  font: 500 var(--k-text-sm) / 1.3 var(--k-font-mono);
-  color: var(--k-muted);
-}
-.k-hero-stat-now {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: var(--k-radius) calc(var(--k-radius) * 2);
-  border-radius: calc(var(--k-radius) * 2);
-  background: var(--k-now-bg);
-  color: var(--k-now-ink);
-  font-family: var(--k-font-display);
-  font-weight: var(--k-display-weight);
-  font-size: calc(48px * var(--k-display-scale));
-  line-height: 1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums lining-nums;
-  white-space: nowrap;
-}
-.k-hero-stat-now small {
-  font: 500 var(--k-text-sm) / 1 var(--k-font-mono);
-  letter-spacing: 0;
-}
-.k-hero-stat-was {
-  order: var(--k-was-order);
-  font: var(--k-text-sm) / 1.3 var(--k-font-mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--k-muted);
-}
-.k-hero-stat-was::before {
-  content: var(--k-was-prefix);
-}
-.k-hero-stat-row {
-  display: flex;
-  align-items: center;
-  gap: var(--k-3);
-}
-.k-hero-stat-sticker {
-  /* the change as a round price sticker, shown by skins that set --k-sticker */
-  display: var(--k-sticker);
-  align-items: center;
-  justify-content: center;
-  width: 58px;
-  height: 58px;
-  flex: none;
-  border-radius: 50%;
-  transform: rotate(-8deg);
-  background: var(--k-sticker-bg);
-  color: var(--k-ink);
-  font: 700 16px/1 var(--k-font-text);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-}
-.k-hero-stat-was span {
-  text-decoration-line: var(--k-was-line);
-  text-decoration-thickness: 1.5px;
-  color: var(--k-ink);
+  line-height: 1.6;
 }
 
 /* ================================ BASE ================================= */
@@ -579,8 +125,9 @@
   margin: 0;
 }
 .kit :focus-visible {
-  outline: 2px solid var(--k-accent);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 4px var(--k-focus);
+  border-radius: var(--k-radius-sm);
 }
 .k-num {
   font-family: var(--k-font-mono);
@@ -616,55 +163,63 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font: 500 var(--k-text-sm) / 1 var(--k-font-mono);
-  color: var(--k-ink);
+  font: 500 var(--k-text-xs) / 1.2 var(--k-font-text);
+  color: inherit;
   text-decoration: none;
 }
+/* The series mark: "Day 5 of 20", quiet muted text. */
 .k-day {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--k-2);
-  font: 600 12px/1 var(--k-font-mono);
+  display: inline-block;
+  font: 500 var(--k-text-sm) / 1.4 var(--k-font-text);
   font-variant-numeric: tabular-nums;
-  color: var(--k-accent-ink);
+  letter-spacing: -0.01em;
+  color: var(--k-muted);
   white-space: nowrap;
 }
-.k-day-segs {
-  display: inline-grid;
-  grid-template-columns: repeat(20, 5px);
-  gap: 2px;
+
+/* =============================== BACK ROW ============================== */
+/* "← 20 Days" and the date, as /writing/<slug> has "← Writing" and its date. */
+.k-back {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--k-4);
+  padding-bottom: var(--k-5);
+  font-size: var(--k-text-sm);
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+  color: var(--k-muted);
 }
-.k-day-segs i {
-  height: 12px;
-  background: var(--k-grey);
+.k-back a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--k-dur) var(--k-ease);
 }
-.k-day-segs i[data-on] {
-  background: var(--k-accent);
+.k-back a:hover,
+.k-back a:focus-visible {
+  color: var(--k-ink);
 }
 
 /* ============================ STORY HEADER ============================= */
 .k-kicker {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--k-3);
-  padding-bottom: var(--k-3);
-  border-bottom: 2px solid var(--k-ink);
-  font: 500 var(--k-text-sm) / 1.2 var(--k-font-mono);
-  text-transform: var(--k-kicker-case);
-  letter-spacing: 0.02em;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--k-2);
+  font: 500 var(--k-text-sm) / 1.4 var(--k-font-text);
+  letter-spacing: -0.01em;
+  color: var(--k-muted);
 }
 .k-headline {
-  margin-top: var(--k-5);
+  margin-top: var(--k-2);
   font-family: var(--k-font-display);
   font-weight: var(--k-display-weight);
   letter-spacing: var(--k-display-track);
-  font-size: calc(var(--k-text-hero) * var(--k-display-scale));
-  line-height: 1.05;
+  font-size: var(--k-text-hero);
+  line-height: 1.1;
   text-wrap: balance;
 }
-/* figures in display text (<Figures>): no tracking, so "2.1" never closes
-   up to read "21" under a skin's negative --k-display-track */
+/* figures in display text (<Figures>): no tracking, so "2.1" never closes up */
 .k-fig {
   letter-spacing: 0;
 }
@@ -672,51 +227,43 @@
   margin-top: var(--k-4);
   max-width: var(--k-measure);
   font-size: var(--k-text-lg);
-  line-height: 1.5;
+  line-height: 1.55;
+  color: var(--k-ink-2);
   text-wrap: pretty;
 }
 .k-byline {
   margin-top: var(--k-3);
-  font: var(--k-text-sm) / 1.4 var(--k-font-mono);
+  font: var(--k-text-sm) / 1.4 var(--k-font-text);
   color: var(--k-muted);
 }
 
 /* ============================ CHART FRAME ============================== */
+/* As the reports' figures: a heading (Inter 600, 18 px), a muted subtitle,
+   the chart, then a hairline and the source line. */
 .k-chart {
   position: relative;
-  margin-top: var(--k-6);
-  padding-top: var(--k-3);
-  border-top: var(--k-frame-rule); /* skin slot, default 2px ink */
+  margin-top: var(--k-7);
+  border-top: var(--k-frame-rule);
 }
-.k-chart::before {
-  /* a skin's motif woven over the rule (none by default) */
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--k-frame-rule-width)) 0 auto;
-  height: var(--k-frame-rule-width);
-  background-image: var(--k-frame-rule-image);
-  background-size: var(--k-motif-size);
-  background-position: var(--k-motif-position);
-  background-repeat: var(--k-motif-repeat);
-  pointer-events: none;
+.k-chart > figcaption > .k-day {
+  display: block;
+  margin-bottom: var(--k-1);
 }
 .k-chart-title {
-  margin-top: var(--k-3);
-  font: 700 var(--k-chart-title-size) / 1.3 var(--k-chart-title-font);
-  letter-spacing: var(--k-chart-title-track);
-  text-transform: var(--k-chart-title-case);
+  font: 600 18px / 1.35 var(--k-font-text);
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 .k-chart-sub {
-  margin-top: var(--k-1);
+  margin-top: 2px;
   font-size: var(--k-text-sm);
-  line-height: 1.4;
+  line-height: 1.45;
   color: var(--k-muted);
 }
 .k-chart-note {
   margin-top: var(--k-2);
-  font-size: 12.5px;
-  line-height: 1.4;
+  font-size: 13px;
+  line-height: 1.45;
   color: var(--k-muted);
 }
 .k-chart-foot {
@@ -729,7 +276,7 @@
   padding-top: 10px;
   border-top: 1px solid var(--k-rule);
   font-size: var(--k-text-xs);
-  line-height: 1.4;
+  line-height: 1.45;
   color: var(--k-muted);
 }
 
@@ -886,8 +433,8 @@
 .k-lookup {
   margin-top: var(--k-6);
   padding: 20px;
-  border: 1.5px solid var(--k-ink);
-  background: var(--k-surface);
+  border-radius: var(--k-radius);
+  background: var(--k-panel);
 }
 .k-lookup-label {
   display: block;
@@ -897,16 +444,16 @@
   width: 100%;
   margin-top: var(--k-3);
   padding: 14px;
-  border: 1.5px solid var(--k-ink);
-  border-radius: 0;
+  border: 1px solid var(--k-grey);
+  border-radius: var(--k-radius);
   background: var(--k-surface);
   color: var(--k-ink);
-  font: 500 20px/1 var(--k-font-text);
+  font: 400 20px/1 var(--k-font-text);
   outline: none;
   transition: box-shadow var(--k-dur) var(--k-ease);
 }
 .k-lookup-input:focus {
-  box-shadow: 0 0 0 4px var(--k-accent-soft);
+  box-shadow: 0 0 0 4px var(--k-focus);
 }
 .k-lookup-result {
   margin-top: var(--k-4);
@@ -925,19 +472,17 @@
   color: var(--k-muted);
 }
 .k-lookup-num {
-  /* hero numerals use the text face in every skin: mono puts the comma and
-     decimal point in full-width cells, so "2.1" reads as "21" when small */
-  font-family: var(--k-font-text);
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  font-size: 44px;
-  line-height: 1;
+  /* big numbers: Fraunces light, as the reports' headline figure */
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  font-size: 48px;
+  line-height: 1.05;
   font-variant-numeric: tabular-nums lining-nums;
-  color: var(--k-accent-ink);
+  color: var(--k-ink); /* as the reports' big numbers */
 }
 .k-lookup-num small {
   margin-left: 4px;
-  font: 14px var(--k-font-mono);
+  font: 14px var(--k-font-text);
   letter-spacing: 0;
   color: var(--k-muted);
 }
@@ -953,34 +498,28 @@
   overflow-wrap: anywhere;
 }
 
+
 /* ============================ SOCIAL CARD ============================== */
 /*
  * HTML preview of the 1200×630 card; container units scale it like the PNG
  * (1cqw = 12px at 1200). Same box as the PNG (kit/share/og.tsx): padding
  * 44/54/34/84 px, then head, body and credit as three grid rows. The body is
- * the 1fr row and the credit its own auto row, with the og card's fixed gap
- * above it (24 + 10 px), so the sentence or the bars can never reach the
- * credit line. Minimums at 1200: 36px for any text, the sentence lines and
- * the numeral as set by the skin's --k-card-line-scale / --k-card-big-scale.
- * On X it shows at ~350px wide.
- * Skin slots: --k-card-bar (the left bar); --k-card-band with
- * --k-card-head-* (a dark masthead band holding the Day mark and wordmark:
- * After Dark); --k-card-tag with --k-card-tag-* (the number hung on a price
- * tag: Storefront). The PNG draws the same slots from skinOgAccent.
+ * the 1fr row and the credit its own auto row, so the sentence or the bars
+ * can never reach the credit line. On X it shows at ~350px wide.
+ * (The cards are redesigned in phase 2 of the site-look change.)
  */
 .k-og-wrap {
   container-type: inline-size;
 }
 .k-og {
-  --band: var(--k-card-band, 0);
-  --tag: var(--k-card-tag, 0);
   position: relative;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   aspect-ratio: 1200 / 630;
-  padding: calc(3.67cqw * (1 - var(--band))) 4.5cqw 2.83cqw 7cqw;
+  padding: 3.67cqw 4.5cqw 2.83cqw 7cqw;
   overflow: hidden;
   border: 1px solid var(--k-rule);
+  border-radius: var(--k-radius);
   background: var(--k-paper);
   color: var(--k-ink);
 }
@@ -989,7 +528,7 @@
   position: absolute;
   inset: 0 auto 0 0;
   width: 2cqw;
-  background: var(--k-card-bar); /* skin slot, default the plain accent */
+  background: var(--k-accent);
 }
 .k-og-top,
 .k-og-bot {
@@ -997,35 +536,11 @@
   gap: 3cqw;
   justify-content: space-between;
   align-items: center;
-  font: 600 3.4cqw/1 var(--k-font-mono);
-}
-/* The head runs edge to edge (over the card bar) so a skin's band is
-   full-bleed, as on the PNG; with --k-card-band: 0 it is the plain head. */
-.k-og-top {
-  position: relative;
-  z-index: 1;
-  min-height: calc(10.67cqw * var(--band));
-  margin: 0 -4.5cqw 0 -7cqw;
-  padding: 0 4.5cqw 0 7cqw;
-  border-bottom: calc(0.33cqw * var(--band)) solid var(--k-card-head-on);
-  background: var(--k-card-head-bg);
-  color: var(--k-card-head-ink);
+  font: 500 3.4cqw/1 var(--k-font-text);
+  color: var(--k-muted);
 }
 .k-og .k-day {
-  gap: 1.4cqw;
   font-size: 3.4cqw;
-  color: var(--k-card-head-day);
-}
-.k-og .k-day-segs {
-  grid-template-columns: repeat(20, 1.1cqw);
-  gap: 0.35cqw;
-}
-.k-og .k-day-segs i {
-  height: 3.4cqw;
-  background: var(--k-card-head-off);
-}
-.k-og .k-day-segs i[data-on] {
-  background: var(--k-card-head-on);
 }
 .k-og .k-globe {
   width: 3cqw;
@@ -1035,6 +550,7 @@
 .k-og-mark {
   display: inline-flex;
   align-items: center;
+  color: var(--k-ink);
 }
 .k-og-body {
   display: grid;
@@ -1042,7 +558,7 @@
   align-items: end;
   gap: 4cqw;
   min-height: 0;
-  padding-top: calc(2cqw - 0.83cqw * var(--band));
+  padding-top: 2cqw;
 }
 .k-og-text {
   display: flex;
@@ -1051,56 +567,27 @@
   gap: var(--og-gap, 1.2cqw);
   align-self: center;
 }
-/* The sentence and the number in the skin's display face, as on the PNG
-   (kit/share/og.tsx): Terminal sets both in Geist Mono, After Dark in Barlow
-   Condensed, Textile in Newsreader. */
 .k-og-line {
   /* --og-line / --og-big / --og-gap: the PNG's fitted sizes, set by
-     SocialCard when it is given its skin (kit/share/card-fit.ts) */
-  font: var(--k-display-weight) var(--og-line, calc(4.7cqw * var(--k-card-line-scale, 1))) / 1.08 var(--k-font-display);
+     SocialCard when asked to fit (kit/share/card-fit.ts) */
+  font: 600 var(--og-line, 4.5cqw) / 1.08 var(--k-font-text);
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
-/* The number; on a skin with --k-card-tag: 1 it hangs on a price tag (a
-   tilted label with a punched hole, 0.8× the size, as on the PNG). */
 .k-og-big {
   display: flex;
   align-items: center;
   align-self: flex-start;
-  gap: calc(2.17cqw * var(--tag));
-  margin: calc(0.6cqw * var(--tag)) 0;
-  padding: calc(1.5cqw * var(--tag)) calc(2.83cqw * var(--tag)) calc(1.5cqw * var(--tag))
-    calc(2.17cqw * var(--tag));
-  border: calc(0.25cqw * var(--tag)) solid var(--k-card-tag-edge);
-  border-radius: calc(1.5cqw * var(--tag));
-  background: var(--k-card-tag-bg);
-  transform: rotate(calc(-2deg * var(--tag)));
   font-family: var(--k-font-display);
-  font-weight: calc(var(--k-display-weight) + 100);
-  font-synthesis: none; /* a one-weight face stays itself, never faux bold */
-  font-size: var(--og-big, calc(19cqw * var(--k-card-big-scale, 1) * (1 - 0.2 * var(--tag))));
+  font-weight: var(--k-display-weight);
+  font-size: var(--og-big, 19cqw);
   line-height: 0.8;
-  letter-spacing: var(--k-display-track);
   font-variant-numeric: lining-nums;
-  color: var(--k-accent);
+  color: var(--k-accent-ink);
   white-space: nowrap;
 }
-.k-og-big::before {
-  content: "";
-  display: var(--k-card-tag-hole, none);
-  flex: none;
-  width: 2.17cqw;
-  height: 2.17cqw;
-  border: 0.25cqw solid var(--k-card-tag-edge);
-  border-radius: 50%;
-  background: var(--k-paper);
-}
 .k-og[data-long] .k-og-big {
-  font-size: var(--og-big, calc(19cqw * 0.82 * var(--k-card-big-scale, 1) * (1 - 0.2 * var(--tag))));
-}
-/* a point or comma needs air, or "2.1" closes up to read "21" */
-.k-og-big[data-sep] {
-  letter-spacing: -0.01em;
+  font-size: var(--og-big, calc(19cqw * 0.82));
 }
 .k-og-x {
   margin-left: 0.04em;
@@ -1117,17 +604,16 @@
   justify-content: flex-end;
   align-items: stretch;
   gap: 1cqw;
-  min-width: 11.5cqw; /* a longer label ("3 cheapest") widens its column, as on the PNG */
+  min-width: 11.5cqw;
   white-space: nowrap;
-  font: 600 3cqw/1.05 var(--k-font-mono);
+  font: 600 3cqw/1.05 var(--k-font-text);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
 .k-og-bar i {
   display: block;
-  /* --h is set in cqw by SocialCard (tallest bar 19cqw); a band takes 40px
-     of the PNG's 228px bar height, so it does here too */
-  height: calc(var(--h) * (1 - 0.175 * var(--band)));
+  height: var(--h); /* set in cqw by SocialCard (tallest bar 19cqw) */
+  border-radius: 0.33cqw 0.33cqw 0 0;
   background: var(--k-grey);
 }
 .k-og-bar[data-hi] i {
@@ -1144,7 +630,5 @@
   color: var(--k-accent-ink);
 }
 .k-og-bot {
-  margin-top: calc(2.83cqw - 0.5cqw * var(--band));
-  font-weight: 500;
-  color: var(--k-muted);
+  margin-top: 2.83cqw;
 }

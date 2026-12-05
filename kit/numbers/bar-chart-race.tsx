@@ -59,7 +59,7 @@ import { formatNum, type NumFormat } from "@/kit/numbers/format"
  * and plays when it scrolls into view, even if it is on screen at load.
  *
  * The label column is sized on the client to the longest label the race can
- * show, in the skin's label font, so no name is cut off; a label wider than
+ * show, in the label font, so no name is cut off; a label wider than
  * the column's cap (42% of the race) wraps to a second line, never an
  * ellipsis.
  */
@@ -280,13 +280,13 @@ export function BarChartRace({
       ...pinned,
       ...frames.flatMap((f) => pinsOf(f).map((p) => p.name)),
     ]),
-  ].map((n) => (marked.has(n) ? `${label(n)} †` : label(n)))
+  ].map((n) => ({ text: label(n), mark: marked.has(n) }))
 
   // A one-period step animates; any other jump (the wrap, Replay, a drag
   // across several periods) snaps.
   const snap = Math.abs(index - from) !== 1
 
-  // Size the label column to the longest label in this skin's label font.
+  // Size the label column to the longest label in the label font.
   useEffect(() => {
     const el = root.current
     if (!el) return
@@ -390,7 +390,7 @@ export function BarChartRace({
         <p className="k-numbers-race-note" data-on={note ? "" : undefined}>
           {note ? (
             <>
-              {note.name ? <span aria-hidden="true">† </span> : null}
+              {note.name ? <span className="k-numbers-race-mark" aria-hidden="true">† </span> : null}
               {note.name ? <span className="k-sr">{label(note.name)}: </span> : null}
               {note.text}
             </>
@@ -463,8 +463,9 @@ export function BarChartRace({
         ) : null}
         <div className="k-numbers-race-measure">
           {allLabels.map((l) => (
-            <span key={l} className="k-numbers-race-name">
-              {l}
+            <span key={l.text} className="k-numbers-race-name">
+              {l.text}
+              {l.mark ? <span className="k-numbers-race-mark"> †</span> : null}
             </span>
           ))}
         </div>

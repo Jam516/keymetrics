@@ -2,19 +2,19 @@
 .d-page {
   max-width: 1280px;
   margin: 0 auto;
-  padding: var(--k-7) var(--k-gutter) var(--k-8);
+  padding: var(--k-4) var(--k-gutter) 48px;
 }
 .d-eyebrow {
-  font: 500 var(--k-text-sm) / 1 var(--k-font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font: 500 var(--k-text-sm) / 1.4 var(--k-font-text);
+  letter-spacing: -0.025em;
   color: var(--k-muted);
 }
+/* as the site's "writing." heading: Fraunces light, 60 → 96 px */
 .d-title {
   margin-top: var(--k-3);
-  font-weight: 700;
-  font-size: var(--k-text-hero);
-  letter-spacing: -0.035em;
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  font-size: clamp(48px, 9vw, 96px);
   line-height: 1;
 }
 .d-lede {
@@ -47,18 +47,17 @@
 .d-section {
   margin-top: var(--k-8);
   padding-top: var(--k-4);
-  border-top: 2px solid var(--k-ink);
+  border-top: 1px solid var(--k-rule);
 }
 .d-h2 {
-  font-size: var(--k-text-2xl);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  font-size: clamp(30px, 4vw, 40px);
+  line-height: 1.15;
 }
 .d-h3 {
   margin: var(--k-6) 0 var(--k-3);
-  font: 600 var(--k-text-sm) / 1 var(--k-font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font: 600 var(--k-text-sm) / 1.3 var(--k-font-text);
   color: var(--k-muted);
 }
 .d-note {
@@ -88,18 +87,7 @@
 .d-chip {
   height: 48px;
   border: 1px solid var(--k-rule);
-}
-.d-skin-cols {
-  display: grid;
-  gap: var(--k-6);
-}
-.d-skin-name {
-  margin-bottom: var(--k-3);
-  font-weight: 600;
-}
-.d-skin-name span {
-  font: 400 var(--k-text-sm) var(--k-font-mono);
-  color: var(--k-muted);
+  border-radius: var(--k-radius-sm);
 }
 .d-type {
   display: grid;
@@ -124,9 +112,6 @@
   font-family: var(--k-font-display);
   font-weight: var(--k-display-weight);
   letter-spacing: var(--k-display-track);
-}
-.d-type-mono {
-  font-family: var(--k-font-mono);
 }
 .d-ramp {
   display: grid;
@@ -179,9 +164,6 @@
     grid-template-columns: minmax(0, 1fr) 440px;
     gap: var(--k-8);
     align-items: start;
-  }
-  .d-skin-cols {
-    grid-template-columns: 1fr 1fr;
   }
 }
 @media (max-width: 480px) {

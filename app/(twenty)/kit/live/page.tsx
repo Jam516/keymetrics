@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 
-import { SkinScope } from "@/kit/components/marks"
 import { ChartFrame } from "@/kit/components/story"
 import { LiveStatusDemo } from "@/kit/demo/live-status-demo"
 import { fullTime } from "@/kit/live/format"
@@ -9,7 +8,6 @@ import { LiveDashboard } from "@/kit/live/live-dashboard"
 import { Ticker, type TickerItem } from "@/kit/live/ticker"
 import { DeltaBadge } from "@/kit/numbers/delta-badge"
 import type { LiveSnapshot } from "@/kit/live/types"
-import { houseSkinIds, skinDay, skins } from "@/kit/skins"
 import carbonJson from "@/public/kit-data/live/carbon.json"
 
 import "../kit-docs.css"
@@ -26,7 +24,6 @@ export const metadata: Metadata = {
 const carbon = carbonJson as LiveSnapshot
 const SNAP_URL = "/kit-data/live/carbon.json"
 const MIN = 60_000
-const skinIds = [...houseSkinIds]
 
 const one = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 })
 const mixItems: TickerItem[] = carbon.mix.items
@@ -109,21 +106,20 @@ export default function KitLivePage() {
         </ol>
       </section>
 
-      {skinIds.map((id) => (
-        <section key={id} className="d-section" aria-labelledby={`tpl-${id}`}>
-          <h2 id={`tpl-${id}`} className="d-h2">
-            Template: LiveDashboard · {skins[id].name}
+      <section className="d-section" aria-labelledby="tpl">
+          <h2 id="tpl" className="d-h2">
+            Template: LiveDashboard
           </h2>
           <p className="d-note">
             Header with the Day mark and LivePulse, hero figure, ticker, a
             24-hour line, the last-updated stamp, sources and the stale
             fallback. Polling every minute; stale after 2 hours.
           </p>
-          <SkinScope skin={id} className="d-live-frame">
+          <div className="d-live-frame">
             <LiveDashboard
               url={SNAP_URL}
               initial={carbon}
-              day={skinDay[id]}
+              day={1}
               topic="Energy · live"
               headline="How much carbon is Britain's electricity emitting right now?"
               dek="Grams of CO₂ for every kilowatt-hour on the grid, re-estimated each half-hour as the generation mix shifts between gas, wind, nuclear and imports."
@@ -132,9 +128,8 @@ export default function KitLivePage() {
               cadence="every 30 minutes"
               headingLevel={2}
             />
-          </SkinScope>
+          </div>
         </section>
-      ))}
 
       <section className="d-section" aria-labelledby="usage">
         <h2 id="usage" className="d-h2">
@@ -188,22 +183,18 @@ export default function KitLivePage() {
           demo below is a real polling instance.
         </p>
         <div className="d-live-grid">
-          <SkinScope skin="instrument" className="d-live-card">
-            <p className="d-label">Instrument · carbon.json, stale after 2 h</p>
+          <div className="d-live-card">
+            <p className="d-label">carbon.json, stale after 2 h</p>
             <LiveStatusDemo url={SNAP_URL} initial={carbon} staleAfter={120 * MIN} />
-          </SkinScope>
-          <SkinScope skin="terminal" className="d-live-card">
-            <p className="d-label">Terminal · same feed, stale after 2 h</p>
-            <LiveStatusDemo url={SNAP_URL} initial={carbon} staleAfter={120 * MIN} />
-          </SkinScope>
-          <SkinScope skin="instrument" className="d-live-card d-live-demo-card">
+          </div>
+          <div className="d-live-card d-live-demo-card">
             <p className="d-label">
               Demo of the stale state: same file, threshold set to 1 minute,
               which the baked snapshot always exceeds
             </p>
             <LiveStatusDemo url={SNAP_URL} initial={carbon} staleAfter={MIN} />
-          </SkinScope>
-          <SkinScope skin="terminal" className="d-live-card d-live-demo-card">
+          </div>
+          <div className="d-live-card d-live-demo-card">
             <p className="d-label">
               Demo of the offline state: polls a file that doesn&apos;t exist
               (404), retrying with backoff from 2 s, capped at 1 min
@@ -216,7 +207,7 @@ export default function KitLivePage() {
               maxBackoff={MIN}
               staleAfter={120 * MIN}
             />
-          </SkinScope>
+          </div>
         </div>
       </section>
 
@@ -238,9 +229,7 @@ export default function KitLivePage() {
           (down is better), wind, solar and hydro (up is better); imports,
           nuclear, biomass and other stay ink.
         </p>
-        {skinIds.map((id) => (
-          <SkinScope key={id} skin={id} className="d-live-part">
-            <p className="d-label">{skins[id].name}</p>
+          <div className="d-live-part">
             <Ticker
               items={mixItems}
               label="Generation mix"
@@ -252,8 +241,7 @@ export default function KitLivePage() {
               down is better · <DeltaBadge value={0.4} suffix=" pts" />{" "}
               neutral · <DeltaBadge value={0} decimals={0} suffix="g" />
             </p>
-          </SkinScope>
-        ))}
+          </div>
       </section>
 
       <section className="d-section" aria-labelledby="line">
@@ -268,10 +256,9 @@ export default function KitLivePage() {
           dashed where values are forecasts (<code>e: true</code>).
         </p>
         <div className="d-live-grid">
-          {skinIds.map((id) => (
-            <SkinScope key={id} skin={id} className="d-live-part">
+            <div className="d-live-part">
               <ChartFrame
-                day={skinDay[id]}
+                day={1}
                 title="Carbon intensity over the last 24 hours"
                 subtitle={`${carbon.region}, ${carbon.current.unit}, half-hourly`}
                 source={`${carbon.source.name}, ${carbon.licence.name}`}
@@ -279,8 +266,7 @@ export default function KitLivePage() {
               >
                 <HistoryLine points={carbon.history} unit="g" />
               </ChartFrame>
-            </SkinScope>
-          ))}
+            </div>
         </div>
       </section>
     </main>

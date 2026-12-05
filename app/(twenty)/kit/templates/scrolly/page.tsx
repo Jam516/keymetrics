@@ -2,11 +2,9 @@ import type { Metadata } from "next"
 
 import { pct0, pct1, monthLabel } from "@/kit/charts/format"
 import { LineChart, type IndexTick, type LineSeries } from "@/kit/charts/line"
-import { SkinScope } from "@/kit/components/marks"
 import { ChartFrame, StoryHeader } from "@/kit/components/story"
 import { rentIndex } from "@/kit/demo/rent-index"
 import { Byline } from "@/kit/story/byline"
-import { skinDay, skins, type SkinId } from "@/kit/skins"
 import {
   Scrolly,
   ScrollyGraphic,
@@ -184,10 +182,10 @@ function graphics(day: number) {
   ))
 }
 
-function Essay({ id, skin, variant }: { id: string; skin: SkinId; variant: ScrollyVariant }) {
-  const day = skinDay[skin]
+function Essay({ id, variant }: { id: string; variant: ScrollyVariant }) {
+  const day = 1
   return (
-    <SkinScope skin={skin}>
+    <div>
       <article>
         <StoryHeader
           topic="Housing"
@@ -254,7 +252,7 @@ function Essay({ id, skin, variant }: { id: string; skin: SkinId; variant: Scrol
           Licence: {rentIndex.licence}.
         </p>
       </article>
-    </SkinScope>
+    </div>
   )
 }
 
@@ -279,18 +277,18 @@ export default function ScrollyKitPage() {
         </p>
       </header>
 
-      <section className="d-section" aria-labelledby="s-instrument">
-        <h2 id="s-instrument" className="d-h2 d-h2-demo">
-          Skin: {skins.instrument.name} · variant: side
+      <section className="d-section" aria-labelledby="s-side">
+        <h2 id="s-side" className="d-h2 d-h2-demo">
+          Variant: side
         </h2>
-        <Essay id="rent" skin="instrument" variant="side" />
+        <Essay id="rent" variant="side" />
       </section>
 
-      <section className="d-section" aria-labelledby="s-terminal">
-        <h2 id="s-terminal" className="d-h2 d-h2-demo">
-          Skin: {skins.terminal.name} · variant: behind
+      <section className="d-section" aria-labelledby="s-behind">
+        <h2 id="s-behind" className="d-h2 d-h2-demo">
+          Variant: behind
         </h2>
-        <Essay id="rent-t" skin="terminal" variant="behind" />
+        <Essay id="rent-t" variant="behind" />
       </section>
 
       <section className="d-section" aria-labelledby="s-props">

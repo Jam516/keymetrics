@@ -16,11 +16,9 @@ import { LineChart, yearTicks as yearTicksOf } from "@/kit/charts/line"
 import { ScatterChart } from "@/kit/charts/scatter"
 import { SmallMultiples } from "@/kit/charts/small-multiples"
 import { Waterfall } from "@/kit/charts/waterfall"
-import { SkinScope } from "@/kit/components/marks"
 import { ChartFrame } from "@/kit/components/story"
 import { boroughOneBed, boroughRentPay } from "@/kit/demo/borough-rent-pay"
 import { rentIndex } from "@/kit/demo/rent-index"
-import { houseSkinIds, skinDay, skins, type SkinId } from "@/kit/skins"
 
 import "../kit-docs.css"
 
@@ -100,8 +98,6 @@ const wfSteps = wf.slice(1).map((p, i) => {
 })
 const wfFall = wfSteps.filter((s) => s.value < 0)
 
-const day = skinDay
-const skinIds = [...houseSkinIds]
 
 /* ---------------------------------------------------------------- charts */
 
@@ -110,7 +106,7 @@ const charts: {
   name: string
   usage: string
   props: [string, string][]
-  render: (skin: SkinId) => ReactNode
+  render: () => ReactNode
 }[] = [
   {
     id: "line",
@@ -128,9 +124,9 @@ const charts: {
       ["bracket?", "{ from, to, label }: a labelled bracket between two series at their last point (e.g. the gap)"],
       ["baseline? · yGutter?", "zero as the dark rule (default true) · y labels in a left gutter, clear of every line (default false)"],
     ],
-    render: (skin) => (
+    render: () => (
       <ChartFrame
-        day={day[skin]}
+        day={1}
         title={`London’s rent inflation peaked at ${pct1(london[peakI])} in ${monthLong(months[peakI])} and has trailed England’s since ${monthLong(months[trailI])}`}
         subtitle={`Annual change in average private rent, %, monthly, Jan 2016 to ${monthLabel(rentIndex.latest)}`}
         source={`${rentIndex.source} (data to ${monthLabel(rentIndex.latest)}). ${rentIndex.licence}.`}
@@ -175,9 +171,9 @@ const charts: {
       ["annotation?", "{ label, note, dx?, dy? } or an array of them: leader from the column end. Annotate every column the title names that is too small to read at 375px"],
       ["height? · domain?", "240 · auto, always includes zero"],
     ],
-    render: (skin) => (
+    render: () => (
       <ChartFrame
-        day={day[skin]}
+        day={1}
         title={`London rents fell in ${decFalls.map((d) => d.label).join(" and ")}, then rose ${pct1(decMax.value)} in ${decMax.label}`}
         subtitle="Annual change in London’s average private rent to December of each year, %"
         source={`${rentIndex.source}. ${rentIndex.licence}.`}
@@ -218,9 +214,9 @@ const charts: {
       ["changeLabel? · formatChange?", "the right-hand column the rows are sorted by (default % rise for \"growth\")"],
       ["mobileTop? · noun?", "rows shown under 480px before \"Show all N noun\" (default 10)"],
     ],
-    render: (skin) => (
+    render: () => (
       <ChartFrame
-        day={day[skin]}
+        day={1}
         title={`${fastest.name}’s average one-bed rent rose ${Math.round(fastest.growth * 100)}% in five years, more than any other London borough`}
         subtitle={`Average monthly rent for a one-bedroom home, ${monthLabel(boroughOneBed.before)} and ${monthLabel(boroughOneBed.after)}, sorted by % rise`}
         note="City of London is not published at borough level."
@@ -253,9 +249,9 @@ const charts: {
       ["labelValue?", "(d) => string, a second line on highlight labels"],
       ["height? · xDomain? · yDomain?", "320 · auto · auto"],
     ],
-    render: (skin) => (
+    render: () => (
       <ChartFrame
-        day={day[skin]}
+        day={1}
         title={`In every London borough, the average rent is more than a third of a full-time worker’s median pay`}
         subtitle={`Average monthly private rent (all homes, ${monthLabel(boroughRentPay.month)}) against median gross annual pay of full-time employees living there (April 2026, provisional)`}
         note={`Lowest share: ${leastShare.name}, ${Math.round(share(leastShare) * 100)}%. Highest: ${mostShare.name}, ${Math.round(share(mostShare) * 100)}%. City of London has no pay estimate.`}
@@ -290,9 +286,9 @@ const charts: {
       ["format · tickFormat?", "latest value in the title · grid labels"],
       ["height? · domain?", "96 · shared, auto"],
     ],
-    render: (skin) => (
+    render: () => (
       <ChartFrame
-        day={day[skin]}
+        day={1}
         title={
           londonSteepest && londonDeepest
             ? "London’s rent inflation swung harder than any other English region’s: the highest peak and the deepest fall"
@@ -332,9 +328,9 @@ const charts: {
       ["better?", "\"up\" | \"down\": colour steps --k-good / --k-bad; omit for grey"],
       ["height? · domain?", "260 · auto, always includes zero"],
     ],
-    render: (skin) => (
+    render: () => (
       <ChartFrame
-        day={day[skin]}
+        day={1}
         title={`London’s average one-bed rent is ${gbp(wfEnd.value - wfStart.value)} a month higher than in January 2020, after a ${gbp(-wfFall.reduce((a, s) => a + s.value, 0))} dip in ${wfFall.map((s) => s.label).join(" and ")}`}
         subtitle={`Average monthly rent for a one-bedroom home in London: January 2020, the change over each calendar year (2026: January to ${monthLabel(wfEnd.month).slice(0, 3)}), and ${monthLabel(wfEnd.month)}`}
         source={`${rentIndex.source}. ${rentIndex.licence}.`}
@@ -397,14 +393,7 @@ export default function ChartsPage() {
               </li>
             ))}
           </ul>
-          <div className="d-skin-cols">
-            {skinIds.map((id) => (
-              <SkinScope key={id} skin={id} className="d-story">
-                <p className="d-label">Skin: {skins[id].name}</p>
-                {c.render(id)}
-              </SkinScope>
-            ))}
-          </div>
+          <div className="d-story">{c.render()}</div>
         </section>
       ))}
     </main>

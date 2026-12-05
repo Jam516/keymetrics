@@ -5,7 +5,6 @@
   "hook": "Type your borough to see its median one-bed rent, where it ranks of 33, and how far it sits from London’s £1,600 median.",
   "topic": "Housing",
   "template": "lookup",
-  "skin": "terminal",
   "status": "draft",
   "readingMinutes": 1,
   "sources": [

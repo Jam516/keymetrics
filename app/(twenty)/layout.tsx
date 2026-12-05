@@ -1,10 +1,11 @@
-import { Geist, Geist_Mono } from "next/font/google"
+import { Fraunces, Inter } from "next/font/google"
 
-import { banknote, condensed, serif } from "@/kit/fonts"
+import { SiteFrame } from "@/kit/components/site-frame"
 
 // Tailwind's preflight alone (the base /20 was built on), not app/globals.css.
 import "@/kit/preflight.css"
 import "@/kit/kit.css"
+import "@/kit/site.css"
 // The story kit's stylesheets are imported here, not by their components:
 // CSS imported only by this layout ships in the layout's one stylesheet with
 // kit.css. Imported by a component too, each becomes one more render-blocking
@@ -23,29 +24,40 @@ import "@/kit/templates/chart-story/chart-story.css"
 import "@/kit/templates/lookup/lookup-template.css"
 import "@/kit/templates/scrolly/scrolly.css"
 
-const geist = Geist({
+// The site's faces (app/(site)/layout.tsx). Not the site's exact calls: the
+// build gives identical next/font calls in two layouts one shared CSS chunk,
+// a third render-blocking stylesheet on /20 (one more simulated round trip:
+// Day 2 and Day 5 went from ~1,060 to ~1,210 ms LCP) that also made each
+// side preload the other's files. `display: "swap"` (the default, so the
+// same CSS) keeps these calls distinct, so the @font-face rules ship in this
+// layout's one stylesheet. Inter is the site's file. Fraunces asks only for
+// the optical-size axis: the site also asks for SOFT and WONK but leaves them
+// at their defaults, which is what a font without those axes renders, so the
+// glyphs are the same and the file is ~70 KB, not ~120 KB. Both faces are
+// above the fold on every page (text; the headline), so both are preloaded.
+const fontSans = Inter({
   subsets: ["latin"],
-  variable: "--kit-font-sans",
+  display: "swap",
+  variable: "--font-sans",
 })
 
-const geistMono = Geist_Mono({
+const fontSerif = Fraunces({
   subsets: ["latin"],
-  variable: "--kit-font-mono",
+  axes: ["opsz"],
+  display: "swap",
+  variable: "--font-serif",
 })
 
-// Shell for "20 Days, 20 Data Stories" (/20/*) and the /kit docs page.
-// Brand: Instrument (picked 2026-12-03). Skins are set per page with data-skin.
+// Shell for "20 Days, 20 Data Stories" (/20/*) and the /kit docs: the
+// keymetrics.world look (Kofi, 2026-12-05), one look for every day.
 export default function TwentyLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
   return (
-    // The skin display faces' variables sit here too (not on <SkinScope>), for
-    // the same reason: their @font-face rules join the layout's stylesheet.
-    // No skin face is preloaded, so a page downloads one only if it uses it.
-    <div className={`kit ${geist.variable} ${geistMono.variable} ${condensed.variable} ${serif.variable} ${banknote.variable}`}>
-      {children}
+    <div className={`kit ${fontSans.variable} ${fontSerif.variable}`}>
+      <SiteFrame>{children}</SiteFrame>
     </div>
   )
 }

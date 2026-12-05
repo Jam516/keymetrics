@@ -5,7 +5,6 @@
   "hook": "The best and worst postcode districts in England and Wales, ranked with error bars, and your street’s price line inside its district: 264,404 of the 264,426 house streets measured since 1995 can’t be told apart from their district.",
   "topic": "Housing",
   "template": "lookup",
-  "skin": "terminal",
   "status": "draft",
   "sources": [
     {

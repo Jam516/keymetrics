@@ -18,7 +18,7 @@
   font-family: var(--k-font-display);
   font-weight: var(--k-display-weight);
   letter-spacing: var(--k-display-track);
-  font-size: calc(clamp(30px, 6vw, 46px) * var(--k-display-scale));
+  font-size: clamp(30px, 6vw, 46px);
   line-height: 1.08;
   text-wrap: balance;
 }
@@ -35,12 +35,12 @@
   min-width: 0;
   height: 60px;
   padding: 0 var(--k-4);
-  border: 2px solid var(--k-ink);
+  border: 1px solid var(--k-grey);
   border-right: none;
-  border-radius: 0;
+  border-radius: var(--k-radius) 0 0 var(--k-radius);
   background: var(--k-surface);
   color: var(--k-ink);
-  font: 500 22px/1 var(--k-font-text);
+  font: 400 20px/1 var(--k-font-text);
   outline: none;
   transition: box-shadow var(--k-dur) var(--k-ease);
 }
@@ -48,13 +48,13 @@
   color: var(--k-muted);
 }
 .k-lt-input:focus {
-  box-shadow: 0 0 0 4px var(--k-accent-soft);
+  box-shadow: 0 0 0 4px var(--k-focus);
 }
 .k-lt-go {
   flex: none;
   padding: 0 var(--k-4);
-  border: 2px solid var(--k-ink);
-  border-radius: 0;
+  border: 1px solid var(--k-ink);
+  border-radius: 0 var(--k-radius) var(--k-radius) 0;
   background: var(--k-ink);
   color: var(--k-paper);
   font: 600 15px/1 var(--k-font-text);
@@ -62,7 +62,7 @@
 }
 .k-lt-go:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 4px var(--k-accent-soft);
+  box-shadow: 0 0 0 4px var(--k-focus);
 }
 .k-lt-hint {
   margin-top: var(--k-2);
@@ -74,8 +74,8 @@
   display: none;
   margin-top: var(--k-3);
   padding: var(--k-3);
-  border-left: 3px solid var(--k-accent);
-  background: var(--k-surface);
+  border-radius: var(--k-radius);
+  background: var(--k-panel);
   font-size: 15px;
 }
 .k-lt-nomatch:target {
@@ -92,8 +92,9 @@
   margin: 0;
   padding: var(--k-1) 0;
   list-style: none;
-  border: 2px solid var(--k-ink);
-  border-top: none;
+  margin-top: 4px;
+  border: 1px solid var(--k-rule);
+  border-radius: var(--k-radius);
   background: var(--k-surface);
   box-shadow: 0 12px 24px -12px color-mix(in oklch, var(--k-ink) 35%, transparent);
 }
@@ -133,9 +134,9 @@
 }
 .k-lt-card {
   min-width: 0;
-  padding: var(--k-4);
-  border: 2px solid var(--k-ink);
-  background: var(--k-surface);
+  padding: var(--k-5);
+  border-radius: var(--k-radius);
+  background: var(--k-panel);
   transition: opacity var(--k-dur) var(--k-ease);
 }
 .k-lt-card[data-pending] {
@@ -144,21 +145,9 @@
 .k-lt-card-name {
   margin-bottom: var(--k-2);
   font: 600 var(--k-text-sm) / 1.2 var(--k-font-mono);
-  text-transform: var(--k-kicker-case);
-  letter-spacing: 0.02em;
-}
+  }
 .k-lt-card .k-numbers-stat {
   border-top-width: 1px;
-}
-/* The result's number in the skin's display face (Terminal: Geist Mono). */
-.k-lt-card .k-numbers-stat-num {
-  font-family: var(--k-font-display);
-  font-weight: calc(var(--k-display-weight) + 100);
-  font-synthesis: none;
-  letter-spacing: var(--k-display-track);
-}
-.k-lt-card .k-numbers-stat-num[data-sep] {
-  letter-spacing: -0.01em;
 }
 .k-lt-rank {
   margin-top: var(--k-3);

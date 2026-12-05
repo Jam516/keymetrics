@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og"
 
-import { ogFonts, skinOgAccent, SocialCardImage } from "@/kit/share/og"
+import { ogFonts, SocialCardImage } from "@/kit/share/og"
 
 import { PRERENDER, streetCard, streetResult } from "../../demo"
 
@@ -19,7 +19,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ key
   if (!r) return new Response("Not found", { status: 404 })
   const { alt: _alt, ...card } = streetCard(r)
   void _alt
-  return new ImageResponse(<SocialCardImage day={2} {...card} accent={skinOgAccent.terminal} />, {
+  return new ImageResponse(<SocialCardImage day={2} {...card} />, {
     width: 1200,
     height: 630,
     fonts: await ogFonts(),

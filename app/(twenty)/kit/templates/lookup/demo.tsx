@@ -207,7 +207,7 @@ function TemplateNotes({ mode }: { mode: "inline" | "partitioned" }) {
           <b>LookupTemplate</b> (kit/templates/lookup)
         </p>
         <code className="d-props">
-          {`day, topic, skin?, base, site, findAction, question, placeholder, hint, noun,
+          {`day, topic, base, site, findAction, question, placeholder, hint, noun,
 format: NumFormat, median: { value, label }, text: { context, post, cardAlt },
 resolve: { mode: "inline", rows } | { mode: "partitioned", index, partition, total },
 chartId, initial?: LookupRow, card: "/…/{key}/card",

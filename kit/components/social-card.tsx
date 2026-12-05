@@ -1,9 +1,8 @@
 import type { CSSProperties } from "react"
 
 import { DayMark, Globe } from "@/kit/components/marks"
-import { ogCardFit, skinOgAccent } from "@/kit/share/card-fit"
+import { ogAccent, ogCardFit } from "@/kit/share/card-fit"
 import { noWidow } from "@/kit/share/no-widow"
-import type { SkinId } from "@/kit/skins"
 
 export type CardBar = {
   /** Short name under the bar, e.g. "K&C". */
@@ -19,10 +18,7 @@ export type CardBar = {
  * big number, with the two values it compares drawn as bars on the right, the
  * Day bar and the wordmark, so it makes its point on a phone in about a
  * second. The PNG is rendered from the same fields with next/og (pnpm assets).
- * A skin's card treatment comes from its slots in kit/kit.css (--k-card-bar,
- * --k-card-band, --k-card-tag), never from a branch here.
- * Pass `skin` (the skin it renders in) and the sentence and number take the
- * PNG's fitted sizes (kit/share/card-fit.ts), so a long sentence wraps and
+ * Pass `fit` and the sentence and number take the PNG's fitted sizes (kit/share/card-fit.ts), so a long sentence wraps and
  * shrinks as on the PNG instead of running into the credit line. Without it
  * the sizes are the CSS defaults (the short sample sentence on /kit).
  */
@@ -35,11 +31,11 @@ export function SocialCard({
   bars,
   source,
   alt,
-  skin,
+  fit: fitted = false,
 }: {
   day: number
   before: string
-  /** The number, e.g. "2.1". Set in the skin's display face, as on the PNG. */
+  /** The number, e.g. "2.1". */
   big: string
   suffix?: string
   after: string
@@ -47,11 +43,11 @@ export function SocialCard({
   bars?: CardBar[]
   source: string
   alt: string
-  /** The skin the card renders in: size the text as the PNG does. */
-  skin?: SkinId
+  /** Size the text as the PNG does (kit/share/card-fit.ts). */
+  fit?: boolean
 }) {
   const top = bars ? Math.max(...bars.map((b) => b.value)) : 0
-  const fit = skin ? ogCardFit({ before, after, big, suffix, bars }, skinOgAccent[skin]) : null
+  const fit = fitted ? ogCardFit({ before, after, big, suffix, bars }, ogAccent) : null
   const cq = (px: number) => `${(px / 12).toFixed(3)}cqw`
   // tallest bar: the PNG's before a band's 40 px (the CSS takes that off)
   const barTop = fit ? (fit.long ? 200 : 228) / 12 : 19
@@ -80,8 +76,7 @@ export function SocialCard({
           <div className="k-og-text">
             {/* glued like the PNG's lines, so both wrap the same way */}
             <p className="k-og-line">{noWidow(before)}</p>
-            {/* a flex row, so a skin's price tag (--k-card-tag) can put its hole beside the number */}
-            <p className="k-og-big" data-sep={/[.,]/.test(big) ? "" : undefined}>
+            <p className="k-og-big">
               <span>
                 {big}
                 {suffix ? <span className="k-og-x">{suffix}</span> : null}

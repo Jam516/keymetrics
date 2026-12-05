@@ -20,7 +20,7 @@ export type BarDatum = {
  * reference line, bracket) goes through pos().
  */
 const pos = (v: number, max: number) => `calc((100% - var(--val)) * ${(v / max).toFixed(5)})`
-/** Value label width: 12px Geist Mono (0.6em a glyph) plus its 4 + 5 px padding, and 2px for the bold weight. */
+/** Value label width: 12px Inter tabular figures (under 0.6em a glyph) plus its 4 + 5 px padding, and 2px for the bold weight. */
 const labelWidth = (text: string) => Math.ceil(text.length * 7.2 + 11)
 
 /** Rows shown at the top and bottom of a collapsed chart on a phone. */

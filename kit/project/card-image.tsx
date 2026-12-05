@@ -2,11 +2,10 @@ import { ImageResponse } from "next/og"
 
 import { getProject, getProjects, type LoadedProject } from "@/kit/project/load"
 import type { CardSpec } from "@/kit/project/types"
-import { cardFormats, ogFonts, skinOgAccent, SocialCardImage, type CardFormat } from "@/kit/share/og"
+import { cardFormats, ogFonts, SocialCardImage, type CardFormat } from "@/kit/share/og"
 
 /*
- * The project's 1200×630 card (project.card), drawn by the kit's renderer in
- * the project's skin accent, served by app/(twenty)/20/[slug]/card/route.tsx
+ * The project's 1200×630 card (project.card), drawn by the kit's renderer, served by app/(twenty)/20/[slug]/card/route.tsx
  * and prerendered for every visible project at build time. The page's
  * generateMetadata sets it as og:image and twitter:image with alt = card.alt
  * (a route handler, not an opengraph-image file: file-based metadata would
@@ -25,12 +24,12 @@ export function cardStaticParams() {
   return getProjects().map((p) => ({ slug: p.slug }))
 }
 
-/** One CardSpec as a PNG in the project's day and skin. */
+/** One CardSpec as a PNG for the project's day. */
 export async function renderCard(p: LoadedProject, spec: CardSpec, format: CardFormat = "og") {
   const { alt: _alt, ...card } = spec
   void _alt
   return new ImageResponse(
-    <SocialCardImage day={p.day} {...card} accent={skinOgAccent[p.skin]} format={format} />,
+    <SocialCardImage day={p.day} {...card} format={format} />,
     { ...cardFormats[format], fonts: await ogFonts() }
   )
 }

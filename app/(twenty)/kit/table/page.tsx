@@ -1,11 +1,9 @@
 import type { Metadata } from "next"
 
-import { SkinScope } from "@/kit/components/marks"
 import { ChartFrame } from "@/kit/components/story"
 import { londonStreetColumns, londonStreets, vsAreaFootnote } from "@/kit/demo/london-streets"
 import { decodeRows } from "@/kit/table/data"
 import { DataTable, loadTableFile, Sparkline } from "@/kit/table/data-table"
-import { houseSkinIds, skinDay, skins } from "@/kit/skins"
 
 import "../kit-docs.css"
 
@@ -63,14 +61,13 @@ export default async function TablePage() {
         </p>
       </header>
 
-      {houseSkinIds.map((id, k) => (
-        <section key={id} className="d-section" aria-labelledby={`t-${id}`}>
-          <h2 id={`t-${id}`} className="d-h2">
-            Skin: {skins[id].name}
+      <section className="d-section" aria-labelledby="t-table">
+          <h2 id="t-table" className="d-h2">
+            DataTable
           </h2>
-          <SkinScope skin={id}>
+          <div>
             <ChartFrame
-              day={skinDay[id]}
+              day={2}
               title={`${busiest.c[0]}, ${busiest.c[iArea]}, had more property sales than any other London street in the year to October: ${sales(busiest)}`}
               subtitle={`Standard-price sales and median price paid by street, Nov 2025–Oct 2026, busiest first. Next: ${runnerUp.c[0]}, ${runnerUp.c[iArea]}, with ${sales(runnerUp)}. Streets with two or more sales.`}
               note={`Search any street, postcode district or borough. ${vsAreaFootnote}`}
@@ -81,16 +78,15 @@ export default async function TablePage() {
                 src={londonStreets.src}
                 columns={londonStreetColumns}
                 defaultSort={{ key: "sales", dir: "desc" }}
-                label={`London streets by number of sales (${skins[id].name})`}
+                label="London streets by number of sales"
                 noun={["street", "streets"]}
-                params={k === 0 ? { q: "q", sort: "sort" } : { q: "q2", sort: "sort2" }}
+                params={{ q: "q", sort: "sort" }}
                 searchLabel="Find your street"
                 placeholder="Street, postcode or borough"
               />
             </ChartFrame>
-          </SkinScope>
+          </div>
         </section>
-      ))}
 
       <section className="d-section" aria-labelledby="t-spark">
         <h2 id="t-spark" className="d-h2">
@@ -103,8 +99,7 @@ export default async function TablePage() {
           {String(sample.c[0])}, {String(sample.c[iArea])}:
         </p>
         <div className="d-marks">
-          {houseSkinIds.map((id) => (
-            <SkinScope key={id} skin={id}>
+          <span>
               <Sparkline
                 values={sample.c[iTrend] as (number | null)[]}
                 label={`${sample.c[0]}: median price by year, 2017 to 2026`}
@@ -114,8 +109,7 @@ export default async function TablePage() {
                 label={`${sample.c[0]}: median price by year, 2017 to 2026, highlighted`}
                 highlight
               />
-            </SkinScope>
-          ))}
+          </span>
         </div>
       </section>
 

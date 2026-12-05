@@ -229,7 +229,6 @@ export function RemoteLookupDemo({ result, files }: { result?: StreetResult; fil
   return (
     <RemoteLookupTemplate
       topic="Housing"
-      skin="terminal"
       base={REMOTE_BASE}
       findAction={`${REMOTE_BASE}/find`}
       question="How has your street done since 1995?"

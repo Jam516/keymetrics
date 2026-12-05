@@ -6,10 +6,9 @@ import { formatNum, type NumFormat } from "@/kit/numbers/format"
 
 /**
  * One big number with a one-line context and an optional delta.
- * The numeral uses the text face (Geist 800) in every skin, never mono: mono
- * puts decimal points in full-width cells, so "2.1" reads as "21". A number
- * with a point or comma is tracked looser (data-sep), so it never closes up.
- * The Lookup result panel sets it in the skin's display face instead.
+ * The numeral is Fraunces light in ink, as the writing reports' big
+ * numbers. A number with a point or comma is tracked looser (data-sep), so
+ * it never closes up.
  */
 export function BigStat({
   value,

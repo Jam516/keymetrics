@@ -1,8 +1,6 @@
-import type { ReactNode } from "react"
+import { formatDate } from "@/kit/story/format"
 
-import type { SkinId } from "@/kit/skins"
-
-/** The globe from the site favicon, used as the series mark. */
+/** The globe from the site favicon. */
 export function Globe({ className = "k-globe" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 16 16" aria-hidden="true">
@@ -22,39 +20,22 @@ export function Wordmark() {
   )
 }
 
-/** The series mark: 20 segments, N filled, plus "Day N/20". Never changes per skin. */
+/** The series mark: "Day N of 20", quiet muted text. The same on every day. */
 export function DayMark({ day }: { day: number }) {
-  return (
-    <span className="k-day" role="img" aria-label={`Day ${day} of 20`}>
-      <span className="k-day-segs" aria-hidden="true">
-        {Array.from({ length: 20 }, (_, i) => (
-          <i key={i} data-on={i < day ? "" : undefined} />
-        ))}
-      </span>
-      <span aria-hidden="true">Day {day}/20</span>
-    </span>
-  )
+  return <span className="k-day">Day {day} of 20</span>
 }
 
 /**
- * Applies a skin to everything inside it. The display faces' variables
- * (kit/fonts.ts, not preloaded) are set once by app/(twenty)/layout.tsx.
+ * The row above every /20 page's header, as /writing/<slug> has "← Writing"
+ * and the date: "← 20 Days" back to the hub, and the publish date (or the
+ * status, before there is one). A plain link: no client navigation code.
  */
-export function SkinScope({
-  skin,
-  children,
-  className,
-}: {
-  skin: SkinId
-  children: ReactNode
-  className?: string
-}) {
+export function BackRow({ date, status }: { date?: string; status?: string }) {
   return (
-    <div
-      data-skin={skin}
-      className={className}
-    >
-      {children}
+    <div className="k-back">
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      <a href="/20">← 20 Days</a>
+      {date ? <time dateTime={date}>{formatDate(date)}</time> : status ? <span>{status}</span> : null}
     </div>
   )
 }

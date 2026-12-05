@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
 
+import { BackRow } from "@/kit/components/marks"
 import type { LoadedProject } from "@/kit/project/load"
 import type { CardSpec } from "@/kit/project/types"
 import { PrevNext } from "@/kit/story/prev-next"
@@ -20,7 +21,7 @@ import type { IndexEntry, LookupIslandProps, LookupRow } from "./types"
  * The routes under app/(twenty)/20/[slug] use the helpers below:
  *   /20/<slug>            LookupProjectPage, no result
  *   /20/<slug>/<key>      LookupProjectPage with that row, lookupMetadata
- *   /20/<slug>/<key>/card lookupCard → SocialCardImage in the project's skin
+ *   /20/<slug>/<key>/card lookupCard → SocialCardImage
  *   /20/<slug>/find       lookupFindHandler over lookupEntries
  *
  * Remote mode (LookupData.remote, kit/templates/lookup/remote.ts): rows live
@@ -164,13 +165,7 @@ export async function LookupProjectPage({
   check(data, p)
   const spec = p.lookup!
   const { prev, next } = getPrevNext(p.day)
-  const series = (
-    <nav className="k-shell-series" aria-label="Series">
-      {/* A plain link, like StoryShell's: no client navigation code. */}
-      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-      <a href="/20">20 Days, 20 Data Stories</a>
-    </nav>
-  )
+  const series = <BackRow date={p.published} status={p.status === "draft" ? "Draft" : "Not yet published"} />
   const build = {
     tools: p.tools ?? [],
     cost: p.cost,
@@ -185,7 +180,6 @@ export async function LookupProjectPage({
     return (
       <RemoteLookupTemplate
         topic={p.topic}
-        skin={p.skin}
         base={base(p)}
         findAction={`${base(p)}/find`}
         question={spec.question}
@@ -219,7 +213,6 @@ export async function LookupProjectPage({
     <LookupTemplate
       day={p.day}
       topic={p.topic}
-      skin={p.skin}
       base={base(p)}
       site={SITE}
       findAction={`${base(p)}/find`}

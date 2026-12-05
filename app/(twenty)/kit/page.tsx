@@ -1,20 +1,19 @@
 import type { Metadata } from "next"
 
 import { Lookup } from "@/kit/components/lookup"
-import { DayMark, SkinScope } from "@/kit/components/marks"
+import { DayMark } from "@/kit/components/marks"
 import { RankedBars } from "@/kit/components/ranked-bars"
 import { SocialCard } from "@/kit/components/social-card"
 import { ChartFrame, StoryHeader } from "@/kit/components/story"
 import { gbp, londonRent } from "@/kit/demo/london-rent"
 import { categorical, diverging, sequential } from "@/kit/palettes"
-import { houseSkinIds, skinDay, skins, type SkinId } from "@/kit/skins"
 
 import "./kit-docs.css"
 
 export const metadata: Metadata = {
   title: "Kit · 20 Days, 20 Data Stories",
   description:
-    "Living documentation for the keymetrics.world /20 design system: tokens, chart grammar, components and skins.",
+    "Living documentation for the keymetrics.world /20 design system: tokens, chart grammar and components.",
   robots: { index: false },
 }
 
@@ -33,8 +32,7 @@ const areas = [
   ["/kit/table", "Table", "A sortable, searchable data table with windowing and sparklines."],
   ["/kit/live", "Live", "Snapshot-fed ticker, status banner, history line and the LiveDashboard template."],
   ["/kit/maps", "Maps", "A static Choropleth and the full-bleed MapLibre MapStory template."],
-  ["/kit/share", "Share cards", "The social card in every skin at 1200×630, 1600×900 and 1080×1350."],
-  ["/kit/skins", "Skins", "The same sample story in all five skins."],
+  ["/kit/share", "Share cards", "The social card at 1200×630, 1600×900 and 1080×1350."],
   ["/kit/templates", "Templates", "The five story templates a project can name, with live examples."],
   ["/kit/templates/scrolly", "Scrolly", "A sticky chart that changes step by step as the reader scrolls."],
   ["/kit/templates/lookup", "Lookup", "Find your own row, with a shareable page and card per result."],
@@ -42,7 +40,7 @@ const areas = [
 
 const neutrals = [
   ["--k-paper", "Paper"],
-  ["--k-surface", "Surface"],
+  ["--k-panel", "Panel (cards)"],
   ["--k-rule", "Rule"],
   ["--k-grey", "Context grey"],
   ["--k-muted", "Muted text"],
@@ -50,25 +48,25 @@ const neutrals = [
   ["--k-ink", "Ink"],
 ] as const
 
-/** Skeleton change colours: used only when a component is told which direction is better. */
+/** Change colours: used only when a component is told which direction is better. */
 const changeTokens = [
   ["--k-good", "Good change"],
   ["--k-bad", "Bad change"],
 ] as const
 
-const skinTokens = [
+const accentTokens = [
   ["--k-accent", "Accent (marks)"],
   ["--k-accent-ink", "Accent (text)"],
   ["--k-accent-soft", "Accent (tint)"],
 ] as const
 
 const typeScale = [
-  ["--k-text-hero", "Hero headline", "display"],
-  ["--k-text-2xl", "Section", "display"],
+  ["--k-text-hero", "Headline", "display"],
+  ["--k-text-2xl", "Big number", "display"],
   ["--k-text-xl", "Lead", "text"],
   ["--k-text-lg", "Dek", "text"],
   ["--k-text-base", "Body", "text"],
-  ["--k-text-sm", "Meta, kicker", "mono"],
+  ["--k-text-sm", "Meta, kicker", "text"],
   ["--k-text-xs", "Source line", "text"],
 ] as const
 
@@ -82,10 +80,10 @@ function Swatch({ token, label }: { token: string; label: string }) {
   )
 }
 
-function Specimen({ skin, day }: { skin: SkinId; day: number }) {
-  const chartId = `rent-${skin}`
+function Specimen({ day }: { day: number }) {
+  const chartId = "rent-specimen"
   return (
-    <SkinScope skin={skin} className="d-specimen">
+    <div className="d-specimen">
       <article className="d-story">
         <StoryHeader
           topic="Housing"
@@ -157,7 +155,7 @@ function Specimen({ skin, day }: { skin: SkinId; day: number }) {
           alt={`A one-bed in Kensington and Chelsea costs ${ratio} times the rent in Bexley, Croydon or Havering: ${gbp(top.value)} against ${gbp(low.value)} a month.`}
         />
       </aside>
-    </SkinScope>
+    </div>
   )
 }
 
@@ -168,11 +166,13 @@ export default function KitPage() {
         <p className="d-eyebrow">keymetrics.world /20 · design system</p>
         <h1 className="d-title">The kit</h1>
         <p className="d-lede">
-          One skeleton, many skins. The skeleton (grid, type scale, chart
-          grammar, byline, source block and the Day N/20 mark) is fixed for
-          the whole series. A skin changes only the accent, the display face
-          and the motif. Every demo uses real data: ONS median one-bed rents
-          by London borough.
+          One look for every day, and it is keymetrics.world&apos;s: the
+          site&apos;s header and footer, Inter for text, Fraunces for display
+          headings and big numbers, and the writing reports&apos; blue for data.
+          Grid, type scale, chart grammar, byline, source block and the
+          &ldquo;Day N of 20&rdquo; mark are fixed for the whole series; a
+          project never restyles them. Every demo uses real data: ONS median
+          one-bed rents by London borough.
         </p>
         <nav className="d-areas" aria-label="Kit areas">
           <h2 className="d-h3">Areas</h2>
@@ -203,24 +203,12 @@ export default function KitPage() {
             <Swatch key={t} token={t} label={l} />
           ))}
         </ul>
-        <h3 className="d-h3">Skin colours</h3>
-        <div className="d-skin-cols">
-          {houseSkinIds.map((id) => (
-            <SkinScope key={id} skin={id}>
-              <p className="d-skin-name">
-                {skins[id].name}{" "}
-                <span>
-                  {skins[id].display} · {skins[id].accent}
-                </span>
-              </p>
-              <ul className="d-swatches">
-                {skinTokens.map(([t, l]) => (
-                  <Swatch key={t} token={t} label={l} />
-                ))}
-              </ul>
-            </SkinScope>
+        <h3 className="d-h3">Data accent</h3>
+        <ul className="d-swatches">
+          {accentTokens.map(([t, l]) => (
+            <Swatch key={t} token={t} label={l} />
           ))}
-        </div>
+        </ul>
         <h3 className="d-h3">Type</h3>
         <ul className="d-type">
           {typeScale.map(([t, l, f]) => (
@@ -236,10 +224,11 @@ export default function KitPage() {
           ))}
         </ul>
         <p className="d-note">
-          Geist for text and UI, Geist Mono for data. Every number uses tabular
-          figures. Display face is a skin slot. Reading column:{" "}
-          <code>--k-measure</code> (about 65 characters). Motion: 180 ms
-          ease-out, off under <code>prefers-reduced-motion</code>.
+          Inter for text, UI and data; Fraunces light for headlines and big
+          numbers, as on keymetrics.world and its writing pages. Every number
+          uses tabular figures. Reading column: <code>--k-column</code>{" "}
+          (760 px, the writing pages&apos;). Motion: 180 ms ease-out, off
+          under <code>prefers-reduced-motion</code>.
         </p>
       </section>
 
@@ -248,9 +237,9 @@ export default function KitPage() {
           Chart palettes
         </h2>
         <p className="d-note">
-          Validated against paper with the dataviz palette checker: lightness
+          Validated against white with the dataviz palette checker: lightness
           band, chroma floor, colour-blind separation on all pairs, and contrast.
-          Default chart: one highlight against grey. Categorical stops at four
+          Default chart: one highlight (the reports&apos; blue) against grey. Categorical stops at four
           hues; a fifth series folds into “Other” or small multiples.
         </p>
         <h3 className="d-h3">Categorical</h3>
@@ -287,9 +276,8 @@ export default function KitPage() {
           The series mark
         </h2>
         <p className="d-note">
-          Twenty segments, one filled per day. It sits on every chart and
-          every social card, so a screenshot is recognisable before the handle
-          is read.
+          &ldquo;Day N of 20&rdquo; in muted text. It sits on the page&apos;s
+          first chart (or its byline) and on every social card.
         </p>
         <div className="d-marks">
           {[1, 5, 12, 20].map((d) => (
@@ -298,19 +286,13 @@ export default function KitPage() {
         </div>
       </section>
 
-      {houseSkinIds.map((id) => (
-        <section
-          key={id}
-          className="d-section"
-          aria-labelledby={`skin-${id}`}
-        >
-          <h2 id={`skin-${id}`} className="d-h2">
-            Skin: {skins[id].name}
-          </h2>
-          <p className="d-note">{skins[id].spirit}</p>
-          <Specimen skin={id} day={skinDay[id]} />
-        </section>
-      ))}
+      <section className="d-section" aria-labelledby="specimen">
+        <h2 id="specimen" className="d-h2">
+          Specimen
+        </h2>
+        <p className="d-note">A story header, a lookup, a chart and its social card.</p>
+        <Specimen day={1} />
+      </section>
     </main>
   )
 }

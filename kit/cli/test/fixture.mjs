@@ -31,7 +31,6 @@ const project = {
   hook: "A fixture hook.",
   topic: "Testing",
   template: "chart-story",
-  skin: "instrument",
   status: "draft",
   sources: [],
   methods: "Fixture.",

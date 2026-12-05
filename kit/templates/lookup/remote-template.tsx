@@ -1,7 +1,5 @@
 import type { ReactNode } from "react"
 
-import { SkinScope, Wordmark } from "@/kit/components/marks"
-import type { SkinId } from "@/kit/skins"
 import { HowIBuiltThis } from "@/kit/story/how-i-built-this"
 import { SourcesDrawer } from "@/kit/story/sources-drawer"
 
@@ -10,7 +8,6 @@ import { RemoteLookupIsland, type RemoteIslandProps } from "./remote-island"
 
 export type RemoteLookupTemplateProps = RemoteIslandProps & {
   topic: string
-  skin?: SkinId
   /** The project's server-rendered result (a /<base>/<key> page), under the input. */
   result?: ReactNode
   /** Under the result, before the story: e.g. a leaderboard in a ChartFrame (carries the page's Day mark). */
@@ -32,7 +29,6 @@ export type RemoteLookupTemplateProps = RemoteIslandProps & {
  */
 export function RemoteLookupTemplate({
   topic,
-  skin = "instrument",
   result,
   context,
   sources,
@@ -44,13 +40,9 @@ export function RemoteLookupTemplate({
   ...island
 }: RemoteLookupTemplateProps) {
   return (
-    <SkinScope skin={skin} className="k-lt">
-      <main className="k-lt-page">
+    <main className="k-lt-page">
         {series}
-        <p className="k-kicker k-lt-kicker">
-          <Wordmark />
-          <span>{topic}</span>
-        </p>
+        <p className="k-kicker k-lt-kicker">{topic}</p>
         <RemoteLookupIsland {...island} />
         {result ? (
           <section className="k-lt-remote" aria-label="Your result">
@@ -64,7 +56,6 @@ export function RemoteLookupTemplate({
           {build ? <HowIBuiltThis tools={build.tools} build={build.cost} code={build.code} /> : null}
           {footer}
         </div>
-      </main>
-    </SkinScope>
+    </main>
   )
 }

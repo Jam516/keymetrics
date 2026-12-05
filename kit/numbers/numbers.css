@@ -1,22 +1,22 @@
 /*
  * kit/numbers: big numbers and motion. Tokens only (kit/kit.css).
- * Hero numerals use the text face at 800 in every skin, never mono: mono puts
- * the decimal point in a full-width cell, so "2.1" reads as "21".
+ * Hero numerals are Fraunces light in ink, as the writing reports' big
+ * numbers, with tabular lining figures.
  */
 
 /* ============================== BIG STAT =============================== */
 .k-numbers-stat {
   padding-top: var(--k-3);
-  border-top: 2px solid var(--k-ink);
+  border-top: 1px solid var(--k-rule);
 }
 .k-numbers-stat-num {
-  font-family: var(--k-font-text);
-  font-weight: 800;
-  font-size: clamp(48px, 12vw, 88px);
-  line-height: 0.95;
-  letter-spacing: -0.045em;
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  font-size: clamp(48px, 12vw, 80px);
+  line-height: 1;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums lining-nums;
-  color: var(--k-accent-ink);
+  color: var(--k-ink); /* as the reports' big numbers */
 }
 .k-numbers-stat-num[data-sep] {
   letter-spacing: -0.01em;
@@ -94,18 +94,18 @@
 /* ============================ LIVE COUNTER ============================= */
 .k-numbers-live {
   padding: 20px;
-  border: 1.5px solid var(--k-ink);
-  background: var(--k-surface);
+  border-radius: var(--k-radius);
+  background: var(--k-panel);
 }
 .k-numbers-live-num {
   min-height: 1em;
-  font-family: var(--k-font-text);
-  font-weight: 800;
-  font-size: clamp(38px, 10vw, 60px);
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  font-size: clamp(38px, 10vw, 56px);
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums lining-nums;
-  color: var(--k-accent-ink);
+  color: var(--k-ink); /* as the reports' big numbers */
   white-space: nowrap;
 }
 .k-numbers-live-num small {
@@ -170,8 +170,8 @@
   min-width: 104px;
   min-height: 44px;
   padding: 0 14px;
-  border: 1.5px solid var(--k-ink);
-  border-radius: 0;
+  border: 1px solid var(--k-grey);
+  border-radius: var(--k-radius);
   background: var(--k-surface);
   color: var(--k-ink);
   font: 600 14px/1 var(--k-font-text);
@@ -186,11 +186,11 @@
   cursor: default;
 }
 .k-numbers-race-period {
-  font-family: var(--k-font-text);
-  font-weight: 800;
-  font-size: clamp(36px, 9vw, 56px);
-  line-height: 0.9;
-  letter-spacing: -0.04em;
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  font-size: clamp(36px, 9vw, 52px);
+  line-height: 1;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--k-ink);
   white-space: nowrap;
@@ -260,7 +260,11 @@
 .k-numbers-race-note[data-on] {
   opacity: 1;
 }
+/* The dagger in a system face: Google's Inter puts U+2020 in its latin-ext
+   file too, declared first, so in Inter one † costs an 85 KB font download
+   on the page's critical path (Day 5's LCP went over budget). */
 .k-numbers-race-mark {
+  font-family: ui-sans-serif, system-ui, sans-serif;
   color: var(--k-ink);
   font-weight: 700;
 }
@@ -270,10 +274,8 @@
   color: var(--k-ink);
   font-weight: 600;
 }
-/* …and a slimmer bar: a second cue besides colour. A skin whose accent is
-   itself dark sets --k-compare lighter than ink-2 (Treasury: its engraving
-   ink sat 0.12 OKLab from ink-2, and Day 5's judge read Tether and Circle
-   as one colour) */
+/* …and a slimmer bar: a second cue besides colour (Day 5's judge once read
+   Tether and Circle as one colour) */
 .k-numbers-race-row[data-cmp] .k-numbers-race-bar {
   inset: 25% 0;
   background: var(--k-compare, var(--k-ink-2));

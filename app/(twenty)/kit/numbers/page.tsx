@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 
-import { SkinScope } from "@/kit/components/marks"
 import { ChartFrame } from "@/kit/components/story"
 import { treasuryHolders } from "@/kit/demo/treasury-holders"
 import { usInterest } from "@/kit/demo/us-interest"
@@ -9,7 +8,6 @@ import { BigStat } from "@/kit/numbers/big-stat"
 import { DeltaBadge } from "@/kit/numbers/delta-badge"
 import { quarterLabel } from "@/kit/numbers/format"
 import { LiveCounter } from "@/kit/numbers/live-counter"
-import { houseSkinIds, skinDay, skins, type SkinId } from "@/kit/skins"
 
 import "../kit-docs.css"
 
@@ -20,7 +18,6 @@ export const metadata: Metadata = {
   robots: { index: false },
 }
 
-const skinIds = [...houseSkinIds]
 
 // ---- derived from the demo data (no hand-typed figures)
 const frames = treasuryHolders.frames as unknown as RaceFrame[]
@@ -55,25 +52,9 @@ const ordinal = (n: number) => {
   return n + (s[(v - 20) % 10] || s[v] || s[0])
 }
 
-function Pair({
-  children,
-  ids = skinIds,
-}: {
-  children: (skin: SkinId) => React.ReactNode
-  ids?: SkinId[]
-}) {
-  return (
-    <div className="d-skin-cols" style={{ marginTop: "var(--k-6)" }}>
-      {ids.map((id) => (
-        <SkinScope key={id} skin={id}>
-          <p className="d-label" style={{ marginTop: 0 }}>
-            Skin: {skins[id].name}
-          </p>
-          {children(id)}
-        </SkinScope>
-      ))}
-    </div>
-  )
+/** A demo, rendered once (every day has the one look). */
+function Pair({ children }: { children: () => React.ReactNode }) {
+  return <div style={{ marginTop: "var(--k-6)" }}>{children()}</div>
 }
 
 function Props({ items }: { items: [string, string][] }) {
@@ -136,9 +117,8 @@ export default function NumbersPage() {
         </h2>
         <p className="d-note">
           One number, one line of context, an optional delta. Server component.
-          The numeral is Geist 800 in every skin, never mono (mono puts the
-          decimal point in a full-width cell, so &ldquo;2.1&rdquo; reads as
-          &ldquo;21&rdquo;), with tabular figures.
+          The numeral is Fraunces light, as the writing reports&apos; big
+          numbers, with tabular figures.
         </p>
         <Props
           items={[
@@ -374,13 +354,12 @@ export default function NumbersPage() {
           The same TIC data at its quarter ends. {cmp} is the comparison:
           dark ink, never in the top 10, so it is always pinned with its rank.
           Tether shows its note until its first figure. One annotation, tied
-          to {ukPass}, marks the row it names. Shown in Instrument and in
-          Treasury Paper, whose highlight is an engraving ink.
+          to {ukPass}, marks the row it names.
         </p>
-        <Pair ids={["instrument", "treasury"]}>
-          {(id) => (
+        <Pair>
+          {() => (
             <ChartFrame
-              day={skinDay[id]}
+              day={5}
               title={`Tether would rank ${ordinal(tetherRank)}, just behind ${justAbove.name}; ${cmp} is ${ordinal(cmpRank)}`}
               subtitle={`US Treasury securities held, US$ billion, top 10 plus Tether and ${cmp}, at quarter ends, ${qFrames[0].label}–${qFrames[qFrames.length - 1].label}`}
               note={`Q4 periods are December holdings; ${qFrames[qFrames.length - 1].label} is September 2026. Tether's figure is its own reported direct and indirect exposure (T-bills plus reverse repos), not part of TIC.`}

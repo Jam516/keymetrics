@@ -50,7 +50,7 @@ export type Tick = { value: number; label: string }
 
 /**
  * Width of a left gutter that holds y-tick labels outside the plot, px
- * (12px Geist Mono: 0.6em a character, plus 6px clearance). Put it on the
+ * (12px figures at 0.6em a character, generous for Inter's tabular figures, plus 6px clearance). Put it on the
  * chart root as `--k-ch-gut` with `data-gut`, and pass `gutter` to <YGrid>:
  * the plot and its x labels then start after the gutter, and no mark can
  * ever run through a tick label.

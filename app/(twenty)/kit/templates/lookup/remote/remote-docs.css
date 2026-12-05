@@ -1,7 +1,7 @@
 /* /kit/templates/lookup/remote only: the demo's result component (what a project supplies). Prefix: rd-. */
 .rd-result {
   padding-top: var(--k-3);
-  border-top: 2px solid var(--k-ink);
+  border-top: 1px solid var(--k-rule);
 }
 .rd-group + .rd-group {
   margin-top: var(--k-7);
@@ -15,7 +15,7 @@
 .rd-stats > b {
   font-family: var(--k-font-display);
   font-size: var(--k-text-2xl);
-  font-weight: calc(var(--k-display-weight) + 100);
+  font-weight: var(--k-display-weight);
   letter-spacing: var(--k-display-track);
 }
 .rd-muted {

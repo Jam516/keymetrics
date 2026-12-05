@@ -1,5 +1,4 @@
 import { noWidow } from "@/kit/share/no-widow"
-import type { SkinId } from "@/kit/skins"
 
 /*
  * The social card's colours, faces and fitting, shared by the PNG drawings
@@ -9,22 +8,23 @@ import type { SkinId } from "@/kit/skins"
 
 export const MONO_FACE = "Geist Mono"
 
+/** kit/kit.css's tokens as sRGB hex (Satori reads no CSS variables). Keep in step. */
 export const ink = {
-  paper: "#f9fafb",
-  ink: "#0f1216",
-  ink2: "#393d44",
-  muted: "#5e646c",
-  rule: "#e1e3e6",
-  grey: "#c8cbcf",
-  accent: "#df2321",
-  accentInk: "#bb0a10",
+  paper: "#ffffff",
+  ink: "#1f2328",
+  ink2: "#4b5563",
+  muted: "#6b7280",
+  rule: "#e5e7eb",
+  grey: "#d1d5db",
+  accent: "#4f8df5",
+  accentInk: "#1c5cab",
 } as const
 
 export type OgAccent = {
   accent: string
   accentInk: string
   /**
-   * The skin's --k-card-bar when it is a pattern: one repeat of horizontal
+   * A patterned card bar: one repeat of horizontal
    * stripes, top to bottom ([colour, px]). Satori can't draw
    * repeating-linear-gradient, so the bar is stacked divs. Omit for a plain
    * accent bar.
@@ -45,101 +45,19 @@ export type OgAccent = {
     /** Face for a symbol suffix ("×") when the display face's is too light; never for letters (suffixFace). */
     suffix?: { family: string; weight: 600 | 700 | 800 }
   }
-  /** A dark band across the top holding the Day mark and wordmark (After Dark). */
+  /** A dark band across the top holding the Day mark and wordmark. */
   band?: { bg: string; ink: string; on: string; off: string }
-  /** The number hangs on a price tag (Storefront). */
+  /** The number hangs on a price tag. */
   tag?: { bg: string; edge: string; hole: string }
 }
 
-/** Textile's woven card bar (kit/kit.css --k-card-bar), as sRGB hex. */
-const textileBar = [
-  ["#483c95", 10], // adire indigo, oklch(0.42 0.14 285)
-  ["#1a1512", 1], // thread, oklch(0.2 0.01 60)
-  ["#d09945", 6], // ochre, oklch(0.72 0.12 75)
-  ["#1a1512", 1],
-  ["#a0a0c9", 5], // pale indigo, oklch(0.72 0.06 285)
-  ["#1a1512", 1],
-] as const
-
-/** Treasury's engraved hatch (kit/kit.css --k-card-bar), as sRGB hex. */
-const treasuryBar = [
-  ["#1a533e", 2], // banknote green, oklch(0.4 0.07 165)
-  ["#f6f4eb", 2], // currency paper, oklch(0.965 0.012 95)
-  ["#1a533e", 1],
-  ["#f6f4eb", 3],
-] as const
-
 /**
- * Each skin's --k-accent and --k-accent-ink as sRGB hex (converted from the
- * OKLCH values in kit/kit.css; keep in step). The card body stays on paper in
- * every skin, so only the accent changes.
+ * The card's accent: the site's data blue (kit/kit.css --k-accent and
+ * --k-accent-ink). One look for every day (skins were removed 2026-12-05);
+ * the optional OgAccent slots (bar, type, band, tag) are unused until the
+ * cards are redesigned.
  */
-export const skinOgAccent: Record<SkinId, OgAccent> = {
-  instrument: { accent: ink.accent, accentInk: ink.accentInk },
-  terminal: {
-    accent: "#0096af",
-    accentInk: "#046f87",
-    // Mono digits sit in equal cells, so "2.1" keeps its point's full cell
-    // and never closes up to read "21"; no negative tracking on the number.
-    type: { line: MONO_FACE, lineWeight: 600, lineScale: 0.8, big: MONO_FACE, bigWeight: 600, bigScale: 0.92, bigTrack: "0em" },
-  },
-  "after-dark": {
-    accent: "#d76f04",
-    accentInk: "#ac5107",
-    type: { line: "Barlow Condensed", lineWeight: 600, lineScale: 1.14, big: "Barlow Condensed", bigWeight: 700, bigScale: 1.12, bigTrack: "-0.01em" },
-    // --k-hero-bg, --k-hero-accent, --k-hero-rule (kit/kit.css after-dark)
-    band: { bg: "#0d0f15", ink: "#ffa746", on: "#f1840b", off: "#3a3d45" },
-  },
-  storefront: {
-    accent: "#c32e85",
-    accentInk: "#a82571",
-    // --k-stat-bg, --k-stat-edge (kit/kit.css storefront): the shelf label
-    tag: { bg: "#f8f5ec", edge: "#c0c4cb", hole: ink.paper },
-  },
-  textile: {
-    accent: "#483c95",
-    accentInk: "#3e3383",
-    bar: textileBar,
-    // Newsreader's figures rise well above the 0.82 line box: give them room
-    // under the sentence. Its × is a hairline at this size, so the suffix
-    // is set in Geist 700. Lines at 0.96: "A one-bed in Kensington" then fits
-    // one line, so with the room above the number the sentence still starts
-    // ~60 px under the head, as in the other skins (at 1.04 it took three
-    // lines and sat ~20 px under it).
-    type: {
-      line: "Newsreader",
-      lineWeight: 600,
-      lineScale: 0.96,
-      big: "Newsreader",
-      bigWeight: 600,
-      bigScale: 0.9,
-      bigTrack: "-0.02em",
-      bigRoom: 0.16,
-      suffix: { family: "Geist", weight: 700 },
-    },
-  },
-  treasury: {
-    // engraving ink, oklch(0.24 0.025 170): the data accent is near-black,
-    // banknote green only in the bar (kit/kit.css treasury)
-    accent: "#13231d",
-    accentInk: "#13231d",
-    bar: treasuryBar,
-    // Source Serif 4 is narrow (sentence ~0.44 em a character): lines at 1.02.
-    type: {
-      line: "Source Serif 4",
-      lineWeight: 600,
-      lineScale: 1.02,
-      big: "Source Serif 4",
-      bigWeight: 600,
-      bigScale: 1,
-      bigTrack: "-0.02em",
-      bigRoom: 0.06,
-      // the serif's × is a hairline at this size
-      suffix: { family: "Geist", weight: 700 },
-    },
-  },
-}
-
+export const ogAccent: OgAccent = { accent: ink.accent, accentInk: ink.accentInk }
 
 /*
  * Advance widths (em) of the big number's glyphs in each card face, read from
@@ -153,12 +71,6 @@ const advances: Record<string, Advances> = {
   Geist: { digit: 0.703, narrow: 0.248, currency: 0.683, percent: 0.833, times: 0.553 },
   // Geist Mono: every glyph in a 0.6em cell
   [MONO_FACE]: { digit: 0.6, narrow: 0.6, currency: 0.6, percent: 0.6, times: 0.6 },
-  // Barlow Condensed Bold (700)
-  "Barlow Condensed": { digit: 0.484, narrow: 0.223, currency: 0.517, percent: 0.766, times: 0.399 },
-  // Newsreader SemiBold (600, opsz 72): tabular figures
-  Newsreader: { digit: 0.642, narrow: 0.254, currency: 0.642, percent: 0.82, times: 0.575 },
-  // Source Serif 4 SemiBold (600, opsz 60): tabular lining figures by default
-  "Source Serif 4": { digit: 0.488, narrow: 0.259, currency: 0.488, percent: 0.835, times: 0.504 },
 }
 
 const advance = (face: string, ch: string) => {
@@ -171,7 +83,7 @@ const advance = (face: string, ch: string) => {
 }
 
 /**
- * The face a card suffix sets in. A symbol ("×") may take the skin's
+ * The face a card suffix sets in. A symbol ("×") may take the accent's
  * suffix face when the display face's is a hairline; letters (the "nd" of
  * "2nd") always keep the number's face, or the ordinal reads as two fonts
  * (Day 5's judge: "2" in the serif, "nd" in Geist).
@@ -202,7 +114,7 @@ function fitBig(big: string, suffix: string | undefined, design: number, avail: 
 }
 
 /** Average advance (em) of sentence text in each line face, spaces included (measured as above). */
-const lineEm: Record<string, number> = { Geist: 0.53, [MONO_FACE]: 0.58, "Barlow Condensed": 0.38, Newsreader: 0.51, "Source Serif 4": 0.445 }
+const lineEm: Record<string, number> = { Geist: 0.53, [MONO_FACE]: 0.58 }
 
 /** Lines a sentence wraps to at `size` in `width`: greedy word wrap on average advances, 4% wide to be safe. */
 function lineCount(text: string, size: number, width: number, face: string) {
@@ -291,7 +203,7 @@ export const barsWidth = (bars: { label: string; display: string }[], minWidth: 
     : 0
 
 /**
- * The landscape card's text sizes for one CardSpec in one skin, in px: the
+ * The landscape card's text sizes for one CardSpec, in px: the
  * og card (1200x630, s = 1) and the hero (1600x900, s = 4/3) as the PNGs draw
  * them (og.tsx SocialCardImage), and the HTML card (social-card.tsx), which
  * divides the og sizes by 12 for cqw so it wraps and fits like the PNG.

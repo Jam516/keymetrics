@@ -1,14 +1,12 @@
 import type { Metadata } from "next"
 
 import { Lookup } from "@/kit/components/lookup"
-import { SkinScope } from "@/kit/components/marks"
 import { ChartFrame } from "@/kit/components/story"
 import { londonBoroughFeatures, londonBoroughs } from "@/kit/demo/london-boroughs"
 import { gbp, londonRent } from "@/kit/demo/london-rent"
 import { Choropleth, ChoroplethKey } from "@/kit/maps/choropleth"
 import type { AreaLabel } from "@/kit/maps/geo"
 import { MapStep, MapStory } from "@/kit/maps/map-story"
-import { houseSkinIds, skinDay, skins } from "@/kit/skins"
 
 import "../kit-docs.css"
 import "./maps-docs.css"
@@ -67,12 +65,10 @@ export default function MapsKitPage() {
           direct labels as HTML overlays, so text stays at least 12px on a
           phone. The data table under the map is the text alternative.
         </p>
-        <div className="m-skins">
-          {houseSkinIds.map((id) => (
-            <SkinScope key={id} skin={id} className="m-skin">
-              <p className="d-label">Skin: {skins[id].name}</p>
+        <div className="m-demos">
+            <div className="m-demo">
               <ChartFrame
-                day={skinDay[id]}
+                day={1}
                 title="London's dearest one-beds are in the centre; the cheapest sit on the outer edge"
                 subtitle="Median monthly rent, one-bedroom homes, by borough, Apr 2025–Mar 2026"
                 note={`Outlined: Kensington and Chelsea (highest, ${gbp(top.value)}) and the joint cheapest, Bexley, Croydon and Havering (${gbp(low.value)}).`}
@@ -80,7 +76,7 @@ export default function MapsKitPage() {
                 alt={alt}
               >
                 <Choropleth
-                  id={`rent-map-${id}`}
+                  id="rent-map"
                   features={londonBoroughFeatures}
                   data={rent}
                   thresholds={thresholds}
@@ -92,8 +88,7 @@ export default function MapsKitPage() {
                   tableCaption="All 33 boroughs, ranked"
                 />
               </ChartFrame>
-            </SkinScope>
-          ))}
+            </div>
         </div>
         <h3 className="d-h3">Props</h3>
         <pre className="m-code">{`<Choropleth

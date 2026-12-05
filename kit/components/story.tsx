@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 
-import { DayMark, Wordmark } from "@/kit/components/marks"
+import { DayMark } from "@/kit/components/marks"
 
 /**
  * Display text with every run of figures ("2.1", "£2,578" → "2,578") in a
@@ -42,10 +42,7 @@ export function StoryHeader({
 }) {
   return (
     <header>
-      <p className="k-kicker">
-        <Wordmark />
-        <span>{topic}</span>
-      </p>
+      <p className="k-kicker">{topic}</p>
       <h1 className="k-headline">
         <Figures>{headline}</Figures>
       </h1>
@@ -57,7 +54,7 @@ export function StoryHeader({
 }
 
 /**
- * Every chart sits in this frame: Day mark, a title that states the finding,
+ * Every chart sits in this frame: Day mark ("Day N of 20"), a title that states the finding,
  * a subtitle with units and period, an optional note, and a source line with
  * the keymetrics.world / @0xKofi credit so a screenshot still credits it.
  * A page carries one Day mark: pass `day` to the page's first chart and omit

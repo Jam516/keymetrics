@@ -1,10 +1,8 @@
 import type { ReactNode } from "react"
 
-import { SkinScope, Wordmark } from "@/kit/components/marks"
 import { RankedBars, type BarDatum } from "@/kit/components/ranked-bars"
 import { ChartFrame } from "@/kit/components/story"
 import { formatNum } from "@/kit/numbers/format"
-import type { SkinId } from "@/kit/skins"
 import { HowIBuiltThis, type BuildCost } from "@/kit/story/how-i-built-this"
 import { SourcesDrawer, type Source } from "@/kit/story/sources-drawer"
 
@@ -14,7 +12,6 @@ import type { LookupIslandProps } from "./types"
 export type LookupTemplateProps = LookupIslandProps & {
   day: number
   topic: string
-  skin?: SkinId
   /** The context chart: every row ranked, the reader's row marked. */
   chart: {
     title: string
@@ -41,7 +38,7 @@ export type LookupTemplateProps = LookupIslandProps & {
   children?: ReactNode
   /** Anything after "How I built this", e.g. <PrevNext>. */
   footer?: ReactNode
-  /** Above the kicker: the "← 20 Days, 20 Data Stories" link on /20 pages. */
+  /** Above the kicker: the back row ("← 20 Days" and the date) on /20 pages. */
   series?: ReactNode
 }
 
@@ -61,7 +58,6 @@ export type LookupTemplateProps = LookupIslandProps & {
 export function LookupTemplate({
   day,
   topic,
-  skin = "instrument",
   chart,
   sources,
   methods,
@@ -73,13 +69,9 @@ export function LookupTemplate({
 }: LookupTemplateProps) {
   const format = (v: number) => formatNum(v, island.format)
   return (
-    <SkinScope skin={skin} className="k-lt">
-      <main className="k-lt-page">
+    <main className="k-lt-page">
         {series}
-        <p className="k-kicker k-lt-kicker">
-          <Wordmark />
-          <span>{topic}</span>
-        </p>
+        <p className="k-kicker k-lt-kicker">{topic}</p>
         <LookupIsland {...island} />
         <section className="k-lt-context" aria-label="How every result compares">
           <ChartFrame
@@ -109,7 +101,6 @@ export function LookupTemplate({
           {build ? <HowIBuiltThis tools={build.tools} build={build.cost} code={build.code} /> : null}
           {footer}
         </div>
-      </main>
-    </SkinScope>
+    </main>
   )
 }

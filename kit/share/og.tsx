@@ -11,7 +11,7 @@ import {
   ink,
   MONO_FACE,
   ogCardFit,
-  skinOgAccent,
+  ogAccent,
   suffixFace,
   barColWidth,
   barLabelLines,
@@ -22,42 +22,22 @@ import {
  * Satori drawings for ImageResponse (next/og). Server-only: route handlers
  * import this, components never do.
  *
- * Satori reads neither CSS variables nor OKLCH, so the Instrument skin tokens
- * are repeated here as sRGB hex (converted from kit/kit.css). Keep in step.
+ * Satori reads neither CSS variables nor OKLCH, so the kit's tokens are
+ * repeated here as sRGB hex (kit/share/card-fit.ts `ink`). Keep in step.
  *
  * Fonts: Satori can't read the woff2 files next/font uses, so the kit
  * commits static TTFs of Geist (400, 600, 700, 800) and Geist Mono (400, 600)
  * from the official vercel/geist-font release (v1.9.2, SIL OFL 1.1; licence in
  * kit/fonts/og/OFL.txt). They are read from disk with fs when the PNGs are
- * prerendered at build time, so no network is needed. Text uses real weights;
- * the Day mark, values and labels use Geist Mono, as on the HTML card.
+ * prerendered at build time, so no network is needed.
  *
- * Skin faces, from the official google/fonts repository (SIL OFL 1.1;
- * licences beside them in kit/fonts/og/OFL-*.txt):
- *   BarlowCondensed-SemiBold.ttf, -Bold.ttf  (After Dark) static files from
- *     raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/
- *   Newsreader-SemiBold.ttf  (Textile) google/fonts ships Newsreader only as
- *     a variable font (ofl/newsreader/Newsreader[opsz,wght].ttf), which
- *     Satori can't vary; this is that file instanced at wght 600, opsz 72
- *     with fontTools' varLib.instancer, unmodified otherwise.
- *   SourceSerif4-SemiBold.ttf  (Treasury) the variable
- *     ofl/sourceserif4/SourceSerif4[opsz,wght].ttf instanced at wght 600,
- *     opsz 60 with varLib.instancer, then subset with pyftsubset to Latin-1,
- *     general punctuation, € ™ arrows and minus (all layout features kept):
- *     330 KB to 103 KB. Retrieved 2026-12-04.
- *
- * A skin is more than its hue on the card (OgSkin below): Terminal sets the
- * lines and the number in Geist Mono; After Dark puts the Day mark and
- * wordmark in a near-black band with sodium-orange text and sets the type
- * in Barlow Condensed; Textile sets it in Newsreader with its woven bar;
- * Storefront hangs the number on a price tag. Instrument is the default.
+ * Interim (2026-12-05): the pages took the keymetrics.world look and the
+ * skins are gone; the cards keep this layout, in the site's blue and with
+ * the quiet "Day N of 20" mark, until they are redesigned around each
+ * story's own data (phase 2 of that change), in the site's faces.
  */
 
 const files = [
-  ["Barlow Condensed", 600, "BarlowCondensed-SemiBold.ttf"],
-  ["Barlow Condensed", 700, "BarlowCondensed-Bold.ttf"],
-  ["Newsreader", 600, "Newsreader-SemiBold.ttf"],
-  ["Source Serif 4", 600, "SourceSerif4-SemiBold.ttf"],
   ["Geist", 400, "Geist-Regular.ttf"],
   ["Geist", 600, "Geist-SemiBold.ttf"],
   ["Geist", 700, "Geist-Bold.ttf"],
@@ -86,7 +66,7 @@ export function ogFonts(): Promise<OgFont[]> {
   return loaded
 }
 
-export { ink, noWidow, skinOgAccent, type OgAccent }
+export { ink, noWidow, ogAccent, type OgAccent }
 
 const MONO = MONO_FACE
 
@@ -106,7 +86,7 @@ function DayMark({
   seg,
   gap,
   size,
-  accent = skinOgAccent.instrument,
+  accent = ogAccent,
   on,
   off = ink.grey,
   text,
@@ -121,24 +101,22 @@ function DayMark({
   off?: string
   text?: string
 }) {
+  // "Day N of 20" in muted text, as on the pages (kit/components/marks.tsx).
+  // The old 20-segment bar's sizes are still passed in; only `size` is used.
+  void accent
+  void on
+  void off
+  void seg
+  void gap
+  void h
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: h * 0.4 }}>
-      <div style={{ display: "flex", gap }}>
-        {Array.from({ length: 20 }, (_, i) => (
-          <div
-            key={i}
-            style={{ width: seg, height: h, background: i < day ? (on ?? accent.accent) : off }}
-          />
-        ))}
-      </div>
-      <div style={{ display: "flex", fontSize: size, fontFamily: MONO, fontWeight: 600, color: text ?? accent.accentInk }}>
-        {`Day ${day}/20`}
-      </div>
+    <div style={{ display: "flex", fontSize: size, fontFamily: "Geist", fontWeight: 400, color: text ?? ink.muted }}>
+      {`Day ${day} of 20`}
     </div>
   )
 }
 
-/** The card's left bar: the accent, or the skin's striped pattern (Textile's weave). */
+/** The card's left bar: the accent, or a striped pattern (OgAccent.bar). */
 function CardBar({ accent, width = 24, height = 630 }: { accent: OgAccent; width?: number; height?: number }) {
   const base = { position: "absolute", left: 0, top: 0, bottom: 0, width } as const
   if (!accent.bar) return <div style={{ ...base, background: accent.accent }} />
@@ -166,13 +144,13 @@ type CardProps = Omit<CardSpec, "alt" | "bars"> & {
   day: number
   /** Two (at most three) values the number compares. */
   bars?: CardBar[]
-  /** The skin's card treatment, skinOgAccent[skin]; defaults to Instrument. */
+  /** The card's accent treatment; defaults to ogAccent. */
   accent?: OgAccent
   /** Which size to draw; each is laid out for its own aspect. Default "og". */
   format?: CardFormat
 }
 
-/** The big number in the skin's face, optionally hung on Storefront's price tag. */
+/** The big number, optionally hung on a price tag (OgAccent.tag). */
 function BigNumber({ big, suffix, size, accent, s = 1 }: { big: string; suffix?: string; size: number; accent: OgAccent; s?: number }) {
   const t = accent.type
   const tag = accent.tag
@@ -206,7 +184,7 @@ function BigNumber({ big, suffix, size, accent, s = 1 }: { big: string; suffix?:
     </div>
   )
   if (!tag) return number
-  // Storefront: the number on a shelf price tag, hole punched at the left.
+  // OgAccent.tag: the number on a price tag, hole punched at the left.
   return (
     <div style={{ display: "flex" }}>
       <div
@@ -242,7 +220,7 @@ function CardHead({ day, accent, h, seg, gap, size, globe }: { day: number; acce
   )
 }
 
-/** Full-bleed night band holding the head (After Dark), as the After Dark hero. */
+/** Full-bleed dark band holding the head (OgAccent.band). */
 function Band({ accent, height, padL, padR, border, children }: { accent: OgAccent; height: number; padL: number; padR: number; border: number; children: ReactNode }) {
   const band = accent.band!
   return (
@@ -303,7 +281,7 @@ function BarColumns({ bars, accent, max, minWidth, font, gap, colGap, fill = fal
  * The social card, same layout as kit/components/social-card.tsx (1cqw there
  * = 12px on the og size): Day mark, sentence around one big number, two bars,
  * source line and @0xKofi. Takes a project's CardSpec (kit/project/types.ts)
- * plus its day and skin accent; bars are optional (none = a text-only card).
+ * plus its day and accent; bars are optional (none = a text-only card).
  * Sentence lines never end on a lone word.
  *
  * `format`: "og" (1200×630, the default), "hero" (1600×900: the og layout
@@ -312,7 +290,7 @@ function BarColumns({ bars, accent, max, minWidth, font, gap, colGap, fill = fal
  */
 export function SocialCardImage(props: CardProps) {
   if (props.format === "portrait") return <PortraitCard {...props} />
-  const { day, before, big, suffix, after, bars = [], source, accent = skinOgAccent.instrument, format = "og" } = props
+  const { day, before, big, suffix, after, bars = [], source, accent = ogAccent, format = "og" } = props
   const hero = format === "hero"
   // Every og measure times s; s = 1 draws the og card exactly as before.
   const s = hero ? 4 / 3 : 1
@@ -397,7 +375,7 @@ export function SocialCardImage(props: CardProps) {
  * the source line and @0xKofi. Sentence type is 76 px (about 26 px in the
  * feed); the head and the source line 40 px (about 14 px).
  */
-function PortraitCard({ day, before, big, suffix, after, bars = [], source, accent = skinOgAccent.instrument }: CardProps) {
+function PortraitCard({ day, before, big, suffix, after, bars = [], source, accent = ogAccent }: CardProps) {
   const { height } = cardFormats.portrait
   const t = accent.type
   const band = accent.band

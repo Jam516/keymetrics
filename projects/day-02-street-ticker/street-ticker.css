@@ -2,7 +2,6 @@
 
 .st-result {
   padding-top: var(--k-3);
-  border-top: var(--k-frame-rule);
 }
 .st-place {
   font-size: var(--k-text-sm);
@@ -37,7 +36,7 @@
 }
 .st-mode label:has(input:checked) {
   border-color: var(--k-ink);
-  background: var(--k-surface);
+  background: var(--k-panel);
   font-weight: 600;
 }
 .st-mode input {
@@ -56,14 +55,13 @@
   gap: var(--k-1) var(--k-4);
   margin-top: var(--k-4);
   padding: var(--k-3) 0;
-  border-block: 1px solid var(--k-ink);
+  border-block: 1px solid var(--k-rule);
   font-family: var(--k-font-mono);
   font-size: var(--k-text-base);
   font-variant-numeric: tabular-nums;
 }
 .st-ticker-sym {
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 .st-ticker-val {
@@ -150,11 +148,9 @@
   margin-top: var(--k-4);
 }
 .st-board h3 {
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-text);
   font-size: var(--k-text-base);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  font-weight: 600;
 }
 .st-table {
   width: 100%;
@@ -179,7 +175,7 @@
 .st-table thead th {
   font-weight: 600;
   color: var(--k-ink-2);
-  border-bottom-color: var(--k-ink);
+  border-bottom-color: var(--k-grey);
 }
 .st-table .st-n {
   text-align: right;
@@ -216,8 +212,7 @@
 .st-region summary::before {
   content: "+";
   width: 1ch;
-  font-family: var(--k-font-mono);
-  color: var(--k-accent-ink);
+  color: var(--k-muted);
 }
 .st-region[open] summary::before {
   content: "−";
@@ -248,7 +243,7 @@
   margin: 0;
   padding: var(--k-3) 0;
   list-style: none;
-  border-block: 1px solid var(--k-ink);
+  border-block: 1px solid var(--k-rule);
   font-family: var(--k-font-mono);
   font-size: var(--k-text-sm);
   font-variant-numeric: tabular-nums;
@@ -266,8 +261,6 @@
 .st-tape-head {
   flex-basis: 100%;
   color: var(--k-ink-2);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 /* Story: the district finding, stated before any table */

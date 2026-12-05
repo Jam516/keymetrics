@@ -26,8 +26,6 @@
  * cached, and /20/<slug>/data/<partition> serves the partition files to the
  * browser (kit/templates/lookup/remote.ts).
  */
-import type { SkinId } from "@/kit/skins"
-
 export type TemplateId =
   | "chart-story"
   | "scrolly"
@@ -114,7 +112,6 @@ export type Project = {
   /** Kicker topic, e.g. "Housing". */
   topic: string
   template: TemplateId
-  skin: SkinId
   status: ProjectStatus
   /** ISO date; required once status is "live". */
   published?: string

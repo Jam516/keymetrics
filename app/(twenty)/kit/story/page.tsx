@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 
 import { Lookup } from "@/kit/components/lookup"
-import { SkinScope } from "@/kit/components/marks"
 import { RankedBars } from "@/kit/components/ranked-bars"
 import { ChartFrame, StoryHeader } from "@/kit/components/story"
 import { gbp, londonRent } from "@/kit/demo/london-rent"
@@ -15,7 +14,6 @@ import { formatDate, formatPeriod } from "@/kit/story/format"
 import { HowIBuiltThis } from "@/kit/story/how-i-built-this"
 import { PrevNext } from "@/kit/story/prev-next"
 import { SourcesDrawer, type Source } from "@/kit/story/sources-drawer"
-import { houseSkinIds, skinDay, skins, type SkinId } from "@/kit/skins"
 
 import "../kit-docs.css"
 import "./story-docs.css"
@@ -72,12 +70,12 @@ function Note({ name, props, children }: { name: string; props: string; children
   )
 }
 
-function Specimen({ skin }: { skin: SkinId }) {
-  const day = skinDay[skin]
-  const chartId = `story-rent-${skin}`
+function Specimen() {
+  const day = 1
+  const chartId = "story-rent"
   const share = rentCard("hackney")!
   return (
-    <SkinScope skin={skin} className="d-specimen">
+    <div className="d-specimen">
       <article className="d-story">
         <StoryHeader
           topic="Housing"
@@ -149,7 +147,7 @@ function Specimen({ skin }: { skin: SkinId }) {
           image={{ src: "/kit/share/rent/hackney", alt: share.alt }}
         />
 
-        <SourcesDrawer sources={sources} methods={methods} open={skin === "terminal"} />
+        <SourcesDrawer sources={sources} methods={methods} open />
 
         <HowIBuiltThis
           tools={[
@@ -162,7 +160,7 @@ function Specimen({ skin }: { skin: SkinId }) {
         />
 
         {/* Day 1 has no previous day and no published next one: PrevNext renders nothing. */}
-        <PrevNext prev={skin === "terminal" ? rentDay : undefined} />
+        <PrevNext prev={rentDay} />
       </article>
 
       <aside className="d-side">
@@ -204,10 +202,10 @@ function Specimen({ skin }: { skin: SkinId }) {
         <Note name="<PrevNext>" props="prev?: DayEntry, next?: DayEntry">
           <code>DayEntry = {"{day, title, hook, href}"}</code>. Either side may
           be missing; renders nothing if both are. Only Day 1 has a real entry
-          so far, so the Terminal specimen shows a lone “previous”.
+          so far, so the specimen shows a lone “previous”.
         </Note>
       </aside>
-    </SkinScope>
+    </div>
   )
 }
 
@@ -245,21 +243,18 @@ export default function StoryKitPage() {
           {dateExamples.map(([call, out]) => (
             <li key={call} className="d-type-row">
               <code>{call}</code>
-              <span className="d-type-sample d-type-mono">{out}</span>
+              <span className="d-type-sample">{out}</span>
             </li>
           ))}
         </ul>
       </section>
 
-      {houseSkinIds.map((id) => (
-        <section key={id} className="d-section" aria-labelledby={`story-${id}`}>
-          <h2 id={`story-${id}`} className="d-h2">
-            Skin: {skins[id].name}
-          </h2>
-          <p className="d-note">{skins[id].spirit}</p>
-          <Specimen skin={id} />
-        </section>
-      ))}
+      <section className="d-section" aria-labelledby="story-specimen">
+        <h2 id="story-specimen" className="d-h2">
+          Specimen
+        </h2>
+        <Specimen />
+      </section>
 
       <section className="d-section" aria-labelledby="pngs">
         <h2 id="pngs" className="d-h2">

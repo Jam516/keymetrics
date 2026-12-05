@@ -2,8 +2,9 @@ import { DayMark } from "@/kit/components/marks"
 import { formatDate } from "@/kit/story/format"
 
 /**
- * Byline: the Day N/20 mark, author, published and updated dates (as <time>),
- * and reading time. Dates go through formatDate (en-GB, UTC). `mark={false}`
+ * Byline: the Day N of 20 mark, author, the updated date (as <time>) and
+ * reading time. The publish date is the page's back row's (<BackRow>, as on
+ * /writing/<slug>), so it isn't repeated here. Dates go through formatDate (en-GB, UTC). `mark={false}`
  * leaves the Day mark out when the page's hero chart carries it.
  */
 export function Byline({
@@ -36,9 +37,6 @@ export function Byline({
           <a href={`https://x.com/${handle}`} rel="author">
             @{handle}
           </a>
-        </span>
-        <span>
-          Published <time dateTime={published}>{formatDate(published)}</time>
         </span>
         {updated && updated !== published ? (
           <span>

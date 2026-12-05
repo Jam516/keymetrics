@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 /**
- * pnpm new <day> <slug> --template <id> --skin <id> [--title "..."] [--no-preview]
+ * pnpm new <day> <slug> --template <id> [--title "..."] [--no-preview]
+ *
+ * Every day has the one keymetrics.world look; there are no skins (removed
+ * 2026-12-05), so `--skin` is refused with a note saying so.
  *
  * Scaffolds projects/day-NN-<slug>/ as a draft: project.json, story.tsx (the
  * template's real kit components with placeholders that build), lookup.ts
@@ -22,7 +25,6 @@ import {
   SCAFFOLD_MARKER,
   dirName,
   parseDir,
-  readSkinIds,
   readTemplateIds,
   run,
   today,
@@ -66,7 +68,8 @@ export function parseArgs(argv) {
       return v
     }
     if (a === "--template") opts.template = value()
-    else if (a === "--skin") opts.skin = value()
+    else if (a === "--skin")
+      throw new UsageError("--skin was removed: every day has the one keymetrics.world look (no skins).")
     else if (a === "--title") opts.title = value()
     else if (a === "--no-preview") opts.preview = false
     else if (a.startsWith("--")) throw new UsageError(`Unknown option ${a}.`)
@@ -78,10 +81,9 @@ export function parseArgs(argv) {
   return opts
 }
 
-/** Check the options against the repo; returns { day, slug, template, skin, title }. Throws UsageError. */
+/** Check the options against the repo; returns { day, slug, template, title }. Throws UsageError. */
 export function validate(opts, root = ROOT) {
   const templates = readTemplateIds(root)
-  const skins = readSkinIds(root)
   if (!/^\d{1,2}$/.test(String(opts.day)) || Number(opts.day) > SERIES_DAYS)
     throw new UsageError(`Day must be a whole number from 0 to ${SERIES_DAYS} (0 = kit examples), got "${opts.day}".`)
   const day = Number(opts.day)
@@ -90,9 +92,6 @@ export function validate(opts, root = ROOT) {
   if (!opts.template) throw new UsageError(`--template is required: ${templates.join(", ")}.`)
   if (!templates.includes(opts.template))
     throw new UsageError(`Unknown template "${opts.template}". Use one of: ${templates.join(", ")}.`)
-  if (!opts.skin) throw new UsageError(`--skin is required: ${skins.join(", ")}.`)
-  if (!skins.includes(opts.skin))
-    throw new UsageError(`Unknown skin "${opts.skin}". Use one of: ${skins.join(", ")}.`)
   if (opts.title !== undefined && !opts.title.trim()) throw new UsageError("--title cannot be empty.")
 
   const projects = join(root, "projects")
@@ -108,13 +107,13 @@ export function validate(opts, root = ROOT) {
   if (sameSlug) throw new UsageError(`Slug "${opts.slug}" is already used by projects/${sameSlug.name}.`)
   const sameDay = day >= 1 ? existing.find((p) => p.day === day) : undefined
   if (sameDay) throw new UsageError(`Day ${day} is already taken by projects/${sameDay.name}.`)
-  return { day, slug: opts.slug, template: opts.template, skin: opts.skin, title: opts.title?.trim() }
+  return { day, slug: opts.slug, template: opts.template, title: opts.title?.trim() }
 }
 
 const fill = (text, vars) => text.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
 
 /** The draft project.json: valid for kit/project/load.ts, every text field marked. */
-export function draftProject({ day, slug, template, skin, title }) {
+export function draftProject({ day, slug, template, title }) {
   const pj = {
     day,
     slug,
@@ -122,7 +121,6 @@ export function draftProject({ day, slug, template, skin, title }) {
     hook: `${M} one line for the hub, the card and the thread`,
     topic: `${M} topic`,
     template,
-    skin,
     status: "draft",
     sources: [
       {
@@ -172,7 +170,6 @@ export function scaffold(spec, root = ROOT) {
     SLUG: spec.slug,
     DIR: name,
     TEMPLATE: spec.template,
-    SKIN: spec.skin,
     BUDGET: budget,
     BUDGET_KB: Math.round(budget / 1024),
     DATA_HINT: DATA_HINTS[spec.template],
@@ -245,12 +242,12 @@ export function main(argv, root = ROOT) {
     if (!(e instanceof UsageError)) throw e
     console.error(`pnpm new: ${e.message}`)
     console.error(
-      'Usage: pnpm new <day> <slug> --template <chart-story|scrolly|lookup|live|map-story> --skin <id> [--title "..."] [--no-preview]'
+      'Usage: pnpm new <day> <slug> --template <chart-story|scrolly|lookup|live|map-story> [--title "..."] [--no-preview]'
     )
     return 1
   }
   const { dir, name, files } = scaffold(spec, root)
-  console.log(`Created projects/${name}/ (${spec.template}, ${spec.skin}, draft):`)
+  console.log(`Created projects/${name}/ (${spec.template}, draft):`)
   for (const f of files) console.log(`  ${f}`)
   console.log(genRegistry(root))
   if (spec.preview) console.log(preview(root))

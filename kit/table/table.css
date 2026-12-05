@@ -18,8 +18,8 @@
   width: 100%;
   max-width: 420px;
   padding: 10px 12px;
-  border: 1.5px solid var(--k-ink);
-  border-radius: 0;
+  border: 1px solid var(--k-grey);
+  border-radius: var(--k-radius);
   background: var(--k-surface);
   color: var(--k-ink);
   font: 500 17px/1.2 var(--k-font-text);
@@ -27,7 +27,7 @@
   transition: box-shadow var(--k-dur) var(--k-ease);
 }
 .k-table-search:focus {
-  box-shadow: 0 0 0 4px var(--k-accent-soft);
+  box-shadow: 0 0 0 4px var(--k-focus);
 }
 .k-table-status {
   min-height: 1.4em;
@@ -57,7 +57,7 @@
   );
   overflow: auto;
   overscroll-behavior-x: contain;
-  border-top: 2px solid var(--k-ink);
+  border-top: 1px solid var(--k-rule);
   border-bottom: 1px solid var(--k-rule);
   background: var(--k-surface);
 }

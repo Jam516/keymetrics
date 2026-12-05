@@ -1,6 +1,6 @@
 /*
  * kit/charts: server-rendered charts for /20. Prefix: k-ch-.
- * Reads skeleton and skin tokens from kit/kit.css only.
+ * Reads tokens from kit/kit.css only.
  * Marks live in a stretched 0..100 SVG; all text is HTML at ≥12px.
  */
 
@@ -471,8 +471,7 @@
   background: transparent;
   box-shadow: 0 0 0 1px var(--k-paper), inset 0 0 0 1px var(--k-paper);
 }
-/* context marks a step lighter than muted (about 3.3:1 on paper), so a dark
-   accent (Treasury's engraving ink) still stands apart from them */
+/* context marks a step lighter than muted (about 3.3:1 on paper) */
 .k-ch-db {
   --db-mark: color-mix(in oklch, var(--k-muted) 70%, var(--k-grey));
 }
@@ -761,7 +760,8 @@
     align-items: center;
     min-height: 44px;
     padding: 0 var(--k-4);
-    border: 1.5px solid var(--k-ink);
+    border: 1px solid var(--k-grey);
+    border-radius: var(--k-radius);
     background: var(--k-surface);
     font: 600 14px/1 var(--k-font-text);
     cursor: pointer;
@@ -772,7 +772,7 @@
   }
   .k-ch-db-all summary:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 4px var(--k-accent-soft);
+    box-shadow: 0 0 0 4px var(--k-focus);
   }
   .k-ch-db-all-less,
   .k-ch-db-all[open] .k-ch-db-all-more {

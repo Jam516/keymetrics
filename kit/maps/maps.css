@@ -251,7 +251,8 @@
   scroll-snap-align: start;
   pointer-events: auto;
   background: var(--k-surface);
-  border-top: 1.5px solid var(--k-ink);
+  border-top: 1px solid var(--k-rule);
+  border-radius: var(--k-radius) var(--k-radius) 0 0;
   box-shadow: 0 -8px 24px -12px color-mix(in oklch, var(--k-ink) 30%, transparent);
 }
 .k-mapstory-grip {
@@ -310,8 +311,8 @@
 .k-mapstory-show {
   margin-top: var(--k-2);
   padding: 6px 10px;
-  border: 1.5px solid var(--k-ink);
-  border-radius: 0;
+border: 1px solid var(--k-grey);
+  border-radius: var(--k-radius);
   background: var(--k-surface);
   color: var(--k-ink);
   font: 500 12.5px/1 var(--k-font-mono);
@@ -337,7 +338,8 @@
     scroll-snap-type: none;
     scrollbar-width: thin; /* the panel scrolls when the story is long: show it */
     pointer-events: auto;
-    border: 1.5px solid var(--k-ink);
+    border: 1px solid var(--k-rule);
+    border-radius: var(--k-radius);
     background: var(--k-surface);
     box-shadow: 0 12px 32px -16px color-mix(in oklch, var(--k-ink) 35%, transparent);
   }
@@ -373,7 +375,8 @@
   min-width: 150px;
   padding: 8px 12px 9px;
   transform: translate(-50%, calc(-100% - 14px));
-  border: 1.5px solid var(--k-ink);
+  border: 1px solid var(--k-rule);
+  border-radius: var(--k-radius);
   background: var(--k-surface);
   box-shadow: 0 6px 18px -10px color-mix(in oklch, var(--k-ink) 40%, transparent);
   pointer-events: none;
@@ -386,8 +389,8 @@
 }
 .k-map-card-num {
   margin-top: 2px;
-  font: 800 24px/1 var(--k-font-text);
-  letter-spacing: -0.03em;
+  font: var(--k-display-weight) 26px/1 var(--k-font-display);
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--k-accent-ink);
 }

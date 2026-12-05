@@ -17,16 +17,14 @@ import { cleanup, tempDir } from "./fixture.mjs"
 const NEW = fileURLToPath(new URL("../new.mjs", import.meta.url))
 const REPO = fileURLToPath(new URL("../../../", import.meta.url))
 const TEMPLATES = ["chart-story", "scrolly", "lookup", "live", "map-story"]
-const SKINS = ["instrument", "terminal", "after-dark", "storefront", "textile", "treasury"]
 
 let root
 const realProjects = existsSync(join(REPO, "projects")) ? readdirSync(join(REPO, "projects")).sort() : []
 before(() => {
   root = tempDir("new")
-  // new.mjs reads the real TemplateId and SkinId lists from these two files.
+  // new.mjs reads the real TemplateId list from this file.
   mkdirSync(join(root, "kit", "project"), { recursive: true })
   copyFileSync(join(REPO, "kit", "project", "types.ts"), join(root, "kit", "project", "types.ts"))
-  copyFileSync(join(REPO, "kit", "skins.ts"), join(root, "kit", "skins.ts"))
 })
 after(() => cleanup(root))
 
@@ -42,7 +40,7 @@ describe("pnpm new", () => {
       const day = 11 + i
       const slug = `t-${template}`
       const dir = `projects/day-${day}-${slug}`
-      const r = pnpmNew(String(day), slug, "--template", template, "--skin", SKINS[i], "--no-preview")
+      const r = pnpmNew(String(day), slug, "--template", template, "--no-preview")
       assert.equal(r.status, 0, r.stdout + r.stderr)
       assert.match(r.stdout, /Done in \d+\.\ds/)
       assert.match(r.stdout, /PLAN\.md/)
@@ -66,7 +64,7 @@ describe("pnpm new", () => {
       assert.equal(pj.day, day)
       assert.equal(pj.slug, slug)
       assert.equal(pj.template, template)
-      assert.equal(pj.skin, SKINS[i])
+      assert.equal(pj.skin, undefined, "no skins: one look for every day")
       assert.equal(pj.status, "draft")
       assert.match(pj.title, /^DRAFT: /)
       assert.match(pj.hook, /^DRAFT: /)
@@ -89,10 +87,9 @@ describe("pnpm new", () => {
       )
 
       const headings = read(`${dir}/PLAN.md`).match(/^## .+$/gm)
-      assert.deepEqual(headings, ["## Story", "## Finding I hope is true", "## Data", "## Format", "## Skin"])
+      assert.deepEqual(headings, ["## Story", "## Finding I hope is true", "## Data", "## Format"])
       const plan = read(`${dir}/PLAN.md`)
       assert.match(plan, new RegExp(`## Format\\s+${template}\\s`))
-      assert.match(plan, new RegExp(`## Skin\\s+${SKINS[i]}\\s`))
       assert.match(plan, /pre-judge self-check/)
       assert.match(plan, /build-day\/SKILL\.md/)
       assert.ok((plan.match(/^- \[ \] /gm) ?? []).length >= 5, "the self-check is a checklist")
@@ -124,34 +121,32 @@ describe("pnpm new", () => {
   })
 
   test("--title is kept behind the draft marker", () => {
-    const r = pnpmNew("16", "titled", "--template", "chart-story", "--skin", "instrument", "--title", "Rents rose 9%", "--no-preview")
+    const r = pnpmNew("16", "titled", "--template", "chart-story", "--title", "Rents rose 9%", "--no-preview")
     assert.equal(r.status, 0, r.stderr)
     assert.equal(JSON.parse(read("projects/day-16-titled/project.json")).title, "DRAFT: Rents rose 9%")
   })
 
-  test("accepts every skin in kit/skins.ts, treasury included", () => {
-    const r = pnpmNew("18", "t-treasury", "--template", "chart-story", "--skin", "treasury", "--no-preview")
-    assert.equal(r.status, 0, r.stdout + r.stderr)
-    assert.equal(JSON.parse(read("projects/day-18-t-treasury/project.json")).skin, "treasury")
-    const bad = pnpmNew("9", "x", "--template", "live", "--skin", "dark", "--no-preview")
-    assert.match(bad.stderr, new RegExp(SKINS.join(", ")))
+  test("--skin is refused: skins were removed", () => {
+    const r = pnpmNew("18", "t-skin", "--template", "chart-story", "--skin", "treasury", "--no-preview")
+    assert.equal(r.status, 1, r.stdout)
+    assert.match(r.stderr, /--skin was removed/)
+    assert.ok(!existsSync(join(root, "projects", "day-18-t-skin")))
   })
 
   test("without --no-preview and no .vercel/, prints how to link instead of failing", () => {
-    const r = pnpmNew("17", "unlinked", "--template", "scrolly", "--skin", "terminal")
+    const r = pnpmNew("17", "unlinked", "--template", "scrolly")
     assert.equal(r.status, 0, r.stderr)
     assert.match(r.stdout, /not linked to Vercel yet: run `vercel link`/)
   })
 
   const refusals = [
-    [["11", "other", "--template", "live", "--skin", "instrument"], /Day 11 is already taken/],
-    [["0", "t-live", "--template", "live", "--skin", "instrument"], /Slug "t-live" is already used/],
-    [["11", "t-chart-story", "--template", "chart-story", "--skin", "instrument"], /already exists/],
-    [["9", "x", "--template", "pie", "--skin", "instrument"], /Unknown template "pie"/],
-    [["9", "x", "--template", "live", "--skin", "dark"], /Unknown skin "dark"/],
-    [["9", "Bad_Slug", "--template", "live", "--skin", "instrument"], /Slug must be/],
-    [["21", "x", "--template", "live", "--skin", "instrument"], /Day must be a whole number from 0 to 20/],
-    [["9", "x", "--skin", "instrument"], /--template is required/],
+    [["11", "other", "--template", "live"], /Day 11 is already taken/],
+    [["0", "t-live", "--template", "live"], /Slug "t-live" is already used/],
+    [["11", "t-chart-story", "--template", "chart-story"], /already exists/],
+    [["9", "x", "--template", "pie"], /Unknown template "pie"/],
+    [["9", "Bad_Slug", "--template", "live"], /Slug must be/],
+    [["21", "x", "--template", "live"], /Day must be a whole number from 0 to 20/],
+    [["9", "x"], /--template is required/],
     [["9"], /Give a day and a slug/],
   ]
   for (const [args, re] of refusals)
@@ -162,8 +157,8 @@ describe("pnpm new", () => {
     })
 
   test("day 0 may repeat (kit examples)", () => {
-    assert.equal(pnpmNew("0", "kit-a", "--template", "live", "--skin", "instrument", "--no-preview").status, 0)
-    assert.equal(pnpmNew("0", "kit-b", "--template", "live", "--skin", "instrument", "--no-preview").status, 0)
+    assert.equal(pnpmNew("0", "kit-a", "--template", "live", "--no-preview").status, 0)
+    assert.equal(pnpmNew("0", "kit-b", "--template", "live", "--no-preview").status, 0)
   })
 
   test("the real projects/ is untouched", () => {

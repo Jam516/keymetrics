@@ -7,7 +7,7 @@ A daily series of data stories, lookup apps, live dashboards and maps, published
 ### Where things live
 
 - `projects/day-NN-<slug>/`: one folder per project (layout below). `day-00-*` are the kit's own examples, not part of the 20: `day-00-london-rent` (chart story) and `day-00-rent-finder` (lookup).
-- `kit/`: the design system and page templates. Rules: `kit/CONVENTIONS.md`. Contract: `kit/project/types.ts` (project.json) and `kit/project/story.ts` (what `story.tsx` exports). Skins: `kit/skins.ts` + `kit/kit.css`.
+- `kit/`: the design system and page templates. Rules: `kit/CONVENTIONS.md`. Contract: `kit/project/types.ts` (project.json) and `kit/project/story.ts` (what `story.tsx` exports). Tokens: `kit/kit.css`; the site frame in plain CSS: `kit/site.css`.
 - `/kit` and `/kit/<area>` (`app/(twenty)/kit/`): living docs with every component on real data. Look there before writing any component.
 - `kit/cli/`: `pnpm new | check | assets | ship`. `kit/ci/`: bundle budget, Playwright (axe, visual, links) and Lighthouse configs.
 - `.claude/skills/`: `aim`, `crew`, `judge` (Ambition gates, typed by Kofi), `day-new`, `day-check`, `day-assets`, `day-ship`, `build-day`. `.claude/agents/`: the four specialists.
@@ -16,11 +16,11 @@ A daily series of data stories, lookup apps, live dashboards and maps, published
 
 ```
 projects/day-NN-<slug>/
-  project.json   title (states the finding), hook, topic, template, skin, status,
+  project.json   title (states the finding), hook, topic, template, status,
                  sources[], methods, claims[], card, tools[] (kit/project/types.ts)
   story.tsx      the page body: TSX composing kit components (no MDX)
   lookup.ts      template "lookup" only: the LookupData module named in project.json lookup.data
-  PLAN.md        Story, Finding I hope is true, Data, Format, Skin (Kofi writes it; /aim rewrites it)
+  PLAN.md        Story, Finding I hope is true, Data, Format (Kofi writes it; /aim rewrites it)
   cost.json      started, minutes, tokens, usd, ambition[], overrides[], runs[]
   AIM.md CREW.md JUDGE.md FACTCHECK.md THREAD.md   written by the pipeline
   fetch.py       recreates data/raw/ from the public source
@@ -36,7 +36,7 @@ projects/day-NN-<slug>/
 
 ### The daily loop
 
-1. `pnpm new <day> <slug> --template <chart-story|scrolly|lookup|live|map-story> --skin <instrument|terminal|after-dark|storefront|textile|treasury>`: scaffolds the folder, a `PLAN.md` stub and `cost.json` (empty `ambition`), and a draft hub entry.
+1. `pnpm new <day> <slug> --template <chart-story|scrolly|lookup|live|map-story>`: scaffolds the folder, a `PLAN.md` stub and `cost.json` (empty `ambition`), and a draft hub entry.
 2. Kofi writes `PLAN.md`. No plan, no build: ask for one.
 3. `/aim <day>` rewrites the plan and writes `AIM.md`, then waits for Kofi's approval.
 4. Analysis: `uv run projects/<dir>/fetch.py`, then the analysis in `analysis/`, then `uv run projects/<dir>/build.py` writes `data/public/`. Every number on the page comes from there; no hand-typed figures.
@@ -50,8 +50,8 @@ Before reporting any /20 change: `pnpm typecheck`, `pnpm lint`, `pnpm build`, `p
 
 ### Design rules and chart grammar (brief; the full rules are `kit/CONVENTIONS.md`)
 
-- Light theme only, everywhere: no dark mode, no `prefers-color-scheme`. A skin may darken its hero band on the page and the matching masthead band on its social cards; never the page body, charts, or the rest of a card.
-- One skeleton, many skins: grid, type scale, chart grammar, byline, source block and the Day N/20 mark never change. A project picks a skin in `project.json`; it never restyles the skeleton.
+- Light theme only, everywhere: no dark mode, no `prefers-color-scheme`.
+- One look, keymetrics.world's (no skins, since 2026-12-05): the site's header and footer, Inter for text, Fraunces light for headings and big numbers, the writing pages' 760 px column and back-link/date row, and the reports' blue (`--k-accent`) as the one data accent. A project never restyles the page.
 - Components read tokens only (`--k-*` in `kit/kit.css`); never hard-code a colour or font.
 - Every chart sits in `<ChartFrame>` (`kit/components/story.tsx`): the title states the finding, a subtitle gives measure, unit and period, plus the source line, the credit and an `alt` that states the finding.
 - Direct labels, no legends. One highlight (`--k-accent`) against grey; the comparison is ink-2, never a second accent. Annotate the one point that matters. Few gridlines.

@@ -1,169 +1,159 @@
-/* /20 hub. Tokens only. Prefix: k-hub-. */
+/* /20 hub, as /writing (app/(site)/writing/page.tsx, components/blog-card.tsx,
+   components/card-shell.tsx) in plain CSS. Prefix: k-hub-. */
 
-.k-hub {
-  max-width: calc(var(--k-wide) + 2 * var(--k-gutter));
-  margin: 0 auto;
-  padding: var(--k-5) var(--k-gutter) var(--k-8);
+/* the heading: px-1 pt-4 pb-12 */
+.k-hub-head {
+  padding: 1rem 0.25rem 3rem;
 }
+/* font-serif text-6xl font-light md:text-8xl */
 .k-hub-title {
-  margin-top: var(--k-5);
   font-family: var(--k-font-display);
-  font-weight: var(--k-display-weight);
-  letter-spacing: var(--k-display-track);
-  font-size: var(--k-text-hero);
-  line-height: 1.05;
-  text-wrap: balance;
+  font-weight: 300;
+  font-size: 3.75rem;
+  line-height: 1;
 }
+/* mt-4 max-w-xl leading-relaxed tracking-tight text-neutral-400 (500: AA) */
 .k-hub-lede {
-  margin-top: var(--k-3);
-  max-width: var(--k-measure);
-  font-size: var(--k-text-lg);
-  line-height: 1.5;
-  color: var(--k-ink-2);
+  max-width: 36rem;
+  margin-top: 1rem;
+  line-height: 1.625;
+  letter-spacing: -0.025em;
+  color: oklch(55.6% 0 0);
 }
-.k-hub-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--k-2) var(--k-5);
-  margin-top: var(--k-4);
-  padding: var(--k-3) 0;
-  border-top: 1px solid var(--k-rule);
-  border-bottom: 1px solid var(--k-rule);
-}
-.k-hub-by {
-  font: var(--k-text-sm) / 1.4 var(--k-font-mono);
-  color: var(--k-muted);
-}
-.k-hub-by b {
-  font-weight: 600;
-  color: var(--k-ink);
-}
-.k-hub-by a {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--k-grey);
-  text-underline-offset: 3px;
-}
-.k-hub-progress {
-  font-size: var(--k-text-sm);
-}
-/* nothing live yet: the counter is a neutral fact, not an alert */
-.k-hub-progress[data-none] {
-  color: var(--k-muted);
-}
-.k-hub-follow {
-  white-space: nowrap;
-}
-.k-hub-by .k-hub-follow {
-  color: var(--k-ink);
-  font-weight: 600;
+@media (min-width: 48rem) {
+  .k-hub-title {
+    font-size: 6rem;
+  }
 }
 
+/* grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 */
 .k-hub-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  gap: var(--k-5) var(--k-4);
-  margin-top: var(--k-6);
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.k-hub-slot {
-  display: flex;
-  flex-direction: column;
-  padding-top: var(--k-2);
-  border-top: 2px solid var(--k-ink);
+/* each cell: px-1 pb-2 sm:aspect-square */
+.k-hub-cell {
+  padding: 0 0.25rem 0.5rem;
 }
-/* A day without a story yet: a quiet numbered tile, not a bare rule. */
-.k-hub-slot[data-empty] {
-  border-top: 0;
-  padding-top: 0;
-}
-.k-hub-tile {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--k-4);
-  height: 100%;
-  min-height: 7.5rem;
-  padding: var(--k-3);
-  border: 1px solid var(--k-rule);
-  background: var(--k-surface);
-}
-.k-hub-num {
-  font: 600 var(--k-text-2xl) / 1 var(--k-font-mono);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
-  /* --k-grey (1.6:1) failed WCAG 1.4.3 for 32px text; --k-muted is 4.6:1. */
-  color: var(--k-muted);
-}
-/* visually hidden, read by screen readers ("Day 01") */
-.k-hub-vh {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-/* Phones: empty days pack two to a row; a story's card takes the full row. */
-@media (max-width: 639px) {
+@media (min-width: 40rem) {
   .k-hub-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: var(--k-3);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .k-hub-slot:not([data-empty]) {
-    grid-column: 1 / -1;
-  }
-  .k-hub-tile {
-    min-height: 6rem;
+  .k-hub-cell {
+    aspect-ratio: 1 / 1;
   }
 }
+@media (min-width: 64rem) {
+  .k-hub-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 80rem) {
+  .k-hub-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* the card: CardShell (rounded-lg bg-neutral-50, hover/focus-within neutral-100) */
 .k-hub-card {
   display: flex;
   flex-direction: column;
-  gap: var(--k-2);
+  width: 100%;
+  /* height: 100% on the site; here at least the square, growing for a long
+     finding-headline so the hook is never cut off mid-line */
+  min-height: 100%;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: oklch(98.5% 0 0);
   color: var(--k-ink);
+  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.k-hub-card:hover,
+.k-hub-card:focus-within {
+  background: oklch(97% 0 0);
+}
+/* header: flex items-center justify-between pl-4 pr-2 pt-2 text-sm tracking-tight */
+.k-hub-card-head {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.5rem 0 1rem;
+}
+.k-hub-card-head .k-day {
+  letter-spacing: -0.025em;
+  font-weight: 400;
+  color: oklch(55.6% 0 0);
+}
+/* the round arrow: size-8 rounded-full; on card hover white with the site's skeuo shadow */
+.k-hub-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  color: oklch(55.6% 0 0);
+  transition-property: color, background-color, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+.k-hub-card:hover .k-hub-arrow,
+.k-hub-card:focus-within .k-hub-arrow {
+  background: #fff;
+  color: oklch(20.5% 0 0);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.1),
+    0 2px 6px rgb(0 0 0 / 0.08);
+}
+.k-hub-arrow-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+/* body: flex h-full flex-col justify-end p-5 */
+.k-hub-card-link {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1.25rem;
+  color: inherit;
   text-decoration: none;
 }
-/* the HTML social card (kit/components/social-card.tsx), in the project's skin */
-.k-hub-og .k-og {
-  transition: border-color var(--k-dur) var(--k-ease);
-}
-.k-hub-card:hover .k-hub-og .k-og {
-  border-color: var(--k-ink);
-}
-.k-hub-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--k-3);
-}
-.k-hub-day {
-  font: 600 var(--k-text-sm) / 1.2 var(--k-font-mono);
-  font-variant-numeric: tabular-nums;
-}
-.k-hub-status {
-  font: 500 var(--k-text-xs) / 1.2 var(--k-font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--k-muted);
-}
-.k-hub-status[data-live] {
-  color: var(--k-accent-ink);
-}
+/* font-serif text-3xl font-light */
 .k-hub-card-title {
-  font: 700 var(--k-text-lg) / 1.25 var(--k-font-display);
-  letter-spacing: -0.01em;
-  text-wrap: balance;
+  font-family: var(--k-font-display);
+  font-weight: 300;
+  font-size: 1.875rem;
+  line-height: calc(2.25 / 1.875);
 }
-.k-hub-card:hover .k-hub-card-title {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+/* mb-4 mt-2 block text-sm tracking-tight text-neutral-400 (500: AA) */
+.k-hub-card-date {
+  display: block;
+  margin: 0.5rem 0 1rem;
+  font-size: 0.875rem;
+  line-height: calc(1.25 / 0.875);
+  letter-spacing: -0.025em;
+  color: oklch(55.6% 0 0);
 }
-.k-hub-hook {
-  font-size: 15px;
-  line-height: 1.4;
-  color: var(--k-ink-2);
+/* line-clamp-3 leading-relaxed tracking-tight text-neutral-700 md:line-clamp-4 */
+.k-hub-card-hook {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-height: 1.625;
+  letter-spacing: -0.025em;
+  color: oklch(37.1% 0 0);
+}
+@media (min-width: 48rem) {
+  .k-hub-card-hook {
+    -webkit-line-clamp: 4;
+  }
 }

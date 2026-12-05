@@ -20,7 +20,7 @@ Use this file as the first stop for future coding agents working in the repo.
 app/             Next.js App Router routes, layout, global CSS, icon
   (site)/        Portfolio routes (/, /projects, /writing) and their shell
   (twenty)/      "20 Days, 20 Data Stories" routes (/kit, later /20/*) and their shell
-kit/             /20 design system: tokens (kit.css), skins, palettes, components
+kit/             /20 design system: tokens (kit.css), site frame (site.css), palettes, components
   cli/           /20 commands: pnpm new | check | assets | ship (gate.mjs, tree.mjs)
   ci/            /20 CI: bundle budget, Playwright (axe, visual, links), Lighthouse
 projects/        /20 projects, one folder each: projects/day-NN-<slug>/
@@ -41,7 +41,7 @@ app/(site)/layout.tsx          Portfolio shell: Inter + Fraunces fonts, nav, foo
 app/(site)/page.tsx            Homepage: intro cell + interleaved project/writing feed
 app/(site)/projects/page.tsx   Projects listing route
 app/(site)/writing/page.tsx    Writing listing route
-app/(twenty)/layout.tsx        /20 shell: Geist + Geist Mono, kit/kit.css (Instrument brand)
+app/(twenty)/layout.tsx        /20 shell: Inter + Fraunces, the site frame (SiteNav/Footer in kit CSS), kit/kit.css
 app/(twenty)/kit/page.tsx      /kit: living documentation of the /20 design system
 app/globals.css                Tailwind v4 CSS-first theme tokens and global styles
 app/icon.svg                   SVG globe favicon; no favicon.ico is intended
@@ -81,7 +81,7 @@ Design changes need Kofi's sign-off. Bug fixes and content additions are fair ga
 - Projects page: project card grid
 - Writing page: writing/blog card grid
 - Theme: light-only; no `next-themes`, no dark-mode hotkey (also applies to /20, confirmed by Kofi 2026-12-03)
-- /20 brand: the portfolio's chester.how look does not apply under `app/(twenty)/`; those pages use the Instrument system in `kit/` (picked by Kofi 2026-12-03)
+- /20 look: keymetrics.world's own (Kofi, 2026-12-05; replaced the Instrument brand and its skins): the site's nav and footer, Inter + Fraunces, the writing pages' column and the reports' blue, in plain kit CSS (no Tailwind under `app/(twenty)/`). SiteNav/Footer take a `classes` prop; their default rendering is the portfolio's, unchanged
 - Fonts: Inter (`--font-sans`) + Fraunces (`--font-serif`) via `next/font/google`
 - Tailwind: v4 CSS-first; tokens live in `app/globals.css` under `@theme inline`
 - Content source: `content/*.json`, typed through `lib/content.ts`

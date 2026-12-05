@@ -20,8 +20,8 @@ State the outcome in one sentence (Ambition rule 1) before you start.
 
 ## 1. Plan and aim
 
-- No project folder: run the `day-new` skill (`pnpm new <day> <slug> --template <id> --skin <id>`).
-- `PLAN.md` must exist and be Kofi's. If it's missing, draft it from the notebook under its headings (Story, Finding I hope is true, Data, Format, Skin) and ask Kofi to confirm. Do not invent the story.
+- No project folder: run the `day-new` skill (`pnpm new <day> <slug> --template <id>`).
+- `PLAN.md` must exist and be Kofi's. If it's missing, draft it from the notebook under its headings (Story, Finding I hope is true, Data, Format) and ask Kofi to confirm. Do not invent the story.
 - `/aim` is typed by Kofi. If `AIM.md` is missing, ask him to run `/aim <day>`, or, if he told you to run the whole loop, read `.claude/skills/aim/SKILL.md` and follow it, including stopping for his approval.
 
 ## 2. Data
@@ -55,7 +55,7 @@ Chart form follows the finding (graphics-desk defaults):
 - Reader finds their row in a chart: `Lookup` (`kit/components/lookup.tsx`) with `chartId`.
 - Story parts: `Caveat` (`kit/story/caveat.tsx`); byline, sources drawer, "How I built this" and prev/next come from the shell automatically. Sharing: `CopyLink`, `ShareResult`, `DownloadPng` in `kit/share/`.
 
-For each component, copy a working example from its docs page source, `app/(twenty)/kit/<area>/page.tsx` (charts, numbers, story (includes the share buttons), table, live, maps, skins, templates), and see it at `/kit/<area>`. Every chart goes in `ChartFrame` (`kit/components/story.tsx`) with `day`, a `title` that states the finding, `subtitle` (measure, unit, period), `source` and an `alt` that states the finding.
+For each component, copy a working example from its docs page source, `app/(twenty)/kit/<area>/page.tsx` (charts, numbers, story (includes the share buttons), table, live, maps, templates), and see it at `/kit/<area>`. Every chart goes in `ChartFrame` (`kit/components/story.tsx`) with `day`, a `title` that states the finding, `subtitle` (measure, unit, period), `source` and an `alt` that states the finding.
 
 If the finding needs a component the kit lacks, stop and tell Kofi; don't hand-roll one inside a project. If a project fights the kit, fix the kit (in `kit/`, following `kit/CONVENTIONS.md`), not the project.
 

@@ -141,16 +141,6 @@ export function readTemplateIds(root = ROOT) {
   return [...m[1].matchAll(/"([a-z0-9-]+)"/g)].map((x) => x[1])
 }
 
-/** SkinId values (the keys of `skins`), read from kit/skins.ts. */
-export function readSkinIds(root = ROOT) {
-  const src = readFileSync(join(root, "kit", "skins.ts"), "utf8")
-  const start = src.indexOf("export const skins")
-  if (start < 0) throw new Error("kit/skins.ts: `export const skins` not found")
-  return [...src.slice(start).matchAll(/^ {2}(?:"([a-z0-9-]+)"|([a-z][a-z0-9]*)):\s*\{/gm)].map(
-    (x) => x[1] ?? x[2]
-  )
-}
-
 /**
  * The judged tree is the project folder minus these files (see tree.mjs):
  * the ones the gates write after looking at the tree (FACTCHECK.md and its

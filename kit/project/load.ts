@@ -9,7 +9,6 @@ import type {
   ProjectStatus,
   TemplateId,
 } from "@/kit/project/types"
-import { skins, type SkinId } from "@/kit/skins"
 import type { BuildCost, ShipOverride } from "@/kit/story/how-i-built-this"
 import type { DayEntry } from "@/kit/story/prev-next"
 
@@ -106,9 +105,8 @@ function validate(raw: unknown, dir: string, file: string): LoadedProject {
   const template = c.str(p, "template", "")
   if (template !== undefined && !TEMPLATES.includes(template as TemplateId))
     c.fail("template", `must be one of ${TEMPLATES.join(", ")}, got "${template}"`)
-  const skin = c.str(p, "skin", "")
-  if (skin !== undefined && !(skin in skins))
-    c.fail("skin", `must be one of ${Object.keys(skins).join(", ")}, got "${skin}"`)
+  // Skins were removed on 2026-12-05: every day has the one site look.
+  if ("skin" in p) c.fail("skin", "is no longer a field: skins were removed, every day has the site's one look")
   const status = c.str(p, "status", "")
   if (status !== undefined && !STATUSES.includes(status as ProjectStatus))
     c.fail("status", `must be one of ${STATUSES.join(", ")}, got "${status}"`)
@@ -233,7 +231,6 @@ function validate(raw: unknown, dir: string, file: string): LoadedProject {
     sources: sources as ProjectSource[],
     claims: claims as Claim[],
     card: card as unknown as CardSpec,
-    skin: skin as SkinId,
     dir,
     cost,
   }
