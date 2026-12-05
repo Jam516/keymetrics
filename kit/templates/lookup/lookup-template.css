@@ -212,7 +212,9 @@
 }
 /* Links need more than colour (WCAG 1.4.1): preflight resets text-decoration, so set the
    underline here, in --k-muted, turning ink on hover and focus. */
-.k-lt-story a {
+.k-lt-story a,
+.k-lt-result a,
+.k-lt-remote a {
   color: var(--k-ink);
   text-decoration: underline;
   text-decoration-color: var(--k-muted);
@@ -220,7 +222,11 @@
   transition: text-decoration-color var(--k-dur) var(--k-ease);
 }
 .k-lt-story a:hover,
-.k-lt-story a:focus-visible {
+.k-lt-story a:focus-visible,
+.k-lt-result a:hover,
+.k-lt-result a:focus-visible,
+.k-lt-remote a:hover,
+.k-lt-remote a:focus-visible {
   text-decoration-color: currentColor;
 }
 /* Remote mode (RemoteLookupTemplate): a status line under the input, then the project's own result. */
