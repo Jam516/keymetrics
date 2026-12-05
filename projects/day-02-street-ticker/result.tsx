@@ -106,14 +106,19 @@ function ExcessValue({ x, base }: { x: Excess; base?: string }) {
 function Ticker({ r, s, real }: { r: StreetResult; s: StreetSeries; real: boolean }) {
   const ret = returns(r.file, s, real)
   const last = s.index[s.index.length - 1] as number
-  const value = real ? (last * CPI[0]) / CPI[CPI.length - 1] : last
+  // A line that starts after 1995 (s.start > 0) is rebased to its own first year, so the ticker
+  // never reads as the street's rise since 1995: Woodmill Road "Index 196 (2007 = 100)", not 1,004.
+  const a = s.start
+  const first = s.index[a] as number
+  const n = CPI.length - 1
+  const value = a > 0 ? (100 * last * (real ? CPI[a] / CPI[n] : 1)) / first : real ? (last * CPI[0]) / CPI[n] : last
   return (
     <p className="st-ticker" aria-label={`${streetName(r)}, ${r.file.district}, ${s.group}`}>
       <span className="st-ticker-sym">{tickerSymbol(r.file.district, r.street.street)}</span>
       <span className="st-ticker-val">
         <span className="st-ticker-lab">Index </span>
         <span className="k-num">{int(value)}</span>
-        <span className="st-ticker-lab"> ({r.file.base} = 100{real ? ", real" : ""})</span>
+        <span className="st-ticker-lab"> ({a > 0 ? r.file.periods[a] : r.file.base} = 100{real ? ", real" : ""})</span>
       </span>
       <DeltaBadge value={ret.total * 100} decimals={Math.abs(ret.total) >= 1 ? 0 : 1} period={`since ${ret.from}${real ? ", real" : ""}`} />
     </p>
@@ -208,7 +213,7 @@ function Group({ r, s, real, first }: { r: StreetResult; s: StreetSeries; real: 
       <ChartFrame
         day={first ? project.day : undefined}
         title={title}
-        subtitle={`Repeat-sales price index, ${lower}, ${file.base} = 100${real ? " in 1995 prices (CPI)" : ""}, ${ret.from} to ${monthLong(CUTOFF)}, from ${int(s.pairs)} repeat sales. Shaded: the street’s 80% range`}
+        subtitle={`Repeat-sales price index, ${lower}, ${file.base} = 100${real ? " in 1995 prices (CPI)" : ""}, ${ret.from} to ${monthLong(CUTOFF)}, from ${int(s.pairs)} repeat sales. ${s.start > 0 ? `The street’s line starts in ${ret.from}, placed on ${d}’s ${file.base} = 100 scale. ` : ""}Shaded: the street’s 80% range`}
         source={real ? SOURCE_REAL : SOURCE}
         alt={`Line chart: ${title}. ${d} ${pctYear(ret.district ?? NaN)} a year, ${file.la.name} ${pctYear(ret.la ?? NaN)}, England and Wales ${pctYear(ret.national)}, against the street’s ${pctYear(ret.annualised)}${real ? ", all after inflation" : ""}.`}
       >
