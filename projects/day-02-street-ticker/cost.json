@@ -225,6 +225,12 @@
       "lever": "outside-judge",
       "change": "PASS: numbers 33/33, design and copy 0 must-fix, perf/a11y PASS; tie display fixed with a third decimal where two would meet the end range",
       "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: numbers 33/33, design 0 must-fix, perf PASS (LCP 1,063 ms with the regional Since 1995 column back); copy 1 must-fix: methods sentence credits the 453.7% sensitivity to new-build first sales alone",
+      "date": "2026-12-05"
     }
   ],
   "overrides": [],
