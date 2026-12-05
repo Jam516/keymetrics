@@ -253,50 +253,50 @@
       "model": "claude-opus-5-5",
       "tree": "885c3e75febdacfbc6b96e6dfa271e69c5911552"
     },
-    "sample-09ea0bce59": {
-      "fingerprint": "1f5357ad9fe193d1",
+    "sample-c28ed779e1": {
+      "fingerprint": "2843ee20d1d7b19c",
       "status": "PASS",
-      "value_found": "E2 houses: 706 repeat sales; after inflation +534% (6.34×), 6.21% a year (my bootstrap 80% range 5.91–6.43%); nominal 13.27×, 8.80% a year. Rank No. 11 of 2,136 was not checked.",
-      "how": "Source: pp-complete.csv (5.56 GB), restricted to postcode areas E, BS and NG so the area fallback for outlier cells works. Filters: category A; types D/S/T/F; sales to 2026-04-30. A home is the normalised PAON+SAON+street+postcode, and each pair is two consecutive sales of it. Dropped: type and tenure changes; holds under 183 days; pairs more than 5×1.4826×MAD from the median of their district×group×y1×y2 cell (area cell when a cell has under 20 pairs); new-build first sales; pairs spanning 3 or more new-build sales in the same postcode. E2 houses = 706 pairs, which matches exactly. Fit: unshrunk 3-stage Case-Shiller on annual periods. The 2026 log index is 2.586, so 13.27× nominal; divided by CPI D7BT (Jan–Apr 2026 mean ÷ 1995 mean = 2.0939) that is 6.34×, i.e. +534%, and 6.34^(1/30.667)−1 = 6.21%. 6.21% rounds to 6.2%, the top of the row's 5.9–6.2% range. +483% corresponds to 5.9% a year and sits inside the range. The page's 5.9% point estimate is lower because the published index is shrunk toward the Tower Hamlets index; this check does not refit that shrinkage.",
+      "value_found": "Londesborough Road, N16, flats: 29 repeat sales; 7.95% a year (published street model) / 8.08% (district index + single street trend); gap with N16 +0.08 pts, 80% range -0.68 to +0.84, so no clear gap",
+      "how": "pp-complete.csv (27 Nov 2026, 5,557,070,694 bytes). Category A, types D/S/T/F, sales to Apr 2026. A home is keyed on PAON+SAON+street+postcode; consecutive sales are paired. Dropped: type changes, tenure changes, holds under 183 days, 5x1.4826xMAD outliers by district x group x y1 x y2 cell (area cell when n<20), new-build first sales, and pairs spanning 3 or more new-build sales in the postcode. N16 flats: 5,676 pairs, unshrunk 3-stage Case-Shiller, 7.88% a year. The street's pairs with q>=0.3: 29, Apr 1995 to Sep 2025, 5 postcodes in sector N16 8. Street fit used the appendix SM.fit design: 4-period piecewise excess, London flats ridge prior from iterations 0-2, phi with nu0=10, band_scale 1.8415.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "3c265f21bc8c7b1b1fe944d1cc396f815e519b78"
+      "tree": "4aa3db393b6c5553767f2c9e68ac0294a19396da"
     },
-    "sample-11ed1251e1": {
-      "fingerprint": "8c880b84abd1f289",
+    "sample-8992e48f4f": {
+      "fingerprint": "baea04f41e23cb50",
       "status": "PASS",
-      "value_found": "Winns Avenue E17 houses: 30 pairs (30 after the low-price rule); street 8.77% a year (nominal); gap vs E17 +0.01 pts, 80% −0.23 to +0.25, which includes zero, so 'no clear gap'",
-      "how": "Pairs as in the first claim, E17 houses, street WINNS AVENUE (postcodes E17 5HA/5HB/5HD/5LP/5LR). Low-price rule: q = p1 ÷ exp(median log p1 of E17 house pairs with the same first-sale year); none had q < 0.3. Street fit: the residual against my E17 district index (8.77% a year, 13.16×), regressed on 4 knot-period pieces with Case-Shiller weights. Applied appendix street_model.json settings: final prior variances for E12000007|houses (1e-6 each), q-bin multipliers, the phi noise step and the houses band_scale 3.409. Cross-check: my E17 district figures (10,693 pairs, +1,216.0%) match the page's 10,692 and +1,216%.",
+      "value_found": "Cornwall Street, TS25, houses: 110 repeat sales (125 before the q<0.3 rule), Mar 1995 to Apr 2026; 2.69% a year (+126%) with the street model, inside 1.4-3.4%; gap with TS25 -1.45 pts (80% range -2.52 to -0.36), negative; TS25 4.14%; Hartlepool 3.91%, so gap -1.22, negative; E&W houses 5.9% as in the passed ew-annualised claim",
+      "how": "Pairs built as in the first claim. TS25 houses: 5,763 pairs, Case-Shiller 4.141% a year. Hartlepool houses: PPD district = HARTLEPOOL, 15,015 pairs, 3.913% a year. Street: 110 pairs with q>=0.3, 6 postcodes TS25 5Rx/5Sx, fitted with the appendix SM.fit ridge model (North East houses prior, band_scale 3.409). The unshrunk single-trend excess gives 1.81% a year and a gap of -2.33 (TS25) or -2.17 (Hartlepool); both are inside the published gap ranges. The +106% multiple follows from the 2.4% annualised figure, which is within the range. Rank 15 of 2,136 not checked: the whole board was not refitted. 2,136 is the passed districts-ranked figure.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "3c265f21bc8c7b1b1fe944d1cc396f815e519b78"
+      "tree": "4aa3db393b6c5553767f2c9e68ac0294a19396da"
     },
-    "sample-14b1e1fb2a": {
-      "fingerprint": "4e772c33173cc627",
+    "sample-f8fb9f6728": {
+      "fingerprint": "d54dcdf896051dc5",
       "status": "PASS",
-      "value_found": "BS5 houses: 11,261 pairs (−0.1% vs 11,272); 8.14% a year (bootstrap 80% 8.04–8.25%); 11.01× since 1995. Rank #3 not checked.",
-      "how": "Pairs and fit as in the first claim, BS5 houses. 11,261 is within the 2% tolerance of 11,272. The annual rate exp(2.3992/30.667)−1 = 8.14% is inside the row's 8.01–8.17%. The row's range converts to 10.62×–11.12× since 1995, and both 11.01× and the stated 10.8× fall inside it. BS5 meets the ranking rule: at least 300 pairs, at least 30 first sold before 2002 and at least 30 resold from 2016.",
+      "value_found": "S7 houses: 3,370 repeat sales (claim 3,369, within 0.03%); 6.598% a year, inside 6.51-6.70%; 7.10x",
+      "how": "S7 house pairs after the pairs-total filters. Unshrunk 3-stage Case-Shiller on annual periods 1995-2026: (idx2026/idx1995)^(1/30.6667)-1 = 6.598%, multiple exp(b2026) = 7.096. The 'joint first' rank was not checked: the whole board was not refitted.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "3c265f21bc8c7b1b1fe944d1cc396f815e519b78"
+      "tree": "4aa3db393b6c5553767f2c9e68ac0294a19396da"
     },
-    "sample-8eab260a6d": {
-      "fingerprint": "a620cbf877939390",
+    "sample-66aec14d7a": {
+      "fingerprint": "8553dffdec8adaf4",
       "status": "PASS",
-      "value_found": "The Poplars NG2 (flats, from the 'flats furthest ahead' table): street 6.01% a year, district 4.59% (nominal), gap +1.42 pts, 80% +0.63 to +2.20",
-      "how": "Pairs as in the first claim. NG2 flats: 1,539 pairs; unshrunk Case-Shiller gives 3.96×, i.e. 4.59% a year. The Poplars: 65 pairs, all in postcode NG2 6BW, none removed by the low-price rule. Street posterior used appendix prior variances for E12000004|flats, the q-bin multipliers, the phi noise step and the flats band_scale 1.841. Street 6.01% vs 5.9%, district 4.59% vs 4.5% and gap +1.42 vs +1.5 are each within 1 pt. The interval 0.63–2.20 is close to 0.7–2.2 and excludes zero, so 'ahead' agrees with the sign. The appendix district file has NG2 above_flats = 1, consistent with one NG2 flat street breaking away.",
+      "value_found": "Stadium Road, SS2, flats: 3.73% a year; SS2 flats 5.97%; gap -2.24 pts (80% range -2.82 to -1.65)",
+      "how": "The row is in the 'Flats: furthest behind' table. SS2 flats: 2,558 pairs, Case-Shiller 5.966% a year. Stadium Road: 85 pairs with q>=0.3, all in SS2 5DH, Jan 1995 to Jan 2026. Fitted with the appendix SM.fit model (East of England flats prior iterations 0-2, phi nu0=10, band_scale 1.8415; the q-bin noise multiplier was not applied). Unshrunk alternatives are lower, which is expected without shrinkage: single trend 2.75% / gap -3.22; 4-period 2.34% / gap -3.62.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "3c265f21bc8c7b1b1fe944d1cc396f815e519b78"
+      "tree": "4aa3db393b6c5553767f2c9e68ac0294a19396da"
     },
-    "sample-4fca23caa9": {
-      "fingerprint": "afa01170cf274302",
+    "sample-3f176a9b32": {
+      "fingerprint": "ef3a337610f254e5",
       "status": "PASS",
-      "value_found": "E5 houses: 15.89× since 1995 (9.44% a year, bootstrap 80% 9.19–9.73%); 1,591 pairs vs 1,590 shown",
-      "how": "Pairs and fit as in the first claim, E5 houses. The 2026 log index is 2.7656, so exp = 15.89×. The page's 80% range of 9.35–9.71% a year converts to 15.51×–17.15×, and both 15.89× and the stated 16.2× fall inside it. My pair count (1,591) matches the page's 1,590 within 2%. The row sits in the 'Houses since 1995 · top' list, so it is correctly described as houses.",
+      "value_found": "E8 houses 16.74x (9.62% a year), against 16.1x (9.48% a year) on the page: 0.14 pts a year apart, within 1 point",
+      "how": "E8 house pairs (1,094) after the pairs-total filters. Unshrunk 3-stage Case-Shiller, annual periods: exp(b2026 - b1995) = 16.738. The published figure is shrunk toward Hackney and E&W, so it is slightly lower. E8 flats give 12.30x, matching the separate 12.1x flats figure; the 16.1x row is on the houses board.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "3c265f21bc8c7b1b1fe944d1cc396f815e519b78"
+      "tree": "4aa3db393b6c5553767f2c9e68ac0294a19396da"
     }
   }
 }

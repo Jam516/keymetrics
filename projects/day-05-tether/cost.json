@@ -406,6 +406,18 @@
       "reused": 31,
       "unclaimed": 0,
       "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "none",
+      "tokens": 0,
+      "usd": 0,
+      "seconds": 0,
+      "verified": 0,
+      "reused": 31,
+      "unclaimed": 0,
+      "verdict": "PASS"
     }
   ]
 }

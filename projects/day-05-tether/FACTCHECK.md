@@ -8,7 +8,7 @@ unclaimed: 0
 verified: 0
 reused: 31
 verdict: PASS
-tree: 4ffb884e381dbb2d10756ff51584d3e71b791307
+tree: b2ceebabc8305a4bc04663de41e152f0eff4e7e5
 ---
 # Fact-check: Ranked against every country’s US Treasury bills, Tether’s $122.8 billion is second only to the Cayman Islands
 
