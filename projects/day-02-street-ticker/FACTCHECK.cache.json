@@ -253,50 +253,50 @@
       "model": "claude-opus-5-5",
       "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
     },
-    "sample-bbe33050d5": {
-      "fingerprint": "1a6d72add1217201",
+    "sample-7f11d3a436": {
+      "fingerprint": "59de80e2a11bafc5",
       "status": "PASS",
-      "value_found": "Neville Court NE37 flats: 90 pairs, 2.04%/yr (1.16-2.94); gap -0.31 pts (-1.17 to +0.56), so in line",
-      "how": "Street model refit on my NE37 chain inputs (LA+district posterior variance confirmed against the appendix sample)",
+      "value_found": "29 repeat sales (houses); street 8.76%/yr vs E17 houses 8.77%/yr; gap -0.00 pts/yr, 80% gap range -0.07 to +0.06 pts, so in line",
+      "how": "pp-complete.csv (Nov 2026 file, 5.56 GB). Kept category A, types D/S/T/F, sales before May 2026. Keyed homes on normalised PAON+SAON+street+postcode, paired consecutive sales, then dropped type or tenure changes, holds under 183 days, 5x1.4826xMAD outliers by district x group x y1 x y2 cell (postcode area if under 20), new-build first sales, and pairs with 3 or more new-build sales in the postcode between the two dates. E17 houses: 10,693 pairs. MARKHOUSE ROAD houses: 31 pairs, 29 after dropping q<0.3, where q = p1 / exp(median log p1 of E17 houses pairs with the same first-sale year). District CS 3-stage annual fit gives 8.77%/yr. Street residuals on 4 knot periods, CS weights, prior variance E12000007|houses from appendix/street_model.json (last iteration), noise multipliers omitted: gamma near 0, street 8.76%/yr, rounds to 8.8%.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
+      "tree": "d2ee9da2b80a5a5097999b192bec933a0b9f4cea"
     },
-    "sample-dd528beae7": {
-      "fingerprint": "584a5d07232b7f2a",
+    "sample-28d87441c4": {
+      "fingerprint": "34d4248af451a8ff",
       "status": "PASS",
-      "value_found": "WV2 houses 6.165% (6.08-6.37), 1,296 pairs; 3rd in West Midlands after CV32 6.331 and B19 6.214; joint first (WV2 hi 6.372 >= CV32 lo 6.263)",
-      "how": "Whole West Midlands board computed from my chain; re-estimated bootstrap",
+      "value_found": "201 repeat sales (flats; 81 first sold before 2002, 67 resold since 2016, so not ranked: under 300); unshrunk district fit 2.83x nominal = +35% real, 0.99%/yr real; North East Lincolnshire flats 2.77x = +32% real, 0.91%/yr",
+      "how": "Same pairs, DN31 flats: 201 exactly. CS 3-stage annual fit. CPI D7BT Jan-Apr 2026 mean 140.675 / 1995 mean 67.183 = 2.094. Unshrunk real yearly change is 0.99% against the page's 0.0%, which is just inside the 1-point tolerance. The 2026 period rests on only 2 DN31 pairs: the unshrunk index jumps from 197 (2025) to 283 (2026). The page's shrunk 212 sits beside the 2025 level, which is consistent with the year-to-year penalty damping that jump. The 300/30/30 thresholds match project methods.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
+      "tree": "d2ee9da2b80a5a5097999b192bec933a0b9f4cea"
     },
-    "sample-705da917e2": {
-      "fingerprint": "cbf3a1ae3616e238",
+    "sample-242d1a38b5": {
+      "fingerprint": "d2c05258cc5aa6c6",
       "status": "PASS",
-      "value_found": "108 pairs, +163%, 3.20% (2.15-4.26); gap vs DL3 -1.24 (-2.28 to -0.18); Darlington LA 4.435% vs DL3 4.437%, so the same gap; DL3 46th from bottom of 2,136; E&W houses 5.89%; sales 28 Apr 1995 to 3 Mar 2026",
-      "how": "Street refit on my DL3 chain inputs; whole national board computed",
+      "value_found": "SE22 flats: 4,399 repeat sales; 7.99%/yr (bootstrap 10th-90th percentile 7.81-8.15%); 10.55x unshrunk",
+      "how": "Same pairs, SE22 flats: 4,399 vs 4,401 (within 2%; SE22 houses = 3,939, matching the page's houses board row of 3,938, so this row is the flats board). CS 3-stage annual fit, annualised (I2026/I1995)^(1/30.6667)-1 = 7.99%, inside 7.82-8.04%. 10.3x = 7.90%/yr, also inside. Bootstrap: 100 reps of district-only pairs. Rank #9 not checked (needs the whole board).",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
+      "tree": "d2ee9da2b80a5a5097999b192bec933a0b9f4cea"
     },
-    "sample-a03094fc00": {
-      "fingerprint": "4954a643ae687ebf",
+    "sample-ce2c6e2891": {
+      "fingerprint": "95e6a8739b309e53",
       "status": "PASS",
-      "value_found": "James Reckitt Avenue HU8 houses: street 5.21%, district 4.63%, gap +0.58 (+0.03 to +1.14)",
-      "how": "Street refit on my HU8 chain inputs",
+      "value_found": "BD16 flats: 689 repeat sales; 2.49%/yr (bootstrap 2.15-2.82%); 2.13x",
+      "how": "Same pairs, BD16 flats: 689 exactly (houses 5,229, so this is the flats board). CS 3-stage annual fit gives 2.49%/yr, inside 2.39-2.84%. Bradford flats LA fit: 2.53%/yr. Rank and 'joint last' not checked (needs the whole board).",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
+      "tree": "d2ee9da2b80a5a5097999b192bec933a0b9f4cea"
     },
-    "sample-6449b11292": {
-      "fingerprint": "fcb52e8d23dcd6c6",
+    "sample-c7e6421e47": {
+      "fingerprint": "cb1a396e6686c3e4",
       "status": "PASS",
-      "value_found": "SR8 houses 3.975% (3.87-4.08), 3.305x, 6,071 pairs. My board puts SR8 9th from bottom, because TS24 sits at 3.986%",
-      "how": "Whole national board computed. Rank caveat: the page's own TS24 figure (3.28x, about 3.95%) puts SR8 10th. My TS24 runs higher because Hartlepool's 2021-26 index is about 1% above the page's, probably the newer file; every other district on that board is within 1 index point of its page.",
+      "value_found": "DL4 houses: 2.86x since 1995 (3.49%/yr), 1,842 pairs",
+      "how": "Same pairs, DL4 houses: 1,842. CS 3-stage annual fit, exp(log index 2026 - 1995) = 2.863, rounds to 2.9x. Bootstrap 3.23-3.78%/yr. The County Durham LA fit is higher (3.60x), so shrinkage would pull DL4 up slightly; 2.9x is still consistent.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
+      "tree": "d2ee9da2b80a5a5097999b192bec933a0b9f4cea"
     }
   }
 }
