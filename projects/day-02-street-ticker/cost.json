@@ -213,6 +213,12 @@
       "lever": "outside-judge",
       "change": "FAIL: numbers 28/33 (5 street-model claims CANNOT VERIFY; 5/5 sampled rows PASS); design 4 must-fix (end-label order, =1 ranks, -0.0 bounds, 'moved with' overclaim); copy 3 must-fix; performance PASS (LCP 1,062 ms)",
       "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: numbers PASS 33/33, perf/a11y PASS; design and copy each 1 must-fix (two-decimal board ranges make E9 and FY1 look tied with the leaders but they are not marked joint)",
+      "date": "2026-12-05"
     }
   ],
   "overrides": [],
