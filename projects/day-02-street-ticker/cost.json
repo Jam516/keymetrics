@@ -219,6 +219,12 @@
       "lever": "outside-judge",
       "change": "FAIL: numbers PASS 33/33, perf/a11y PASS; design and copy each 1 must-fix (two-decimal board ranges make E9 and FY1 look tied with the leaders but they are not marked joint)",
       "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "PASS: numbers 33/33, design and copy 0 must-fix, perf/a11y PASS; tie display fixed with a third decimal where two would meet the end range",
+      "date": "2026-12-05"
     }
   ],
   "overrides": [],
