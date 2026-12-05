@@ -47,6 +47,7 @@ describe("pnpm new", () => {
       assert.match(r.stdout, /Done in \d+\.\ds/)
       assert.match(r.stdout, /PLAN\.md/)
       assert.match(r.stdout, /\/aim/)
+      assert.match(r.stdout, /Pre-judge self-check/)
 
       const expected = [
         "PLAN.md",
@@ -72,8 +73,13 @@ describe("pnpm new", () => {
       assert.deepEqual(pj.claims, [])
       assert.equal(pj.sources.length, 1)
       assert.match(pj.sources[0].retrieved, /^\d{4}-\d{2}-\d{2}$/)
-      if (template === "lookup") assert.equal(pj.lookup.data, "lookup.ts")
-      else assert.equal(pj.lookup, undefined)
+      assert.deepEqual(pj.appendix, [], "every template starts with an empty appendix")
+      if (template === "lookup") {
+        assert.equal(pj.lookup.data, "lookup.ts")
+        // The sample recipe is a placeholder the ship gate refuses, so it can't be forgotten.
+        assert.match(pj.lookup.sampleDerivation, /^DRAFT: /)
+        for (const ph of ["{page}", "{row}", "{figures}"]) assert.ok(pj.lookup.sampleDerivation.includes(ph), ph)
+      } else assert.equal(pj.lookup, undefined)
 
       const cost = JSON.parse(read(`${dir}/cost.json`))
       assert.ok(!Number.isNaN(Date.parse(cost.started)))
@@ -87,21 +93,33 @@ describe("pnpm new", () => {
       const plan = read(`${dir}/PLAN.md`)
       assert.match(plan, new RegExp(`## Format\\s+${template}\\s`))
       assert.match(plan, new RegExp(`## Skin\\s+${SKINS[i]}\\s`))
+      assert.match(plan, /pre-judge self-check/)
+      assert.match(plan, /build-day\/SKILL\.md/)
+      assert.ok((plan.match(/^- \[ \] /gm) ?? []).length >= 5, "the self-check is a checklist")
 
       const story = read(`${dir}/story.tsx`)
       assert.doesNotMatch(story, /\{\{\w+\}\}/, "no unfilled template variables")
       assert.match(story, /export default function Story|export function chartStory/)
       if (template === "chart-story") assert.match(story, /export function chartStory/)
+      if (template === "lookup") {
+        // Per-row figures sit in a data region from the start, one data-k-row per row.
+        assert.match(story, /data-k-data=""/)
+        assert.match(story, /data-k-row=/)
+      }
 
       assert.match(read(`${dir}/fetch.py`), /^# \/\/\/ script\n# requires-python/)
       assert.match(read(`${dir}/fetch.py`), /data" \/ "raw"/)
       assert.match(read(`${dir}/build.py`), new RegExp(`BUDGET_BYTES = ${DATA_BUDGETS[template]}\\b`))
       assert.doesNotMatch(read(`${dir}/build.py`), /\{\{\w+\}\}/)
+      // build.py says when to use project.json appendix, and prints each data/public file's size.
+      assert.match(read(`${dir}/build.py`), /"appendix"/)
+      assert.match(read(`${dir}/build.py`), /for f in files:\s+print\(f"build\.py: +\{f\.relative_to\(PUBLIC\)/)
 
       // The draft can never pass the ship gate's placeholder check.
       const markers = findMarkers(join(root, dir))
       assert.ok(markers.includes("project.json: title"))
       assert.ok(markers.some((m) => m.startsWith("story.tsx:")))
+      if (template === "lookup") assert.ok(markers.includes("project.json: lookup.sampleDerivation"))
     })
   })
 

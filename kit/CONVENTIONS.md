@@ -88,6 +88,9 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
   render text in HTML overlays or pick viewBox widths that keep it legible.
 - Motion: 150–250 ms ease-out, and nothing moves under
   `prefers-reduced-motion`.
+- A project page runs the pre-judge self-check (ties, rounding, scope,
+  index bases, overclaiming words, link cues, 375 px) in
+  `.claude/skills/build-day/SKILL.md` section 5 before its first `pnpm check`.
 
 ## Files and ownership
 

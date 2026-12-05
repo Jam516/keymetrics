@@ -68,13 +68,36 @@ If the finding needs a component the kit lacks, stop and tell Kofi; don't hand-r
 - `project.json`: `title` states the finding with its number; `hook` one line; `methods` in plain words; `claims[]` for every number on the page, card and thread (headline, chart titles, body, card); `card` for the social images; `tools[]`.
 - Voice: clear, conversational, specific, no hype. Caveats at the point of the claim.
 
-## 5. Gates, in order
+## 5. Pre-judge self-check
+
+Run it before the first `pnpm check` and before every `/judge`. Each item cost Day 2 a judge round.
+
+- [ ] Ties: wherever ranks or values tie, say "joint" (headline, body, card alt, thread, captions). A rank column keeps plain ordinals and marks ties separately. The card alt matches the data.
+- [ ] Ranges that only meet after rounding: compare unrounded values; show one more decimal where rounding would make two ranges touch; never print "−0.0".
+- [ ] Scope: each claim's wording covers exactly the population measured ("streets measured since 1995", not "every street"). A sensitivity number is attributed to everything it changes, not to one cause.
+- [ ] Charts: the base year (index base) agrees across the chart, ticker, labels, subtitle and alt; a series that starts late is rebased to its own start; end labels sit in end-value order.
+- [ ] No words that overclaim a statistical test: "no clear gap", not "in line" or "moved with"; "can't be told apart", not "almost certainly the same".
+- [ ] Links are visibly cued: the kit underlines links in body text and lookup results; never undo it with a reset.
+- [ ] At 375 px: labels at least 12 px, no horizontal scroll, tables fit (headers may wrap).
+
+## 6. Gates, in order
 
 1. `pnpm typecheck`, `pnpm lint`, `pnpm build`; look at `/20/<slug>` at 375 px and 1440 px (the "Screenshots" recipe in `CLAUDE.md`) and fix what you see.
 2. `pnpm assets <day>` (`day-assets` skill), then look at the PNGs.
 3. `/crew <day>`: Kofi types it, or follow `.claude/skills/crew/SKILL.md` if he asked you to run the loop. Apply only the changes he approves. Revise.
-4. `pnpm check <day>` (`day-check` skill) until `FACTCHECK.md` says `verdict: PASS`.
+4. The self-check (section 5), then `pnpm check <day>` (`day-check` skill) until `FACTCHECK.md` says `verdict: PASS`.
 5. `/judge <day>` (`.claude/skills/judge/SKILL.md`): you coordinate, independent agents judge. Fix the failures, then judge again; never edit `JUDGE.md`.
 6. `pnpm ship <day> --dry-run` (`day-ship` skill). Never without `--dry-run`, never `--override`, never push. Tell Kofi it's ready.
 
 Log build time and tokens: `cost.json` `minutes`, `tokens`, `usd` feed the "How I built this" footer.
+
+## Known traps
+
+- Modelled claims: from the first build, `build.py` writes every model setting (priors, noise model, band scale, seeds, split rules) and the quantities its fit estimated to a committed file under `data/public/`, listed in `project.json` `appendix` (Day 2: `street_model.json`). Without it the reviewer returns CANNOT VERIFY.
+- Numbers a page generates per row (leaderboards, lookup results) go inside a `data-k-data` wrapper from the start, prose inside it that the story asserts in `data-k-text`, and the project sets `lookup.sampleDerivation` (top-level `sampleDerivation` on other templates). Otherwise the scan reports thousands of unclaimed numbers. The kit's lookup result components already carry `data-k-data`.
+- Page weight: on the throttled Lighthouse profile, LCP tips past 1,200 ms once the landing HTML document passes about 43.5 KB gzipped (HTML plus its inline RSC payload): one more round trip (Day 2: 43.5 KB, 1,063 ms; 44.0 KB, 1,212 ms). Watch the document size as you write; trim repeated captions before adding copy.
+- Fact-check cost: Day 2's first full runs cost $10–25 and its re-checks $4–6 (about 25 min); Day 5's re-checks under $3. Only changed claims and the samples are paid for. Never edit the folder while a check runs: the tree goes stale and the run is wasted, so stop it first.
+- `/judge`: the first run is full; re-runs grade the last must-fixes and what changed. Budget 30–60 min a round.
+- Previews: deploy from a clean snapshot, never the working checkout: `git worktree add --detach <tmp> HEAD`, copy `.vercel/` in, `vercel deploy --yes --scope burnt-oak`. Fetch a protected preview with `MSYS_NO_PATHCONV=1 vercel curl <path> --deployment <url>` (no `--scope` on curl). `/kit/lookup-keys/<slug>` lists a lookup's prerendered result keys (Day 2's look like `e5-district`).
+- Screenshots: give each capture a unique file name and check its timestamp; a quoting bug once silently reused stale files.
+- Remote lookup data: a new version prefix on R2 (`v1/`, `v2/`…) for every change, never an overwrite (Day 2's `upload.py` refuses changed bytes under an existing prefix). The data URL env var is set for Preview only until Kofi sets Production and the custom domain.

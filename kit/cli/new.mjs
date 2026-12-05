@@ -146,6 +146,8 @@ export function draftProject({ day, slug, template, skin, title }) {
       { name: "Next.js 16", url: "https://nextjs.org" },
       { name: "Claude Code", url: "https://claude.com/claude-code" },
     ],
+    // Files under data/public/ a modelled claim needs (model settings, fitted quantities); build.py says when.
+    appendix: [],
   }
   if (template === "lookup")
     pj.lookup = {
@@ -154,6 +156,8 @@ export function draftProject({ day, slug, template, skin, title }) {
       placeholder: "Type a name",
       hint: `${M} the line under the input, with examples`,
       noun: "row",
+      // pnpm check samples rows from data-k-data regions and gives the reviewer this recipe.
+      sampleDerivation: `${M} how to rebuild a sampled row ({row}, on {page}) from the raw source: which source, filters and method, and the tolerance for its figures ({figures})`,
     }
   return pj
 }
@@ -257,7 +261,8 @@ export function main(argv, root = ROOT) {
   2. /aim ${spec.day}   raise altitude and depth; writes AIM.md and rewrites PLAN.md.
   3. fetch.py → build.py → story.tsx: build v1 (every "${M}" placeholder must go).
   4. /crew ${spec.day}  specialists review v1; writes CREW.md. Revise.
-  5. pnpm check ${spec.day}  fact-check every claim (FACTCHECK.md).
+  5. Pre-judge self-check (build-day skill section 5), then
+     pnpm check ${spec.day}  fact-check every claim (FACTCHECK.md).
   6. pnpm assets ${spec.day} → /judge ${spec.day} → pnpm ship ${spec.day}.
 Dev: pnpm dev, then http://localhost:3000/20/${spec.slug}`)
   void dir

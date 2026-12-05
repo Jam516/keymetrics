@@ -1,4 +1,7 @@
 import type { StoryProps } from "@/kit/project/story"
+import type { LookupRow } from "@/kit/templates/lookup/types"
+
+import rowsJson from "./data/public/rows.json"
 
 /*
  * Day {{DAY}}: {{SLUG}} (template "lookup", scaffolded by pnpm new). The
@@ -6,7 +9,17 @@ import type { StoryProps } from "@/kit/project/story"
  * (project.json lookup.data); this is the short story under the chart.
  * Every placeholder starts with the draft marker (DRAFT and a colon); pnpm
  * ship refuses while any is left.
+ *
+ * Figures generated per row (this top-5 list, a leaderboard, a table) sit
+ * inside a data-k-data wrapper, one data-k-row (or <tr>) per row: pnpm check
+ * samples them and the reviewer rebuilds each with project.json
+ * lookup.sampleDerivation. Prose inside the wrapper that the story asserts
+ * gets data-k-text and its numbers are claims. Keep or delete the list; put
+ * any new per-row figures in a wrapper like it from the start.
  */
+
+const rows = rowsJson as LookupRow[]
+const top = [...rows].sort((a, b) => b.value - a.value).slice(0, 5)
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export default function Story(_props: StoryProps) {
@@ -14,6 +27,15 @@ export default function Story(_props: StoryProps) {
     <>
       <h2>DRAFT: a subhead that states what the chart shows</h2>
       <p>DRAFT: two or three short paragraphs. Every number comes from the rows and is a claim.</p>
+      {top.length > 0 && (
+        <ol data-k-data="" aria-label="DRAFT: what the list ranks">
+          {top.map((r) => (
+            <li key={r.key} data-k-row={r.name}>
+              {r.name}: {r.value}
+            </li>
+          ))}
+        </ol>
+      )}
     </>
   )
 }
