@@ -266,17 +266,20 @@ export const pounds = (v: number) => `£${(Math.round(v / 1000) * 1000).toLocale
  * A bound of an 80% range in points: one decimal, two when it is under 0.05 in size (so a range that
  * excludes zero never prints as reaching it), a real minus sign, and never "−0.0": 0.0003 → "0.03".
  */
-export function bound(v: number) {
-  const x = v * 100
+export function bound(v: number, decimals?: number) {
+  // rounded to 1e-9 first, so float noise (e.g. (1 + 0.0935) * 1 - 1) does not flip a printed digit
+  const x = Math.round(v * 1e11) / 1e9
   const a = Math.abs(x)
-  const d = a < 0.05 ? 2 : 1
+  const d = decimals ?? (a < 0.05 ? 2 : 1)
   // toLocaleString, as pctYear: it rounds the decimal value (0.0355 → "3.6"), where toFixed sees 3.5499…
   const s = a.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d })
   return Number(s.replace(/,/g, "")) === 0 ? s : `${x < 0 ? "−" : ""}${s}`
 }
 /** An 80% range, short: "9.2–9.8%", or "−0.8% to 1.0%" when it crosses zero. */
-export const range = (lo: number, hi: number) =>
-  lo < 0 ? `${bound(lo)}% to ${bound(hi)}%` : `${bound(lo)}–${bound(hi)}%`
+export const range = (lo: number, hi: number, decimals?: number) =>
+  lo < 0
+    ? `${bound(lo, decimals)}% to ${bound(hi, decimals)}%`
+    : `${bound(lo, decimals)}–${bound(hi, decimals)}%`
 
 /**
  * "in line with E5" when the 80% interval of the excess includes zero;

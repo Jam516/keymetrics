@@ -152,7 +152,7 @@ function DistrictBoard({
               </td>
               <td className="st-n">
                 {pctYear(e.annualised)}
-                <span className="st-sub">{range(e.lo, e.hi)}</span>
+                <span className="st-sub">{range(e.lo, e.hi, 2)}</span>
               </td>
               {compact ? null : <td className="st-n st-wide">{times(e.total_return)}</td>}
               <td className="st-n">{int(e.pairs)}</td>
@@ -166,7 +166,7 @@ function DistrictBoard({
 
 function boardCaption(b: Board, g: Group, side: "best" | "worst", where: string, rows = b[side].length) {
   const n = side === "best" ? b.joint_first : b.joint_last
-  return `The ${Math.min(rows, b[side].length)} ${noun(g)} districts with the ${side === "best" ? "highest" : "lowest"} yearly change of ${int(b.eligible)} ranked in ${where}, ${D.span[0]} to ${monthLong(s.cutoff_month)}. # counts from the ${side === "best" ? "top" : "bottom"}. Under each figure, its 80% range. Joint ${side === "best" ? "first" : "last"}: its range overlaps the ${side === "best" ? "leader’s" : "last place’s"} (${int(n)} districts in all)`
+  return `The ${Math.min(rows, b[side].length)} ${noun(g)} districts with the ${side === "best" ? "highest" : "lowest"} yearly change of ${int(b.eligible)} ranked in ${where}, ${D.span[0]} to ${monthLong(s.cutoff_month)}. # counts from the ${side === "best" ? "top" : "bottom"}. Under each figure, its 80% range, to two decimals so a tie shows. Joint ${side === "best" ? "first" : "last"}: its range overlaps the ${side === "best" ? "leader’s" : "last place’s"} (${int(n)} districts in all)`
 }
 
 function StreetCell({ e }: { e: SEntry }) {
@@ -307,9 +307,9 @@ export default function Story({ project, resultKey }: StoryProps) {
         Every postcode district with enough repeat sales of the same kind of home is ranked on how fast its prices
         rose a year from {span}: {int(hh.eligible)} for houses and {int(head.flats.eligible)} for flats. Houses in{" "}
         {hb.district} rose {pctYear(hb.annualised)} a year and in {hw.district} {pctYear(hw.annualised)}, a gap of{" "}
-        {hh.annualised_gap_pp.toFixed(1)} points a year. A district’s 80% range is narrow, a few tenths of a point,
-        because each rests on at least {s.district_board.min_pairs.pairs} resales ({hb.district}:{" "}
-        {int(hb.pairs)}), so the two ends are far apart and clearly so. Next to each
+        {hh.annualised_gap_pp.toFixed(1)} points a year. At the ends the 80% ranges are narrow ({hb.district}{" "}
+        {bound(hb.lo)}% to {bound(hb.hi)}%, {hw.district} {bound(hw.lo)}% to {bound(hw.hi)}%), so the two ends are
+        far apart and clearly so. Next to each
         other, though, the leaders can’t be separated: {int(hh.joint_first)} districts share first place and{" "}
         {int(hh.joint_last)} share last.
       </p>
@@ -405,8 +405,8 @@ export default function Story({ project, resultKey }: StoryProps) {
         them first sold before 2002 and {s.district_board.min_pairs.late} resold since 2016.
       </p>
       <p>
-        Two checks on the ends of the board. Dropping sales at under 0.3 times the local median price (often derelict
-        or clearance-era homes, whose low starting price inflates any later rise) keeps{" "}
+        Two checks on the ends of the board. Dropping sales at under 0.3 times the local median price (a low starting
+        price inflates any later rise) keeps{" "}
         {rob.houses.without_low_price_pairs.top10_kept} of the top 10 and{" "}
         {rob.houses.without_low_price_pairs.bottom10_kept} of the bottom 10 house districts. Dropping every pair
         with any new home sold in its postcode between the two sales (a sign of rebuilding) keeps{" "}
@@ -435,7 +435,7 @@ export default function Story({ project, resultKey }: StoryProps) {
         the {int(s.checks.holdout.test_pairs_on_indexed_streets)} resales of 2025 and 2026 on streets with a line,
         the street index was off by a median {hold.mdae_street.toFixed(1)}%, the district index by{" "}
         {hold.mdae_district.toFixed(1)}% and the England and Wales index by {hold.mdae_ew.toFixed(1)}%: the
-        district carries most of what there is to know.
+        street adds little beyond its district.
       </p>
       <p>
         Returns are price changes only, before rent, costs or improvements, nominal unless the page says after

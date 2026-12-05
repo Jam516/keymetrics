@@ -315,7 +315,7 @@ for c in claims:
 P["title"] = (f"Since 1995, house prices rose {times(hb['total_return'])} times in {hb['la']}’s {hb['district']} "
               f"and {times(hw['total_return'])} times in {hw['la']}’s {hw['district']}")
 P["hook"] = (f"The best and worst postcode districts in England and Wales, ranked with error bars, and your street’s price "
-             f"line inside its district: {n(moves_h)} of {n(B['houses']['eligible'])} house streets can’t be told apart from theirs.")
+             f"line inside its district: {n(moves_h)} of the {n(B['houses']['eligible'])} house streets measured since 1995 can’t be told apart from theirs.")
 P["card"] = {
     "before": f"Since 1995, house prices in {hb['district']} ({hb['la']}) rose",
     "big": f"{times(hb['total_return'])}×",
