@@ -69,6 +69,14 @@ export type LookupSpec = {
   hint: string
   /** Singular noun for messages, e.g. "borough". */
   noun: string
+  /**
+   * pnpm check: how the reviewer re-derives a sampled data row (a result page
+   * or table row; kit/cli/check.mjs sampleClaims). Placeholders: {page},
+   * {row}, {figures}. Default: re-derive each figure following `methods`.
+   */
+  sampleDerivation?: string
+  /** pnpm check: the `sources` index a sampled row comes from (default 0). */
+  sampleSourceIndex?: number
 }
 
 /** A number the story states, re-derived by the fact-check gate (pnpm check). */
@@ -124,6 +132,9 @@ export type Project = {
    * tokens and dollars come from the project's cost.json (BuildCost shape).
    */
   tools?: { name: string; url?: string }[]
+  /** pnpm check, for a page that is not a lookup: as LookupSpec.sampleDerivation. */
+  sampleDerivation?: string
+  sampleSourceIndex?: number
   /** Template "lookup" only (required there): see LookupSpec. */
   lookup?: LookupSpec
 }

@@ -186,6 +186,8 @@ function validate(raw: unknown, dir: string, file: string): LoadedProject {
         else if (!existsSync(join(ROOT, dir, data))) c.fail("lookup.data", `names projects/${dir}/${data}, which is missing`)
       }
       for (const k of ["question", "placeholder", "hint", "noun"]) c.str(lk, k, "lookup.")
+      c.str(lk, "sampleDerivation", "lookup.", true)
+      c.num(lk, "sampleSourceIndex", "lookup.", true)
     }
     if (template !== undefined && template !== "lookup") c.fail("lookup", `is only for template "lookup", got "${template}"`)
   }

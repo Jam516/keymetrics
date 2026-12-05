@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * pnpm check <day|slug> [--full] [--model <id>] [--base <url>] [--budget <usd>] [--keep] [--dry-run]
+ * pnpm check <day|slug> [--full] [--samples <n>] [--model <id>] [--base <url>] [--budget <usd>] [--keep] [--dry-run]
  * pnpm check <day|slug> --from <ws>.result.json
  * pnpm check <day|slug> --seed <commit>
  *
@@ -16,10 +16,19 @@
  *    (coveredValues / isCovered: currency and magnitude units normalised,
  *    rounded to the precision shown). The allow-list of non-claim numbers is
  *    findNumbers (years, dates, Day N/20, list indices, numbers glued to
- *    letters), PAGE_SKIP (sources list, series links, How I built this) and
- *    chart / lookup data rows (CHART_ROOT minus CHART_WORDS, DATA_ROOT). Any
- *    number left is unclaimed, and the verdict is FAIL. It is free and gives
- *    the same answer on every run.
+ *    letters), PAGE_SKIP (sources list, series links, How I built this),
+ *    chart data rows (CHART_ROOT minus CHART_WORDS) and data regions: any
+ *    element marked [data-k-data] (DATA_ATTR; the kit's lookup result
+ *    wrappers carry it, DATA_ROOT) whose numbers are generated per row from
+ *    the data, minus what inside it is marked [data-k-text]. Any number left
+ *    is unclaimed, and the verdict is FAIL. It is free and gives the same
+ *    answer on every run.
+ *
+ *    Data regions are still checked, by sampling: sampleRows picks --samples
+ *    rows (default SAMPLE_K = 5; every <tr> and [data-k-row] in a region),
+ *    seeded by the folder's tree, and sampleClaims turns each into an
+ *    auto-claim ("sample": true) that part B verifies like any claim, with
+ *    the project's lookup.sampleDerivation template.
  *
  * B. Claims: a reviewer agent (Claude Code, headless) that cannot see the
  *    analysis re-derives claims from the raw sources and replies with a
@@ -100,13 +109,13 @@ export const WORKSPACE_FILES = ["project.json", "story.tsx", "THREAD.md"]
  * analysis). `pageText` (the rendered pages, data rows included) becomes
  * PAGE.txt. Returns the folder path.
  */
-export function buildWorkspace(projectDir, { root = tmpdir(), pageText } = {}) {
+export function buildWorkspace(projectDir, { root = tmpdir(), pageText, project } = {}) {
   const ws = mkdtempSync(join(root, `kit-check-${basename(projectDir)}-`))
   for (const f of WORKSPACE_FILES) {
     const src = join(projectDir, f)
     if (!existsSync(src)) continue
     if (f === "project.json") {
-      const p = readJson(src)
+      const p = project ? structuredClone(project) : readJson(src)
       delete p.code
       writeJson(join(ws, f), p)
     } else copyFileSync(src, join(ws, f))
@@ -235,9 +244,13 @@ export function isCovered(num, covered) {
  * figcaption, title, subtitle, note, source foot, annotations, reference
  * labels, and the chart's own alt/aria-label) is a data row drawn straight
  * from data/public (marks, value labels, ticks, the screen-reader list).
- * And a lookup result (DATA_ROOT: .k-lt-result, .k-lookup-result, and the
- * screen-reader announcement of it, a .k-sr aria-live region) is one row of
- * the dataset.
+ * And a data region ([data-k-data], or DATA_ROOT: .k-lt-result,
+ * .k-lookup-result; and the screen-reader announcement of a result, a .k-sr
+ * aria-live region): numbers a page generates per row from its data (a
+ * lookup's result pages, a leaderboard table). Everything inside is data,
+ * charts included, except elements marked [data-k-text] (prose the region
+ * asserts, such as a national board's caption), which are scanned. Its rows
+ * are sampled and verified as claims (sampleRows, sampleClaims).
  * Annotations, titles, subtitles and alt text are scanned, so a number the
  * story asserts about a chart must be a claim.
  */
@@ -252,6 +265,12 @@ export const PAGE_SKIP = {
 export const CHART_ROOT = /^(k-chart|k-table-frame)$/
 export const CHART_WORDS = /^k-(chart-(title|sub|note|foot)|ch-ann|ch-bkt-note|ch-ref-label|bar-note|bracket-label|numbers-race-note|table-(title|sub|caption))/
 export const DATA_ROOT = /^(k-lt-result|k-lookup-result)$/
+/** The explicit data-region marker: put it on a wrapper whose numbers are generated per row from data. */
+export const DATA_ATTR = "data-k-data"
+/** Inside a data region, an element with this attribute is scanned as text (prose the region's author asserts). */
+export const TEXT_ATTR = "data-k-text"
+/** A sample row inside a data region (its value is the row's label); every <tr> in a data region is one too. */
+export const ROW_ATTR = "data-k-row"
 const isAnnouncement = (classes, attrs) => classes.includes("k-sr") && "aria-live" in attrs
 
 const VOID_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"])
@@ -281,10 +300,18 @@ function attrsOf(s = "") {
  * "text", "alt", "aria-label" or "title", text is the whole sentence (data
  * included) and scan is the same sentence with data blanked out (what the
  * number scan reads). Sentences in skipped containers are left out.
+ *
+ * The array also carries `rows`: the data rows of the page's data regions
+ * ([data-k-data], DATA_ROOT), for sampling (sampleRows): every <tr> outside
+ * a <thead>, and every [data-k-row] element, as { label, text, head } where
+ * head is the column headers of the row's table (or null). Rows inside a
+ * chart are not sampled (the chart's own data table is drawn from the same
+ * file).
  */
 export function pageSegments(html) {
   const body = /<body[\s>][\s\S]*<\/body>/i.exec(html)?.[0] ?? html
   const segs = []
+  const rows = []
   const stack = []
   let pieces = []
   const ctxNow = () => stack.at(-1)?.ctx ?? { mode: "text", chart: false }
@@ -303,7 +330,12 @@ export function pageSegments(html) {
     const [, close, rawTag, attrText, selfClose, text] = m
     if (text !== undefined) {
       const ctx = ctxNow()
-      if (ctx.mode !== "skip") pieces.push({ text: decodeEntities(text), mode: ctx.mode })
+      if (ctx.mode !== "skip") {
+        const t = decodeEntities(text)
+        pieces.push({ text: t, mode: ctx.mode })
+        if (ctx.row && !ctx.chart) ctx.row.parts.push(t)
+        if (ctx.cell) ctx.cell.parts.push(t)
+      }
       continue
     }
     if (!rawTag) continue // comment, doctype or a stray "<"
@@ -320,6 +352,9 @@ export function pageSegments(html) {
       continue
     }
     if (BLOCK_TAGS.has(tag)) flush()
+    // Inside a row every element starts a new word ("9.2%<span>9.0–9.4%</span>" reads "9.2% 9.0–9.4%").
+    if (ctxNow().row && !ctxNow().chart) ctxNow().row.parts.push(" ")
+    if (ctxNow().cell) ctxNow().cell.parts.push(" ")
     const attrs = attrsOf(attrText)
     const classes = (attrs.class ?? "").split(/\s+/).filter(Boolean)
     const parent = ctxNow()
@@ -328,12 +363,31 @@ export function pageSegments(html) {
     const skip = classes.find((c) => c in PAGE_SKIP)
     if (parent.mode === "skip") ctx = parent
     else if (skip) ctx = { mode: "skip", why: PAGE_SKIP[skip] }
+    else if (parent.region) {
+      // Inside a data region everything is data, charts included, unless marked [data-k-text].
+      ctx = parent
+      if (TEXT_ATTR in attrs) ownAttrs = (ctx = { ...parent, mode: "text" }).mode
+      // A chart, or a screen-reader copy of one (.k-sr), is drawn from the same data: no sample rows in it.
+      if (classes.some((c) => CHART_ROOT.test(c) || c === "k-sr")) ctx = { ...ctx, chart: true }
+      if (!ctx.chart && !ctx.row && (tag === "tr" || ROW_ATTR in attrs)) {
+        const row = { label: attrs[ROW_ATTR] || null, parts: [], cells: [], table: ctx.table ?? null, isHead: !!ctx.thead }
+        rows.push(row)
+        ctx = { ...ctx, row }
+      } else if (ctx.row && !ctx.chart && (tag === "td" || tag === "th")) {
+        const cell = { parts: [] }
+        ctx.row.cells.push(cell)
+        ctx = { ...ctx, cell }
+      } else if (tag === "table") ctx = { ...ctx, table: {}, thead: false }
+      else if (tag === "thead") ctx = { ...ctx, thead: true }
+      else if (tag === "tbody" || tag === "tfoot") ctx = { ...ctx, thead: false }
+    } else if (DATA_ATTR in attrs) ownAttrs = (ctx = { mode: "data", chart: false, region: true, ...(tag === "table" ? { table: {} } : {}) }).mode
     else if (classes.some((c) => CHART_ROOT.test(c))) {
       ctx = { mode: "data", chart: true }
       ownAttrs = "text" // the chart's own alt / aria-label states its finding
     } else if (parent.chart && parent.mode === "data" && (tag === "figcaption" || tag === "caption" || classes.some((c) => CHART_WORDS.test(c))))
       ownAttrs = (ctx = { mode: "text", chart: true }).mode
-    else if (classes.some((c) => DATA_ROOT.test(c)) || isAnnouncement(classes, attrs)) ownAttrs = (ctx = { mode: "data", chart: false }).mode
+    else if (classes.some((c) => DATA_ROOT.test(c))) ownAttrs = (ctx = { mode: "data", chart: false, region: true }).mode
+    else if (isAnnouncement(classes, attrs)) ownAttrs = (ctx = { mode: "data", chart: false }).mode
     if (ownAttrs !== "skip")
       for (const a of TEXT_ATTRS) {
         const v = tidy(attrs[a] ?? "")
@@ -343,6 +397,15 @@ export function pageSegments(html) {
     stack.push({ tag, ctx })
   }
   flush()
+  const tidyAll = (parts) => tidy(parts.join(""))
+  for (const r of rows) if (r.isHead && r.table) r.table.head = r.cells.map((c) => tidyAll(c.parts))
+  segs.rows = rows
+    .filter((r) => !r.isHead)
+    .map((r) => {
+      const cells = r.cells.map((c) => tidyAll(c.parts))
+      return { label: r.label || cells[0] || null, text: cells.length ? cells.join(" | ") : tidyAll(r.parts), head: r.table?.head ?? null }
+    })
+    .filter((r) => /\d/.test(r.text))
   return segs
 }
 
@@ -421,6 +484,82 @@ export function scanProject(dir, pages = []) {
   if (existsSync(join(dir, "THREAD.md"))) files["THREAD.md"] = readFileSync(join(dir, "THREAD.md"), "utf8")
   return scanNumbers(files, files["project.json"].claims ?? [])
 }
+
+/* ------------------------------------------------------------------ */
+/* Data rows: excluded from the scan, checked by sampling               */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Numbers a page generates per row from its data (a lookup's result pages,
+ * leaderboard tables) are data, like a chart's data rows: the scan skips
+ * them (data regions, pageSegments). They are still checked, by sampling:
+ * sampleRows picks K rows (default SAMPLE_K) from every rendered page's
+ * data regions, ranked by sha256(seed + row) with the folder's tree as the
+ * seed, so a run is reproducible and any edit draws a fresh sample.
+ * sampleClaims turns each into an auto-claim ("sample": true) that the
+ * reviewer re-derives from the raw source like any claim, cached by its
+ * fingerprint. The derivation is the project's template
+ * (project.json lookup.sampleDerivation, or sampleDerivation for a
+ * non-lookup page; placeholders {page}, {row}, {figures}) or a default that
+ * points the reviewer at the methods.
+ */
+export const SAMPLE_K = 5
+const sha = (x) => createHash("sha256").update(x).digest("hex")
+
+/** K data rows from `pages` ([{ path, segments }], segments.rows from pageSegments), deduplicated across pages. */
+export function sampleRows(pages, { k = SAMPLE_K, seed = "" } = {}) {
+  const byKey = new Map()
+  for (const p of pages)
+    for (const r of p.segments.rows ?? []) {
+      const key = `${r.label ?? ""}|${r.text}`
+      if (!byKey.has(key)) byKey.set(key, { ...r, page: p.path, key })
+    }
+  // Round-robin over kinds of row (a table's headers, or a labelled row on a landing or result page),
+  // so one long kind (every street of every district) does not fill the whole sample.
+  const kinds = new Map()
+  for (const r of byKey.values()) {
+    // Headers that name the row's own place ("Against E5") are one kind: words with a digit are masked.
+    const kind = r.head ? `table:${r.head.join("|").replace(/\S*\d\S*/g, "#")}` : `row:${r.page.split("/").length > 3 ? "result" : "page"}`
+    kinds.set(kind, [...(kinds.get(kind) ?? []), { r, rank: sha(`${seed}|${r.key}`) }])
+  }
+  const byRank = (a, b) => (a.rank < b.rank ? -1 : a.rank > b.rank ? 1 : 0)
+  const queues = [...kinds.values()].map((q) => q.sort(byRank)).sort((a, b) => byRank(a[0], b[0]))
+  const out = []
+  while (out.length < k && queues.some((q) => q.length)) for (const q of queues) if (q.length && out.length < k) out.push(q.shift().r)
+  return out
+}
+
+export const DEFAULT_SAMPLE_DERIVATION =
+  "A data row the page at {page} renders from the project's derived data: {row}. Re-derive each figure in it ({figures}) from the raw source, following project.json methods for this kind of row; PASS only if every figure matches at the precision shown."
+
+/** A row as words: "Header: cell; Header: cell" when its table has headers, else its text. */
+export function rowWords(r) {
+  const cells = r.text.split(" | ")
+  if (r.head && r.head.length === cells.length) return cells.map((c, i) => (r.head[i] ? `${r.head[i]}: ${c}` : c)).join("; ")
+  return r.text
+}
+
+/** Sampled rows → auto-claims for the reviewer (and the cache). */
+export function sampleClaims(project, rows) {
+  const template = project.lookup?.sampleDerivation ?? project.sampleDerivation ?? DEFAULT_SAMPLE_DERIVATION
+  const sourceIndex = project.lookup?.sampleSourceIndex ?? project.sampleSourceIndex ?? 0
+  return rows.map((r) => {
+    const words = rowWords(r)
+    const figures = findNumbers(r.text).map((n) => n.raw).join(", ")
+    return {
+      id: `sample-${sha(`${r.page}|${r.key}`).slice(0, 10)}`,
+      text: `${r.page}: ${words}`,
+      value: null,
+      unit: "data row",
+      derivation: template.replaceAll("{page}", r.page).replaceAll("{row}", words).replaceAll("{figures}", figures),
+      sourceIndex,
+      sample: true,
+    }
+  })
+}
+
+/** The project as checked: its claims plus the sampled rows' auto-claims. */
+export const withSamples = (project, samples = []) => (samples.length ? { ...project, claims: [...(project.claims ?? []), ...samples] } : project)
 
 /* ------------------------------------------------------------------ */
 /* Rendering: a server for the project's pages                          */
@@ -1180,10 +1319,10 @@ function runAgent(ws, prompt, opts) {
 /* ------------------------------------------------------------------ */
 
 const USAGE =
-  "Usage: pnpm check <day|slug> [--full] [--model <id>] [--base <url>] [--budget <usd>] [--keep] [--dry-run] [--from <result.json>] [--seed <commit>]"
+  "Usage: pnpm check <day|slug> [--full] [--samples <n>] [--model <id>] [--base <url>] [--budget <usd>] [--keep] [--dry-run] [--from <result.json>] [--seed <commit>]"
 
 export function parseArgs(argv) {
-  const o = { dryRun: false, keep: false, full: false, model: DEFAULT_MODEL }
+  const o = { dryRun: false, keep: false, full: false, model: DEFAULT_MODEL, samples: SAMPLE_K }
   const rest = []
   const value = (i, flag, example) => {
     const v = argv[i]
@@ -1198,6 +1337,10 @@ export function parseArgs(argv) {
     else if (a === "--model") o.model = value(++i, "--model", "a model id, e.g. --model claude-opus-5-5")
     else if (a === "--base") o.base = value(++i, "--base", "a server URL, e.g. --base http://localhost:3000")
     else if (a === "--budget") o.budget = Number(argv[++i])
+    else if (a === "--samples") {
+      o.samples = Number(value(++i, "--samples", "a count of data rows to sample, e.g. --samples 5"))
+      if (!Number.isInteger(o.samples) || o.samples < 0) throw new Error("--samples needs a whole number, 0 or more")
+    }
     else if (a === "--from") o.from = value(++i, "--from", "a saved result, e.g. --from <tmp>/kit-check-day-05-tether-XXXX.result.json")
     else if (a === "--seed") o.seed = value(++i, "--seed", "a commit whose FACTCHECK.md passed every claim, e.g. --seed 6d8964d")
     else if (a.startsWith("--")) throw new Error(`Unknown option ${a}`)
@@ -1251,6 +1394,7 @@ async function mainFrom(opts, proj, project) {
   const tree = workingTree(proj.name)
   const wsFile = join(workspaceOf(file), "FACTCHECK.md")
   const factcheckMd = existsSync(wsFile) ? readFileSync(wsFile, "utf8") : undefined
+  project = withSamples(project, saved?.kit_check?.samples ?? [])
   const v = reparse(saved, { project, name: proj.name, tree, factcheckMd })
   if (v.refused) {
     console.error(`check --from: refused: ${basename(file)}: ${v.refused}`)
@@ -1276,7 +1420,7 @@ function mainSeed(opts, proj, project) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2))
   const proj = findProject(opts.target)
-  const project = readJson(join(proj.dir, "project.json"))
+  let project = readJson(join(proj.dir, "project.json"))
   if (!project.claims?.length) throw new Error(`${proj.name}: project.json has no claims to check.`)
   if (opts.seed) return mainSeed(opts, proj, project)
   if (opts.from) return mainFrom(opts, proj, project)
@@ -1291,6 +1435,11 @@ async function main() {
   console.log(`scan: ${scan.length} unclaimed number${scan.length === 1 ? "" : "s"}`)
   for (const f of scan) console.log(`  ${f.number}  ${where(f)}  "${f.text}"`)
 
+  // Data rows: K sampled (seeded by the tree) and checked as auto-claims.
+  const samples = sampleClaims(project, sampleRows(pages, { k: opts.samples, seed: tree }))
+  console.log(`samples: ${samples.length} data row${samples.length === 1 ? "" : "s"}${samples.length ? "\n  " + samples.map((c) => `${c.id}  ${c.text}`).join("\n  ") : ""}`)
+  project = withSamples(project, samples)
+
   // B. Claims: reuse unchanged PASSes, verify the rest.
   const { verify, reused } = planClaims(project, readCache(proj.dir), opts)
   const verifyIds = new Set(verify.map((c) => c.id))
@@ -1304,7 +1453,7 @@ async function main() {
     return finish(proj, project, v, { run, reused, verifyIds, tree })
   }
 
-  const ws = buildWorkspace(proj.dir, { pageText: pageText(pages) })
+  const ws = buildWorkspace(proj.dir, { pageText: pageText(pages), project })
   console.log(`workspace ${ws}`)
   const prompt = renderPrompt(project, date, ws, verify)
   if (opts.dryRun) {
@@ -1327,7 +1476,7 @@ async function main() {
   // tool call the permission rules refused) and, with kit_check (the tree it
   // checked, the scan and the reused claims), what --from re-parses.
   const resultFile = join(ws, "..", `${basename(ws)}.result.json`)
-  writeFileSync(resultFile, JSON.stringify({ ...json, kit_check: { project: proj.name, tree, date, model: opts.model, scan, verify: [...verifyIds], reused } }, null, 2))
+  writeFileSync(resultFile, JSON.stringify({ ...json, kit_check: { project: proj.name, tree, date, model: opts.model, scan, verify: [...verifyIds], reused, samples } }, null, 2))
   console.log(`result ${resultFile}`)
   const denials = denialLines(json)
   console.log(`permission denials: ${denials.length}${denials.length ? "\n  " + denials.join("\n  ") : ""}`)

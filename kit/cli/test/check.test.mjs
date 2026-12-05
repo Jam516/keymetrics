@@ -25,12 +25,15 @@ import {
   renderPrompt,
   reparse,
   reviewFromTable,
+  sampleClaims,
+  sampleRows,
   scanNumbers,
   seedCache,
   unitScale,
   updateCache,
   usageFromResult,
   validateFactcheck,
+  withSamples,
   withTree,
   workspaceOf,
   WORKSPACE_FILES,
@@ -279,6 +282,75 @@ describe("number scan", () => {
     const f = scanNumbers({ pages }, claims.slice(0, 1))
     assert.equal(f.length, 1)
     assert.equal(f[0].pages, 3)
+  })
+
+  test("a [data-k-data] region is data, rows included; [data-k-text] inside it is scanned", () => {
+    const html = `<body><p>We ranked 2,136 districts.</p>
+      <table class="st-table" data-k-data=""><caption data-k-text="">The 2 districts with the highest change of 2,136</caption>
+        <thead><tr><th>#</th><th>District</th><th>A year</th></tr></thead>
+        <tbody><tr><td>1</td><td><a href="/x">E5</a><span>Hackney</span></td><td>9.5%<span>9.3–9.7%</span></td></tr>
+          <tr><td>=1</td><td>E8</td><td>9.2%</td></tr></tbody></table>
+      <article data-k-data=""><h2>E5 rose 1,523% since 1995</h2>
+        <section data-k-row="E5, houses"><h3>Houses · 1,590 repeat sales</h3><p>A year 9.5%</p>
+          <figure class="k-chart"><table class="k-sr"><tr><td>1995</td><td>100</td></tr></table></figure></section>
+        <p data-k-text="">Read with care: 7 checks.</p></article></body>`
+    const segs = pageSegments(html)
+    const found = scanNumbers({ pages: [{ path: "/20/s", segments: segs }] }, [{ id: "n", value: 2136, text: "2,136 districts" }])
+    assert.deepEqual(found.map((f) => f.number), ["2", "7"], "only the caption's and the marked note's other numbers are scanned")
+    assert.deepEqual(segs.rows, [
+      { label: "1", text: "1 | E5 Hackney | 9.5% 9.3–9.7%", head: ["#", "District", "A year"] },
+      { label: "=1", text: "=1 | E8 | 9.2%", head: ["#", "District", "A year"] },
+      { label: "E5, houses", text: "Houses · 1,590 repeat sales A year 9.5%", head: null },
+    ])
+  })
+
+  test("the kit's lookup result wrappers are data regions", () => {
+    const segs = pageSegments(`<body><div class="k-lt-result" data-k-data=""><p>Camden: £1,925</p></div><div class="k-lookup-result"><p>4th of 33</p></div></body>`)
+    assert.deepEqual(scanNumbers({ pages: [{ path: "/20/r", segments: segs }] }, []), [])
+  })
+
+  test("sampleRows: K rows, the same for the same seed, spread over kinds of row, deduplicated across pages", () => {
+    const head = ["Street", "A year", "Against E5"]
+    const mk = (path, rows) => {
+      const segments = []
+      segments.rows = rows
+      return { path, segments }
+    }
+    const pages = [
+      mk("/20/s", [{ label: "E5", text: "E5 16.2×", head: null }, ...[1, 2, 3].map((i) => ({ label: `B${i}`, text: `B${i} | 9.${i}%`, head: ["#", "District"] }))]),
+      mk("/20/s/e5-district", [{ label: "E5", text: "E5 16.2×", head: null }, ...[1, 2, 3, 4, 5, 6].map((i) => ({ label: `S${i}`, text: `S${i} | 4.${i}% | in line`, head }))]),
+      mk("/20/s/e8-district", [1, 2].map((i) => ({ label: `T${i}`, text: `T${i} | 5.${i}% | in line`, head: ["Street", "A year", "Against E8"] }))),
+    ]
+    const a = sampleRows(pages, { k: 3, seed: "tree-1" })
+    assert.equal(a.length, 3)
+    assert.deepEqual(sampleRows(pages, { k: 3, seed: "tree-1" }), a, "reproducible")
+    const kinds = new Set(a.map((r) => (r.head ? r.head[0] : "row")))
+    assert.equal(kinds.size, 3, "one of each kind before a second of any")
+    assert.equal(sampleRows(pages, { k: 50, seed: "x" }).length, 1 + 3 + 6 + 2, "a row on two pages counts once")
+    assert.deepEqual(sampleRows(pages, { k: 0 }), [])
+  })
+
+  test("sampleClaims: auto-claims with the project's template, verified like any claim and cached by fingerprint", () => {
+    const rows = [{ label: "1", text: "1 | E5 Hackney | 9.5% 9.3–9.7%", head: ["#", "District", "A year"], page: "/20/s", key: "1|x" }]
+    const [c] = sampleClaims({ lookup: { sampleDerivation: "Rebuild {row} on {page} ({figures})", sampleSourceIndex: 2 } }, rows)
+    assert.match(c.id, /^sample-[0-9a-f]{10}$/)
+    assert.equal(c.text, "/20/s: #: 1; District: E5 Hackney; A year: 9.5% 9.3–9.7%")
+    assert.equal(c.derivation, "Rebuild #: 1; District: E5 Hackney; A year: 9.5% 9.3–9.7% on /20/s (1, 9.5%, 9.3, 9.7%)")
+    assert.equal(c.sourceIndex, 2)
+    assert.equal(c.sample, true)
+    const [d] = sampleClaims({}, rows)
+    assert.equal(d.derivation.startsWith("A data row the page at /20/s renders"), true)
+    assert.equal(d.sourceIndex, 0)
+    const project = withSamples({ claims: [{ id: "a", text: "x", value: 1 }], sources: [] }, [c])
+    assert.deepEqual(project.claims.map((x) => x.id), ["a", c.id])
+    const cache = { version: 1, claims: { [c.id]: { fingerprint: claimFingerprint(c, []), status: "PASS" } } }
+    assert.deepEqual(planClaims(project, cache).verify.map((x) => x.id), ["a"], "an unchanged sampled row reuses its PASS")
+  })
+
+  test("parseArgs: --samples", () => {
+    assert.equal(parseArgs(["2"]).samples, 5)
+    assert.equal(parseArgs(["2", "--samples", "0"]).samples, 0)
+    assert.throws(() => parseArgs(["2", "--samples", "x"]), /whole number/)
   })
 
   test("ignores THREAD.md headings with CRLF line endings (Windows checkout)", () => {

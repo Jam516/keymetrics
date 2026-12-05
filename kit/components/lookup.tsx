@@ -143,7 +143,7 @@ export function Lookup({
         value={match && query === slug(match.name) ? match.name : query}
         onChange={(e) => onInput(e.target.value)}
       />
-      <div className="k-lookup-result" aria-live="polite">
+      <div className="k-lookup-result" data-k-data="" aria-live="polite">
         {result}
       </div>
     </div>

@@ -358,7 +358,7 @@ export function LookupIsland(props: LookupIslandProps) {
           </p>
         ) : null}
       </form>
-      <div className="k-lt-result">{result}</div>
+      <div className="k-lt-result" data-k-data="">{result}</div>
       <p className="k-sr" aria-live="polite">
         {announce}
       </p>
