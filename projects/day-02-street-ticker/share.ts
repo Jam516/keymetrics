@@ -72,7 +72,8 @@ export function districtHeadline(r: DistrictResult) {
   }
   const before = `${word} in ${d} (${r.file.la.name}) ${dr.total >= 0 ? "rose" : "fell"}`
   const big = pct(Math.abs(dr.total))
-  const after = `since ${r.file.periods[0]}${rank ? `: ${rankText(rank, g)}` : `, ${pctYear(dr.annualised)} a year`}`
+  // After a colon, so "joint first", not "Joint first"; "No. 4" keeps its capital.
+  const after = `since ${r.file.periods[0]}${rank ? `: ${rankText(rank, g).replace(/^Joint/, "joint")}` : `, ${pctYear(dr.annualised)} a year`}`
   return { g, dr, rank, before, big, after, sentence: `${before} ${big} ${after}` }
 }
 

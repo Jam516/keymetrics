@@ -74,6 +74,8 @@ const spotMedian = (() => {
   const m = g.length >> 1
   return g.length % 2 ? g[m] : (g[m - 1] + g[m]) / 2
 })()
+/** The last period is the average of January to the cutoff month: "January–April 2026". */
+const lastPeriod = `January–${monthLong(s.cutoff_month)}`
 const noun = (g: Group) => (g === "houses" ? "house" : "flat")
 const word = (g: Group) => (g === "houses" ? "Houses" : "Flats")
 /** A model estimate, so two significant figures: £1,136,000 → "£1.1 million", £71,000 → "£71,000". */
@@ -177,7 +179,14 @@ function DistrictBoard({
 
 function boardCaption(b: Board, g: Group, side: "best" | "worst", where: string, rows = b[side].length) {
   const n = side === "best" ? b.joint_first : b.joint_last
-  return `The ${Math.min(rows, b[side].length)} ${noun(g)} districts with the ${side === "best" ? "highest" : "lowest"} yearly change of ${int(b.eligible)} ranked in ${where}, ${D.span[0]} to ${monthLong(s.cutoff_month)}. # counts from the ${side === "best" ? "top" : "bottom"}. Under each figure, its 80% range, to two decimals, or three where two would make it seem to meet the end’s range; ranges are compared before rounding. Joint ${side === "best" ? "first" : "last"}: its range overlaps the ${side === "best" ? "leader’s" : "last place’s"} (${int(n)} districts in all)`
+  const shown = Math.min(rows, b[side].length)
+  const end = side === "best" ? "first" : "last"
+  // The joint sentence only when the place is shared; say so when some sharers are below the rows shown.
+  const joint =
+    n > 1
+      ? ` Joint ${end}: its range overlaps the ${side === "best" ? "leader’s" : "last place’s"} (${int(n)} districts in all${n > shown ? `, ${int(shown)} shown` : ""})`
+      : ""
+  return `The ${shown} ${noun(g)} districts with the ${side === "best" ? "highest" : "lowest"} yearly change of ${int(b.eligible)} ranked in ${where}, ${D.span[0]} to ${lastPeriod}. # counts from the ${side === "best" ? "top" : "bottom"}. Under each figure, its 80% range, to two decimals, or three where two would make it seem to meet the end’s range; ranges are compared before rounding.${joint}`
 }
 
 function StreetCell({ e }: { e: SEntry }) {
@@ -200,15 +209,21 @@ function BreakawayBoard({ g, side }: { g: Group; side: "best" | "worst" }) {
       </h3>
       <table className="st-table" data-k-data="">
         <caption data-k-text="">
-          {side === "best" ? "Of the" : "Of the"} {int(side === "best" ? brk[g].above : brk[g].below)} {noun(g)} streets
-          that clearly {side === "best" ? "beat" : "trail"} their own district, the {rows.length} with the biggest
-          gap a year, {D.span[0]} to {monthLong(s.cutoff_month)}. Under each gap, its 80% range
+          {(() => {
+            const all = side === "best" ? brk[g].above : brk[g].below
+            const who = `${noun(g)} streets that clearly ${side === "best" ? "beat" : "trail"} their own district`
+            const lead =
+              all === rows.length
+                ? `The ${int(all)} ${who}, by gap a year`
+                : `Of the ${int(all)} ${who}, the ${rows.length} with the biggest gap a year`
+            return `${lead}, ${D.span[0]} to ${lastPeriod}. Under each gap, its 80% range`
+          })()}
         </caption>
         <thead>
           <tr>
             <th scope="col">Street</th>
             <th scope="col" className="st-n">
-              Street
+              A year
             </th>
             <th scope="col" className="st-n st-wide">
               District
@@ -242,7 +257,7 @@ function BreakawayBoard({ g, side }: { g: Group; side: "best" | "worst" }) {
 }
 
 export default function Story({ project, resultKey }: StoryProps) {
-  const span = `${D.span[0]} to ${monthLong(s.cutoff_month)}`
+  const span = `${D.span[0]} to ${lastPeriod}`
   const hb = D.national.houses.best[0]
   const hw = D.national.houses.worst[0]
   const fb = D.national.flats.best[0]
@@ -259,17 +274,18 @@ export default function Story({ project, resultKey }: StoryProps) {
       {resultKey ? null : (
         <>
           <p className="st-lede">
-            Since 1995 a house in {hb.district} ({hb.la}) has gone up {times(hb.total_return)} in price; one in{" "}
-            {hw.district} ({hw.la}) {times(hw.total_return)}.
+            Since 1995 house prices in {hb.district} ({hb.la}) have gone up {times(hb.total_return)}; in{" "}
+            {hw.district} ({hw.la}) {times(hw.total_return)}, before inflation (consumer prices rose{" "}
+            {times(s.cpi_growth_pct / 100)}).
             {"best_typical_1995" in hh
-              ? ` A typical ${hb.district} house sold for ${pounds(hh.best_typical_1995)} in 1995 and, on its district’s index, would now be worth about ${roughPounds(hh.best_typical_now)}; a typical ${hw.district} house went from ${pounds(hh.worst_typical_1995)} to about ${roughPounds(hh.worst_typical_now)}.`
+              ? ` A typical ${hb.district} house sold for ${pounds(hh.best_typical_1995)} in 1995 and, on its district’s index, would now be worth about ${roughPounds(hh.best_typical_now)}; a typical ${hw.district} house went from ${pounds(hh.worst_typical_1995)} to about ${roughPounds(hh.worst_typical_now)} on the same basis.`
               : ""}{" "}
-            Those are the ends of a ranking of {int(hh.eligible)} postcode districts. Almost every street can’t be
-            told apart from its district: type your postcode to see yours.
+            Those are the ends of a ranking of {int(hh.eligible)} postcode districts. Almost every street with enough sales
+            can’t be told apart from its district: type your postcode to see yours.
           </p>
           <ul className="st-tape" data-k-data="" aria-label="Best and worst postcode districts since 1995, houses">
             <li className="st-tape-head" aria-hidden="true">
-              Houses since 1995 · best
+              Houses since 1995 · top
             </li>
             {D.national.houses.best.slice(0, 3).map((e) => (
               <li key={e.district} data-k-row={e.district}>
@@ -278,7 +294,7 @@ export default function Story({ project, resultKey }: StoryProps) {
               </li>
             ))}
             <li className="st-tape-head" aria-hidden="true">
-              Worst
+              Bottom
             </li>
             {D.national.houses.worst.slice(0, 3).map((e) => (
               <li key={e.district} data-k-row={e.district}>
@@ -320,12 +336,21 @@ export default function Story({ project, resultKey }: StoryProps) {
         {hb.district} rose {pctYear(hb.annualised)} a year and in {hw.district} {pctYear(hw.annualised)}, a gap of{" "}
         {hh.annualised_gap_pp.toFixed(1)} points a year. At the ends the 80% ranges are narrow ({hb.district}{" "}
         {bound(hb.lo)}% to {bound(hb.hi)}%, {hw.district} {bound(hw.lo)}% to {bound(hw.hi)}%), so the two ends are
-        far apart and clearly so. Next to each
-        other, though, the leaders can’t be separated: {int(hh.joint_first)} districts share first place and{" "}
-        {int(hh.joint_last)} share last.
+        far apart and clearly so. Near each end,
+        though, districts can’t be separated: {int(hh.joint_first)} share first place and {int(hh.joint_last)}{" "}
+        share last.
       </p>
       {(["houses", "flats"] as const).map((g) => (
         <div key={g}>
+          {g === "flats" ? (
+            <p className="st-note">
+              Flats in {fb.district} rose {pctYear(fb.annualised)} a year and in {fw.district}{" "}
+              {pctYear(fw.annualised)}. Read the flats boards with care: across local authorities our flat
+              indices rose a median {recon.flats_2005_2025.ours_median_growth_pct.toFixed(1)}% from 2005 to 2025
+              against {recon.flats_2005_2025.hpi_median_growth_pct.toFixed(1)}% in the official UK House Price
+              Index, so they are less validated than houses.
+            </p>
+          ) : null}
           <DistrictBoard
             title={`${word(g)}: best districts in England and Wales`}
             rows={D.national[g].best}
@@ -342,15 +367,6 @@ export default function Story({ project, resultKey }: StoryProps) {
             shared={D.national[g].joint_last}
             edge={D.national[g].last_hi}
           />
-          {g === "flats" ? (
-            <p className="st-note">
-              Flats in {fb.district} rose {pctYear(fb.annualised)} a year and in {fw.district}{" "}
-              {pctYear(fw.annualised)}. Read the flats boards with care: across local authorities our flat
-              indices rose a median {recon.flats_2005_2025.ours_median_growth_pct.toFixed(1)}% from 2005 to 2025
-              against {recon.flats_2005_2025.hpi_median_growth_pct.toFixed(1)}% in the official UK House Price
-              Index, so they are less validated than houses.
-            </p>
-          ) : null}
         </div>
       ))}
 
@@ -391,7 +407,9 @@ export default function Story({ project, resultKey }: StoryProps) {
         We also built a price line for every street with at least 10 repeat sales of the same kind of home:{" "}
         {int(s.street_series_total)} lines. For {movers("houses")} of the {int(brk.houses.eligible)} house streets
         measured since 1995 ({moves("houses")}), the 80% range of the gap with their own district includes
-        zero: the data can’t tell the street apart from the district around it. The same holds for{" "}
+        zero: the data can’t tell the street apart from the district around it. That means no clear evidence of
+        a difference, not an identical path: a street’s line leans on its district unless its own sales say
+        otherwise. The same holds for{" "}
         {movers("flats")} of {int(brk.flats.eligible)} flat streets ({moves("flats")}). Streets close together rarely differ clearly either: of{" "}
         {int(sep.pairs_within_400m)} pairs of house streets within 400 m of each other, {int(sep.separated_pairs)}{" "}
         ({pct(sep.separated_share, 2)}) have ranges that don’t overlap.
@@ -411,17 +429,18 @@ export default function Story({ project, resultKey }: StoryProps) {
       <h2>How the numbers are made</h2>
       <p>
         When the same home sells twice, the change in its price measures the market around it with the home
-        held fixed. This is the repeat-sales method, in Case and Shiller’s weighted form, used on{" "}
+        held roughly fixed (improvements aside). This is the repeat-sales method, in Case and Shiller’s weighted form, used on{" "}
         {int(s.pairs_used)} pairs of sales from HM Land Registry. Each postcode district’s index is fitted as a
-        deviation from its local authority’s, which is fitted as a deviation from England and Wales. A
+        deviation from its local authority’s, which is fitted as a deviation from England and Wales; each
+        deviation is pulled toward its parent where data is thin. A
         district’s 80% range comes from refitting the whole chain {s.district_board.bootstrap_reps} times on
         pairs drawn at random, with replacement, from the real ones. To be ranked a district needs{" "}
         {s.district_board.min_pairs.pairs} repeat sales of that kind of home, {s.district_board.min_pairs.early} of
         them first sold before 2002 and {s.district_board.min_pairs.late} resold since 2016.
       </p>
       <p>
-        Two checks on the ends of the board. Dropping sales at under 0.3 times the local median price (a low starting
-        price inflates any later rise) keeps{" "}
+        Three checks on the ends of the board. Dropping sales at under 0.3 times the local median price (a very
+        low first price can inflate the later rise) keeps{" "}
         {rob.houses.without_low_price_pairs.top10_kept} of the top 10 and{" "}
         {rob.houses.without_low_price_pairs.bottom10_kept} of the bottom 10 house districts. Dropping every pair
         with any new home sold in its postcode between the two sales (a sign of rebuilding) keeps{" "}
@@ -438,10 +457,11 @@ export default function Story({ project, resultKey }: StoryProps) {
         {pct(cal.houses.coverage_robust_calibrated, 0)} of the time for houses and{" "}
         {pct(cal.flats.coverage_robust_calibrated, 0)} for flats, against 80% intended. A street whose early and
         late sales are in different postcodes (old homes cleared, new ones built) keeps a flagged line but is
-        left off the boards.
+        left off the boards. These street figures were checked by refitting the streets of a random sample of
+        districts, not the whole country.
       </p>
       <p>
-        Pairs whose first sale was a new build are left out: new homes sell at a premium, which would
+        Pairs whose first sale was a new build are left out: new homes sell at a premium, which can
         understate growth. Keeping them, and the pairs that span a rebuild in their postcode, would put all houses at{" "}
         {pct(nb.houses.with_newbuild_and_redevelopment_pairs_growth_1995_to_last_pct / 100, 1)} since 1995
         instead of {pct(nb.houses.excluded_growth_1995_to_last_pct / 100, 1)}. Our local-authority indices track

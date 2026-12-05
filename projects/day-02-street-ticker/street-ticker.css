@@ -186,10 +186,10 @@
   font-family: var(--k-font-mono);
   white-space: nowrap;
 }
+/* Links need more than colour: a resting underline in --k-muted, ink on hover and focus
+   (the kit's .k-lt-story a gives the underline; these set colour and weight). */
 .st-table td a {
   color: var(--k-ink);
-  text-decoration-color: var(--k-grey);
-  text-underline-offset: 3px;
 }
 .st-table .st-sub {
   display: block;
@@ -204,8 +204,23 @@
   min-height: 44px;
   display: flex;
   align-items: center;
+  gap: var(--k-2);
   cursor: pointer;
   font-weight: 600;
+  list-style: none;
+}
+.st-region summary::-webkit-details-marker {
+  display: none;
+}
+/* display:flex drops the native triangle, so a +/− marker says the row opens */
+.st-region summary::before {
+  content: "+";
+  width: 1ch;
+  font-family: var(--k-font-mono);
+  color: var(--k-accent-ink);
+}
+.st-region[open] summary::before {
+  content: "−";
 }
 .st-region[open] summary {
   margin-bottom: var(--k-2);
@@ -232,8 +247,6 @@
 .st-tape a {
   color: var(--k-ink);
   font-weight: 700;
-  text-decoration-color: var(--k-grey);
-  text-underline-offset: 3px;
 }
 .st-tape-type {
   color: var(--k-ink-2);

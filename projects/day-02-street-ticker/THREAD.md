@@ -7,9 +7,9 @@
 ## 1/6
 <!-- attach: assets/interaction.mp4 (or assets/hero.png); alt text in assets/alt.txt -->
 
-Since 1995, house prices rose 16.2 times in Hackney’s E5 postcode district and 2.8 times in Middlesbrough’s TS1.
+Since 1995, house prices rose 16.2 times in Hackney’s E5 and 2.8 times in Middlesbrough’s TS1: the top and bottom of 2,136 postcode districts in England and Wales, each ranked with an error bar.
 
-I ranked 2,136 postcode districts in England and Wales from 11.1 million repeat sales, each with an error bar.
+All before inflation: consumer prices rose 2.1 times.
 
 ## 2/6
 
@@ -19,25 +19,23 @@ TS1 rose 3.5% a year and shares last place with DL4 and TS3.
 
 ## 3/6
 
-In money: a typical E5 house sold for £70,000 in 1995 and, on its district’s index, would now be worth about £1.1 million. A typical TS1 house went from £25,000 to about £71,000.
+In money, before inflation: a typical E5 house sold for £70,000 in 1995 and, on its district’s index, would now be worth about £1.1 million. A typical TS1 house: £25,000 to about £71,000.
 
-Flats (less validated): E8 up 12.1 times, Sunderland’s SR2 1.7 times.
+Flats: E8 up 12.1 times, SR2 (Sunderland) 1.7 times, less validated.
 
 ## 4/6
 
-And your street? Almost every street can’t be told apart from its district.
+And your street? Almost every street with enough sales can’t be told apart from its district.
 
 Of 264,426 house streets measured since 1995, only 3 clearly beat their district and 19 clearly trail it.
 
 ## 5/6
 
-Is the ranking just cheap sales or redevelopment? Dropping pairs bought at under 0.3 times the local median keeps 10 of the top 10 and 9 of the bottom 10.
-
-The UK House Price Index agrees with ours to a median 0.20 points a year where one district is most of an authority.
+Is the ranking just cheap sales or redevelopment? Dropping pairs bought at under 0.3 times the local median keeps 10 of the top 10 and 9 of the bottom 10. Dropping pairs with a new home sold in their postcode in between keeps 10 and 10.
 
 ## 6/6
 
-Day 2/20 of 20 Days, 20 Data Stories. Price changes only: no rent or costs. Data: HM Land Registry, ONS.
+Day 2/20 of 20 Days, 20 Data Stories. Price changes only, before inflation: no rent or costs. Data: HM Land Registry, ONS.
 
 See your district’s rank and your street’s line:
 
