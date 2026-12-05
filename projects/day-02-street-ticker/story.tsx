@@ -290,7 +290,7 @@ export default function Story({ project, resultKey }: StoryProps) {
             {"best_typical_1995" in hh
               ? ` A typical ${hb.district} house sold for ${pounds(hh.best_typical_1995)} in 1995 and, on its district’s index, would now be worth about ${roughPounds(hh.best_typical_now)}; a typical ${hw.district} house went from ${pounds(hh.worst_typical_1995)} to about ${roughPounds(hh.worst_typical_now)} on the same basis.`
               : ""}{" "}
-            Those are the ends of a ranking of {int(hh.eligible)} postcode districts. Almost every street with enough sales
+            Those are the ends of a ranking of {int(hh.eligible)} postcode districts. Almost every street measured since 1995
             can’t be told apart from its district: type your postcode to see yours.
           </p>
           <ul className="st-tape" data-k-data="" aria-label="Best and worst postcode districts since 1995, houses">

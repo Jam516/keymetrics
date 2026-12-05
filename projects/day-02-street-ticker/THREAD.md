@@ -25,7 +25,7 @@ Flats: E8 up 12.1 times, SR2 (Sunderland) 1.7 times, less validated.
 
 ## 4/6
 
-And your street? Almost every street with enough sales can’t be told apart from its district.
+And your street? Almost every street measured since 1995 can’t be told apart from its district.
 
 Of 264,426 house streets measured since 1995, only 3 clearly beat their district and 19 clearly trail it.
 

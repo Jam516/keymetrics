@@ -52,7 +52,7 @@ export function streetMeta(r: StreetResult) {
   const h = streetHeadline(r)
   return {
     title: h.sentence,
-    description: `${h.sentence}: ${pctYear(h.ret.annualised)} a year (80% range ${pctYear(h.ret.lo)} to ${pctYear(h.ret.hi)}), from ${int(h.s.pairs)} repeat sales. Most streets can’t be told apart from their postcode district; see where yours sits.`,
+    description: `${h.sentence}: ${pctYear(h.ret.annualised)} a year (80% range ${pctYear(h.ret.lo)} to ${pctYear(h.ret.hi)}), from ${int(h.s.pairs)} repeat sales. Most streets measured since 1995 can’t be told apart from their postcode district; see where yours sits.`,
   }
 }
 
