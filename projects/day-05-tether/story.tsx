@@ -193,7 +193,7 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
         subtitle={`Short-term US Treasury holdings (bills), US$ billion, every country in TIC Table 3 against Tether’s directly held T-bills, quarter-ends, ${frames[0].label} to ${frames[frames.length - 1].label}`}
         note={
           <>
-            {`Circle (slim grey bar, no rank) is a US company, shown for comparison only. From ${quarterLabel("2024-06")} to ${quarterLabel("2024-12")} Tether’s bills appear to sit in the British Virgin Islands line, so they are taken out of it there; that changes none of Tether’s ranks. From ${quarterLabel(moveFrame)} they appear to sit in TIC’s unlisted Latin America line, which is not a country and is not ranked.`}
+            {`Circle (slim grey bar, no rank) is a US company, shown for comparison only. From ${quarterLabel("2024-06")} to ${quarterLabel("2024-12")} Tether’s bills appear to sit in the British Virgin Islands line, so the line’s rise above its May 2024 level (at most Tether’s bills) is taken out of it there; that changes none of Tether’s ranks. From ${quarterLabel(moveFrame)} they appear to sit in TIC’s unlisted Latin America line, which is not a country and is not ranked.`}
           </>
         }
         source={`${ticShort}; ${tetherShort}; Circle USDC examination reports`}
