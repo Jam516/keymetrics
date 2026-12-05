@@ -17,6 +17,7 @@ import {
   pounds,
   pts,
   range,
+  boardDecimals,
   titleCase,
   type Group,
 } from "./street"
@@ -43,7 +44,15 @@ type DEntry = {
   joint_rank: number
 }
 type SEntry = (typeof leaderboard.breakaway.houses.best)[number]
-type Board = { eligible: number; joint_first: number; joint_last: number; best: DEntry[]; worst: DEntry[] }
+type Board = {
+  eligible: number
+  joint_first: number
+  joint_last: number
+  first_lo: number
+  last_hi: number
+  best: DEntry[]
+  worst: DEntry[]
+}
 const BASE = "/20/street-ticker"
 const s = summary
 const D = leaderboard.districts
@@ -108,6 +117,7 @@ function DistrictBoard({
   caption,
   side,
   shared,
+  edge,
   compact = false,
 }: {
   title: string
@@ -116,9 +126,12 @@ function DistrictBoard({
   side: "best" | "worst"
   /** How many districts share the end place (joint_first or joint_last). */
   shared: number
+  /** The end's bound: the highest lower bound (best) or the lowest upper bound (worst). */
+  edge: number
   compact?: boolean
 }) {
   const joint = side === "best" ? "joint first" : "joint last"
+  const dec = boardDecimals(rows, side, edge)
   return (
     <div className="st-board">
       <h3>{title}</h3>
@@ -144,7 +157,7 @@ function DistrictBoard({
           </tr>
         </thead>
         <tbody>
-          {rows.map((e) => (
+          {rows.map((e, i) => (
             <tr key={e.district}>
               <td className="st-n">{e.rank}</td>
               <td>
@@ -152,7 +165,7 @@ function DistrictBoard({
               </td>
               <td className="st-n">
                 {pctYear(e.annualised)}
-                <span className="st-sub">{range(e.lo, e.hi, 2)}</span>
+                <span className="st-sub">{range(e.lo, e.hi, dec[i])}</span>
               </td>
               {compact ? null : <td className="st-n st-wide">{times(e.total_return)}</td>}
               <td className="st-n">{int(e.pairs)}</td>
@@ -166,7 +179,7 @@ function DistrictBoard({
 
 function boardCaption(b: Board, g: Group, side: "best" | "worst", where: string, rows = b[side].length) {
   const n = side === "best" ? b.joint_first : b.joint_last
-  return `The ${Math.min(rows, b[side].length)} ${noun(g)} districts with the ${side === "best" ? "highest" : "lowest"} yearly change of ${int(b.eligible)} ranked in ${where}, ${D.span[0]} to ${monthLong(s.cutoff_month)}. # counts from the ${side === "best" ? "top" : "bottom"}. Under each figure, its 80% range, to two decimals so a tie shows. Joint ${side === "best" ? "first" : "last"}: its range overlaps the ${side === "best" ? "leader’s" : "last place’s"} (${int(n)} districts in all)`
+  return `The ${Math.min(rows, b[side].length)} ${noun(g)} districts with the ${side === "best" ? "highest" : "lowest"} yearly change of ${int(b.eligible)} ranked in ${where}, ${D.span[0]} to ${monthLong(s.cutoff_month)}. # counts from the ${side === "best" ? "top" : "bottom"}. Under each figure, its 80% range, to two decimals, or three where two would make it seem to meet the end’s range; ranges are compared before rounding. Joint ${side === "best" ? "first" : "last"}: its range overlaps the ${side === "best" ? "leader’s" : "last place’s"} (${int(n)} districts in all)`
 }
 
 function StreetCell({ e }: { e: SEntry }) {
@@ -321,6 +334,7 @@ export default function Story({ project, resultKey }: StoryProps) {
             caption={boardCaption(D.national[g], g, "best", "England and Wales")}
             side="best"
             shared={D.national[g].joint_first}
+            edge={D.national[g].first_lo}
           />
           <DistrictBoard
             title={`${word(g)}: worst districts in England and Wales`}
@@ -328,6 +342,7 @@ export default function Story({ project, resultKey }: StoryProps) {
             caption={boardCaption(D.national[g], g, "worst", "England and Wales")}
             side="worst"
             shared={D.national[g].joint_last}
+            edge={D.national[g].last_hi}
           />
           {g === "flats" ? (
             <p className="st-note">
@@ -355,6 +370,7 @@ export default function Story({ project, resultKey }: StoryProps) {
                   caption={boardCaption(r, g, "best", region, REGION_ROWS)}
                   side="best"
                   shared={r.joint_first}
+                  edge={r.first_lo}
                   compact
                 />
                 <DistrictBoard
@@ -363,6 +379,7 @@ export default function Story({ project, resultKey }: StoryProps) {
                   caption={boardCaption(r, g, "worst", region, REGION_ROWS)}
                   side="worst"
                   shared={r.joint_last}
+                  edge={r.last_hi}
                   compact
                 />
               </div>

@@ -65,7 +65,7 @@
     },
     {
       "id": "worst-house-district",
-      "text": "Houses in TS1 (Middlesbrough) rose 3.5% a year (80% range 3.3% to 3.6%), 2.8 times their 1995 price, on 4,274 repeat sales: last, joint last with DL4, TS3.",
+      "text": "Houses in TS1 (Middlesbrough) rose 3.5% a year (80% range 3.3% to 3.5%), 2.8 times their 1995 price, on 4,274 repeat sales: last, joint last with DL4, TS3.",
       "value": 2.8,
       "unit": "times 1995 price",
       "derivation": "District index: Case-Shiller three-stage weighted repeat sales on annual periods (1995 = 100), the postcode district (outward code) fitted as a deviation from its main local authority's index, itself a deviation from England and Wales, with the year-to-year deviations shrunk toward zero by an empirical-Bayes penalty (Paule-Mandel between-unit variance). Pairs as in pairs-total, houses (D/S/T) and flats (F) separately. Annualised change = (index Jan-Apr 2026 / index 1995) ^ (1 / 30.6667) - 1 (period midpoints: mid-1995 to the midpoint of January-April 2026). Ranked: districts with >= 300 pairs of that type, >= 30 with a first sale before 2002 and >= 30 with a resale in 2016 or later. 80% interval = 10th to 90th percentile of the annualised change over 200 pairs-bootstrap refits (all pairs resampled with replacement, seed 2026, the whole E&W -> LA -> district chain refitted each time, penalties re-estimated). Joint first = districts whose 80% upper bound is at or above the highest 80% lower bound among ranked districts; joint last likewise with the lowest upper bound.",

@@ -23,11 +23,13 @@ import {
   range,
   rankText,
   returns,
+  sepDecimals,
   streetName,
   streetSeries,
   tickerSymbol,
   versus,
   CPI,
+  type DistrictRank,
   CUTOFF,
   type DistrictFile,
   type DistrictResult,
@@ -278,6 +280,24 @@ export function StreetResultView({ result: r }: { result: StreetResult }) {
 
 /* ---------------------------------------------------------------- district page (CREW.md #11) */
 
+/**
+ * A district's 80% range on its result page: one decimal, more where a bound that is not joint would
+ * print the same as the end's bound it is compared with (sepDecimals), and the same decimals at both ends.
+ */
+function rankRange(rank: DistrictRank, gf: number) {
+  const f = (v: number) => (1 + v) * gf - 1
+  const lo = f(rank.lo)
+  const hi = f(rank.hi)
+  const top = rank.rank <= rank.of / 2
+  const d =
+    top && rank.joint !== 1
+      ? sepDecimals(hi, f(rank.firstLo))
+      : !top && rank.joint !== -1
+        ? sepDecimals(lo, f(rank.lastHi))
+        : undefined
+  return range(lo, hi, d !== undefined && d > 1 ? d : undefined)
+}
+
 function DistrictGroup({ file, g, real, first }: { file: DistrictFile; g: Group; real: boolean; first: boolean }) {
   const d = file.district
   const dr = districtReturns(file, g, real)!
@@ -314,7 +334,7 @@ function DistrictGroup({ file, g, real, first }: { file: DistrictFile; g: Group;
             {pctYear(dr.annualised)}{" "}
             {rank ? (
               <span className="st-muted st-small">
-                80% range {range((1 + rank.lo) * gf - 1, (1 + rank.hi) * gf - 1)}
+                80% range {rankRange(rank, gf)}
               </span>
             ) : null}
           </dd>

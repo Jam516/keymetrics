@@ -282,6 +282,35 @@ export const range = (lo: number, hi: number, decimals?: number) =>
     : `${bound(lo, decimals)}–${bound(hi, decimals)}%`
 
 /**
+ * Joint first / last are decided on unrounded bounds. When a bound that is not joint would print the
+ * same as the end's bound (E9's 9.3504% and E5's 9.3532% both print "9.35"), add decimals (up to 4)
+ * until they print apart, so no range seems to meet the end's when it does not.
+ */
+export function sepDecimals(v: number, edge: number, base?: number) {
+  let d = base ?? (Math.abs(v * 100) < 0.05 ? 2 : 1)
+  while (d < 4 && v !== edge && bound(v, d) === bound(edge, d)) d++
+  return d
+}
+
+/**
+ * Decimals for each row's range on a district board: `base`, more for a row whose facing bound would
+ * print as touching the end's bound (edge: the highest lower bound for "best", the lowest upper bound
+ * for "worst"), and as many for the row that holds the edge, so the two can be compared.
+ */
+export function boardDecimals(
+  rows: { lo: number; hi: number; joint_rank: number }[],
+  side: "best" | "worst",
+  edge: number,
+  base = 2,
+) {
+  const facing = (r: { lo: number; hi: number }) => (side === "best" ? r.hi : r.lo)
+  const own = (r: { lo: number; hi: number }) => (side === "best" ? r.lo : r.hi)
+  const d = rows.map((r) => (r.joint_rank === 1 ? base : sepDecimals(facing(r), edge, base)))
+  const most = Math.max(base, ...d)
+  return rows.map((r, i) => (own(r) === edge ? Math.max(d[i], most) : d[i]))
+}
+
+/**
  * "in line with E5" when the 80% interval of the excess includes zero;
  * otherwise "2.0 points a year ahead of E5" / "… behind E5".
  */
@@ -300,13 +329,26 @@ export type DistrictRank = {
   of: number
   /** 1 joint first, -1 joint last, 0 neither. */
   joint: number
+  /** The highest lower bound and the lowest upper bound among ranked districts (joint first / last). */
+  firstLo: number
+  lastHi: number
 }
 
 export function districtRank(district: string, g: Group): DistrictRank | undefined {
   const row = (ranksJson[g] as Record<string, number[]>)[district]
   if (!row) return undefined
   const [ann, lo, hi, rank, joint] = row
-  return { annualised: ann / 1e4, lo: lo / 1e4, hi: hi / 1e4, rank, of: ranksJson.eligible[g], joint }
+  const ends = ranksJson.ends[g]
+  return {
+    annualised: ann / 1e4,
+    lo: lo / 1e4,
+    hi: hi / 1e4,
+    rank,
+    of: ranksJson.eligible[g],
+    joint,
+    firstLo: ends.first_lo_bp / 1e4,
+    lastHi: ends.last_hi_bp / 1e4,
+  }
 }
 
 /** "No. 1 of 2,136 house districts (joint first)" */

@@ -101,6 +101,12 @@ def r4(x) -> float | None:
     return None if x is None or not np.isfinite(x) else round(float(x), 4)
 
 
+def r6(x) -> float | None:
+    """District 80% bounds: kept to 4 decimals of a percent, so the page can show a third (or fourth)
+    decimal where two would make a range seem to meet the leader's (story.tsx sepDecimals)."""
+    return None if x is None or not np.isfinite(x) else round(float(x), 6)
+
+
 # ---------------------------------------------------------------- inputs
 
 def ensure_steps() -> None:
@@ -956,7 +962,7 @@ def main() -> None:
         t95 = typ.get((code_, gi))
         e = {"district": code_, "la": la_names.get(lad_, lad_), "region": REGIONS.get(dd[di_][3], dd[di_][3]),
              "type": GROUPS[gi], "pairs": int(d_n[u]), "pairs_early": int(d_early[u]), "pairs_late": int(d_late[u]),
-             "annualised": r4(d_ann[u]), "lo": r4(d_lo[u]), "hi": r4(d_hi[u]), "total_return": r4(mult - 1),
+             "annualised": r4(d_ann[u]), "lo": r6(d_lo[u]), "hi": r6(d_hi[u]), "total_return": r4(mult - 1),
              "streets": int(s_by_du[u]),
              "low_price_share": r4(d_lowq[u] / max(d_n[u], 1)),
              "redevelopment_dropped_share": r4(redev_by_du[u] / max(pre_redev_by_du[u], 1)),
@@ -978,6 +984,7 @@ def main() -> None:
         jl = d_lo[ids] <= d_hi[ids].min()
         jf_set, jl_set = set(ids[jf].tolist()), set(ids[jl].tolist())
         return {"eligible": int(len(ids)), "joint_first": int(jf.sum()), "joint_last": int(jl.sum()),
+                "first_lo": r6(d_lo[ids].max()), "last_hi": r6(d_hi[ids].min()),
                 "best": [dentry(u, k + 1, u in jf_set) for k, u in enumerate(order[:n])],
                 "worst": [dentry(u, k + 1, u in jl_set) for k, u in enumerate(order[::-1][:n])]}
 
@@ -987,10 +994,13 @@ def main() -> None:
                    "index's annualised change 1995 to the last period (period midpoints); 80% interval = 10th to 90th "
                    f"percentile of {BOOT_REPS} pairs-bootstrap refits of the whole E&W -> LA -> district chain; "
                    "joint_rank 1 (joint first) for every district whose interval reaches the highest lower bound among "
-                   "eligible districts, joint last likewise for the lowest upper bound",
+                   "eligible districts, joint last likewise for the lowest upper bound (compared before rounding); "
+                   "first_lo / last_hi are those two bounds, lo / hi kept to 6 decimals",
            "national": {}, "regions": {}, "series": {}}
     ranks_out: dict = {"span": dlb["span"], "fields": ["annualised_bp", "lo_bp", "hi_bp", "rank", "joint"],
-                       "eligible": {}}
+                       "note": "lo_bp / hi_bp to 0.01 bp; ends = the highest lower bound (first_lo_bp) and lowest "
+                               "upper bound (last_hi_bp) among eligible districts, which define joint first / last",
+                       "eligible": {}, "ends": {}}
     rob: dict = {}
     for gi, gname in enumerate(GROUPS):
         ids = np.arange(gi, nd2, 2)
@@ -1007,8 +1017,10 @@ def main() -> None:
         jl = d_lo[ids] <= d_hi[ids].min()
         jflag = {int(u): (1 if f else (-1 if l_ else 0)) for u, f, l_ in zip(ids, jf, jl)}
         ranks_out["eligible"][gname] = int(len(ids))
-        ranks_out[gname] = {district_code[int(u) // 2]: [int(round(d_ann[u] * 1e4)), int(round(d_lo[u] * 1e4)),
-                                                         int(round(d_hi[u] * 1e4)), k + 1, jflag[int(u)]]
+        ranks_out["ends"][gname] = {"first_lo_bp": round(float(d_lo[ids].max()) * 1e4, 2),
+                                    "last_hi_bp": round(float(d_hi[ids].min()) * 1e4, 2)}
+        ranks_out[gname] = {district_code[int(u) // 2]: [int(round(d_ann[u] * 1e4)), round(float(d_lo[u]) * 1e4, 2),
+                                                         round(float(d_hi[u]) * 1e4, 2), k + 1, jflag[int(u)]]
                             for k, u in enumerate(order)}
         # chart: the top and bottom district's index with its bootstrap band per year
         ser = {}
