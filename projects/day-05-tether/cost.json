@@ -187,6 +187,12 @@
       "lever": "outside-judge",
       "change": "PASS: round-1 must-fixes fixed (BVI dashed line contrast via kit, race note on the BVI removal); numbers 31/31 (0 verified, 31 reused); 0 design or copy must-fixes; LCP 1,063 ms",
       "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL (re-run after restyle and new cards): 1 design must-fix, x-axis ticks of the Latin America chart overlap from 481 to ~570 px (the 375 px fix hid Dec 24 only under 480 px); numbers 31/31 (0 verified, 31 reused), copy PASS, LCP 1,147 ms",
+      "date": "2026-12-05"
     }
   ],
   "overrides": [],
