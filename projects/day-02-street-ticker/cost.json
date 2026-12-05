@@ -237,6 +237,12 @@
       "lever": "outside-judge",
       "change": "FAIL: numbers 33/33, copy PASS after the new-build sentence fix, perf PASS (LCP 1,061 ms); design 1 must-fix: table and tape links have no visual cue (text-decoration none)",
       "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: numbers 33/33, design PASS (links underlined, kit too), perf PASS (LCP 1,063 ms); copy 1 must-fix: street finding scoped to streets with enough sales, claim covers streets measured since 1995",
+      "date": "2026-12-05"
     }
   ],
   "overrides": [],
