@@ -181,6 +181,12 @@
       "lever": "outside-judge",
       "change": "FAIL: design must-fix (BVI dashed line contrast in chart 3), copy must-fix (race note says Tether's bills are taken out of the BVI line; only the rise above May 2024 is); numbers PASS (1 verified, 30 reused), performance PASS",
       "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "PASS: round-1 must-fixes fixed (BVI dashed line contrast via kit, race note on the BVI removal); numbers 31/31 (0 verified, 31 reused); 0 design or copy must-fixes; LCP 1,063 ms",
+      "date": "2026-12-05"
     }
   ],
   "overrides": [],
