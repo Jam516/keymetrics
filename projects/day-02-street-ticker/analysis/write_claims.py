@@ -319,7 +319,7 @@ P["hook"] = (f"The best and worst postcode districts in England and Wales, ranke
 P["card"] = {
     "before": f"Since 1995, house prices in {hb['district']} ({hb['la']}) rose",
     "big": f"{times(hb['total_return'])}×",
-    "after": f"In {hw['district']} ({hw['la']}): {times(hw['total_return'])}×. Almost every street can’t be told apart from its district.",
+    "after": f"In {hw['district']} ({hw['la']}): {times(hw['total_return'])}×. Almost every street with enough sales can’t be told apart from its district.",
     "source": "HM Land Registry · 1995–2026",
     "alt": (f"Social card: since 1995 house prices in {hb['district']} ({hb['la']}) rose {times(hb['total_return'])} times "
             f"and in {hw['district']} ({hw['la']}) {times(hw['total_return'])} times, joint top and joint bottom of "
