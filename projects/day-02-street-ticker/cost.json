@@ -255,6 +255,12 @@
       "lever": "outside-judge",
       "change": "FAIL after one fix round: numbers 33/33, copy PASS, perf PASS (LCP 1,063 ms, doc 43,509 B); four earlier must-fixes cleared; design 1 must-fix: late-starting street charts end-label the street on the 1995 = 100 axis (1,004) beside a ticker rebased to 2007",
       "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "PASS: numbers 33/33, design PASS, copy PASS, perf PASS (LCP 1,066 ms, doc 43,508 B); late-start street charts rebased to the street first year",
+      "date": "2026-12-05"
     }
   ],
   "overrides": [],
