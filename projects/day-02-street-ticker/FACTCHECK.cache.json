@@ -245,58 +245,58 @@
       "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
     },
     "page-figures": {
-      "fingerprint": "d4ed10d0370be8fc",
+      "fingerprint": "29a8200de3256a1f",
       "status": "PASS",
-      "value_found": "Raeburn Ave: 67 pairs, 6.76–7.58%/yr (published 7.0%, range 5.7–8.3), CH62 index 535–545 (539), E&W 579 (579). FY6 houses: 6,214 pairs (6,213), 4.82%/yr, +323% (published 4.9%, +328%). DL4: 1,843 pairs",
-      "how": "Spot-checked street and district pages in PAGE.txt against recomputed counts and fits. The page layout matches the description: change since 1995 or since the first-sale year, annualised with 80% range, gap to district/LA with 'in line', rank, and E&W over the same years.",
+      "value_found": "80% ranges shown as described; nominal-to-CPI conversion reproduces the page figures",
+      "how": "PAGE.txt district page /ts1-district shows the change since 1995, the annualised change with its 80% range (3.3–3.5%) and the national rank. Street rows show the annualised change, the gap with the district and 'no clear gap' where that applies. The Audley Road page shows the street against NE3, Newcastle upon Tyne and England and Wales over the same years, plus a real-terms view. Real-terms check uses ONS D7BT (raw/d7bt.csv, release 18-11-2026): 1995 mean 67.183, Jan–Apr 2026 mean 140.675, ratio 2.094 (page CPI 209). TS1 flats: 1.791 x 67.183/140.675 = 0.855, so −14.5%, and 0.855^(1/30.667) − 1 = −0.51%; page shows −14.5% and −0.5%. Audley Road flats: 4.57 x 0.4776 = 2.18, so +118%; page shows +118%. NE3 flats: 1.037/2.094^(1/30.667) − 1 = 1.2%; page shows 1.2%. The district-file internals (R2 v4 stored deltas) are not in the raw source, so the structure was checked against the rendered page.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
+      "tree": "885c3e75febdacfbc6b96e6dfa271e69c5911552"
     },
-    "sample-e8eb8f3c3f": {
-      "fingerprint": "a2a51ce6fb297774",
+    "sample-ec5a756658": {
+      "fingerprint": "c9200d6b72cccbe3",
       "status": "PASS",
-      "value_found": "RM20 flats: 573 repeat sales (exact); 6.47% a year; 6.8x since 1995 (unshrunk local fit; both inside the 6.26–6.52% range, which spans 6.4x–7.0x)",
-      "how": "pp-complete.csv (Last-Modified 27 Nov 2026) cut to the RM/TS/DL/WV postcode areas. Kept category A sales of types D/S/T/F up to April 2026. Keyed homes on normalised PAON+SAON+street+postcode and paired consecutive sales. Dropped type and tenure changes, holds under 183 days, pairs more than 5x1.4826xMAD from the median of their district x group x y1 x y2 cell (postcode area when the cell has under 20 pairs), new-build first sales, and pairs with 3 or more new-build sales in the postcode between the two sales. RM20 F pairs = 573. Three-stage Case-Shiller fit on annual periods for RM20 flats alone (no empirical-Bayes shrinkage): (I2026/I1995)^(1/30.6667)-1 = 0.0647; multiple = 6.835. Rank #3 not checked (needs the whole board).",
+      "value_found": "41 repeat sales; 3.75% a year (raw Case-Shiller); street minus DN31 = +0.17 pts (DN31 houses 3.58%)",
+      "how": "pp-complete.csv (5.56 GB, max date 2026-10-30): category A, D/S/T/F, sales before 2026-05-01. Homes keyed on normalised PAON|SAON|street|postcode and consecutive sales paired. Dropped: type changes, tenure changes, holds under 183 days, outliers beyond 5 x 1.4826 x MAD (cell = district x group x y1 x y2, falling back to postcode area when n<20), new-build first sales, and pairs with 3 or more new-build sales in the postcode in between. DN31, houses, street = LISTER STREET: 41 pairs (unchanged by the 0.3 x median rule), postcodes DN31 2HZ/2JG/2JN/2JW. Three-stage Case-Shiller on annual periods, 1995 to Jan–Apr 2026 (span 30.667 years): 3.75%, which rounds to 3.8%. The gap of +0.17 is small, consistent with 'no clear gap'.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "fc604cf061bbd2c6835e5e2691ddd3ae77fa51cf"
+      "tree": "885c3e75febdacfbc6b96e6dfa271e69c5911552"
     },
-    "sample-4fdde5296e": {
-      "fingerprint": "49628e0896c066c9",
+    "sample-d7b3f804ac": {
+      "fingerprint": "38d2dae968218926",
       "status": "PASS",
-      "value_found": "Ayresome Street TS1 houses: 72 sales (exact, none under q 0.3); 3.79% a year; gap with TS1 +0.31 pts (80% range −0.94 to +1.57), so in line",
-      "how": "Same pairs. TS1 houses district index from an unshrunk Case-Shiller fit on 4,275 pairs: 3.48% a year. Street model per appendix/street_model.json, using knots, CS weights, prior_variance for E12000001|houses over iterations 0/1/2, q_bin_ratio, phi with nu0 = 10, and band_scale 3.409. Street annualised = exp((district log change + gamma·B_last)/30.6667)-1 = 0.0379, which is within 1 pt of 3.7%. The excess interval includes zero, which matches 'in line'.",
+      "value_found": "43 repeat sales (6 first sold before 2002, 29 resold since 2016, so not ranked); real annual change about −1.4% to −1.7% (shrunk fits); real since 1995 about −34% to −42%",
+      "how": "TS1 flats count after the same filters: 43, an exact match. The not-ranked reason is correct: under 300 sales and only 6 first sold before 2002. There are no resales in 2026 and no first sales before 1998, so the 1995 and 2026 levels come from the parent index. I fitted TS1 as a ridge-penalised deviation from Middlesbrough flats (2.2%/yr on my fit; page Borough 205, which is 2.4%/yr): nominal 0.6–1.0%/yr against the page's 1.9%. Real annual change is −1.4% to −1.7% against the page's −0.5%, within 1 point a year only at the strongest shrinkage I tried. Unshrunk TS1 1998 to 2025 gives 1.29%/yr nominal. CPI arithmetic from the page's own nominal +79.1% gives −14.5% exactly. This is a PASS on the stated tolerance, but borderline.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "fc604cf061bbd2c6835e5e2691ddd3ae77fa51cf"
+      "tree": "885c3e75febdacfbc6b96e6dfa271e69c5911552"
     },
-    "sample-c202c57d35": {
-      "fingerprint": "fcbaa06edcede533",
+    "sample-df394a700a": {
+      "fingerprint": "90fc1fed71f1bd32",
       "status": "PASS",
-      "value_found": "Trinity Mews TS17 houses: 57 repeat sales (exact), Jan 1996 to Feb 2023 (exact); real since 1995 +21.5%; real annualised 0.64% (inside −0.6% to 1.7%); real gap with TS17 −1.18 pts (−2.32 to −0.01); real gap with Stockton-on-Tees −1.24 pts (−2.39 to −0.08); E&W houses real 3.4% a year; 2,136 house districts",
-      "how": "Same pairs and street model as above, with TS17 houses as the district: unshrunk fit on 7,670 pairs gives 4.30% nominal. Stockton-on-Tees LA houses fit on 32,233 pairs (PPD district field) gives 4.37%. Street nominal is 3.09% with excess −1.20 (−2.38, −0.01), matching the breakaway table's −1.2 (−2.4 to −0.02). Real = nominal x (CPI1995/CPI2026)^(1/30.6667), where D7BT 1995 mean = 67.18 and Jan–Apr 2026 mean = 140.675 (ratio 2.0939). Real total = exp(S) x 67.18/140.675 − 1 = 21.5%. That differs from 19.1% only through the shrunk district level and sits well inside the range's implied total (−17% to +68%). E&W 3.4% comes from the already-verified 479.0% houses figure: 5.790^(1/30.6667) x 0.9762 − 1 = 3.37%. 2,136 matches districts-ranked. The rank 'No. 25 from the bottom' was not checked (needs the whole board).",
+      "value_found": "3,341 repeat sales; 4.03% a year; multiple 3.36x",
+      "how": "TS8 houses after filters: 3,341 pairs (1,189 first sold before 2002, 1,442 resold since 2016), an exact match. Unshrunk three-stage Case-Shiller: 4.03% a year, inside the 80% range 3.89–4.07%. The multiple is exp(b2026 − b1995) = 3.356; the page shows 3.3x, which matches its own 4.0% (1.04^30.667 = 3.33) and lies inside the range-implied multiples 3.22–3.40. Rank 9 not checked, because the whole board was not computed.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "fc604cf061bbd2c6835e5e2691ddd3ae77fa51cf"
+      "tree": "885c3e75febdacfbc6b96e6dfa271e69c5911552"
     },
-    "sample-c7e6421e47": {
-      "fingerprint": "cb1a396e6686c3e4",
+    "sample-21604ac7db": {
+      "fingerprint": "9427a81d4bd12eb6",
       "status": "PASS",
-      "value_found": "DL4 houses: 2.86x its 1995 price (3.49% a year, 1,843 pairs), which rounds to 2.9x",
-      "how": "Same pairs. DL4 D/S/T pairs = 1,843. Unshrunk three-stage Case-Shiller fit on annual periods: index Jan–Apr 2026 / 1995 = 2.864.",
+      "value_found": "Audley Road NE3 flats 4.5–5.2% a year (shrunk to NE3); NE3 flats 3.28%; gap +1.3 to +1.9 pts",
+      "how": "NE3 flats after filters: 2,863 pairs. Unshrunk Case-Shiller: 3.28% a year against the page's 3.7%, within 1 point. Audley Road NE3 flats: 106 pairs, first sales 1996–2021, no 2026 resale, so the unshrunk street fit is not identified at either end. Fitted as a ridge-penalised deviation from NE3 (lambda 1–30): 5.20%, 5.05%, 4.83% and 4.53% a year, against the page's 5.1%. Gap: +1.92, +1.78, +1.56 and +1.26 pts, all inside the 0.6 to 2.3 range and positive, which agrees with 'ahead'.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "fc604cf061bbd2c6835e5e2691ddd3ae77fa51cf"
+      "tree": "885c3e75febdacfbc6b96e6dfa271e69c5911552"
     },
-    "sample-c7db5ddf5a": {
-      "fingerprint": "0b345d1d4f93dfbb",
+    "sample-9b75a9fd2a": {
+      "fingerprint": "eca842cdb5f0c5e4",
       "status": "PASS",
-      "value_found": "Grosvenor Park WV4 flats (66 pairs, all in WV4 4BT): street 0.3–0.9% a year; WV4 flats district 2.1% unshrunk, 3.0% after partial shrinkage toward Wolverhampton flats (3.65%); gap −1.80 pts (−2.56 to −1.04) against the unshrunk district, −2.07 pts (about −2.8 to −1.3) at a district of 3.0%",
-      "how": "Same pairs. WV4 flats unshrunk fit on 375 pairs gives 2.12%, within 1 pt of 3.0%. Wolverhampton LA flats fit on 2,913 pairs gives 3.65%. Ran the street model with E12000005|flats priors and band_scale 1.841 on district indices blended from WV4 toward Wolverhampton. Street = 0.32% (unshrunk) to 0.89% (district at 3.0%), within 1 pt of 0.7%. The gap point is −1.80 to −2.07, inside the published −2.9 to −1.8. Its sign is negative and the interval excludes zero, so the street clearly trails, which matches the table.",
+      "value_found": "TS1 houses 2.85x (3.48% a year)",
+      "how": "TS1 houses after filters: 4,275 pairs against the page's 4,274 repeat sales. Unshrunk three-stage Case-Shiller: exp(b2026 − b1995) = 2.854, or 3.48% a year over 30.667 years. That is inside the TS1 80% range of 3.3–3.5% and close to the page's index of 283 (2.83x, shown as 2.8x). The unshrunk point would round to 2.9x; the published figure is the shrunk estimate.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "fc604cf061bbd2c6835e5e2691ddd3ae77fa51cf"
+      "tree": "885c3e75febdacfbc6b96e6dfa271e69c5911552"
     }
   }
 }
