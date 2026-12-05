@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "claims": {
+    "cpi-change": {
+      "fingerprint": "f7fa5477be5ed3f8",
+      "status": "PASS",
+      "value_found": "109.4% (2.09×)",
+      "how": "ONS D7BT monthly CSV. The 1995 values (66.0, 66.3, 66.7, 67.0, 67.4, 67.4, 67.1, 67.4, 67.7, 67.6, 67.6, 68.0) average 67.1833. January–April 2026 (139.5, 140.1, 141.0, 142.1) averages 140.675. 140.675 / 67.1833 − 1 = 109.39%.",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "5fbb01078c35d0f9d2a00c1253bcc320dfe20a97"
+    }
+  }
+}

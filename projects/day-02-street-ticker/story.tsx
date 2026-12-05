@@ -56,7 +56,11 @@ const brk = leaderboard.breakaway
 const spot = s.district_board.hpi_spot_checks
 /** Median gap in annualised change, district index vs UK HPI, where one district is most of its LA. */
 const spotMedian = (() => {
-  const g = spot.map((x) => Math.abs(x.ours_annualised_pct - x.hpi_annualised_pct)).sort((a, b) => a - b)
+  // From the unrounded 1995-2025 growth (30 years), not the rounded annualised fields.
+  const yearly = (pct: number) => ((1 + pct / 100) ** (1 / 30) - 1) * 100
+  const g = spot
+    .map((x) => Math.abs(yearly(x.ours_growth_1995_2025_pct) - yearly(x.hpi_growth_1995_2025_pct)))
+    .sort((a, b) => a - b)
   const m = g.length >> 1
   return g.length % 2 ? g[m] : (g[m - 1] + g[m]) / 2
 })()
@@ -85,6 +89,8 @@ const rankCell = (e: DEntry) => (e.joint_rank === 1 && e.rank !== 1 ? "=1" : Str
 // Regional boards (`compact`) leave out the "Since 1995" multiple and show REGION_ROWS rows:
 // 40 of them sit in the landing page's HTML and its RSC payload, which kept its LCP over
 // 1,200 ms on the throttled mobile profile. The column is hidden at 375 px anyway.
+// Their captions (each region's counts) are data like their rows (data-k-data); the national
+// boards' captions are scanned (data-k-text).
 const REGION_ROWS = 3
 function DistrictBoard({
   title,
@@ -100,8 +106,8 @@ function DistrictBoard({
   return (
     <div className="st-board">
       <h3>{title}</h3>
-      <table className="st-table">
-        <caption>{caption}</caption>
+      <table className="st-table" data-k-data="">
+        <caption {...(compact ? {} : { "data-k-text": "" })}>{caption}</caption>
         <thead>
           <tr>
             <th scope="col" className="st-n">
@@ -165,8 +171,8 @@ function BreakawayBoard({ g, side }: { g: Group; side: "best" | "worst" }) {
       <h3>
         {word(g)}: {side === "best" ? "furthest ahead of" : "furthest behind"} their district
       </h3>
-      <table className="st-table">
-        <caption>
+      <table className="st-table" data-k-data="">
+        <caption data-k-text="">
           {side === "best" ? "Of the" : "Of the"} {int(side === "best" ? brk[g].above : brk[g].below)} {noun(g)} streets
           that clearly {side === "best" ? "beat" : "trail"} their own district, the {rows.length} with the biggest
           gap a year, {D.span[0]} to {monthLong(s.cutoff_month)}. Under each gap, its 80% range
@@ -235,12 +241,12 @@ export default function Story({ project, resultKey }: StoryProps) {
             Those are the ends of a ranking of {int(hh.eligible)} postcode districts. Your street almost certainly
             moved with its district: type your postcode to see.
           </p>
-          <ul className="st-tape" aria-label="Best and worst postcode districts since 1995, houses">
+          <ul className="st-tape" data-k-data="" aria-label="Best and worst postcode districts since 1995, houses">
             <li className="st-tape-head" aria-hidden="true">
               Houses since 1995 · best
             </li>
             {D.national.houses.best.slice(0, 3).map((e) => (
-              <li key={e.district}>
+              <li key={e.district} data-k-row={e.district}>
                 <a href={`${BASE}/${districtKey(e.district)}`}>{e.district}</a>{" "}
                 <span className="st-tape-type">{e.la}</span> {times(e.total_return)}
               </li>
@@ -249,7 +255,7 @@ export default function Story({ project, resultKey }: StoryProps) {
               Worst
             </li>
             {D.national.houses.worst.slice(0, 3).map((e) => (
-              <li key={e.district}>
+              <li key={e.district} data-k-row={e.district}>
                 <a href={`${BASE}/${districtKey(e.district)}`}>{e.district}</a>{" "}
                 <span className="st-tape-type">{e.la}</span> {times(e.total_return)}
               </li>

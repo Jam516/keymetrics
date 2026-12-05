@@ -1,0 +1,6314 @@
+---
+checked: 2026-12-05
+claims: 28
+pass: 1
+fail: 1
+cannot_verify: 26
+unclaimed: 6252
+verified: 28
+reused: 0
+verdict: FAIL
+tree: 5fbb01078c35d0f9d2a00c1253bcc320dfe20a97
+---
+# Fact-check: Since 1995, house prices rose 16.2 times in Hackney’s E5 and 2.8 times in Middlesbrough’s TS1
+
+| id | claim | status | value found | how it was re-derived | checked |
+| --- | --- | --- | --- | --- | --- |
+| pairs-total | 11,137,107 (11.1 million) repeat-sale pairs after filters (category A, flats and houses, 1995 to April 2026). | CANNOT VERIFY | not derived | Shell access (Bash) was denied in this session, so I could not download or process the Price Paid complete file (pp-complete.csv, about 5 GB). WebFetch cannot handle a file that size. I only checked the derivation's own arithmetic, and it is consistent: 13,854,473 − 386,164 − 113,880 − 297,751 − 210,339 − 2 = 12,846,337; then − 1,461,930 (1,038,275 + 423,655) − 247,300 (164,558 + 82,742) = 11,137,107. | this run |
+| districts-ranked | 2,136 postcode districts are ranked for houses and 1,229 for flats: each needs at least 300 repeat sales of that kind of home, 30 of them first sold before 2002 and 30 resold in 2016 or later; 80% ranges from 200 bootstrap refits. | CANNOT VERIFY | not derived | Needs the Price Paid complete file plus a Case-Shiller, empirical-Bayes and 200-refit bootstrap chain, and shell access was denied. Arithmetic check only: the regional counts in district-boards add up to 2,136 for houses and 1,229 for flats. | this run |
+| best-house-district | Houses in E5 (Hackney) rose 9.5% a year from 1995 to January-April 2026 (80% range 9.3% to 9.7%), 16.2 times their 1995 price, on 1,590 repeat sales: first of 2,136, joint first with E8, SE15, SE22. | CANNOT VERIFY | not derived | Model output from the Price Paid file, which I could not process (shell denied). Internal consistency: the ratio 16.2278 given in typical-house gives 16.2278^(1/30.6667) − 1 = 9.51% a year, which matches 9.5% and 16.2×. | this run |
+| worst-house-district | Houses in TS1 (Middlesbrough) rose 3.5% a year (80% range 3.3% to 3.5%), 2.8 times their 1995 price, on 4,274 repeat sales: last, joint last with DL4, TS3. | CANNOT VERIFY | not derived | Model output from the Price Paid file, which I could not process (shell denied). Internal consistency: 2.8338^(1/30.6667) − 1 = 3.46% a year, which matches 3.5% and 2.8×. | this run |
+| house-district-gap | The gap between the best and worst house districts is 6.1 points a year; 4 districts share first place and 3 share last. | CANNOT VERIFY | 6.06 pp from the stated ratios | The inputs come from the Price Paid model, which I could not run. From the ratios 16.2278 and 2.8338: 9.513% − 3.455% = 6.06 points, which matches 6.1. I could not check the joint-first count of 4 or the joint-last count of 3. | this run |
+| flat-districts | Flats in E8 (Hackney) rose 8.5% a year, 12.1 times their 1995 price; in SR2 (Sunderland) 1.7%, 1.7 times. 3 flat districts share first place (E8, E5, E9) and 2 share last (SR2, SR5). | CANNOT VERIFY | not derived | Model output from the Price Paid file, which I could not process (shell denied). Consistency only: 12.1^(1/30.6667) = 8.5% a year and 1.7^(1/30.6667) = 1.7% a year. | this run |
+| typical-house | A typical E5 house sold for £70,000 in 1995 and is now worth about £1,136,000; a typical TS1 house went from £25,000 to about £71,000. | CANNOT VERIFY | £1,135,946 → £1,136,000; £70,845 → £71,000 | The arithmetic checks out: 70,000 × 16.2278 and 25,000 × 2.8338. I could not check the 1995 medians (£70,000 and £25,000) or the index ratios against the Price Paid file, because shell access was denied. | this run |
+| district-boards | The national boards (best and worst 10 house and flat districts) and the regional boards (best and worst 5 per region) show each district's annualised change 1995 to January-April 2026 with its 80% range, its multiple of the 1995 price and its repeat-sale count, with =1 for joint first or last. | CANNOT VERIFY | not derived | The board contents are model output from the Price Paid file, which I could not process. The regional counts add up to 2,136 houses and 1,229 flats. | this run |
+| chart-indices | Chart: house price index (1995 = 100) reaching 1,623 in E5, 283 in TS1 and 579 for England and Wales by January-April 2026; CPI 209. | CANNOT VERIFY | CPI 209.4 (verified); E5, TS1 and E&W not derived | CPI: the ONS D7BT CSV (via WebFetch) gives a January–April 2026 mean of 140.675 and a 1995 mean of 67.1833, so 140.675 / 67.1833 × 100 = 209.4, which matches 209. The E5 (1,623), TS1 (283) and E&W (579) values are Price Paid model output that I could not run. They are consistent with 16.2278, 2.8338 and 479.0%. | this run |
+| ew-return | England and Wales home prices rose 467.5% from 1995 to January-April 2026 (repeat-sales index, nominal). | CANNOT VERIFY | not derived | Needs a Case-Shiller fit on about 11 million pairs from the Price Paid file, which I could not download or process (shell denied). | this run |
+| ew-houses-flats | Houses in England and Wales rose 479.0% (5.8 times) and flats 416.3% from 1995 to January-April 2026. | CANNOT VERIFY | not derived | Same as ew-return. 479.0% is consistent with 5.8× and with the chart's E&W value of 579. | this run |
+| cpi-change | Consumer prices rose 109.4% (2.1 times) over the same period. | PASS | 109.4% (2.09×) | ONS D7BT monthly CSV. The 1995 values (66.0, 66.3, 66.7, 67.0, 67.4, 67.4, 67.1, 67.4, 67.7, 67.6, 67.6, 68.0) average 67.1833. January–April 2026 (139.5, 140.1, 141.0, 142.1) averages 140.675. 140.675 / 67.1833 − 1 = 109.39%. | this run |
+| ew-annualised | That is 5.8% a year for all homes (5.9% houses, 5.5% flats). | CANNOT VERIFY | 5.82% / 5.89% / 5.50% from the stated totals | The base indices could not be derived from the Price Paid file (shell denied). The arithmetic from the stated totals is consistent: 5.675^(1/30.6667) − 1 = 5.82%; 5.790 gives 5.89%; 5.163 gives 5.50%. | this run |
+| streets-indexed | 322,319 street price lines (275,899 for houses, 46,420 for flats) on 298,585 streets with at least 10 repeat sales. | CANNOT VERIFY | not derived | Needs the Price Paid file and the ONSPD (shell denied). Arithmetic only: 275,899 + 46,420 = 322,319. | this run |
+| street-low-price-pairs | 28,496 pairs whose first price was under 0.3 times the local median are left out of the street lines. | CANNOT VERIFY | not derived | Needs the Price Paid file, which I could not process (shell denied). | this run |
+| moves-with-district | 264,404 of 264,426 house streets measured since 1995 (99.99%) cannot be told apart from their own postcode district: the 80% range of their gap a year with the district includes zero. Flats: 38,441 of 40,252 (95.5%). | CANNOT VERIFY | not derived | Street-model output that I could not run. Arithmetic checks out: 264,404 / 264,426 = 99.992% and 38,441 / 40,252 = 95.50%. | this run |
+| breakaway-counts | Only 3 house streets clearly beat their district and 19 clearly trail it; for flats 384 and 1,427. | CANNOT VERIFY | not derived | Street-model output that I could not run. Consistent with moves-with-district: 264,426 − 264,404 = 22 = 3 + 19, and 40,252 − 38,441 = 1,811 = 384 + 1,427. | this run |
+| breakaway-tables | The breakaway tables list the streets with the largest gap a year above and below their own district (up to 10 each, houses and flats), with the street's and the district's annualised change 1995 to January-April 2026 and the gap's 80% range. | CANNOT VERIFY | not derived | Street-model output from the Price Paid file, which I could not process (shell denied). | this run |
+| neighbour-separation | Of 1,421,566 pairs of house streets within 400 m of each other, 2,129 (0.15%) have 80% ranges that do not overlap. | CANNOT VERIFY | not derived | Street-model output plus ONSPD coordinates, which I could not process. Arithmetic only: 2,129 / 1,421,566 = 0.150%. | this run |
+| robustness | Refitting without pairs whose first price was under 0.3 times the local median keeps 10 of the top 10 and 9 of the bottom 10 house districts; dropping every pair with any new home sold in its postcode between the two sales keeps 10 and 10. | CANNOT VERIFY | not derived | Needs refits of the whole Price Paid model chain, which I could not run (shell denied). | this run |
+| hpi-spot-checks | Where one postcode district holds most of a local authority's sales, our district index and the UK House Price Index agree on houses since 1995 to a median 0.21 points a year across 12 such authorities (e.g. Tamworth, B77: 423.0% vs 421.2%, 1995 to 2025). | FAIL | 0.20 pp a year (median, from the derivation's own listed growths) | I could not download the UK HPI full file or the Price Paid file (shell denied), so I took the growth figures as listed in the derivation. Annualised over 30 years ((1 + g)^(1/30) − 1), the absolute gaps sorted are 0.012 (Tamworth), 0.019 (Preston), 0.059 (Gosport), 0.092 (Rushmoor), 0.156 (Rutland), 0.192 (Newcastle-under-Lyme), 0.213 (Broxtowe), 0.218 (Hyndburn), 0.223 (Oadby and Wigston), 0.268 (Torridge), 0.324 (Boston) and 0.774 (Fylde). The median is (0.192 + 0.213) / 2 = 0.203, which rounds to 0.20, not 0.21. Dividing by 29 years instead gives 0.21. | this run |
+| band-calibration | Street bands were widened until, on sales held back from the fit, they held the street's estimate 79% of the time for houses and 80% for flats. | CANNOT VERIFY | not derived | Street-model split-half test on the Price Paid file, which I could not process (shell denied). | this run |
+| newbuild-sensitivity | Keeping new-build first sales and rebuild-spanning pairs would put houses at 453.7% since 1995 instead of 479.0%. | CANNOT VERIFY | not derived | Needs a Case-Shiller refit on the Price Paid file, which I could not process (shell denied). | this run |
+| hpi-reconciliation | Our local-authority indices and the UK House Price Index agree with a correlation of 0.93 across 317 local authorities (growth 2005-2025). | CANNOT VERIFY | not derived | Needs the local-authority indices from the Price Paid model and the UK HPI full-file CSV. I could not download or process either (shell denied). | this run |
+| flats-caveat | Flat indices are less validated: across 317 local authorities ours rose a median 35.8% from 2005 to 2025 against 44.9% in the UK HPI flats index. | CANNOT VERIFY | not derived | Needs the local-authority flat indices from the Price Paid model and the UK HPI FlatIndex, which I could not process. Note that 44.9 − 35.8 = 9.1 (difference of medians), while the claim's value of −7.94 is a median of differences. The two are different statistics, so this is not necessarily an error. | this run |
+| holdout-pairs | The holdout test predicts 445,602 resales from 2025-26 on streets with a line. | CANNOT VERIFY | not derived | Needs the Price Paid file and a refit of the model, which I could not run (shell denied). | this run |
+| holdout-errors | Median error predicting 2025-26 resale prices: street index 9.4%, district index 9.5%, England and Wales index 11.2%. | CANNOT VERIFY | not derived | Needs the Price Paid file and a refit of the model, which I could not run (shell denied). | this run |
+| page-figures | Each street page shows the street's change to January-April 2026 from 1995 (if its own first sale is before 2002) or from its first-sale year, the annualised change with its 80% range, its gap a year to its postcode district and local authority over the same years with the gap's 80% range ('in line' when that range includes zero), its district's national rank, and England and Wales over the same years; each district page shows the district's change since 1995, annualised with its 80% range and rank, and every street in it. Nominal or deflated by CPI. | CANNOT VERIFY | not derived | Per-street and per-district page values come from the author's build files and the Price Paid model, which I could not reproduce (shell denied). | this run |
+
+## Numbers not in claims
+
+Found by the deterministic scan of the rendered page, the card text and THREAD.md (kit/cli/check.mjs scanNumbers); it alone decides `unclaimed`.
+
+- "E8 Hackney 16.1×" (/20/street-ticker, text): 16.1× matches no claim
+- "SE15 Southwark 15.6×" (/20/street-ticker, text): 15.6× matches no claim
+- "DL4 County Durham 2.9×" (/20/street-ticker, text): 2.9× matches no claim
+- "16.1×" (/20/street-ticker, and 63 more pages, text): 16.1× matches no claim
+- "1,095" (/20/street-ticker, and 126 more pages, text): 1,095 matches no claim
+- "15.6×" (/20/street-ticker, and 63 more pages, text): 15.6× matches no claim
+- "3,571" (/20/street-ticker, and 126 more pages, text): 3,571 matches no claim
+- "9.2%9.0–9.4%" (/20/street-ticker, and 63 more pages, text): 9.2% matches no claim
+- "15.0×" (/20/street-ticker, and 63 more pages, text): 15.0× matches no claim
+- "1,150" (/20/street-ticker, and 63 more pages, text): 1,150 matches no claim
+- "9.2%9.1–9.4%" (/20/street-ticker, and 63 more pages, text): 9.2% matches no claim
+- "9.2%9.1–9.4%" (/20/street-ticker, and 63 more pages, text): 9.1 matches no claim
+- "14.9×" (/20/street-ticker, and 63 more pages, text): 14.9× matches no claim
+- "3,938" (/20/street-ticker, and 63 more pages, text): 3,938 matches no claim
+- "8.8%8.7–8.9%" (/20/street-ticker, and 126 more pages, text): 8.8% matches no claim
+- "8.8%8.7–8.9%" (/20/street-ticker, and 126 more pages, text): 8.7 matches no claim
+- "8.8%8.7–8.9%" (/20/street-ticker, and 126 more pages, text): 8.9% matches no claim
+- "13.3×" (/20/street-ticker, and 63 more pages, text): 13.3× matches no claim
+- "1,751" (/20/street-ticker, and 63 more pages, text): 1,751 matches no claim
+- "7" (/20/street-ticker, and 252 more pages, text): 7 matches no claim
+- "8.8%8.8–9.0%" (/20/street-ticker, and 63 more pages, text): 8.8% matches no claim
+- "8.8%8.8–9.0%" (/20/street-ticker, and 63 more pages, text): 8.8 matches no claim
+- "13.2×" (/20/street-ticker, and 126 more pages, text): 13.2× matches no claim
+- "2,621" (/20/street-ticker, and 63 more pages, text): 2,621 matches no claim
+- "10,692" (/20/street-ticker, and 63 more pages, text): 10,692 matches no claim
+- "8.7%8.5–8.9%" (/20/street-ticker, and 63 more pages, text): 8.7% matches no claim
+- "8.7%8.5–8.9%" (/20/street-ticker, and 63 more pages, text): 8.9% matches no claim
+- "12.9×" (/20/street-ticker, and 63 more pages, text): 12.9× matches no claim
+- "2,527" (/20/street-ticker, and 63 more pages, text): 2,527 matches no claim
+- "8.6%8.5–8.7%" (/20/street-ticker, and 63 more pages, text): 8.6% matches no claim
+- "8.6%8.5–8.7%" (/20/street-ticker, and 63 more pages, text): 8.7% matches no claim
+- "12.5×" (/20/street-ticker, and 63 more pages, text): 12.5× matches no claim
+- "2,810" (/20/street-ticker, and 63 more pages, text): 2,810 matches no claim
+- "3.5%3.3–3.6%" (/20/street-ticker, and 126 more pages, text): 3.6% matches no claim
+- "3.6%3.4–3.6%" (/20/street-ticker, and 252 more pages, text): 3.6% matches no claim
+- "3.6%3.4–3.6%" (/20/street-ticker, and 126 more pages, text): 3.4 matches no claim
+- "2.9×" (/20/street-ticker, and 63 more pages, text): 2.9× matches no claim
+- "1,843" (/20/street-ticker, and 189 more pages, text): 1,843 matches no claim
+- "3.7%3.6–3.8%" (/20/street-ticker, and 441 more pages, text): 3.7% matches no claim
+- "3.7%3.6–3.8%" (/20/street-ticker, and 441 more pages, text): 3.6 matches no claim
+- "3.7%3.6–3.8%" (/20/street-ticker, and 441 more pages, text): 3.8% matches no claim
+- "5,570" (/20/street-ticker, and 126 more pages, text): 5,570 matches no claim
+- "3.7%3.5–3.7%" (/20/street-ticker, and 126 more pages, text): 3.7% matches no claim
+- "2,670" (/20/street-ticker, and 63 more pages, text): 2,670 matches no claim
+- "3.1×" (/20/street-ticker, and 126 more pages, text): 3.1× matches no claim
+- "2,155" (/20/street-ticker, and 126 more pages, text): 2,155 matches no claim
+- "7,510" (/20/street-ticker, and 126 more pages, text): 7,510 matches no claim
+- "4.0%3.7–4.1%" (/20/street-ticker, and 63 more pages, text): 3.7 matches no claim
+- "4.0%3.7–4.1%" (/20/street-ticker, and 63 more pages, text): 4.1% matches no claim
+- "2,647" (/20/street-ticker, and 63 more pages, text): 2,647 matches no claim
+- "4.0%3.8–4.1%" (/20/street-ticker, and 63 more pages, text): 3.8 matches no claim
+- "4.0%3.8–4.1%" (/20/street-ticker, and 63 more pages, text): 4.1% matches no claim
+- "1,550" (/20/street-ticker, and 63 more pages, text): 1,550 matches no claim
+- "4.0%3.9–4.1%" (/20/street-ticker, and 126 more pages, text): 3.9 matches no claim
+- "4.0%3.9–4.1%" (/20/street-ticker, and 126 more pages, text): 4.1% matches no claim
+- "3,341" (/20/street-ticker, and 63 more pages, text): 3,341 matches no claim
+- "6,070" (/20/street-ticker, and 63 more pages, text): 6,070 matches no claim
+- "8.5%8.4–8.6%" (/20/street-ticker, and 189 more pages, text): 8.4 matches no claim
+- "8.5%8.4–8.6%" (/20/street-ticker, and 189 more pages, text): 8.6% matches no claim
+- "3,199" (/20/street-ticker, and 126 more pages, text): 3,199 matches no claim
+- "8.3%8.2–8.5%" (/20/street-ticker, and 126 more pages, text): 8.3% matches no claim
+- "8.3%8.2–8.5%" (/20/street-ticker, and 126 more pages, text): 8.2 matches no claim
+- "11.6×" (/20/street-ticker, and 126 more pages, text): 11.6× matches no claim
+- "3,365" (/20/street-ticker, and 126 more pages, text): 3,365 matches no claim
+- "8.3%8.2–8.4%" (/20/street-ticker, and 126 more pages, text): 8.3% matches no claim
+- "8.3%8.2–8.4%" (/20/street-ticker, and 126 more pages, text): 8.2 matches no claim
+- "8.3%8.2–8.4%" (/20/street-ticker, and 126 more pages, text): 8.4% matches no claim
+- "2,933" (/20/street-ticker, and 126 more pages, text): 2,933 matches no claim
+- "8.1%8.0–8.2%" (/20/street-ticker, and 189 more pages, text): 8.1% matches no claim
+- "8.1%8.0–8.2%" (/20/street-ticker, and 189 more pages, text): 8.0 matches no claim
+- "8.1%8.0–8.2%" (/20/street-ticker, and 189 more pages, text): 8.2% matches no claim
+- "10.8×" (/20/street-ticker, and 126 more pages, text): 10.8× matches no claim
+- "3,543" (/20/street-ticker, and 63 more pages, text): 3,543 matches no claim
+- "4,685" (/20/street-ticker, and 63 more pages, text): 4,685 matches no claim
+- "8.0%8.0–8.2%" (/20/street-ticker, and 63 more pages, text): 8.0% matches no claim
+- "8.0%8.0–8.2%" (/20/street-ticker, and 63 more pages, text): 8.0 matches no claim
+- "8.0%8.0–8.2%" (/20/street-ticker, and 63 more pages, text): 8.2% matches no claim
+- "10.7×" (/20/street-ticker, and 63 more pages, text): 10.7× matches no claim
+- "4,578" (/20/street-ticker, and 63 more pages, text): 4,578 matches no claim
+- "8.0%7.9–8.0%" (/20/street-ticker, and 126 more pages, text): 8.0% matches no claim
+- "8.0%7.9–8.0%" (/20/street-ticker, and 63 more pages, text): 7.9 matches no claim
+- "10.5×" (/20/street-ticker, and 63 more pages, text): 10.5× matches no claim
+- "9,019" (/20/street-ticker, and 63 more pages, text): 9,019 matches no claim
+- "7.9%7.8–8.0%" (/20/street-ticker, and 189 more pages, text): 7.9% matches no claim
+- "7.9%7.8–8.0%" (/20/street-ticker, and 189 more pages, text): 7.8 matches no claim
+- "7.9%7.8–8.0%" (/20/street-ticker, and 189 more pages, text): 8.0% matches no claim
+- "10.3×" (/20/street-ticker, and 126 more pages, text): 10.3× matches no claim
+- "5,678" (/20/street-ticker, and 63 more pages, text): 5,678 matches no claim
+- "4,401" (/20/street-ticker, and 63 more pages, text): 4,401 matches no claim
+- "10.2×" (/20/street-ticker, and 63 more pages, text): 10.2× matches no claim
+- "3,366" (/20/street-ticker, and 63 more pages, text): 3,366 matches no claim
+- "1.7%1.4–2.0%" (/20/street-ticker, and 126 more pages, text): 1.4 matches no claim
+- "846" (/20/street-ticker, and 126 more pages, text): 846 matches no claim
+- "2.1%1.8–2.3%" (/20/street-ticker, and 126 more pages, text): 1.8 matches no claim
+- "2.1%1.8–2.3%" (/20/street-ticker, and 126 more pages, text): 2.3% matches no claim
+- "1.9×" (/20/street-ticker, and 63 more pages, text): 1.9× matches no claim
+- "312" (/20/street-ticker, and 126 more pages, text): 312 matches no claim
+- "2.3%2.0–2.4%" (/20/street-ticker, and 252 more pages, text): 2.3% matches no claim
+- "2.3%2.0–2.4%" (/20/street-ticker, and 252 more pages, text): 2.4% matches no claim
+- "623" (/20/street-ticker, and 126 more pages, text): 623 matches no claim
+- "440" (/20/street-ticker, and 126 more pages, text): 440 matches no claim
+- "2.3%2.2–2.5%" (/20/street-ticker, and 63 more pages, text): 2.3% matches no claim
+- "2.3%2.2–2.5%" (/20/street-ticker, and 63 more pages, text): 2.2 matches no claim
+- "2.3%2.2–2.5%" (/20/street-ticker, and 63 more pages, text): 2.5% matches no claim
+- "806" (/20/street-ticker, and 63 more pages, text): 806 matches no claim
+- "2.4%2.1–2.5%" (/20/street-ticker, and 63 more pages, text): 2.4% matches no claim
+- "2.4%2.1–2.5%" (/20/street-ticker, and 63 more pages, text): 2.5% matches no claim
+- "797" (/20/street-ticker, and 63 more pages, text): 797 matches no claim
+- "2.4%2.2–2.7%" (/20/street-ticker, and 63 more pages, text): 2.4% matches no claim
+- "2.4%2.2–2.7%" (/20/street-ticker, and 63 more pages, text): 2.2 matches no claim
+- "2.4%2.2–2.7%" (/20/street-ticker, and 63 more pages, text): 2.7% matches no claim
+- "476" (/20/street-ticker, and 63 more pages, text): 476 matches no claim
+- "2.5%2.2–2.6%" (/20/street-ticker, and 126 more pages, text): 2.5% matches no claim
+- "2.5%2.2–2.6%" (/20/street-ticker, and 126 more pages, text): 2.2 matches no claim
+- "2.5%2.2–2.6%" (/20/street-ticker, and 126 more pages, text): 2.6% matches no claim
+- "1,471" (/20/street-ticker, and 126 more pages, text): 1,471 matches no claim
+- "2.6%2.3–2.7%" (/20/street-ticker, and 126 more pages, text): 2.6% matches no claim
+- "2.6%2.3–2.7%" (/20/street-ticker, and 126 more pages, text): 2.3 matches no claim
+- "2.6%2.3–2.7%" (/20/street-ticker, and 126 more pages, text): 2.7% matches no claim
+- "2.2×" (/20/street-ticker, and 126 more pages, text): 2.2× matches no claim
+- "554" (/20/street-ticker, and 126 more pages, text): 554 matches no claim
+- "2.7%2.4–2.8%" (/20/street-ticker, and 126 more pages, text): 2.7% matches no claim
+- "2.7%2.4–2.8%" (/20/street-ticker, and 126 more pages, text): 2.4 matches no claim
+- "668" (/20/street-ticker, and 63 more pages, text): 668 matches no claim
+- "The 3 house districts with the highest yearly change of 108 ranked in North East, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (1 districts in all)" (/20/street-ticker, and 63 more pages, text): 108 matches no claim
+- "6.6%6.6–6.8%" (/20/street-ticker, and 63 more pages, text): 6.6% matches no claim
+- "6.6%6.6–6.8%" (/20/street-ticker, and 63 more pages, text): 6.6 matches no claim
+- "6.6%6.6–6.8%" (/20/street-ticker, and 63 more pages, text): 6.8% matches no claim
+- "3,916" (/20/street-ticker, and 63 more pages, text): 3,916 matches no claim
+- "6.4%6.3–6.5%" (/20/street-ticker, and 315 more pages, text): 6.4% matches no claim
+- "6.4%6.3–6.5%" (/20/street-ticker, and 315 more pages, text): 6.3 matches no claim
+- "6.4%6.3–6.5%" (/20/street-ticker, and 315 more pages, text): 6.5% matches no claim
+- "3,636" (/20/street-ticker, and 63 more pages, text): 3,636 matches no claim
+- "6.0%5.8–6.1%" (/20/street-ticker, and 63 more pages, text): 6.0% matches no claim
+- "2,733" (/20/street-ticker, and 63 more pages, text): 2,733 matches no claim
+- "The 3 house districts with the lowest yearly change of 108 ranked in North East, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (3 districts in all)" (/20/street-ticker, and 63 more pages, text): 108 matches no claim
+- "The 3 flat districts with the highest yearly change of 43 ranked in North East, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (2 districts in all)" (/20/street-ticker, and 63 more pages, text): 43 matches no claim
+- "5.4%5.3–5.6%" (/20/street-ticker, and 63 more pages, text): 5.4% matches no claim
+- "5.4%5.3–5.6%" (/20/street-ticker, and 63 more pages, text): 5.3 matches no claim
+- "5.4%5.3–5.6%" (/20/street-ticker, and 63 more pages, text): 5.6% matches no claim
+- "2,411" (/20/street-ticker, and 63 more pages, text): 2,411 matches no claim
+- "5.2%4.9–5.5%" (/20/street-ticker, and 63 more pages, text): 5.2% matches no claim
+- "5.2%4.9–5.5%" (/20/street-ticker, and 63 more pages, text): 4.9 matches no claim
+- "723" (/20/street-ticker, and 63 more pages, text): 723 matches no claim
+- "5.0%4.9–5.2%" (/20/street-ticker, and 63 more pages, text): 4.9 matches no claim
+- "5.0%4.9–5.2%" (/20/street-ticker, and 63 more pages, text): 5.2% matches no claim
+- "1,203" (/20/street-ticker, and 63 more pages, text): 1,203 matches no claim
+- "The 3 flat districts with the lowest yearly change of 43 ranked in North East, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (2 districts in all)" (/20/street-ticker, and 63 more pages, text): 43 matches no claim
+- "The 3 house districts with the highest yearly change of 244 ranked in North West, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (2 districts in all)" (/20/street-ticker, and 63 more pages, text): 244 matches no claim
+- "7.6%7.6–7.8%" (/20/street-ticker, and 63 more pages, text): 7.6% matches no claim
+- "7.6%7.6–7.8%" (/20/street-ticker, and 63 more pages, text): 7.6 matches no claim
+- "7.6%7.6–7.8%" (/20/street-ticker, and 63 more pages, text): 7.8% matches no claim
+- "5,226" (/20/street-ticker, and 63 more pages, text): 5,226 matches no claim
+- "7.6%7.4–7.7%" (/20/street-ticker, and 63 more pages, text): 7.6% matches no claim
+- "7.6%7.4–7.7%" (/20/street-ticker, and 63 more pages, text): 7.4 matches no claim
+- "7.6%7.4–7.7%" (/20/street-ticker, and 63 more pages, text): 7.7% matches no claim
+- "3,071" (/20/street-ticker, and 63 more pages, text): 3,071 matches no claim
+- "7.2%7.0–7.3%" (/20/street-ticker, and 63 more pages, text): 7.2% matches no claim
+- "7.2%7.0–7.3%" (/20/street-ticker, and 63 more pages, text): 7.0 matches no claim
+- "7.2%7.0–7.3%" (/20/street-ticker, and 63 more pages, text): 7.3% matches no claim
+- "6,821" (/20/street-ticker, and 63 more pages, text): 6,821 matches no claim
+- "The 3 house districts with the lowest yearly change of 244 ranked in North West, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (1 districts in all)" (/20/street-ticker, and 63 more pages, text): 244 matches no claim
+- "4.2%4.1–4.3%" (/20/street-ticker, and 126 more pages, text): 4.2% matches no claim
+- "4.2%4.1–4.3%" (/20/street-ticker, and 126 more pages, text): 4.1 matches no claim
+- "4.2%4.1–4.3%" (/20/street-ticker, and 126 more pages, text): 4.3% matches no claim
+- "9,119" (/20/street-ticker, and 63 more pages, text): 9,119 matches no claim
+- "4.2%4.2–4.3%" (/20/street-ticker, and 63 more pages, text): 4.2% matches no claim
+- "4.2%4.2–4.3%" (/20/street-ticker, and 63 more pages, text): 4.2 matches no claim
+- "4.2%4.2–4.3%" (/20/street-ticker, and 63 more pages, text): 4.3% matches no claim
+- "5,367" (/20/street-ticker, and 63 more pages, text): 5,367 matches no claim
+- "The 3 flat districts with the highest yearly change of 106 ranked in North West, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (2 districts in all)" (/20/street-ticker, and 63 more pages, text): 106 matches no claim
+- "5.4%5.2–5.7%" (/20/street-ticker, and 63 more pages, text): 5.4% matches no claim
+- "5.4%5.2–5.7%" (/20/street-ticker, and 63 more pages, text): 5.2 matches no claim
+- "5.4%5.2–5.7%" (/20/street-ticker, and 63 more pages, text): 5.7% matches no claim
+- "962" (/20/street-ticker, and 63 more pages, text): 962 matches no claim
+- "5.4%5.4–5.7%" (/20/street-ticker, and 63 more pages, text): 5.4% matches no claim
+- "5.4%5.4–5.7%" (/20/street-ticker, and 63 more pages, text): 5.4 matches no claim
+- "5.4%5.4–5.7%" (/20/street-ticker, and 63 more pages, text): 5.7% matches no claim
+- "1,088" (/20/street-ticker, and 63 more pages, text): 1,088 matches no claim
+- "5.1%5.0–5.2%" (/20/street-ticker, and 315 more pages, text): 5.1% matches no claim
+- "5.1%5.0–5.2%" (/20/street-ticker, and 315 more pages, text): 5.2% matches no claim
+- "3,763" (/20/street-ticker, and 63 more pages, text): 3,763 matches no claim
+- "The 3 flat districts with the lowest yearly change of 106 ranked in North West, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (3 districts in all)" (/20/street-ticker, and 63 more pages, text): 106 matches no claim
+- "The 3 house districts with the highest yearly change of 202 ranked in Yorkshire and The Humber, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (2 district…" (/20/street-ticker, and 63 more pages, text): 202 matches no claim
+- "6.6%6.5–6.7%" (/20/street-ticker, and 189 more pages, text): 6.6% matches no claim
+- "6.6%6.5–6.7%" (/20/street-ticker, and 189 more pages, text): 6.5 matches no claim
+- "6.6%6.5–6.7%" (/20/street-ticker, and 189 more pages, text): 6.7% matches no claim
+- "4,412" (/20/street-ticker, and 63 more pages, text): 4,412 matches no claim
+- "3,369" (/20/street-ticker, and 63 more pages, text): 3,369 matches no claim
+- "5,251" (/20/street-ticker, and 63 more pages, text): 5,251 matches no claim
+- "The 3 house districts with the lowest yearly change of 202 ranked in Yorkshire and The Humber, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (1 distr…" (/20/street-ticker, and 63 more pages, text): 202 matches no claim
+- "6,231" (/20/street-ticker, and 63 more pages, text): 6,231 matches no claim
+- "4.3%4.2–4.4%" (/20/street-ticker, and 63 more pages, text): 4.3% matches no claim
+- "4.3%4.2–4.4%" (/20/street-ticker, and 63 more pages, text): 4.2 matches no claim
+- "4.3%4.2–4.4%" (/20/street-ticker, and 63 more pages, text): 4.4% matches no claim
+- "6,162" (/20/street-ticker, and 63 more pages, text): 6,162 matches no claim
+- "The 3 flat districts with the highest yearly change of 67 ranked in Yorkshire and The Humber, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (10 districts…" (/20/street-ticker, and 63 more pages, text): 67 matches no claim
+- "4.8%4.7–4.9%" (/20/street-ticker, and 63 more pages, text): 4.8% matches no claim
+- "4.8%4.7–4.9%" (/20/street-ticker, and 63 more pages, text): 4.7 matches no claim
+- "4.8%4.7–4.9%" (/20/street-ticker, and 63 more pages, text): 4.9% matches no claim
+- "4.7%4.7–4.9%" (/20/street-ticker, and 63 more pages, text): 4.7% matches no claim
+- "4.7%4.7–4.9%" (/20/street-ticker, and 63 more pages, text): 4.7 matches no claim
+- "4.7%4.7–4.9%" (/20/street-ticker, and 63 more pages, text): 4.9% matches no claim
+- "1,035" (/20/street-ticker, and 63 more pages, text): 1,035 matches no claim
+- "4.7%4.6–4.9%" (/20/street-ticker, and 63 more pages, text): 4.7% matches no claim
+- "4.7%4.6–4.9%" (/20/street-ticker, and 63 more pages, text): 4.6 matches no claim
+- "4.7%4.6–4.9%" (/20/street-ticker, and 63 more pages, text): 4.9% matches no claim
+- "2,316" (/20/street-ticker, and 63 more pages, text): 2,316 matches no claim
+- "The 3 flat districts with the lowest yearly change of 67 ranked in Yorkshire and The Humber, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (5 distric…" (/20/street-ticker, and 63 more pages, text): 67 matches no claim
+- "689" (/20/street-ticker, and 63 more pages, text): 689 matches no claim
+- "2.9%2.6–3.0%" (/20/street-ticker, and 63 more pages, text): 2.9% matches no claim
+- "2.9%2.6–3.0%" (/20/street-ticker, and 63 more pages, text): 2.6 matches no claim
+- "453" (/20/street-ticker, and 63 more pages, text): 453 matches no claim
+- "2.9%2.8–3.2%" (/20/street-ticker, and 63 more pages, text): 2.9% matches no claim
+- "2.9%2.8–3.2%" (/20/street-ticker, and 63 more pages, text): 3.2% matches no claim
+- "437" (/20/street-ticker, and 63 more pages, text): 437 matches no claim
+- "The 3 house districts with the highest yearly change of 134 ranked in East Midlands, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (2 districts in all)" (/20/street-ticker, and 63 more pages, text): 134 matches no claim
+- "6.5%6.4–6.6%" (/20/street-ticker, and 63 more pages, text): 6.5% matches no claim
+- "6.5%6.4–6.6%" (/20/street-ticker, and 63 more pages, text): 6.4 matches no claim
+- "6.5%6.4–6.6%" (/20/street-ticker, and 63 more pages, text): 6.6% matches no claim
+- "7,932" (/20/street-ticker, and 63 more pages, text): 7,932 matches no claim
+- "6.4%6.3–6.4%" (/20/street-ticker, and 126 more pages, text): 6.4% matches no claim
+- "6.4%6.3–6.4%" (/20/street-ticker, and 63 more pages, text): 6.3 matches no claim
+- "10,947" (/20/street-ticker, and 63 more pages, text): 10,947 matches no claim
+- "6.3%6.2–6.4%" (/20/street-ticker, and 63 more pages, text): 6.3% matches no claim
+- "6.3%6.2–6.4%" (/20/street-ticker, and 63 more pages, text): 6.2 matches no claim
+- "6.3%6.2–6.4%" (/20/street-ticker, and 63 more pages, text): 6.4% matches no claim
+- "9,731" (/20/street-ticker, and 63 more pages, text): 9,731 matches no claim
+- "The 3 house districts with the lowest yearly change of 134 ranked in East Midlands, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (5 districts in all)" (/20/street-ticker, and 63 more pages, text): 134 matches no claim
+- "8,439" (/20/street-ticker, and 63 more pages, text): 8,439 matches no claim
+- "7,650" (/20/street-ticker, and 63 more pages, text): 7,650 matches no claim
+- "5.2%5.1–5.3%" (/20/street-ticker, and 189 more pages, text): 5.2% matches no claim
+- "5.2%5.1–5.3%" (/20/street-ticker, and 189 more pages, text): 5.1 matches no claim
+- "5.2%5.1–5.3%" (/20/street-ticker, and 189 more pages, text): 5.3% matches no claim
+- "4,209" (/20/street-ticker, and 63 more pages, text): 4,209 matches no claim
+- "The 3 flat districts with the highest yearly change of 50 ranked in East Midlands, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (1 districts in all)" (/20/street-ticker, and 63 more pages, text): 50 matches no claim
+- "6.0%6.0–6.4%" (/20/street-ticker, and 63 more pages, text): 6.0% matches no claim
+- "6.0%6.0–6.4%" (/20/street-ticker, and 63 more pages, text): 6.0 matches no claim
+- "6.0%6.0–6.4%" (/20/street-ticker, and 63 more pages, text): 6.4% matches no claim
+- "316" (/20/street-ticker, and 63 more pages, text): 316 matches no claim
+- "5.4%5.1–5.6%" (/20/street-ticker, and 63 more pages, text): 5.4% matches no claim
+- "5.4%5.1–5.6%" (/20/street-ticker, and 63 more pages, text): 5.1 matches no claim
+- "5.4%5.1–5.6%" (/20/street-ticker, and 63 more pages, text): 5.6% matches no claim
+- "325" (/20/street-ticker, and 63 more pages, text): 325 matches no claim
+- "5.2%5.0–5.3%" (/20/street-ticker, and 126 more pages, text): 5.2% matches no claim
+- "5.2%5.0–5.3%" (/20/street-ticker, and 126 more pages, text): 5.3% matches no claim
+- "848" (/20/street-ticker, and 63 more pages, text): 848 matches no claim
+- "The 3 flat districts with the lowest yearly change of 50 ranked in East Midlands, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (9 districts in all)" (/20/street-ticker, and 63 more pages, text): 50 matches no claim
+- "3.4%3.1–3.6%" (/20/street-ticker, and 63 more pages, text): 3.4% matches no claim
+- "3.4%3.1–3.6%" (/20/street-ticker, and 63 more pages, text): 3.1 matches no claim
+- "3.4%3.1–3.6%" (/20/street-ticker, and 63 more pages, text): 3.6% matches no claim
+- "441" (/20/street-ticker, and 63 more pages, text): 441 matches no claim
+- "3.5%3.2–3.7%" (/20/street-ticker, and 63 more pages, text): 3.2 matches no claim
+- "3.5%3.2–3.7%" (/20/street-ticker, and 63 more pages, text): 3.7% matches no claim
+- "992" (/20/street-ticker, and 63 more pages, text): 992 matches no claim
+- "3.6%3.3–3.7%" (/20/street-ticker, and 63 more pages, text): 3.6% matches no claim
+- "3.6%3.3–3.7%" (/20/street-ticker, and 63 more pages, text): 3.7% matches no claim
+- "376" (/20/street-ticker, and 63 more pages, text): 376 matches no claim
+- "The 3 house districts with the highest yearly change of 212 ranked in West Midlands, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (5 districts in all)" (/20/street-ticker, and 63 more pages, text): 212 matches no claim
+- "6.3%6.3–6.4%" (/20/street-ticker, and 63 more pages, text): 6.3% matches no claim
+- "6.3%6.3–6.4%" (/20/street-ticker, and 63 more pages, text): 6.3 matches no claim
+- "6.3%6.3–6.4%" (/20/street-ticker, and 63 more pages, text): 6.4% matches no claim
+- "5,714" (/20/street-ticker, and 63 more pages, text): 5,714 matches no claim
+- "6.2%5.9–6.4%" (/20/street-ticker, and 63 more pages, text): 6.2% matches no claim
+- "6.2%5.9–6.4%" (/20/street-ticker, and 63 more pages, text): 6.4% matches no claim
+- "596" (/20/street-ticker, and 63 more pages, text): 596 matches no claim
+- "6.2%6.1–6.4%" (/20/street-ticker, and 63 more pages, text): 6.2% matches no claim
+- "6.2%6.1–6.4%" (/20/street-ticker, and 63 more pages, text): 6.4% matches no claim
+- "1,296" (/20/street-ticker, and 63 more pages, text): 1,296 matches no claim
+- "The 3 house districts with the lowest yearly change of 212 ranked in West Midlands, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (3 districts in all)" (/20/street-ticker, and 63 more pages, text): 212 matches no claim
+- "5.0%4.9–5.1%" (/20/street-ticker, and 63 more pages, text): 4.9 matches no claim
+- "5.0%4.9–5.1%" (/20/street-ticker, and 63 more pages, text): 5.1% matches no claim
+- "5,980" (/20/street-ticker, and 63 more pages, text): 5,980 matches no claim
+- "12,378" (/20/street-ticker, and 63 more pages, text): 12,378 matches no claim
+- "11,320" (/20/street-ticker, and 63 more pages, text): 11,320 matches no claim
+- "The 3 flat districts with the highest yearly change of 107 ranked in West Midlands, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (6 districts in all)" (/20/street-ticker, and 63 more pages, text): 107 matches no claim
+- "4.9%4.8–5.0%" (/20/street-ticker, and 126 more pages, text): 4.9% matches no claim
+- "4.9%4.8–5.0%" (/20/street-ticker, and 126 more pages, text): 4.8 matches no claim
+- "2,646" (/20/street-ticker, and 63 more pages, text): 2,646 matches no claim
+- "1,572" (/20/street-ticker, and 63 more pages, text): 1,572 matches no claim
+- "4.8%4.6–5.0%" (/20/street-ticker, and 126 more pages, text): 4.8% matches no claim
+- "4.8%4.6–5.0%" (/20/street-ticker, and 126 more pages, text): 4.6 matches no claim
+- "434" (/20/street-ticker, and 63 more pages, text): 434 matches no claim
+- "The 3 flat districts with the lowest yearly change of 107 ranked in West Midlands, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (4 districts in all)" (/20/street-ticker, and 63 more pages, text): 107 matches no claim
+- "2.9%2.5–3.0%" (/20/street-ticker, and 63 more pages, text): 2.9% matches no claim
+- "2.9%2.5–3.0%" (/20/street-ticker, and 63 more pages, text): 2.5 matches no claim
+- "331" (/20/street-ticker, and 63 more pages, text): 331 matches no claim
+- "3.0%2.6–3.2%" (/20/street-ticker, and 63 more pages, text): 2.6 matches no claim
+- "3.0%2.6–3.2%" (/20/street-ticker, and 63 more pages, text): 3.2% matches no claim
+- "374" (/20/street-ticker, and 63 more pages, text): 374 matches no claim
+- "3.1%2.9–3.2%" (/20/street-ticker, and 63 more pages, text): 3.1% matches no claim
+- "3.1%2.9–3.2%" (/20/street-ticker, and 63 more pages, text): 2.9 matches no claim
+- "3.1%2.9–3.2%" (/20/street-ticker, and 63 more pages, text): 3.2% matches no claim
+- "581" (/20/street-ticker, and 63 more pages, text): 581 matches no claim
+- "The 3 house districts with the highest yearly change of 237 ranked in East of England, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (6 districts in all)" (/20/street-ticker, and 63 more pages, text): 237 matches no claim
+- "7.2%7.1–7.4%" (/20/street-ticker, and 63 more pages, text): 7.2% matches no claim
+- "7.2%7.1–7.4%" (/20/street-ticker, and 63 more pages, text): 7.1 matches no claim
+- "7.2%7.1–7.4%" (/20/street-ticker, and 63 more pages, text): 7.4% matches no claim
+- "966" (/20/street-ticker, and 63 more pages, text): 966 matches no claim
+- "7.1%7.1–7.2%" (/20/street-ticker, and 126 more pages, text): 7.1% matches no claim
+- "7.1%7.1–7.2%" (/20/street-ticker, and 126 more pages, text): 7.1 matches no claim
+- "7.1%7.1–7.2%" (/20/street-ticker, and 126 more pages, text): 7.2% matches no claim
+- "2,120" (/20/street-ticker, and 63 more pages, text): 2,120 matches no claim
+- "7,157" (/20/street-ticker, and 63 more pages, text): 7,157 matches no claim
+- "The 3 house districts with the lowest yearly change of 237 ranked in East of England, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (2 districts in all)" (/20/street-ticker, and 63 more pages, text): 237 matches no claim
+- "5.3%5.2–5.4%" (/20/street-ticker, and 126 more pages, text): 5.3% matches no claim
+- "5.3%5.2–5.4%" (/20/street-ticker, and 126 more pages, text): 5.2 matches no claim
+- "5.3%5.2–5.4%" (/20/street-ticker, and 126 more pages, text): 5.4% matches no claim
+- "6,709" (/20/street-ticker, and 63 more pages, text): 6,709 matches no claim
+- "5.4%5.3–5.5%" (/20/street-ticker, and 63 more pages, text): 5.4% matches no claim
+- "5.4%5.3–5.5%" (/20/street-ticker, and 63 more pages, text): 5.3 matches no claim
+- "2,562" (/20/street-ticker, and 63 more pages, text): 2,562 matches no claim
+- "5.5%5.5–5.6%" (/20/street-ticker, and 126 more pages, text): 5.6% matches no claim
+- "8,561" (/20/street-ticker, and 63 more pages, text): 8,561 matches no claim
+- "The 3 flat districts with the highest yearly change of 168 ranked in East of England, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (1 districts in all)" (/20/street-ticker, and 63 more pages, text): 168 matches no claim
+- "6.8%6.7–7.1%" (/20/street-ticker, and 63 more pages, text): 6.8% matches no claim
+- "6.8%6.7–7.1%" (/20/street-ticker, and 63 more pages, text): 6.7 matches no claim
+- "6.8%6.7–7.1%" (/20/street-ticker, and 63 more pages, text): 7.1% matches no claim
+- "678" (/20/street-ticker, and 63 more pages, text): 678 matches no claim
+- "6.5%6.3–6.7%" (/20/street-ticker, and 126 more pages, text): 6.5% matches no claim
+- "6.5%6.3–6.7%" (/20/street-ticker, and 126 more pages, text): 6.3 matches no claim
+- "6.5%6.3–6.7%" (/20/street-ticker, and 126 more pages, text): 6.7% matches no claim
+- "1,244" (/20/street-ticker, and 63 more pages, text): 1,244 matches no claim
+- "573" (/20/street-ticker, and 63 more pages, text): 573 matches no claim
+- "The 3 flat districts with the lowest yearly change of 168 ranked in East of England, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (2 districts in all)" (/20/street-ticker, and 63 more pages, text): 168 matches no claim
+- "3.4%3.2–3.7%" (/20/street-ticker, and 63 more pages, text): 3.4% matches no claim
+- "3.4%3.2–3.7%" (/20/street-ticker, and 63 more pages, text): 3.2 matches no claim
+- "3.4%3.2–3.7%" (/20/street-ticker, and 63 more pages, text): 3.7% matches no claim
+- "929" (/20/street-ticker, and 63 more pages, text): 929 matches no claim
+- "3.9%3.1–4.2%" (/20/street-ticker, and 63 more pages, text): 3.9% matches no claim
+- "3.9%3.1–4.2%" (/20/street-ticker, and 63 more pages, text): 3.1 matches no claim
+- "3.9%3.1–4.2%" (/20/street-ticker, and 63 more pages, text): 4.2% matches no claim
+- "382" (/20/street-ticker, and 63 more pages, text): 382 matches no claim
+- "4.0%3.7–4.2%" (/20/street-ticker, and 63 more pages, text): 3.7 matches no claim
+- "4.0%3.7–4.2%" (/20/street-ticker, and 63 more pages, text): 4.2% matches no claim
+- "446" (/20/street-ticker, and 63 more pages, text): 446 matches no claim
+- "The 3 house districts with the highest yearly change of 206 ranked in London, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (4 districts in all)" (/20/street-ticker, and 63 more pages, text): 206 matches no claim
+- "The 3 house districts with the lowest yearly change of 206 ranked in London, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (1 districts in all)" (/20/street-ticker, and 63 more pages, text): 206 matches no claim
+- "5.8%5.7–5.8%" (/20/street-ticker, and 63 more pages, text): 5.7 matches no claim
+- "3,723" (/20/street-ticker, and 63 more pages, text): 3,723 matches no claim
+- "6.1%6.0–6.2%" (/20/street-ticker, and 63 more pages, text): 6.0 matches no claim
+- "6.1%6.0–6.2%" (/20/street-ticker, and 63 more pages, text): 6.2% matches no claim
+- "4,824" (/20/street-ticker, and 63 more pages, text): 4,824 matches no claim
+- "6.2%6.1–6.3%" (/20/street-ticker, and 63 more pages, text): 6.2% matches no claim
+- "6.2%6.1–6.3%" (/20/street-ticker, and 63 more pages, text): 6.3% matches no claim
+- "6,640" (/20/street-ticker, and 63 more pages, text): 6,640 matches no claim
+- "The 3 flat districts with the highest yearly change of 225 ranked in London, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (3 districts in all)" (/20/street-ticker, and 63 more pages, text): 225 matches no claim
+- "The 3 flat districts with the lowest yearly change of 225 ranked in London, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (19 districts in all)" (/20/street-ticker, and 63 more pages, text): 225 matches no claim
+- "1,346" (/20/street-ticker, and 63 more pages, text): 1,346 matches no claim
+- "5.3%5.0–5.4%" (/20/street-ticker, and 63 more pages, text): 5.3% matches no claim
+- "5.3%5.0–5.4%" (/20/street-ticker, and 63 more pages, text): 5.4% matches no claim
+- "1,258" (/20/street-ticker, and 63 more pages, text): 1,258 matches no claim
+- "5.3%5.1–5.4%" (/20/street-ticker, and 126 more pages, text): 5.3% matches no claim
+- "5.3%5.1–5.4%" (/20/street-ticker, and 126 more pages, text): 5.1 matches no claim
+- "5.3%5.1–5.4%" (/20/street-ticker, and 126 more pages, text): 5.4% matches no claim
+- "1,819" (/20/street-ticker, and 63 more pages, text): 1,819 matches no claim
+- "The 3 house districts with the highest yearly change of 366 ranked in South East, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (1 districts in all)" (/20/street-ticker, and 63 more pages, text): 366 matches no claim
+- "7.7%7.6–7.8%" (/20/street-ticker, and 63 more pages, text): 7.7% matches no claim
+- "7.7%7.6–7.8%" (/20/street-ticker, and 63 more pages, text): 7.6 matches no claim
+- "7.7%7.6–7.8%" (/20/street-ticker, and 63 more pages, text): 7.8% matches no claim
+- "9,388" (/20/street-ticker, and 63 more pages, text): 9,388 matches no claim
+- "7.4%7.3–7.4%" (/20/street-ticker, and 126 more pages, text): 7.4% matches no claim
+- "7.4%7.3–7.4%" (/20/street-ticker, and 63 more pages, text): 7.3 matches no claim
+- "11,218" (/20/street-ticker, and 63 more pages, text): 11,218 matches no claim
+- "7.2%7.1–7.3%" (/20/street-ticker, and 63 more pages, text): 7.2% matches no claim
+- "7.2%7.1–7.3%" (/20/street-ticker, and 63 more pages, text): 7.1 matches no claim
+- "7.2%7.1–7.3%" (/20/street-ticker, and 63 more pages, text): 7.3% matches no claim
+- "13,737" (/20/street-ticker, and 63 more pages, text): 13,737 matches no claim
+- "The 3 house districts with the lowest yearly change of 366 ranked in South East, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (10 districts in all)" (/20/street-ticker, and 63 more pages, text): 366 matches no claim
+- "5.5%5.3–5.6%" (/20/street-ticker, and 63 more pages, text): 5.3 matches no claim
+- "5.5%5.3–5.6%" (/20/street-ticker, and 63 more pages, text): 5.6% matches no claim
+- "1,613" (/20/street-ticker, and 63 more pages, text): 1,613 matches no claim
+- "8,337" (/20/street-ticker, and 63 more pages, text): 8,337 matches no claim
+- "5.5%5.4–5.6%" (/20/street-ticker, and 63 more pages, text): 5.4 matches no claim
+- "5.5%5.4–5.6%" (/20/street-ticker, and 63 more pages, text): 5.6% matches no claim
+- "3,387" (/20/street-ticker, and 63 more pages, text): 3,387 matches no claim
+- "The 3 flat districts with the highest yearly change of 278 ranked in South East, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (2 districts in all)" (/20/street-ticker, and 63 more pages, text): 278 matches no claim
+- "7.1%7.0–7.2%" (/20/street-ticker, and 63 more pages, text): 7.1% matches no claim
+- "7.1%7.0–7.2%" (/20/street-ticker, and 63 more pages, text): 7.0 matches no claim
+- "7.1%7.0–7.2%" (/20/street-ticker, and 63 more pages, text): 7.2% matches no claim
+- "18,674" (/20/street-ticker, and 63 more pages, text): 18,674 matches no claim
+- "7.0%6.9–7.0%" (/20/street-ticker, and 126 more pages, text): 7.0% matches no claim
+- "7.0%6.9–7.0%" (/20/street-ticker, and 63 more pages, text): 6.9 matches no claim
+- "12,000" (/20/street-ticker, and 63 more pages, text): 12,000 matches no claim
+- "6.8%6.7–7.0%" (/20/street-ticker, and 63 more pages, text): 6.8% matches no claim
+- "6.8%6.7–7.0%" (/20/street-ticker, and 63 more pages, text): 6.7 matches no claim
+- "6.8%6.7–7.0%" (/20/street-ticker, and 63 more pages, text): 7.0% matches no claim
+- "730" (/20/street-ticker, and 63 more pages, text): 730 matches no claim
+- "The 3 flat districts with the lowest yearly change of 278 ranked in South East, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (11 districts in all)" (/20/street-ticker, and 63 more pages, text): 278 matches no claim
+- "3.8%3.7–4.0%" (/20/street-ticker, and 63 more pages, text): 3.8% matches no claim
+- "3.8%3.7–4.0%" (/20/street-ticker, and 63 more pages, text): 3.7 matches no claim
+- "1,738" (/20/street-ticker, and 63 more pages, text): 1,738 matches no claim
+- "3.9%3.7–4.0%" (/20/street-ticker, and 63 more pages, text): 3.9% matches no claim
+- "3.9%3.7–4.0%" (/20/street-ticker, and 63 more pages, text): 3.7 matches no claim
+- "458" (/20/street-ticker, and 63 more pages, text): 458 matches no claim
+- "4.0%3.8–4.0%" (/20/street-ticker, and 63 more pages, text): 3.8 matches no claim
+- "2,184" (/20/street-ticker, and 63 more pages, text): 2,184 matches no claim
+- "The 3 house districts with the highest yearly change of 265 ranked in South West, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (1 districts in all)" (/20/street-ticker, and 63 more pages, text): 265 matches no claim
+- "9,749" (/20/street-ticker, and 63 more pages, text): 9,749 matches no claim
+- "8.2%8.1–8.4%" (/20/street-ticker, and 63 more pages, text): 8.2% matches no claim
+- "8.2%8.1–8.4%" (/20/street-ticker, and 63 more pages, text): 8.1 matches no claim
+- "8.2%8.1–8.4%" (/20/street-ticker, and 63 more pages, text): 8.4% matches no claim
+- "1,283" (/20/street-ticker, and 63 more pages, text): 1,283 matches no claim
+- "11,272" (/20/street-ticker, and 63 more pages, text): 11,272 matches no claim
+- "The 3 house districts with the lowest yearly change of 265 ranked in South West, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (4 districts in all)" (/20/street-ticker, and 63 more pages, text): 265 matches no claim
+- "1,442" (/20/street-ticker, and 63 more pages, text): 1,442 matches no claim
+- "4,904" (/20/street-ticker, and 63 more pages, text): 4,904 matches no claim
+- "5.4%5.3–5.4%" (/20/street-ticker, and 126 more pages, text): 5.4% matches no claim
+- "5.4%5.3–5.4%" (/20/street-ticker, and 63 more pages, text): 5.3 matches no claim
+- "7,186" (/20/street-ticker, and 63 more pages, text): 7,186 matches no claim
+- "The 3 flat districts with the highest yearly change of 162 ranked in South West, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (2 districts in all)" (/20/street-ticker, and 63 more pages, text): 162 matches no claim
+- "6.8%6.6–6.9%" (/20/street-ticker, and 63 more pages, text): 6.8% matches no claim
+- "6.8%6.6–6.9%" (/20/street-ticker, and 63 more pages, text): 6.6 matches no claim
+- "6.8%6.6–6.9%" (/20/street-ticker, and 63 more pages, text): 6.9% matches no claim
+- "1,691" (/20/street-ticker, and 63 more pages, text): 1,691 matches no claim
+- "1,353" (/20/street-ticker, and 63 more pages, text): 1,353 matches no claim
+- "1,776" (/20/street-ticker, and 63 more pages, text): 1,776 matches no claim
+- "The 3 flat districts with the lowest yearly change of 162 ranked in South West, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (9 districts in all)" (/20/street-ticker, and 63 more pages, text): 162 matches no claim
+- "3.6%3.4–3.8%" (/20/street-ticker, and 63 more pages, text): 3.6% matches no claim
+- "3.6%3.4–3.8%" (/20/street-ticker, and 63 more pages, text): 3.4 matches no claim
+- "3.6%3.4–3.8%" (/20/street-ticker, and 63 more pages, text): 3.8% matches no claim
+- "1,137" (/20/street-ticker, and 63 more pages, text): 1,137 matches no claim
+- "3.7%3.5–3.8%" (/20/street-ticker, and 63 more pages, text): 3.7% matches no claim
+- "3.7%3.5–3.8%" (/20/street-ticker, and 63 more pages, text): 3.8% matches no claim
+- "1,927" (/20/street-ticker, and 63 more pages, text): 1,927 matches no claim
+- "3.8%3.6–4.0%" (/20/street-ticker, and 63 more pages, text): 3.8% matches no claim
+- "3.8%3.6–4.0%" (/20/street-ticker, and 63 more pages, text): 3.6 matches no claim
+- "320" (/20/street-ticker, and 63 more pages, text): 320 matches no claim
+- "The 3 house districts with the highest yearly change of 162 ranked in Wales, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (5 districts in all)" (/20/street-ticker, and 63 more pages, text): 162 matches no claim
+- "6.6%6.5–6.8%" (/20/street-ticker, and 63 more pages, text): 6.6% matches no claim
+- "6.6%6.5–6.8%" (/20/street-ticker, and 63 more pages, text): 6.5 matches no claim
+- "6.6%6.5–6.8%" (/20/street-ticker, and 63 more pages, text): 6.8% matches no claim
+- "1,313" (/20/street-ticker, and 63 more pages, text): 1,313 matches no claim
+- "5,535" (/20/street-ticker, and 63 more pages, text): 5,535 matches no claim
+- "6,258" (/20/street-ticker, and 63 more pages, text): 6,258 matches no claim
+- "The 3 house districts with the lowest yearly change of 162 ranked in Wales, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (21 districts in all)" (/20/street-ticker, and 63 more pages, text): 162 matches no claim
+- "The 3 house districts with the lowest yearly change of 162 ranked in Wales, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (21 districts in all)" (/20/street-ticker, and 63 more pages, text): 21 matches no claim
+- "5.1%5.0–5.3%" (/20/street-ticker, and 63 more pages, text): 5.1% matches no claim
+- "5.1%5.0–5.3%" (/20/street-ticker, and 63 more pages, text): 5.3% matches no claim
+- "3,037" (/20/street-ticker, and 63 more pages, text): 3,037 matches no claim
+- "2,256" (/20/street-ticker, and 63 more pages, text): 2,256 matches no claim
+- "2,309" (/20/street-ticker, and 63 more pages, text): 2,309 matches no claim
+- "The 3 flat districts with the highest yearly change of 23 ranked in Wales, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the leader’s (2 districts in all)" (/20/street-ticker, and 63 more pages, text): 23 matches no claim
+- "5.3%5.0–5.5%" (/20/street-ticker, and 63 more pages, text): 5.3% matches no claim
+- "508" (/20/street-ticker, and 63 more pages, text): 508 matches no claim
+- "369" (/20/street-ticker, and 63 more pages, text): 369 matches no claim
+- "4.7%4.4–4.8%" (/20/street-ticker, and 63 more pages, text): 4.7% matches no claim
+- "4.7%4.4–4.8%" (/20/street-ticker, and 63 more pages, text): 4.4 matches no claim
+- "4.7%4.4–4.8%" (/20/street-ticker, and 63 more pages, text): 4.8% matches no claim
+- "662" (/20/street-ticker, and 63 more pages, text): 662 matches no claim
+- "The 3 flat districts with the lowest yearly change of 23 ranked in Wales, 1995 to April 2026. Under each figure, its 80% range. =1: its range overlaps the last place’s (2 districts in all)" (/20/street-ticker, and 63 more pages, text): 23 matches no claim
+- "2.9%2.7–3.0%" (/20/street-ticker, and 63 more pages, text): 2.9% matches no claim
+- "2.9%2.7–3.0%" (/20/street-ticker, and 63 more pages, text): 2.7 matches no claim
+- "1,374" (/20/street-ticker, and 63 more pages, text): 1,374 matches no claim
+- "3.3%3.0–3.4%" (/20/street-ticker, and 63 more pages, text): 3.4% matches no claim
+- "488" (/20/street-ticker, and 63 more pages, text): 488 matches no claim
+- "2,174" (/20/street-ticker, and 63 more pages, text): 2,174 matches no claim
+- "7.0%" (/20/street-ticker, and 63 more pages, text): 7.0% matches no claim
+- "5.6%" (/20/street-ticker, and 65 more pages, text): 5.6% matches no claim
+- "+1.3 pts0.1 to 2.6" (/20/street-ticker, and 63 more pages, text): 1.3 matches no claim
+- "+1.3 pts0.1 to 2.6" (/20/street-ticker, and 63 more pages, text): 2.6 matches no claim
+- "4.5%" (/20/street-ticker, and 332 more pages, text): 4.5% matches no claim
+- "+1.0 pts0.2 to 1.8" (/20/street-ticker, and 63 more pages, text): 1.8 matches no claim
+- "5.2%" (/20/street-ticker, and 89 more pages, text): 5.2% matches no claim
+- "4.6%" (/20/street-ticker, and 490 more pages, text): 4.6% matches no claim
+- "+0.6 pts0.0 to 1.1" (/20/street-ticker, and 63 more pages, text): 0.6 matches no claim
+- "+0.6 pts0.0 to 1.1" (/20/street-ticker, and 63 more pages, text): 1.1 matches no claim
+- "2.4%" (/20/street-ticker, and 74 more pages, text): 2.4% matches no claim
+- "4.1%" (/20/street-ticker, and 361 more pages, text): 4.1% matches no claim
+- "−1.7 pts−2.7 to −0.7" (/20/street-ticker, and 63 more pages, text): 2.7 matches no claim
+- "−1.7 pts−2.7 to −0.7" (/20/street-ticker, and 63 more pages, text): 0.7 matches no claim
+- "2.5%" (/20/street-ticker, and 74 more pages, text): 2.5% matches no claim
+- "−1.6 pts−3.0 to −0.3" (/20/street-ticker, and 63 more pages, text): 1.6 pts matches no claim
+- "6.0%" (/20/street-ticker, and 126 more pages, text): 6.0% matches no claim
+- "7.6%" (/20/street-ticker, and 82 more pages, text): 7.6% matches no claim
+- "−1.6 pts−2.8 to −0.4" (/20/street-ticker, and 63 more pages, text): 1.6 pts matches no claim
+- "−1.6 pts−2.8 to −0.4" (/20/street-ticker, and 63 more pages, text): 0.4 matches no claim
+- "−1.4 pts−2.5 to −0.3" (/20/street-ticker, and 63 more pages, text): 1.4 pts matches no claim
+- "−1.4 pts−2.5 to −0.3" (/20/street-ticker, and 63 more pages, text): 2.5 matches no claim
+- "7.2%" (/20/street-ticker, and 66 more pages, text): 7.2% matches no claim
+- "−1.4 pts−2.6 to −0.1" (/20/street-ticker, and 63 more pages, text): 1.4 pts matches no claim
+- "−1.4 pts−2.6 to −0.1" (/20/street-ticker, and 63 more pages, text): 2.6 matches no claim
+- "4.3%" (/20/street-ticker, and 281 more pages, text): 4.3% matches no claim
+- "−1.3 pts−2.4 to −0.1" (/20/street-ticker, and 126 more pages, text): 1.3 pts matches no claim
+- "−1.3 pts−2.4 to −0.1" (/20/street-ticker, and 126 more pages, text): 2.4 matches no claim
+- "4.2%" (/20/street-ticker, and 433 more pages, text): 4.2% matches no claim
+- "3.2%" (/20/street-ticker, and 107 more pages, text): 3.2% matches no claim
+- "4.4%" (/20/street-ticker, and 365 more pages, text): 4.4% matches no claim
+- "−1.2 pts−2.3 to −0.2" (/20/street-ticker, and 63 more pages, text): 1.2 pts matches no claim
+- "−1.2 pts−2.3 to −0.2" (/20/street-ticker, and 63 more pages, text): 2.3 matches no claim
+- "5.3%" (/20/street-ticker, and 136 more pages, text): 5.3% matches no claim
+- "−1.2 pts−2.4 to −0.1" (/20/street-ticker, and 63 more pages, text): 1.2 pts matches no claim
+- "−1.2 pts−2.4 to −0.1" (/20/street-ticker, and 63 more pages, text): 2.4 matches no claim
+- "−1.2 pts−2.4 to −0.0" (/20/street-ticker, and 63 more pages, text): 1.2 pts matches no claim
+- "−1.2 pts−2.4 to −0.0" (/20/street-ticker, and 63 more pages, text): 2.4 matches no claim
+- "−1.2 pts−2.4 to −0.0" (/20/street-ticker, and 63 more pages, text): 0.0 matches no claim
+- "6.4%" (/20/street-ticker, and 126 more pages, text): 6.4% matches no claim
+- "+2.1 pts0.9 to 3.2" (/20/street-ticker, and 63 more pages, text): 3.2 matches no claim
+- "2.3%" (/20/street-ticker, and 136 more pages, text): 2.3% matches no claim
+- "+1.9 pts0.4 to 3.4" (/20/street-ticker, and 63 more pages, text): 1.9 matches no claim
+- "+1.9 pts0.4 to 3.4" (/20/street-ticker, and 63 more pages, text): 3.4 matches no claim
+- "+1.7 pts0.3 to 3.1" (/20/street-ticker, and 63 more pages, text): 3.1 matches no claim
+- "3.7%" (/20/street-ticker, and 509 more pages, text): 3.7% matches no claim
+- "+1.6 pts0.4 to 2.8" (/20/street-ticker, and 63 more pages, text): 1.6 matches no claim
+- "6.5%" (/20/street-ticker, and 64 more pages, text): 6.5% matches no claim
+- "5.1%" (/20/street-ticker, and 229 more pages, text): 5.1% matches no claim
+- "+1.5 pts0.4 to 2.5" (/20/street-ticker, and 63 more pages, text): 1.5 matches no claim
+- "+1.5 pts0.4 to 2.5" (/20/street-ticker, and 63 more pages, text): 2.5 matches no claim
+- "+1.5 pts0.7 to 2.2" (/20/street-ticker, and 63 more pages, text): 1.5 matches no claim
+- "+1.5 pts0.7 to 2.2" (/20/street-ticker, and 63 more pages, text): 2.2 matches no claim
+- "+1.5 pts0.8 to 2.1" (/20/street-ticker, and 63 more pages, text): 1.5 matches no claim
+- "6.3%" (/20/street-ticker, and 63 more pages, text): 6.3% matches no claim
+- "4.8%" (/20/street-ticker, and 236 more pages, text): 4.8% matches no claim
+- "+1.4 pts0.8 to 2.1" (/20/street-ticker, and 63 more pages, text): 1.4 matches no claim
+- "+1.4 pts0.6 to 2.3" (/20/street-ticker, and 63 more pages, text): 1.4 matches no claim
+- "+1.4 pts0.6 to 2.3" (/20/street-ticker, and 63 more pages, text): 2.3 matches no claim
+- "+1.4 pts0.2 to 2.6" (/20/street-ticker, and 63 more pages, text): 1.4 matches no claim
+- "+1.4 pts0.2 to 2.6" (/20/street-ticker, and 63 more pages, text): 2.6 matches no claim
+- "1.1%" (/20/street-ticker, and 66 more pages, text): 1.1% matches no claim
+- "−2.6 pts−3.2 to −1.9" (/20/street-ticker, and 63 more pages, text): 2.6 pts matches no claim
+- "−2.6 pts−3.2 to −1.9" (/20/street-ticker, and 63 more pages, text): 3.2 matches no claim
+- "−2.6 pts−3.2 to −1.9" (/20/street-ticker, and 63 more pages, text): 1.9 matches no claim
+- "6.7%" (/20/street-ticker, and 63 more pages, text): 6.7% matches no claim
+- "−2.5 pts−2.9 to −2.1" (/20/street-ticker, and 63 more pages, text): 2.5 pts matches no claim
+- "−2.5 pts−2.9 to −2.1" (/20/street-ticker, and 63 more pages, text): 2.9 matches no claim
+- "1.5%" (/20/street-ticker, and 130 more pages, text): 1.5% matches no claim
+- "3.9%" (/20/street-ticker, and 275 more pages, text): 3.9% matches no claim
+- "−2.5 pts−3.3 to −1.6" (/20/street-ticker, and 63 more pages, text): 2.5 pts matches no claim
+- "−2.5 pts−3.3 to −1.6" (/20/street-ticker, and 63 more pages, text): 1.6 matches no claim
+- "1.6%" (/20/street-ticker, and 131 more pages, text): 1.6% matches no claim
+- "−2.4 pts−3.3 to −1.5" (/20/street-ticker, and 63 more pages, text): 2.4 pts matches no claim
+- "−2.4 pts−3.3 to −1.5" (/20/street-ticker, and 63 more pages, text): 1.5 matches no claim
+- "0.7%" (/20/street-ticker, and 66 more pages, text): 0.7% matches no claim
+- "−2.3 pts−2.9 to −1.8" (/20/street-ticker, and 63 more pages, text): 2.3 pts matches no claim
+- "−2.3 pts−2.9 to −1.8" (/20/street-ticker, and 63 more pages, text): 2.9 matches no claim
+- "−2.3 pts−2.9 to −1.8" (/20/street-ticker, and 63 more pages, text): 1.8 matches no claim
+- "−2.3 pts−3.7 to −0.9" (/20/street-ticker, and 63 more pages, text): 2.3 pts matches no claim
+- "−2.3 pts−3.7 to −0.9" (/20/street-ticker, and 63 more pages, text): 3.7 matches no claim
+- "−2.3 pts−3.1 to −1.5" (/20/street-ticker, and 63 more pages, text): 2.3 pts matches no claim
+- "−2.3 pts−3.1 to −1.5" (/20/street-ticker, and 63 more pages, text): 3.1 matches no claim
+- "−2.3 pts−3.1 to −1.5" (/20/street-ticker, and 63 more pages, text): 1.5 matches no claim
+- "6.2%" (/20/street-ticker, and 63 more pages, text): 6.2% matches no claim
+- "−2.3 pts−2.9 to −1.7" (/20/street-ticker, and 126 more pages, text): 2.3 pts matches no claim
+- "−2.3 pts−2.9 to −1.7" (/20/street-ticker, and 126 more pages, text): 2.9 matches no claim
+- "−2.2 pts−3.4 to −1.1" (/20/street-ticker, and 63 more pages, text): 2.2 pts matches no claim
+- "−2.2 pts−3.4 to −1.1" (/20/street-ticker, and 63 more pages, text): 3.4 matches no claim
+- "−2.2 pts−3.4 to −1.1" (/20/street-ticker, and 63 more pages, text): 1.1 matches no claim
+- "We used every sale in HM Land Registry's Price Paid file from January 1995 to April 2026: category A (standard sales at market value) only, houses (detached, semi-detached, terraced) and flats kept…" (/20/street-ticker, and 63 more pages, text): 90th matches no claim
+- "Houses on Raeburn Avenue, CH62, rose 693% since 1995, 1.3 points a year ahead of CH62" (/20/street-ticker/ch62-raeburn-avenue, text): 693% matches no claim
+- "Houses on Raeburn Avenue, CH62, rose 693% since 1995, 1.3 points a year ahead of CH62" (/20/street-ticker/ch62-raeburn-avenue, text): 1.3 points matches no claim
+- "CH62-RAEBURN AVEIndex 793 (1995 = 100)▲693% since 1995up 693% since 1995" (/20/street-ticker/ch62-raeburn-avenue, text): 793 matches no claim
+- "CH62-RAEBURN AVEIndex 793 (1995 = 100)▲693% since 1995up 693% since 1995" (/20/street-ticker/ch62-raeburn-avenue, text): 693% matches no claim
+- "Houses · 67 repeat sales" (/20/street-ticker/ch62-raeburn-avenue, text): 67 matches no claim
+- "+693%" (/20/street-ticker/ch62-raeburn-avenue, text): 693% matches no claim
+- "7.0% 80% range 5.7–8.3%" (/20/street-ticker/ch62-raeburn-avenue, text): 7.0% matches no claim
+- "7.0% 80% range 5.7–8.3%" (/20/street-ticker/ch62-raeburn-avenue, text): 5.7 matches no claim
+- "7.0% 80% range 5.7–8.3%" (/20/street-ticker/ch62-raeburn-avenue, text): 8.3% matches no claim
+- "▲1.3 pts a yearup 1.3 pts a year80% range 0.1 to 2.6 pts" (/20/street-ticker/ch62-raeburn-avenue, and 2 more pages, text): 1.3 pts matches no claim
+- "▲1.3 pts a yearup 1.3 pts a year80% range 0.1 to 2.6 pts" (/20/street-ticker/ch62-raeburn-avenue, and 1 more page, text): 2.6 pts matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.1 to 2.6 pts" (/20/street-ticker/ch62-raeburn-avenue, text): 1.4 pts matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.1 to 2.6 pts" (/20/street-ticker/ch62-raeburn-avenue, text): 2.6 pts matches no claim
+- "CH62, houses: No. 710 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 67 repeat sales on this street, from Jun 1…" (/20/street-ticker/ch62-raeburn-avenue, text): 710 matches no claim
+- "CH62, houses: No. 710 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 67 repeat sales on this street, from Jun 1…" (/20/street-ticker/ch62-raeburn-avenue, text): 67 matches no claim
+- "Line chart: Houses on Raeburn Avenue rose 693% since 1995, 1.3 points a year ahead of CH62. CH62 5.6% a year, Wirral 5.6%, England and Wales 5.9%, against the street’s 7.0%." (/20/street-ticker/ch62-raeburn-avenue, aria-label): 693% matches no claim
+- "Line chart: Houses on Raeburn Avenue rose 693% since 1995, 1.3 points a year ahead of CH62. CH62 5.6% a year, Wirral 5.6%, England and Wales 5.9%, against the street’s 7.0%." (/20/street-ticker/ch62-raeburn-avenue, aria-label): 1.3 points matches no claim
+- "Line chart: Houses on Raeburn Avenue rose 693% since 1995, 1.3 points a year ahead of CH62. CH62 5.6% a year, Wirral 5.6%, England and Wales 5.9%, against the street’s 7.0%." (/20/street-ticker/ch62-raeburn-avenue, aria-label): 5.6% matches no claim
+- "Line chart: Houses on Raeburn Avenue rose 693% since 1995, 1.3 points a year ahead of CH62. CH62 5.6% a year, Wirral 5.6%, England and Wales 5.9%, against the street’s 7.0%." (/20/street-ticker/ch62-raeburn-avenue, aria-label): 7.0% matches no claim
+- "Houses on Raeburn Avenue rose 693% since 1995, 1.3 points a year ahead of CH62" (/20/street-ticker/ch62-raeburn-avenue, text): 693% matches no claim
+- "Houses on Raeburn Avenue rose 693% since 1995, 1.3 points a year ahead of CH62" (/20/street-ticker/ch62-raeburn-avenue, text): 1.3 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100, 1995 to April 2026, from 67 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ch62-raeburn-avenue, text): 67 matches no claim
+- "Not enough repeat sales of flats on Raeburn Avenue for a line (it needs 10). Flats in CH62 rose 3.7% a year since 1995." (/20/street-ticker/ch62-raeburn-avenue, text): 3.7% matches no claim
+- "CH62-RAEBURN AVEIndex 379 (1995 = 100, real)▲279% since 1995, realup 279% since 1995, real" (/20/street-ticker/ch62-raeburn-avenue, text): 379 matches no claim
+- "CH62-RAEBURN AVEIndex 379 (1995 = 100, real)▲279% since 1995, realup 279% since 1995, real" (/20/street-ticker/ch62-raeburn-avenue, text): 279% matches no claim
+- "+279%" (/20/street-ticker/ch62-raeburn-avenue, text): 279% matches no claim
+- "4.4% 80% range 3.2–5.7%" (/20/street-ticker/ch62-raeburn-avenue, text): 4.4% matches no claim
+- "4.4% 80% range 3.2–5.7%" (/20/street-ticker/ch62-raeburn-avenue, text): 3.2 matches no claim
+- "4.4% 80% range 3.2–5.7%" (/20/street-ticker/ch62-raeburn-avenue, text): 5.7% matches no claim
+- "▲1.3 pts a yearup 1.3 pts a year80% range 0.1 to 2.5 pts" (/20/street-ticker/ch62-raeburn-avenue, and 2 more pages, text): 1.3 pts matches no claim
+- "▲1.3 pts a yearup 1.3 pts a year80% range 0.1 to 2.5 pts" (/20/street-ticker/ch62-raeburn-avenue, and 1 more page, text): 2.5 pts matches no claim
+- "CH62, houses: No. 710 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 67 repeat sales on this s…" (/20/street-ticker/ch62-raeburn-avenue, text): 710 matches no claim
+- "CH62, houses: No. 710 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 67 repeat sales on this s…" (/20/street-ticker/ch62-raeburn-avenue, text): 3.4% matches no claim
+- "CH62, houses: No. 710 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 67 repeat sales on this s…" (/20/street-ticker/ch62-raeburn-avenue, text): 67 matches no claim
+- "Line chart: Houses on Raeburn Avenue rose 279% after inflation since 1995, 1.3 points a year ahead of CH62. CH62 3.1% a year, Wirral 3.1%, England and Wales 3.4%, against the street’s 4.4%, all aft…" (/20/street-ticker/ch62-raeburn-avenue, aria-label): 279% matches no claim
+- "Line chart: Houses on Raeburn Avenue rose 279% after inflation since 1995, 1.3 points a year ahead of CH62. CH62 3.1% a year, Wirral 3.1%, England and Wales 3.4%, against the street’s 4.4%, all aft…" (/20/street-ticker/ch62-raeburn-avenue, aria-label): 1.3 points matches no claim
+- "Line chart: Houses on Raeburn Avenue rose 279% after inflation since 1995, 1.3 points a year ahead of CH62. CH62 3.1% a year, Wirral 3.1%, England and Wales 3.4%, against the street’s 4.4%, all aft…" (/20/street-ticker/ch62-raeburn-avenue, aria-label): 3.1% matches no claim
+- "Line chart: Houses on Raeburn Avenue rose 279% after inflation since 1995, 1.3 points a year ahead of CH62. CH62 3.1% a year, Wirral 3.1%, England and Wales 3.4%, against the street’s 4.4%, all aft…" (/20/street-ticker/ch62-raeburn-avenue, aria-label): 3.4% matches no claim
+- "Line chart: Houses on Raeburn Avenue rose 279% after inflation since 1995, 1.3 points a year ahead of CH62. CH62 3.1% a year, Wirral 3.1%, England and Wales 3.4%, against the street’s 4.4%, all aft…" (/20/street-ticker/ch62-raeburn-avenue, aria-label): 4.4% matches no claim
+- "Houses on Raeburn Avenue rose 279% after inflation since 1995, 1.3 points a year ahead of CH62" (/20/street-ticker/ch62-raeburn-avenue, text): 279% matches no claim
+- "Houses on Raeburn Avenue rose 279% after inflation since 1995, 1.3 points a year ahead of CH62" (/20/street-ticker/ch62-raeburn-avenue, text): 1.3 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 67 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ch62-raeburn-avenue, text): 67 matches no claim
+- "Not enough repeat sales of flats on Raeburn Avenue for a line (it needs 10). Flats in CH62 rose 1.2% a year since 1995 after inflation." (/20/street-ticker/ch62-raeburn-avenue, text): 1.2% matches no claim
+- "HU5-VICTORIA AVEIndex 521 (1995 = 100)▲421% since 1995up 421% since 1995" (/20/street-ticker/hu5-victoria-avenue, text): 521 matches no claim
+- "Houses · 197 repeat sales" (/20/street-ticker/hu5-victoria-avenue, text): 197 matches no claim
+- "5.5% 80% range 4.7–6.3%" (/20/street-ticker/hu5-victoria-avenue, text): 4.7 matches no claim
+- "5.5% 80% range 4.7–6.3%" (/20/street-ticker/hu5-victoria-avenue, text): 6.3% matches no claim
+- "▲1.0 pts a yearup 1.0 pts a year80% range 0.2 to 1.8 pts" (/20/street-ticker/hu5-victoria-avenue, text): 1.8 pts matches no claim
+- "HU5, houses: No. 53 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 197 repeat sales on this street, from Feb 19…" (/20/street-ticker/hu5-victoria-avenue, text): 53 matches no claim
+- "HU5, houses: No. 53 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 197 repeat sales on this street, from Feb 19…" (/20/street-ticker/hu5-victoria-avenue, text): 197 matches no claim
+- "Line chart: Houses on Victoria Avenue rose 421% since 1995, 1.0 points a year ahead of HU5. HU5 4.5% a year, Kingston upon Hull 4.5%, England and Wales 5.9%, against the street’s 5.5%." (/20/street-ticker/hu5-victoria-avenue, aria-label): 4.5% matches no claim
+- "Repeat-sales price index, houses, 1995 = 100, 1995 to April 2026, from 197 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/hu5-victoria-avenue, text): 197 matches no claim
+- "Not enough repeat sales of flats on Victoria Avenue for a line (it needs 10). Flats in HU5 rose 2.9% a year since 1995." (/20/street-ticker/hu5-victoria-avenue, text): 2.9% matches no claim
+- "HU5-VICTORIA AVEIndex 249 (1995 = 100, real)▲149% since 1995, realup 149% since 1995, real" (/20/street-ticker/hu5-victoria-avenue, text): 249 matches no claim
+- "HU5-VICTORIA AVEIndex 249 (1995 = 100, real)▲149% since 1995, realup 149% since 1995, real" (/20/street-ticker/hu5-victoria-avenue, text): 149% matches no claim
+- "+149%" (/20/street-ticker/hu5-victoria-avenue, and 2 more pages, text): 149% matches no claim
+- "3.0% 80% range 2.2–3.8%" (/20/street-ticker/hu5-victoria-avenue, text): 2.2 matches no claim
+- "3.0% 80% range 2.2–3.8%" (/20/street-ticker/hu5-victoria-avenue, text): 3.8% matches no claim
+- "HU5, houses: No. 53 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 197 repeat sales on this st…" (/20/street-ticker/hu5-victoria-avenue, text): 53 matches no claim
+- "HU5, houses: No. 53 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 197 repeat sales on this st…" (/20/street-ticker/hu5-victoria-avenue, text): 3.4% matches no claim
+- "HU5, houses: No. 53 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 197 repeat sales on this st…" (/20/street-ticker/hu5-victoria-avenue, text): 197 matches no claim
+- "Line chart: Houses on Victoria Avenue rose 149% after inflation since 1995, 1.0 points a year ahead of HU5. HU5 2.0% a year, Kingston upon Hull 2.0%, England and Wales 3.4%, against the street’s 3.…" (/20/street-ticker/hu5-victoria-avenue, aria-label): 149% matches no claim
+- "Line chart: Houses on Victoria Avenue rose 149% after inflation since 1995, 1.0 points a year ahead of HU5. HU5 2.0% a year, Kingston upon Hull 2.0%, England and Wales 3.4%, against the street’s 3.…" (/20/street-ticker/hu5-victoria-avenue, aria-label): 3.4% matches no claim
+- "Houses on Victoria Avenue rose 149% after inflation since 1995, 1.0 points a year ahead of HU5" (/20/street-ticker/hu5-victoria-avenue, text): 149% matches no claim
+- "Repeat-sales price index, houses, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 197 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/hu5-victoria-avenue, text): 197 matches no claim
+- "Not enough repeat sales of flats on Victoria Avenue for a line (it needs 10). Flats in HU5 rose 0.5% a year since 1995 after inflation." (/20/street-ticker/hu5-victoria-avenue, text): 0.5% matches no claim
+- "Houses on James Reckitt Avenue, HU8, rose 374% since 1995, 0.6 points a year ahead of HU8" (/20/street-ticker/hu8-james-reckitt-avenue, text): 374% matches no claim
+- "Houses on James Reckitt Avenue, HU8, rose 374% since 1995, 0.6 points a year ahead of HU8" (/20/street-ticker/hu8-james-reckitt-avenue, text): 0.6 points matches no claim
+- "HU8-JAMES RECKITT AVEIndex 474 (1995 = 100)▲374% since 1995up 374% since 1995" (/20/street-ticker/hu8-james-reckitt-avenue, text): 474 matches no claim
+- "HU8-JAMES RECKITT AVEIndex 474 (1995 = 100)▲374% since 1995up 374% since 1995" (/20/street-ticker/hu8-james-reckitt-avenue, text): 374% matches no claim
+- "Houses · 274 repeat sales" (/20/street-ticker/hu8-james-reckitt-avenue, text): 274 matches no claim
+- "+374%" (/20/street-ticker/hu8-james-reckitt-avenue, text): 374% matches no claim
+- "5.2% 80% range 4.6–5.8%" (/20/street-ticker/hu8-james-reckitt-avenue, text): 5.2% matches no claim
+- "5.2% 80% range 4.6–5.8%" (/20/street-ticker/hu8-james-reckitt-avenue, text): 4.6 matches no claim
+- "▲0.6 pts a yearup 0.6 pts a year80% range 0.0 to 1.1 pts" (/20/street-ticker/hu8-james-reckitt-avenue, text): 0.6 pts matches no claim
+- "▲0.6 pts a yearup 0.6 pts a year80% range 0.0 to 1.1 pts" (/20/street-ticker/hu8-james-reckitt-avenue, text): 0.0 matches no claim
+- "▲0.6 pts a yearup 0.6 pts a year80% range 0.0 to 1.1 pts" (/20/street-ticker/hu8-james-reckitt-avenue, text): 1.1 pts matches no claim
+- "▲0.7 pts a yearup 0.7 pts a year80% range 0.1 to 1.3 pts" (/20/street-ticker/hu8-james-reckitt-avenue, text): 0.7 pts matches no claim
+- "▲0.7 pts a yearup 0.7 pts a year80% range 0.1 to 1.3 pts" (/20/street-ticker/hu8-james-reckitt-avenue, text): 1.3 pts matches no claim
+- "HU8, houses: No. 67 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 274 repeat sales on this street, from Jan 19…" (/20/street-ticker/hu8-james-reckitt-avenue, text): 67 matches no claim
+- "HU8, houses: No. 67 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 274 repeat sales on this street, from Jan 19…" (/20/street-ticker/hu8-james-reckitt-avenue, text): 274 matches no claim
+- "Line chart: Houses on James Reckitt Avenue rose 374% since 1995, 0.6 points a year ahead of HU8. HU8 4.6% a year, Kingston upon Hull 4.5%, England and Wales 5.9%, against the street’s 5.2%." (/20/street-ticker/hu8-james-reckitt-avenue, aria-label): 374% matches no claim
+- "Line chart: Houses on James Reckitt Avenue rose 374% since 1995, 0.6 points a year ahead of HU8. HU8 4.6% a year, Kingston upon Hull 4.5%, England and Wales 5.9%, against the street’s 5.2%." (/20/street-ticker/hu8-james-reckitt-avenue, aria-label): 0.6 points matches no claim
+- "Line chart: Houses on James Reckitt Avenue rose 374% since 1995, 0.6 points a year ahead of HU8. HU8 4.6% a year, Kingston upon Hull 4.5%, England and Wales 5.9%, against the street’s 5.2%." (/20/street-ticker/hu8-james-reckitt-avenue, aria-label): 4.6% matches no claim
+- "Line chart: Houses on James Reckitt Avenue rose 374% since 1995, 0.6 points a year ahead of HU8. HU8 4.6% a year, Kingston upon Hull 4.5%, England and Wales 5.9%, against the street’s 5.2%." (/20/street-ticker/hu8-james-reckitt-avenue, aria-label): 4.5% matches no claim
+- "Line chart: Houses on James Reckitt Avenue rose 374% since 1995, 0.6 points a year ahead of HU8. HU8 4.6% a year, Kingston upon Hull 4.5%, England and Wales 5.9%, against the street’s 5.2%." (/20/street-ticker/hu8-james-reckitt-avenue, aria-label): 5.2% matches no claim
+- "Houses on James Reckitt Avenue rose 374% since 1995, 0.6 points a year ahead of HU8" (/20/street-ticker/hu8-james-reckitt-avenue, text): 374% matches no claim
+- "Houses on James Reckitt Avenue rose 374% since 1995, 0.6 points a year ahead of HU8" (/20/street-ticker/hu8-james-reckitt-avenue, text): 0.6 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100, 1995 to April 2026, from 274 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/hu8-james-reckitt-avenue, text): 274 matches no claim
+- "HU8-JAMES RECKITT AVEIndex 226 (1995 = 100, real)▲127% since 1995, realup 127% since 1995, real" (/20/street-ticker/hu8-james-reckitt-avenue, text): 226 matches no claim
+- "HU8-JAMES RECKITT AVEIndex 226 (1995 = 100, real)▲127% since 1995, realup 127% since 1995, real" (/20/street-ticker/hu8-james-reckitt-avenue, text): 127% matches no claim
+- "+127%" (/20/street-ticker/hu8-james-reckitt-avenue, and 1 more page, text): 127% matches no claim
+- "2.7% 80% range 2.2–3.3%" (/20/street-ticker/hu8-james-reckitt-avenue, text): 2.7% matches no claim
+- "2.7% 80% range 2.2–3.3%" (/20/street-ticker/hu8-james-reckitt-avenue, text): 2.2 matches no claim
+- "▲0.7 pts a yearup 0.7 pts a year80% range 0.1 to 1.2 pts" (/20/street-ticker/hu8-james-reckitt-avenue, text): 0.7 pts matches no claim
+- "▲0.7 pts a yearup 0.7 pts a year80% range 0.1 to 1.2 pts" (/20/street-ticker/hu8-james-reckitt-avenue, text): 1.2 pts matches no claim
+- "HU8, houses: No. 67 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 274 repeat sales on this st…" (/20/street-ticker/hu8-james-reckitt-avenue, text): 67 matches no claim
+- "HU8, houses: No. 67 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 274 repeat sales on this st…" (/20/street-ticker/hu8-james-reckitt-avenue, text): 3.4% matches no claim
+- "HU8, houses: No. 67 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 274 repeat sales on this st…" (/20/street-ticker/hu8-james-reckitt-avenue, text): 274 matches no claim
+- "Line chart: Houses on James Reckitt Avenue rose 127% after inflation since 1995, 0.6 points a year ahead of HU8. HU8 2.1% a year, Kingston upon Hull 2.0%, England and Wales 3.4%, against the street…" (/20/street-ticker/hu8-james-reckitt-avenue, aria-label): 127% matches no claim
+- "Line chart: Houses on James Reckitt Avenue rose 127% after inflation since 1995, 0.6 points a year ahead of HU8. HU8 2.1% a year, Kingston upon Hull 2.0%, England and Wales 3.4%, against the street…" (/20/street-ticker/hu8-james-reckitt-avenue, aria-label): 0.6 points matches no claim
+- "Line chart: Houses on James Reckitt Avenue rose 127% after inflation since 1995, 0.6 points a year ahead of HU8. HU8 2.1% a year, Kingston upon Hull 2.0%, England and Wales 3.4%, against the street…" (/20/street-ticker/hu8-james-reckitt-avenue, aria-label): 3.4% matches no claim
+- "Line chart: Houses on James Reckitt Avenue rose 127% after inflation since 1995, 0.6 points a year ahead of HU8. HU8 2.1% a year, Kingston upon Hull 2.0%, England and Wales 3.4%, against the street…" (/20/street-ticker/hu8-james-reckitt-avenue, aria-label): 2.7% matches no claim
+- "Houses on James Reckitt Avenue rose 127% after inflation since 1995, 0.6 points a year ahead of HU8" (/20/street-ticker/hu8-james-reckitt-avenue, text): 127% matches no claim
+- "Houses on James Reckitt Avenue rose 127% after inflation since 1995, 0.6 points a year ahead of HU8" (/20/street-ticker/hu8-james-reckitt-avenue, text): 0.6 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 274 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/hu8-james-reckitt-avenue, text): 274 matches no claim
+- "Not enough repeat sales of flats on James Reckitt Avenue for a line (it needs 10). Flats in HU8 rose 0.5% a year since 1995 after inflation." (/20/street-ticker/hu8-james-reckitt-avenue, text): 0.5% matches no claim
+- "Houses on Cornwall Street, TS25, rose 106% since 1995, 1.7 points a year behind TS25" (/20/street-ticker/ts25-cornwall-street, text): 106% matches no claim
+- "TS25-CORNWALL STIndex 206 (1995 = 100)▲106% since 1995up 106% since 1995" (/20/street-ticker/ts25-cornwall-street, text): 206 matches no claim
+- "TS25-CORNWALL STIndex 206 (1995 = 100)▲106% since 1995up 106% since 1995" (/20/street-ticker/ts25-cornwall-street, text): 106% matches no claim
+- "Houses · 110 repeat sales" (/20/street-ticker/ts25-cornwall-street, text): 110 matches no claim
+- "+106%" (/20/street-ticker/ts25-cornwall-street, text): 106% matches no claim
+- "2.4% 80% range 1.4–3.4%" (/20/street-ticker/ts25-cornwall-street, text): 2.4% matches no claim
+- "2.4% 80% range 1.4–3.4%" (/20/street-ticker/ts25-cornwall-street, text): 1.4 matches no claim
+- "2.4% 80% range 1.4–3.4%" (/20/street-ticker/ts25-cornwall-street, text): 3.4% matches no claim
+- "▼1.7 pts a yeardown 1.7 pts a year80% range −2.7 to −0.7 pts" (/20/street-ticker/ts25-cornwall-street, text): 2.7 matches no claim
+- "▼1.7 pts a yeardown 1.7 pts a year80% range −2.7 to −0.7 pts" (/20/street-ticker/ts25-cornwall-street, text): 0.7 pts matches no claim
+- "▼1.5 pts a yeardown 1.5 pts a year80% range −2.5 to −0.5 pts" (/20/street-ticker/ts25-cornwall-street, text): 1.5 pts matches no claim
+- "▼1.5 pts a yeardown 1.5 pts a year80% range −2.5 to −0.5 pts" (/20/street-ticker/ts25-cornwall-street, text): 2.5 matches no claim
+- "▼1.5 pts a yeardown 1.5 pts a year80% range −2.5 to −0.5 pts" (/20/street-ticker/ts25-cornwall-street, text): 0.5 pts matches no claim
+- "TS25, houses: No. 15 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 110 repeat sales on this street, from Mar 1…" (/20/street-ticker/ts25-cornwall-street, text): 15 matches no claim
+- "TS25, houses: No. 15 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 110 repeat sales on this street, from Mar 1…" (/20/street-ticker/ts25-cornwall-street, text): 110 matches no claim
+- "Line chart: Houses on Cornwall Street rose 106% since 1995, 1.7 points a year behind TS25. TS25 4.1% a year, Hartlepool 3.9%, England and Wales 5.9%, against the street’s 2.4%." (/20/street-ticker/ts25-cornwall-street, aria-label): 106% matches no claim
+- "Line chart: Houses on Cornwall Street rose 106% since 1995, 1.7 points a year behind TS25. TS25 4.1% a year, Hartlepool 3.9%, England and Wales 5.9%, against the street’s 2.4%." (/20/street-ticker/ts25-cornwall-street, aria-label): 4.1% matches no claim
+- "Line chart: Houses on Cornwall Street rose 106% since 1995, 1.7 points a year behind TS25. TS25 4.1% a year, Hartlepool 3.9%, England and Wales 5.9%, against the street’s 2.4%." (/20/street-ticker/ts25-cornwall-street, aria-label): 3.9% matches no claim
+- "Line chart: Houses on Cornwall Street rose 106% since 1995, 1.7 points a year behind TS25. TS25 4.1% a year, Hartlepool 3.9%, England and Wales 5.9%, against the street’s 2.4%." (/20/street-ticker/ts25-cornwall-street, aria-label): 2.4% matches no claim
+- "Houses on Cornwall Street rose 106% since 1995, 1.7 points a year behind TS25" (/20/street-ticker/ts25-cornwall-street, text): 106% matches no claim
+- "Repeat-sales price index, houses, 1995 = 100, 1995 to April 2026, from 110 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ts25-cornwall-street, text): 110 matches no claim
+- "Not enough repeat sales of flats on Cornwall Street for a line (it needs 10). Flats in TS25 rose 2.5% a year since 1995." (/20/street-ticker/ts25-cornwall-street, text): 2.5% matches no claim
+- "TS25-CORNWALL STIndex 98 (1995 = 100, real)▼1.8% since 1995, realdown 1.8% since 1995, real" (/20/street-ticker/ts25-cornwall-street, text): 98 matches no claim
+- "TS25-CORNWALL STIndex 98 (1995 = 100, real)▼1.8% since 1995, realdown 1.8% since 1995, real" (/20/street-ticker/ts25-cornwall-street, text): 1.8% matches no claim
+- "−1.8%" (/20/street-ticker/ts25-cornwall-street, text): 1.8% matches no claim
+- "▼1.6 pts a yeardown 1.6 pts a year80% range −2.6 to −0.7 pts" (/20/street-ticker/ts25-cornwall-street, text): 1.6 pts matches no claim
+- "▼1.6 pts a yeardown 1.6 pts a year80% range −2.6 to −0.7 pts" (/20/street-ticker/ts25-cornwall-street, text): 2.6 matches no claim
+- "▼1.6 pts a yeardown 1.6 pts a year80% range −2.6 to −0.7 pts" (/20/street-ticker/ts25-cornwall-street, text): 0.7 pts matches no claim
+- "TS25, houses: No. 15 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 110 repeat sales on this s…" (/20/street-ticker/ts25-cornwall-street, text): 15 matches no claim
+- "TS25, houses: No. 15 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 110 repeat sales on this s…" (/20/street-ticker/ts25-cornwall-street, text): 3.4% matches no claim
+- "TS25, houses: No. 15 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 110 repeat sales on this s…" (/20/street-ticker/ts25-cornwall-street, text): 110 matches no claim
+- "Line chart: Houses on Cornwall Street fell 1.8% after inflation since 1995, 1.6 points a year behind TS25. TS25 1.6% a year, Hartlepool 1.4%, England and Wales 3.4%, against the street’s -0.1%, all…" (/20/street-ticker/ts25-cornwall-street, aria-label): 1.8% matches no claim
+- "Line chart: Houses on Cornwall Street fell 1.8% after inflation since 1995, 1.6 points a year behind TS25. TS25 1.6% a year, Hartlepool 1.4%, England and Wales 3.4%, against the street’s -0.1%, all…" (/20/street-ticker/ts25-cornwall-street, aria-label): 1.6 points matches no claim
+- "Line chart: Houses on Cornwall Street fell 1.8% after inflation since 1995, 1.6 points a year behind TS25. TS25 1.6% a year, Hartlepool 1.4%, England and Wales 3.4%, against the street’s -0.1%, all…" (/20/street-ticker/ts25-cornwall-street, aria-label): 1.6% matches no claim
+- "Line chart: Houses on Cornwall Street fell 1.8% after inflation since 1995, 1.6 points a year behind TS25. TS25 1.6% a year, Hartlepool 1.4%, England and Wales 3.4%, against the street’s -0.1%, all…" (/20/street-ticker/ts25-cornwall-street, aria-label): 1.4% matches no claim
+- "Line chart: Houses on Cornwall Street fell 1.8% after inflation since 1995, 1.6 points a year behind TS25. TS25 1.6% a year, Hartlepool 1.4%, England and Wales 3.4%, against the street’s -0.1%, all…" (/20/street-ticker/ts25-cornwall-street, aria-label): 3.4% matches no claim
+- "Houses on Cornwall Street fell 1.8% after inflation since 1995, 1.6 points a year behind TS25" (/20/street-ticker/ts25-cornwall-street, text): 1.8% matches no claim
+- "Houses on Cornwall Street fell 1.8% after inflation since 1995, 1.6 points a year behind TS25" (/20/street-ticker/ts25-cornwall-street, text): 1.6 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 110 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ts25-cornwall-street, text): 110 matches no claim
+- "Houses on Hampden Street, TS6, rose 111% since 1995, 1.6 points a year behind TS6" (/20/street-ticker/ts6-hampden-street, text): 111% matches no claim
+- "Houses on Hampden Street, TS6, rose 111% since 1995, 1.6 points a year behind TS6" (/20/street-ticker/ts6-hampden-street, text): 1.6 points matches no claim
+- "TS6-HAMPDEN STIndex 211 (1995 = 100)▲111% since 1995up 111% since 1995" (/20/street-ticker/ts6-hampden-street, text): 211 matches no claim
+- "TS6-HAMPDEN STIndex 211 (1995 = 100)▲111% since 1995up 111% since 1995" (/20/street-ticker/ts6-hampden-street, text): 111% matches no claim
+- "+111%" (/20/street-ticker/ts6-hampden-street, and 1 more page, text): 111% matches no claim
+- "2.5% 80% range 1.1–3.8%" (/20/street-ticker/ts6-hampden-street, text): 2.5% matches no claim
+- "2.5% 80% range 1.1–3.8%" (/20/street-ticker/ts6-hampden-street, text): 1.1 matches no claim
+- "2.5% 80% range 1.1–3.8%" (/20/street-ticker/ts6-hampden-street, text): 3.8% matches no claim
+- "▼1.6 pts a yeardown 1.6 pts a year80% range −3.0 to −0.3 pts" (/20/street-ticker/ts6-hampden-street, text): 1.6 pts matches no claim
+- "▼1.9 pts a yeardown 1.9 pts a year80% range −3.3 to −0.5 pts" (/20/street-ticker/ts6-hampden-street, text): 1.9 pts matches no claim
+- "▼1.9 pts a yeardown 1.9 pts a year80% range −3.3 to −0.5 pts" (/20/street-ticker/ts6-hampden-street, text): 0.5 pts matches no claim
+- "Line chart: Houses on Hampden Street rose 111% since 1995, 1.6 points a year behind TS6. TS6 4.1% a year, Redcar and Cleveland 4.4%, England and Wales 5.9%, against the street’s 2.5%." (/20/street-ticker/ts6-hampden-street, aria-label): 111% matches no claim
+- "Line chart: Houses on Hampden Street rose 111% since 1995, 1.6 points a year behind TS6. TS6 4.1% a year, Redcar and Cleveland 4.4%, England and Wales 5.9%, against the street’s 2.5%." (/20/street-ticker/ts6-hampden-street, aria-label): 1.6 points matches no claim
+- "Line chart: Houses on Hampden Street rose 111% since 1995, 1.6 points a year behind TS6. TS6 4.1% a year, Redcar and Cleveland 4.4%, England and Wales 5.9%, against the street’s 2.5%." (/20/street-ticker/ts6-hampden-street, aria-label): 4.1% matches no claim
+- "Line chart: Houses on Hampden Street rose 111% since 1995, 1.6 points a year behind TS6. TS6 4.1% a year, Redcar and Cleveland 4.4%, England and Wales 5.9%, against the street’s 2.5%." (/20/street-ticker/ts6-hampden-street, aria-label): 4.4% matches no claim
+- "Line chart: Houses on Hampden Street rose 111% since 1995, 1.6 points a year behind TS6. TS6 4.1% a year, Redcar and Cleveland 4.4%, England and Wales 5.9%, against the street’s 2.5%." (/20/street-ticker/ts6-hampden-street, aria-label): 2.5% matches no claim
+- "Houses on Hampden Street rose 111% since 1995, 1.6 points a year behind TS6" (/20/street-ticker/ts6-hampden-street, text): 111% matches no claim
+- "Houses on Hampden Street rose 111% since 1995, 1.6 points a year behind TS6" (/20/street-ticker/ts6-hampden-street, text): 1.6 points matches no claim
+- "TS6-HAMPDEN STIndex 101 (1995 = 100, real)▲0.7% since 1995, realup 0.7% since 1995, real" (/20/street-ticker/ts6-hampden-street, text): 101 matches no claim
+- "TS6-HAMPDEN STIndex 101 (1995 = 100, real)▲0.7% since 1995, realup 0.7% since 1995, real" (/20/street-ticker/ts6-hampden-street, text): 0.7% matches no claim
+- "+0.7%" (/20/street-ticker/ts6-hampden-street, text): 0.7% matches no claim
+- "0.0% 80% range −1.3% to 1.4%" (/20/street-ticker/ts6-hampden-street, text): 0.0% matches no claim
+- "0.0% 80% range −1.3% to 1.4%" (/20/street-ticker/ts6-hampden-street, text): 1.3% matches no claim
+- "0.0% 80% range −1.3% to 1.4%" (/20/street-ticker/ts6-hampden-street, text): 1.4% matches no claim
+- "▼1.6 pts a yeardown 1.6 pts a year80% range −2.9 to −0.3 pts" (/20/street-ticker/ts6-hampden-street, text): 1.6 pts matches no claim
+- "▼1.6 pts a yeardown 1.6 pts a year80% range −2.9 to −0.3 pts" (/20/street-ticker/ts6-hampden-street, text): 2.9 matches no claim
+- "▼1.9 pts a yeardown 1.9 pts a year80% range −3.2 to −0.5 pts" (/20/street-ticker/ts6-hampden-street, text): 1.9 pts matches no claim
+- "▼1.9 pts a yeardown 1.9 pts a year80% range −3.2 to −0.5 pts" (/20/street-ticker/ts6-hampden-street, text): 3.2 matches no claim
+- "▼1.9 pts a yeardown 1.9 pts a year80% range −3.2 to −0.5 pts" (/20/street-ticker/ts6-hampden-street, text): 0.5 pts matches no claim
+- "TS6, houses: No. 16 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 30 repeat sales on this str…" (/20/street-ticker/ts6-hampden-street, text): 3.4% matches no claim
+- "Line chart: Houses on Hampden Street rose 0.7% after inflation since 1995, 1.6 points a year behind TS6. TS6 1.6% a year, Redcar and Cleveland 1.9%, England and Wales 3.4%, against the street’s 0.0…" (/20/street-ticker/ts6-hampden-street, aria-label): 0.7% matches no claim
+- "Line chart: Houses on Hampden Street rose 0.7% after inflation since 1995, 1.6 points a year behind TS6. TS6 1.6% a year, Redcar and Cleveland 1.9%, England and Wales 3.4%, against the street’s 0.0…" (/20/street-ticker/ts6-hampden-street, aria-label): 1.6 points matches no claim
+- "Line chart: Houses on Hampden Street rose 0.7% after inflation since 1995, 1.6 points a year behind TS6. TS6 1.6% a year, Redcar and Cleveland 1.9%, England and Wales 3.4%, against the street’s 0.0…" (/20/street-ticker/ts6-hampden-street, aria-label): 1.6% matches no claim
+- "Line chart: Houses on Hampden Street rose 0.7% after inflation since 1995, 1.6 points a year behind TS6. TS6 1.6% a year, Redcar and Cleveland 1.9%, England and Wales 3.4%, against the street’s 0.0…" (/20/street-ticker/ts6-hampden-street, aria-label): 1.9% matches no claim
+- "Line chart: Houses on Hampden Street rose 0.7% after inflation since 1995, 1.6 points a year behind TS6. TS6 1.6% a year, Redcar and Cleveland 1.9%, England and Wales 3.4%, against the street’s 0.0…" (/20/street-ticker/ts6-hampden-street, aria-label): 3.4% matches no claim
+- "Line chart: Houses on Hampden Street rose 0.7% after inflation since 1995, 1.6 points a year behind TS6. TS6 1.6% a year, Redcar and Cleveland 1.9%, England and Wales 3.4%, against the street’s 0.0…" (/20/street-ticker/ts6-hampden-street, aria-label): 0.0% matches no claim
+- "Houses on Hampden Street rose 0.7% after inflation since 1995, 1.6 points a year behind TS6" (/20/street-ticker/ts6-hampden-street, text): 0.7% matches no claim
+- "Houses on Hampden Street rose 0.7% after inflation since 1995, 1.6 points a year behind TS6" (/20/street-ticker/ts6-hampden-street, text): 1.6 points matches no claim
+- "Not enough repeat sales of flats on Hampden Street for a line (it needs 10). Flats in TS6 rose 1.1% a year since 1995 after inflation." (/20/street-ticker/ts6-hampden-street, text): 1.1% matches no claim
+- "Houses on Caistor Close, M16, rose 494% since 1995, 1.6 points a year behind M16" (/20/street-ticker/m16-caistor-close, text): 494% matches no claim
+- "Houses on Caistor Close, M16, rose 494% since 1995, 1.6 points a year behind M16" (/20/street-ticker/m16-caistor-close, text): 1.6 points matches no claim
+- "M16-CAISTOR CLIndex 594 (1995 = 100)▲494% since 1995up 494% since 1995" (/20/street-ticker/m16-caistor-close, text): 594 matches no claim
+- "M16-CAISTOR CLIndex 594 (1995 = 100)▲494% since 1995up 494% since 1995" (/20/street-ticker/m16-caistor-close, text): 494% matches no claim
+- "Houses · 51 repeat sales" (/20/street-ticker/m16-caistor-close, text): 51 matches no claim
+- "+494%" (/20/street-ticker/m16-caistor-close, text): 494% matches no claim
+- "6.0% 80% range 4.8–7.2%" (/20/street-ticker/m16-caistor-close, text): 6.0% matches no claim
+- "6.0% 80% range 4.8–7.2%" (/20/street-ticker/m16-caistor-close, text): 4.8 matches no claim
+- "6.0% 80% range 4.8–7.2%" (/20/street-ticker/m16-caistor-close, text): 7.2% matches no claim
+- "▼1.6 pts a yeardown 1.6 pts a year80% range −2.8 to −0.4 pts" (/20/street-ticker/m16-caistor-close, text): 1.6 pts matches no claim
+- "▼1.6 pts a yeardown 1.6 pts a year80% range −2.8 to −0.4 pts" (/20/street-ticker/m16-caistor-close, text): 0.4 pts matches no claim
+- "M16, houses: No. 61 of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 51 repeat sales on this street, from Mar 1997 to Mar 2026; b…" (/20/street-ticker/m16-caistor-close, text): 61 matches no claim
+- "M16, houses: No. 61 of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 51 repeat sales on this street, from Mar 1997 to Mar 2026; b…" (/20/street-ticker/m16-caistor-close, text): 51 matches no claim
+- "Line chart: Houses on Caistor Close rose 494% since 1995, 1.6 points a year behind M16. M16 7.5% a year, Manchester 6.9%, England and Wales 5.9%, against the street’s 6.0%." (/20/street-ticker/m16-caistor-close, aria-label): 494% matches no claim
+- "Line chart: Houses on Caistor Close rose 494% since 1995, 1.6 points a year behind M16. M16 7.5% a year, Manchester 6.9%, England and Wales 5.9%, against the street’s 6.0%." (/20/street-ticker/m16-caistor-close, aria-label): 1.6 points matches no claim
+- "Line chart: Houses on Caistor Close rose 494% since 1995, 1.6 points a year behind M16. M16 7.5% a year, Manchester 6.9%, England and Wales 5.9%, against the street’s 6.0%." (/20/street-ticker/m16-caistor-close, aria-label): 7.5% matches no claim
+- "Line chart: Houses on Caistor Close rose 494% since 1995, 1.6 points a year behind M16. M16 7.5% a year, Manchester 6.9%, England and Wales 5.9%, against the street’s 6.0%." (/20/street-ticker/m16-caistor-close, aria-label): 6.9% matches no claim
+- "Line chart: Houses on Caistor Close rose 494% since 1995, 1.6 points a year behind M16. M16 7.5% a year, Manchester 6.9%, England and Wales 5.9%, against the street’s 6.0%." (/20/street-ticker/m16-caistor-close, aria-label): 6.0% matches no claim
+- "Houses on Caistor Close rose 494% since 1995, 1.6 points a year behind M16" (/20/street-ticker/m16-caistor-close, text): 494% matches no claim
+- "Houses on Caistor Close rose 494% since 1995, 1.6 points a year behind M16" (/20/street-ticker/m16-caistor-close, text): 1.6 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100, 1995 to April 2026, from 51 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/m16-caistor-close, text): 51 matches no claim
+- "Not enough repeat sales of flats on Caistor Close for a line (it needs 10). Flats in M16 rose 5.4% a year since 1995." (/20/street-ticker/m16-caistor-close, text): 5.4% matches no claim
+- "M16-CAISTOR CLIndex 284 (1995 = 100, real)▲184% since 1995, realup 184% since 1995, real" (/20/street-ticker/m16-caistor-close, text): 284 matches no claim
+- "M16-CAISTOR CLIndex 284 (1995 = 100, real)▲184% since 1995, realup 184% since 1995, real" (/20/street-ticker/m16-caistor-close, text): 184% matches no claim
+- "+184%" (/20/street-ticker/m16-caistor-close, text): 184% matches no claim
+- "3.5% 80% range 2.3–4.6%" (/20/street-ticker/m16-caistor-close, text): 2.3 matches no claim
+- "3.5% 80% range 2.3–4.6%" (/20/street-ticker/m16-caistor-close, text): 4.6% matches no claim
+- "▼1.5 pts a yeardown 1.5 pts a year80% range −2.7 to −0.4 pts" (/20/street-ticker/m16-caistor-close, text): 1.5 pts matches no claim
+- "▼1.5 pts a yeardown 1.5 pts a year80% range −2.7 to −0.4 pts" (/20/street-ticker/m16-caistor-close, text): 2.7 matches no claim
+- "▼1.5 pts a yeardown 1.5 pts a year80% range −2.7 to −0.4 pts" (/20/street-ticker/m16-caistor-close, text): 0.4 pts matches no claim
+- "M16, houses: No. 61 of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 51 repeat sales on this street, from Mar 19…" (/20/street-ticker/m16-caistor-close, text): 61 matches no claim
+- "M16, houses: No. 61 of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 51 repeat sales on this street, from Mar 19…" (/20/street-ticker/m16-caistor-close, text): 3.4% matches no claim
+- "M16, houses: No. 61 of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 51 repeat sales on this street, from Mar 19…" (/20/street-ticker/m16-caistor-close, text): 51 matches no claim
+- "Line chart: Houses on Caistor Close rose 184% after inflation since 1995, 1.5 points a year behind M16. M16 5.0% a year, Manchester 4.3%, England and Wales 3.4%, against the street’s 3.5%, all afte…" (/20/street-ticker/m16-caistor-close, aria-label): 184% matches no claim
+- "Line chart: Houses on Caistor Close rose 184% after inflation since 1995, 1.5 points a year behind M16. M16 5.0% a year, Manchester 4.3%, England and Wales 3.4%, against the street’s 3.5%, all afte…" (/20/street-ticker/m16-caistor-close, aria-label): 1.5 points matches no claim
+- "Line chart: Houses on Caistor Close rose 184% after inflation since 1995, 1.5 points a year behind M16. M16 5.0% a year, Manchester 4.3%, England and Wales 3.4%, against the street’s 3.5%, all afte…" (/20/street-ticker/m16-caistor-close, aria-label): 4.3% matches no claim
+- "Line chart: Houses on Caistor Close rose 184% after inflation since 1995, 1.5 points a year behind M16. M16 5.0% a year, Manchester 4.3%, England and Wales 3.4%, against the street’s 3.5%, all afte…" (/20/street-ticker/m16-caistor-close, aria-label): 3.4% matches no claim
+- "Houses on Caistor Close rose 184% after inflation since 1995, 1.5 points a year behind M16" (/20/street-ticker/m16-caistor-close, text): 184% matches no claim
+- "Houses on Caistor Close rose 184% after inflation since 1995, 1.5 points a year behind M16" (/20/street-ticker/m16-caistor-close, text): 1.5 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 51 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/m16-caistor-close, text): 51 matches no claim
+- "Not enough repeat sales of flats on Caistor Close for a line (it needs 10). Flats in M16 rose 2.9% a year since 1995 after inflation." (/20/street-ticker/m16-caistor-close, text): 2.9% matches no claim
+- "Houses on Middlewood Park, NE4, rose 297% since 1995, 1.4 points a year behind NE4" (/20/street-ticker/ne4-middlewood-park, text): 297% matches no claim
+- "Houses on Middlewood Park, NE4, rose 297% since 1995, 1.4 points a year behind NE4" (/20/street-ticker/ne4-middlewood-park, text): 1.4 points matches no claim
+- "NE4-MIDDLEWOOD PKIndex 397 (1995 = 100)▲297% since 1995up 297% since 1995" (/20/street-ticker/ne4-middlewood-park, text): 397 matches no claim
+- "NE4-MIDDLEWOOD PKIndex 397 (1995 = 100)▲297% since 1995up 297% since 1995" (/20/street-ticker/ne4-middlewood-park, text): 297% matches no claim
+- "Houses · 66 repeat sales" (/20/street-ticker/ne4-middlewood-park, text): 66 matches no claim
+- "+297%" (/20/street-ticker/ne4-middlewood-park, text): 297% matches no claim
+- "4.6% 80% range 3.5–5.7%" (/20/street-ticker/ne4-middlewood-park, text): 4.6% matches no claim
+- "4.6% 80% range 3.5–5.7%" (/20/street-ticker/ne4-middlewood-park, text): 5.7% matches no claim
+- "▼1.4 pts a yeardown 1.4 pts a year80% range −2.5 to −0.3 pts" (/20/street-ticker/ne4-middlewood-park, text): 1.4 pts matches no claim
+- "▼1.4 pts a yeardown 1.4 pts a year80% range −2.5 to −0.3 pts" (/20/street-ticker/ne4-middlewood-park, text): 2.5 matches no claim
+- "In line 80% range −1.9 to 0.3 pts" (/20/street-ticker/ne4-middlewood-park, text): 1.9 matches no claim
+- "NE4, houses: No. 833 of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 66 repeat sales on this street, from Jun 1996 to May 2024; …" (/20/street-ticker/ne4-middlewood-park, text): 833 matches no claim
+- "NE4, houses: No. 833 of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 66 repeat sales on this street, from Jun 1996 to May 2024; …" (/20/street-ticker/ne4-middlewood-park, text): 66 matches no claim
+- "Line chart: Houses on Middlewood Park rose 297% since 1995, 1.4 points a year behind NE4. NE4 6.0% a year, Newcastle upon Tyne 5.4%, England and Wales 5.9%, against the street’s 4.6%." (/20/street-ticker/ne4-middlewood-park, aria-label): 297% matches no claim
+- "Line chart: Houses on Middlewood Park rose 297% since 1995, 1.4 points a year behind NE4. NE4 6.0% a year, Newcastle upon Tyne 5.4%, England and Wales 5.9%, against the street’s 4.6%." (/20/street-ticker/ne4-middlewood-park, aria-label): 1.4 points matches no claim
+- "Line chart: Houses on Middlewood Park rose 297% since 1995, 1.4 points a year behind NE4. NE4 6.0% a year, Newcastle upon Tyne 5.4%, England and Wales 5.9%, against the street’s 4.6%." (/20/street-ticker/ne4-middlewood-park, aria-label): 6.0% matches no claim
+- "Line chart: Houses on Middlewood Park rose 297% since 1995, 1.4 points a year behind NE4. NE4 6.0% a year, Newcastle upon Tyne 5.4%, England and Wales 5.9%, against the street’s 4.6%." (/20/street-ticker/ne4-middlewood-park, aria-label): 5.4% matches no claim
+- "Line chart: Houses on Middlewood Park rose 297% since 1995, 1.4 points a year behind NE4. NE4 6.0% a year, Newcastle upon Tyne 5.4%, England and Wales 5.9%, against the street’s 4.6%." (/20/street-ticker/ne4-middlewood-park, aria-label): 4.6% matches no claim
+- "Houses on Middlewood Park rose 297% since 1995, 1.4 points a year behind NE4" (/20/street-ticker/ne4-middlewood-park, text): 297% matches no claim
+- "Houses on Middlewood Park rose 297% since 1995, 1.4 points a year behind NE4" (/20/street-ticker/ne4-middlewood-park, text): 1.4 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100, 1995 to April 2026, from 66 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne4-middlewood-park, text): 66 matches no claim
+- "Flats · 18 repeat sales" (/20/street-ticker/ne4-middlewood-park, text): 18 matches no claim
+- "+205%" (/20/street-ticker/ne4-middlewood-park, text): 205% matches no claim
+- "3.7% 80% range 2.4–5.1%" (/20/street-ticker/ne4-middlewood-park, text): 3.7% matches no claim
+- "3.7% 80% range 2.4–5.1%" (/20/street-ticker/ne4-middlewood-park, text): 2.4 matches no claim
+- "3.7% 80% range 2.4–5.1%" (/20/street-ticker/ne4-middlewood-park, text): 5.1% matches no claim
+- "▼1.5 pts a yeardown 1.5 pts a year80% range −2.8 to −0.2 pts" (/20/street-ticker/ne4-middlewood-park, text): 1.5 pts matches no claim
+- "In line 80% range −1.9 to 0.8 pts" (/20/street-ticker/ne4-middlewood-park, text): 1.9 matches no claim
+- "In line 80% range −1.9 to 0.8 pts" (/20/street-ticker/ne4-middlewood-park, text): 0.8 pts matches no claim
+- "NE4, flats: No. 432 of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 18 repeat sales on this street, from Nov 1997 to Mar 2023; bef…" (/20/street-ticker/ne4-middlewood-park, text): 432 matches no claim
+- "NE4, flats: No. 432 of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 18 repeat sales on this street, from Nov 1997 to Mar 2023; bef…" (/20/street-ticker/ne4-middlewood-park, text): 18 matches no claim
+- "Line chart: Flats on Middlewood Park rose 205% since 1995, 1.5 points a year behind NE4. NE4 5.2% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 3.7%." (/20/street-ticker/ne4-middlewood-park, aria-label): 205% matches no claim
+- "Line chart: Flats on Middlewood Park rose 205% since 1995, 1.5 points a year behind NE4. NE4 5.2% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 3.7%." (/20/street-ticker/ne4-middlewood-park, aria-label): 1.5 points matches no claim
+- "Line chart: Flats on Middlewood Park rose 205% since 1995, 1.5 points a year behind NE4. NE4 5.2% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 3.7%." (/20/street-ticker/ne4-middlewood-park, aria-label): 5.2% matches no claim
+- "Line chart: Flats on Middlewood Park rose 205% since 1995, 1.5 points a year behind NE4. NE4 5.2% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 3.7%." (/20/street-ticker/ne4-middlewood-park, aria-label): 4.2% matches no claim
+- "Line chart: Flats on Middlewood Park rose 205% since 1995, 1.5 points a year behind NE4. NE4 5.2% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 3.7%." (/20/street-ticker/ne4-middlewood-park, aria-label): 3.7% matches no claim
+- "Flats on Middlewood Park rose 205% since 1995, 1.5 points a year behind NE4" (/20/street-ticker/ne4-middlewood-park, text): 205% matches no claim
+- "Flats on Middlewood Park rose 205% since 1995, 1.5 points a year behind NE4" (/20/street-ticker/ne4-middlewood-park, text): 1.5 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100, 1995 to April 2026, from 18 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne4-middlewood-park, text): 18 matches no claim
+- "NE4-MIDDLEWOOD PKIndex 190 (1995 = 100, real)▲89.6% since 1995, realup 89.6% since 1995, real" (/20/street-ticker/ne4-middlewood-park, text): 190 matches no claim
+- "NE4-MIDDLEWOOD PKIndex 190 (1995 = 100, real)▲89.6% since 1995, realup 89.6% since 1995, real" (/20/street-ticker/ne4-middlewood-park, text): 89.6% matches no claim
+- "+89.6%" (/20/street-ticker/ne4-middlewood-park, text): 89.6% matches no claim
+- "2.1% 80% range 1.0–3.2%" (/20/street-ticker/ne4-middlewood-park, text): 3.2% matches no claim
+- "NE4, houses: No. 833 of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 66 repeat sales on this street, from Jun 1…" (/20/street-ticker/ne4-middlewood-park, text): 833 matches no claim
+- "NE4, houses: No. 833 of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 66 repeat sales on this street, from Jun 1…" (/20/street-ticker/ne4-middlewood-park, text): 3.4% matches no claim
+- "NE4, houses: No. 833 of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 66 repeat sales on this street, from Jun 1…" (/20/street-ticker/ne4-middlewood-park, text): 66 matches no claim
+- "Line chart: Houses on Middlewood Park rose 89.6% after inflation since 1995, 1.4 points a year behind NE4. NE4 3.5% a year, Newcastle upon Tyne 2.9%, England and Wales 3.4%, against the street’s 2.…" (/20/street-ticker/ne4-middlewood-park, aria-label): 89.6% matches no claim
+- "Line chart: Houses on Middlewood Park rose 89.6% after inflation since 1995, 1.4 points a year behind NE4. NE4 3.5% a year, Newcastle upon Tyne 2.9%, England and Wales 3.4%, against the street’s 2.…" (/20/street-ticker/ne4-middlewood-park, aria-label): 1.4 points matches no claim
+- "Line chart: Houses on Middlewood Park rose 89.6% after inflation since 1995, 1.4 points a year behind NE4. NE4 3.5% a year, Newcastle upon Tyne 2.9%, England and Wales 3.4%, against the street’s 2.…" (/20/street-ticker/ne4-middlewood-park, aria-label): 2.9% matches no claim
+- "Line chart: Houses on Middlewood Park rose 89.6% after inflation since 1995, 1.4 points a year behind NE4. NE4 3.5% a year, Newcastle upon Tyne 2.9%, England and Wales 3.4%, against the street’s 2.…" (/20/street-ticker/ne4-middlewood-park, aria-label): 3.4% matches no claim
+- "Houses on Middlewood Park rose 89.6% after inflation since 1995, 1.4 points a year behind NE4" (/20/street-ticker/ne4-middlewood-park, text): 89.6% matches no claim
+- "Houses on Middlewood Park rose 89.6% after inflation since 1995, 1.4 points a year behind NE4" (/20/street-ticker/ne4-middlewood-park, text): 1.4 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 66 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne4-middlewood-park, text): 66 matches no claim
+- "+45.9%" (/20/street-ticker/ne4-middlewood-park, text): 45.9% matches no claim
+- "1.2% 80% range −0.1% to 2.6%" (/20/street-ticker/ne4-middlewood-park, text): 1.2% matches no claim
+- "1.2% 80% range −0.1% to 2.6%" (/20/street-ticker/ne4-middlewood-park, text): 2.6% matches no claim
+- "In line 80% range −1.8 to 0.8 pts" (/20/street-ticker/ne4-middlewood-park, text): 1.8 matches no claim
+- "In line 80% range −1.8 to 0.8 pts" (/20/street-ticker/ne4-middlewood-park, text): 0.8 pts matches no claim
+- "NE4, flats: No. 432 of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 18 repeat sales on this street, from Nov 1997…" (/20/street-ticker/ne4-middlewood-park, text): 432 matches no claim
+- "NE4, flats: No. 432 of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 18 repeat sales on this street, from Nov 1997…" (/20/street-ticker/ne4-middlewood-park, text): 18 matches no claim
+- "Line chart: Flats on Middlewood Park rose 45.9% after inflation since 1995, 1.5 points a year behind NE4. NE4 2.7% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s 1.2…" (/20/street-ticker/ne4-middlewood-park, aria-label): 45.9% matches no claim
+- "Line chart: Flats on Middlewood Park rose 45.9% after inflation since 1995, 1.5 points a year behind NE4. NE4 2.7% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s 1.2…" (/20/street-ticker/ne4-middlewood-park, aria-label): 1.5 points matches no claim
+- "Line chart: Flats on Middlewood Park rose 45.9% after inflation since 1995, 1.5 points a year behind NE4. NE4 2.7% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s 1.2…" (/20/street-ticker/ne4-middlewood-park, aria-label): 2.7% matches no claim
+- "Line chart: Flats on Middlewood Park rose 45.9% after inflation since 1995, 1.5 points a year behind NE4. NE4 2.7% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s 1.2…" (/20/street-ticker/ne4-middlewood-park, aria-label): 1.8% matches no claim
+- "Line chart: Flats on Middlewood Park rose 45.9% after inflation since 1995, 1.5 points a year behind NE4. NE4 2.7% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s 1.2…" (/20/street-ticker/ne4-middlewood-park, aria-label): 1.2% matches no claim
+- "Flats on Middlewood Park rose 45.9% after inflation since 1995, 1.5 points a year behind NE4" (/20/street-ticker/ne4-middlewood-park, text): 45.9% matches no claim
+- "Flats on Middlewood Park rose 45.9% after inflation since 1995, 1.5 points a year behind NE4" (/20/street-ticker/ne4-middlewood-park, text): 1.5 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 18 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne4-middlewood-park, text): 18 matches no claim
+- "Houses on Plattbrook Close, M14, rose 458% since 1995, 1.4 points a year behind M14" (/20/street-ticker/m14-plattbrook-close, text): 458% matches no claim
+- "Houses on Plattbrook Close, M14, rose 458% since 1995, 1.4 points a year behind M14" (/20/street-ticker/m14-plattbrook-close, text): 1.4 points matches no claim
+- "M14-PLATTBROOK CLIndex 558 (1995 = 100)▲458% since 1995up 458% since 1995" (/20/street-ticker/m14-plattbrook-close, text): 558 matches no claim
+- "M14-PLATTBROOK CLIndex 558 (1995 = 100)▲458% since 1995up 458% since 1995" (/20/street-ticker/m14-plattbrook-close, text): 458% matches no claim
+- "Houses · 27 repeat sales" (/20/street-ticker/m14-plattbrook-close, text): 27 matches no claim
+- "+458%" (/20/street-ticker/m14-plattbrook-close, text): 458% matches no claim
+- "5.8% 80% range 4.5–7.0%" (/20/street-ticker/m14-plattbrook-close, text): 4.5 matches no claim
+- "5.8% 80% range 4.5–7.0%" (/20/street-ticker/m14-plattbrook-close, text): 7.0% matches no claim
+- "▼1.4 pts a yeardown 1.4 pts a year80% range −2.6 to −0.1 pts" (/20/street-ticker/m14-plattbrook-close, text): 1.4 pts matches no claim
+- "▼1.4 pts a yeardown 1.4 pts a year80% range −2.6 to −0.1 pts" (/20/street-ticker/m14-plattbrook-close, text): 2.6 matches no claim
+- "In line 80% range −2.4 to 0.2 pts" (/20/street-ticker/m14-plattbrook-close, text): 2.4 matches no claim
+- "M14, houses: No. 104 of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 27 repeat sales on this street, from Jan 1995 to May 2025. …" (/20/street-ticker/m14-plattbrook-close, text): 104 matches no claim
+- "M14, houses: No. 104 of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 27 repeat sales on this street, from Jan 1995 to May 2025. …" (/20/street-ticker/m14-plattbrook-close, text): 27 matches no claim
+- "Line chart: Houses on Plattbrook Close rose 458% since 1995, 1.4 points a year behind M14. M14 7.1% a year, Manchester 6.8%, England and Wales 5.9%, against the street’s 5.8%." (/20/street-ticker/m14-plattbrook-close, aria-label): 458% matches no claim
+- "Line chart: Houses on Plattbrook Close rose 458% since 1995, 1.4 points a year behind M14. M14 7.1% a year, Manchester 6.8%, England and Wales 5.9%, against the street’s 5.8%." (/20/street-ticker/m14-plattbrook-close, aria-label): 1.4 points matches no claim
+- "Line chart: Houses on Plattbrook Close rose 458% since 1995, 1.4 points a year behind M14. M14 7.1% a year, Manchester 6.8%, England and Wales 5.9%, against the street’s 5.8%." (/20/street-ticker/m14-plattbrook-close, aria-label): 7.1% matches no claim
+- "Line chart: Houses on Plattbrook Close rose 458% since 1995, 1.4 points a year behind M14. M14 7.1% a year, Manchester 6.8%, England and Wales 5.9%, against the street’s 5.8%." (/20/street-ticker/m14-plattbrook-close, aria-label): 6.8% matches no claim
+- "Houses on Plattbrook Close rose 458% since 1995, 1.4 points a year behind M14" (/20/street-ticker/m14-plattbrook-close, text): 458% matches no claim
+- "Houses on Plattbrook Close rose 458% since 1995, 1.4 points a year behind M14" (/20/street-ticker/m14-plattbrook-close, text): 1.4 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100, 1995 to April 2026, from 27 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/m14-plattbrook-close, text): 27 matches no claim
+- "Not enough repeat sales of flats on Plattbrook Close for a line (it needs 10). Flats in M14 rose 4.7% a year since 1995." (/20/street-ticker/m14-plattbrook-close, text): 4.7% matches no claim
+- "M14-PLATTBROOK CLIndex 266 (1995 = 100, real)▲166% since 1995, realup 166% since 1995, real" (/20/street-ticker/m14-plattbrook-close, text): 266 matches no claim
+- "M14-PLATTBROOK CLIndex 266 (1995 = 100, real)▲166% since 1995, realup 166% since 1995, real" (/20/street-ticker/m14-plattbrook-close, text): 166% matches no claim
+- "+166%" (/20/street-ticker/m14-plattbrook-close, text): 166% matches no claim
+- "3.2% 80% range 2.0–4.5%" (/20/street-ticker/m14-plattbrook-close, text): 3.2% matches no claim
+- "3.2% 80% range 2.0–4.5%" (/20/street-ticker/m14-plattbrook-close, text): 4.5% matches no claim
+- "In line 80% range −2.3 to 0.2 pts" (/20/street-ticker/m14-plattbrook-close, text): 2.3 matches no claim
+- "M14, houses: No. 104 of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 27 repeat sales on this street, from Jan 1…" (/20/street-ticker/m14-plattbrook-close, text): 104 matches no claim
+- "M14, houses: No. 104 of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 27 repeat sales on this street, from Jan 1…" (/20/street-ticker/m14-plattbrook-close, text): 3.4% matches no claim
+- "M14, houses: No. 104 of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 27 repeat sales on this street, from Jan 1…" (/20/street-ticker/m14-plattbrook-close, text): 27 matches no claim
+- "Line chart: Houses on Plattbrook Close rose 166% after inflation since 1995, 1.4 points a year behind M14. M14 4.6% a year, Manchester 4.3%, England and Wales 3.4%, against the street’s 3.2%, all a…" (/20/street-ticker/m14-plattbrook-close, aria-label): 166% matches no claim
+- "Line chart: Houses on Plattbrook Close rose 166% after inflation since 1995, 1.4 points a year behind M14. M14 4.6% a year, Manchester 4.3%, England and Wales 3.4%, against the street’s 3.2%, all a…" (/20/street-ticker/m14-plattbrook-close, aria-label): 1.4 points matches no claim
+- "Line chart: Houses on Plattbrook Close rose 166% after inflation since 1995, 1.4 points a year behind M14. M14 4.6% a year, Manchester 4.3%, England and Wales 3.4%, against the street’s 3.2%, all a…" (/20/street-ticker/m14-plattbrook-close, aria-label): 4.6% matches no claim
+- "Line chart: Houses on Plattbrook Close rose 166% after inflation since 1995, 1.4 points a year behind M14. M14 4.6% a year, Manchester 4.3%, England and Wales 3.4%, against the street’s 3.2%, all a…" (/20/street-ticker/m14-plattbrook-close, aria-label): 4.3% matches no claim
+- "Line chart: Houses on Plattbrook Close rose 166% after inflation since 1995, 1.4 points a year behind M14. M14 4.6% a year, Manchester 4.3%, England and Wales 3.4%, against the street’s 3.2%, all a…" (/20/street-ticker/m14-plattbrook-close, aria-label): 3.4% matches no claim
+- "Line chart: Houses on Plattbrook Close rose 166% after inflation since 1995, 1.4 points a year behind M14. M14 4.6% a year, Manchester 4.3%, England and Wales 3.4%, against the street’s 3.2%, all a…" (/20/street-ticker/m14-plattbrook-close, aria-label): 3.2% matches no claim
+- "Houses on Plattbrook Close rose 166% after inflation since 1995, 1.4 points a year behind M14" (/20/street-ticker/m14-plattbrook-close, text): 166% matches no claim
+- "Houses on Plattbrook Close rose 166% after inflation since 1995, 1.4 points a year behind M14" (/20/street-ticker/m14-plattbrook-close, text): 1.4 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 27 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/m14-plattbrook-close, text): 27 matches no claim
+- "Not enough repeat sales of flats on Plattbrook Close for a line (it needs 10). Flats in M14 rose 2.2% a year since 1995 after inflation." (/20/street-ticker/m14-plattbrook-close, text): 2.2% matches no claim
+- "Houses on Forfar Road, L13, rose 259% since 1995, 1.3 points a year behind L13" (/20/street-ticker/l13-forfar-road, text): 259% matches no claim
+- "Houses on Forfar Road, L13, rose 259% since 1995, 1.3 points a year behind L13" (/20/street-ticker/l13-forfar-road, text): 1.3 points matches no claim
+- "L13-FORFAR RDIndex 359 (1995 = 100)▲259% since 1995up 259% since 1995" (/20/street-ticker/l13-forfar-road, text): 359 matches no claim
+- "L13-FORFAR RDIndex 359 (1995 = 100)▲259% since 1995up 259% since 1995" (/20/street-ticker/l13-forfar-road, text): 259% matches no claim
+- "Houses · 53 repeat sales" (/20/street-ticker/l13-forfar-road, text): 53 matches no claim
+- "+259%" (/20/street-ticker/l13-forfar-road, text): 259% matches no claim
+- "4.3% 80% range 3.1–5.4%" (/20/street-ticker/l13-forfar-road, text): 4.3% matches no claim
+- "4.3% 80% range 3.1–5.4%" (/20/street-ticker/l13-forfar-road, text): 3.1 matches no claim
+- "4.3% 80% range 3.1–5.4%" (/20/street-ticker/l13-forfar-road, text): 5.4% matches no claim
+- "▼1.3 pts a yeardown 1.3 pts a year80% range −2.4 to −0.1 pts" (/20/street-ticker/l13-forfar-road, and 2 more pages, text): 1.3 pts matches no claim
+- "▼1.3 pts a yeardown 1.3 pts a year80% range −2.4 to −0.1 pts" (/20/street-ticker/l13-forfar-road, and 1 more page, text): 2.4 matches no claim
+- "▼1.5 pts a yeardown 1.5 pts a year80% range −2.7 to −0.3 pts" (/20/street-ticker/l13-forfar-road, and 4 more pages, text): 1.5 pts matches no claim
+- "▼1.5 pts a yeardown 1.5 pts a year80% range −2.7 to −0.3 pts" (/20/street-ticker/l13-forfar-road, and 2 more pages, text): 2.7 matches no claim
+- "L13, houses: No. 507 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 53 repeat sales on this street, from Feb 19…" (/20/street-ticker/l13-forfar-road, text): 507 matches no claim
+- "L13, houses: No. 507 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 53 repeat sales on this street, from Feb 19…" (/20/street-ticker/l13-forfar-road, text): 53 matches no claim
+- "Line chart: Houses on Forfar Road rose 259% since 1995, 1.3 points a year behind L13. L13 5.5% a year, Liverpool 5.8%, England and Wales 5.9%, against the street’s 4.3%." (/20/street-ticker/l13-forfar-road, aria-label): 259% matches no claim
+- "Line chart: Houses on Forfar Road rose 259% since 1995, 1.3 points a year behind L13. L13 5.5% a year, Liverpool 5.8%, England and Wales 5.9%, against the street’s 4.3%." (/20/street-ticker/l13-forfar-road, aria-label): 1.3 points matches no claim
+- "Line chart: Houses on Forfar Road rose 259% since 1995, 1.3 points a year behind L13. L13 5.5% a year, Liverpool 5.8%, England and Wales 5.9%, against the street’s 4.3%." (/20/street-ticker/l13-forfar-road, aria-label): 4.3% matches no claim
+- "Houses on Forfar Road rose 259% since 1995, 1.3 points a year behind L13" (/20/street-ticker/l13-forfar-road, text): 259% matches no claim
+- "Houses on Forfar Road rose 259% since 1995, 1.3 points a year behind L13" (/20/street-ticker/l13-forfar-road, text): 1.3 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100, 1995 to April 2026, from 53 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/l13-forfar-road, text): 53 matches no claim
+- "Not enough repeat sales of flats on Forfar Road for a line (it needs 10). Flats in L13 rose 3.8% a year since 1995." (/20/street-ticker/l13-forfar-road, text): 3.8% matches no claim
+- "L13-FORFAR RDIndex 171 (1995 = 100, real)▲71.5% since 1995, realup 71.5% since 1995, real" (/20/street-ticker/l13-forfar-road, text): 171 matches no claim
+- "L13-FORFAR RDIndex 171 (1995 = 100, real)▲71.5% since 1995, realup 71.5% since 1995, real" (/20/street-ticker/l13-forfar-road, text): 71.5% matches no claim
+- "+71.5%" (/20/street-ticker/l13-forfar-road, text): 71.5% matches no claim
+- "1.8% 80% range 0.6–2.9%" (/20/street-ticker/l13-forfar-road, text): 1.8% matches no claim
+- "1.8% 80% range 0.6–2.9%" (/20/street-ticker/l13-forfar-road, text): 0.6 matches no claim
+- "1.8% 80% range 0.6–2.9%" (/20/street-ticker/l13-forfar-road, text): 2.9% matches no claim
+- "▼1.2 pts a yeardown 1.2 pts a year80% range −2.4 to −0.1 pts" (/20/street-ticker/l13-forfar-road, and 2 more pages, text): 1.2 pts matches no claim
+- "▼1.2 pts a yeardown 1.2 pts a year80% range −2.4 to −0.1 pts" (/20/street-ticker/l13-forfar-road, and 1 more page, text): 2.4 matches no claim
+- "▼1.5 pts a yeardown 1.5 pts a year80% range −2.6 to −0.3 pts" (/20/street-ticker/l13-forfar-road, and 2 more pages, text): 1.5 pts matches no claim
+- "▼1.5 pts a yeardown 1.5 pts a year80% range −2.6 to −0.3 pts" (/20/street-ticker/l13-forfar-road, and 1 more page, text): 2.6 matches no claim
+- "L13, houses: No. 507 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 53 repeat sales on this st…" (/20/street-ticker/l13-forfar-road, text): 507 matches no claim
+- "L13, houses: No. 507 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 53 repeat sales on this st…" (/20/street-ticker/l13-forfar-road, text): 3.4% matches no claim
+- "L13, houses: No. 507 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 53 repeat sales on this st…" (/20/street-ticker/l13-forfar-road, text): 53 matches no claim
+- "Line chart: Houses on Forfar Road rose 71.5% after inflation since 1995, 1.2 points a year behind L13. L13 3.0% a year, Liverpool 3.2%, England and Wales 3.4%, against the street’s 1.8%, all after …" (/20/street-ticker/l13-forfar-road, aria-label): 71.5% matches no claim
+- "Line chart: Houses on Forfar Road rose 71.5% after inflation since 1995, 1.2 points a year behind L13. L13 3.0% a year, Liverpool 3.2%, England and Wales 3.4%, against the street’s 1.8%, all after …" (/20/street-ticker/l13-forfar-road, aria-label): 1.2 points matches no claim
+- "Line chart: Houses on Forfar Road rose 71.5% after inflation since 1995, 1.2 points a year behind L13. L13 3.0% a year, Liverpool 3.2%, England and Wales 3.4%, against the street’s 1.8%, all after …" (/20/street-ticker/l13-forfar-road, aria-label): 3.2% matches no claim
+- "Line chart: Houses on Forfar Road rose 71.5% after inflation since 1995, 1.2 points a year behind L13. L13 3.0% a year, Liverpool 3.2%, England and Wales 3.4%, against the street’s 1.8%, all after …" (/20/street-ticker/l13-forfar-road, aria-label): 3.4% matches no claim
+- "Line chart: Houses on Forfar Road rose 71.5% after inflation since 1995, 1.2 points a year behind L13. L13 3.0% a year, Liverpool 3.2%, England and Wales 3.4%, against the street’s 1.8%, all after …" (/20/street-ticker/l13-forfar-road, aria-label): 1.8% matches no claim
+- "Houses on Forfar Road rose 71.5% after inflation since 1995, 1.2 points a year behind L13" (/20/street-ticker/l13-forfar-road, text): 71.5% matches no claim
+- "Houses on Forfar Road rose 71.5% after inflation since 1995, 1.2 points a year behind L13" (/20/street-ticker/l13-forfar-road, text): 1.2 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 53 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/l13-forfar-road, text): 53 matches no claim
+- "Not enough repeat sales of flats on Forfar Road for a line (it needs 10). Flats in L13 rose 1.3% a year since 1995 after inflation." (/20/street-ticker/l13-forfar-road, text): 1.3% matches no claim
+- "Houses on Anchorage Mews, TS17, rose 147% since 1995, 1.3 points a year behind TS17" (/20/street-ticker/ts17-anchorage-mews, text): 147% matches no claim
+- "Houses on Anchorage Mews, TS17, rose 147% since 1995, 1.3 points a year behind TS17" (/20/street-ticker/ts17-anchorage-mews, text): 1.3 points matches no claim
+- "TS17-ANCHORAGE MEWSIndex 247 (1995 = 100)▲147% since 1995up 147% since 1995" (/20/street-ticker/ts17-anchorage-mews, text): 247 matches no claim
+- "TS17-ANCHORAGE MEWSIndex 247 (1995 = 100)▲147% since 1995up 147% since 1995" (/20/street-ticker/ts17-anchorage-mews, text): 147% matches no claim
+- "Houses · 42 repeat sales" (/20/street-ticker/ts17-anchorage-mews, text): 42 matches no claim
+- "+147%" (/20/street-ticker/ts17-anchorage-mews, and 1 more page, text): 147% matches no claim
+- "3.0% 80% range 1.8–4.2%" (/20/street-ticker/ts17-anchorage-mews, and 1 more page, text): 1.8 matches no claim
+- "3.0% 80% range 1.8–4.2%" (/20/street-ticker/ts17-anchorage-mews, and 1 more page, text): 4.2% matches no claim
+- "▼1.4 pts a yeardown 1.4 pts a year80% range −2.5 to −0.2 pts" (/20/street-ticker/ts17-anchorage-mews, and 2 more pages, text): 1.4 pts matches no claim
+- "▼1.4 pts a yeardown 1.4 pts a year80% range −2.5 to −0.2 pts" (/20/street-ticker/ts17-anchorage-mews, and 1 more page, text): 2.5 matches no claim
+- "TS17, houses: No. 25 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 42 repeat sales on this street, from May 19…" (/20/street-ticker/ts17-anchorage-mews, text): 25 matches no claim
+- "TS17, houses: No. 25 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 42 repeat sales on this street, from May 19…" (/20/street-ticker/ts17-anchorage-mews, text): 42 matches no claim
+- "Line chart: Houses on Anchorage Mews rose 147% since 1995, 1.3 points a year behind TS17. TS17 4.2% a year, Stockton-on-Tees 4.4%, England and Wales 5.9%, against the street’s 3.0%." (/20/street-ticker/ts17-anchorage-mews, aria-label): 147% matches no claim
+- "Line chart: Houses on Anchorage Mews rose 147% since 1995, 1.3 points a year behind TS17. TS17 4.2% a year, Stockton-on-Tees 4.4%, England and Wales 5.9%, against the street’s 3.0%." (/20/street-ticker/ts17-anchorage-mews, aria-label): 1.3 points matches no claim
+- "Line chart: Houses on Anchorage Mews rose 147% since 1995, 1.3 points a year behind TS17. TS17 4.2% a year, Stockton-on-Tees 4.4%, England and Wales 5.9%, against the street’s 3.0%." (/20/street-ticker/ts17-anchorage-mews, aria-label): 4.2% matches no claim
+- "Line chart: Houses on Anchorage Mews rose 147% since 1995, 1.3 points a year behind TS17. TS17 4.2% a year, Stockton-on-Tees 4.4%, England and Wales 5.9%, against the street’s 3.0%." (/20/street-ticker/ts17-anchorage-mews, aria-label): 4.4% matches no claim
+- "Houses on Anchorage Mews rose 147% since 1995, 1.3 points a year behind TS17" (/20/street-ticker/ts17-anchorage-mews, text): 147% matches no claim
+- "Houses on Anchorage Mews rose 147% since 1995, 1.3 points a year behind TS17" (/20/street-ticker/ts17-anchorage-mews, text): 1.3 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100, 1995 to April 2026, from 42 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ts17-anchorage-mews, text): 42 matches no claim
+- "Flats · 34 repeat sales" (/20/street-ticker/ts17-anchorage-mews, text): 34 matches no claim
+- "+46.7%" (/20/street-ticker/ts17-anchorage-mews, text): 46.7% matches no claim
+- "1.3% 80% range 0.3–2.3%" (/20/street-ticker/ts17-anchorage-mews, text): 1.3% matches no claim
+- "1.3% 80% range 0.3–2.3%" (/20/street-ticker/ts17-anchorage-mews, text): 2.3% matches no claim
+- "▼1.4 pts a yeardown 1.4 pts a year80% range −2.4 to −0.5 pts" (/20/street-ticker/ts17-anchorage-mews, text): 1.4 pts matches no claim
+- "▼1.4 pts a yeardown 1.4 pts a year80% range −2.4 to −0.5 pts" (/20/street-ticker/ts17-anchorage-mews, text): 2.4 matches no claim
+- "▼1.4 pts a yeardown 1.4 pts a year80% range −2.4 to −0.5 pts" (/20/street-ticker/ts17-anchorage-mews, text): 0.5 pts matches no claim
+- "▼1.8 pts a yeardown 1.8 pts a year80% range −2.8 to −0.8 pts" (/20/street-ticker/ts17-anchorage-mews, text): 1.8 pts matches no claim
+- "▼1.8 pts a yeardown 1.8 pts a year80% range −2.8 to −0.8 pts" (/20/street-ticker/ts17-anchorage-mews, text): 0.8 pts matches no claim
+- "England and Wales flats: 5.5% a year over the same years. Built from 34 repeat sales on this street, from Jun 1998 to Aug 2025; before 1998 the line is TS17’s. Index to April 2026." (/20/street-ticker/ts17-anchorage-mews, text): 34 matches no claim
+- "Line chart: Flats on Anchorage Mews rose 46.7% since 1995, 1.4 points a year behind TS17. TS17 2.7% a year, Stockton-on-Tees 3.1%, England and Wales 5.5%, against the street’s 1.3%." (/20/street-ticker/ts17-anchorage-mews, aria-label): 46.7% matches no claim
+- "Line chart: Flats on Anchorage Mews rose 46.7% since 1995, 1.4 points a year behind TS17. TS17 2.7% a year, Stockton-on-Tees 3.1%, England and Wales 5.5%, against the street’s 1.3%." (/20/street-ticker/ts17-anchorage-mews, aria-label): 1.4 points matches no claim
+- "Line chart: Flats on Anchorage Mews rose 46.7% since 1995, 1.4 points a year behind TS17. TS17 2.7% a year, Stockton-on-Tees 3.1%, England and Wales 5.5%, against the street’s 1.3%." (/20/street-ticker/ts17-anchorage-mews, aria-label): 2.7% matches no claim
+- "Line chart: Flats on Anchorage Mews rose 46.7% since 1995, 1.4 points a year behind TS17. TS17 2.7% a year, Stockton-on-Tees 3.1%, England and Wales 5.5%, against the street’s 1.3%." (/20/street-ticker/ts17-anchorage-mews, aria-label): 3.1% matches no claim
+- "Line chart: Flats on Anchorage Mews rose 46.7% since 1995, 1.4 points a year behind TS17. TS17 2.7% a year, Stockton-on-Tees 3.1%, England and Wales 5.5%, against the street’s 1.3%." (/20/street-ticker/ts17-anchorage-mews, aria-label): 1.3% matches no claim
+- "Flats on Anchorage Mews rose 46.7% since 1995, 1.4 points a year behind TS17" (/20/street-ticker/ts17-anchorage-mews, text): 46.7% matches no claim
+- "Flats on Anchorage Mews rose 46.7% since 1995, 1.4 points a year behind TS17" (/20/street-ticker/ts17-anchorage-mews, text): 1.4 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100, 1995 to April 2026, from 34 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ts17-anchorage-mews, text): 34 matches no claim
+- "TS17-ANCHORAGE MEWSIndex 118 (1995 = 100, real)▲17.7% since 1995, realup 17.7% since 1995, real" (/20/street-ticker/ts17-anchorage-mews, text): 118 matches no claim
+- "TS17-ANCHORAGE MEWSIndex 118 (1995 = 100, real)▲17.7% since 1995, realup 17.7% since 1995, real" (/20/street-ticker/ts17-anchorage-mews, text): 17.7% matches no claim
+- "+17.7%" (/20/street-ticker/ts17-anchorage-mews, text): 17.7% matches no claim
+- "0.5% 80% range −0.6% to 1.7%" (/20/street-ticker/ts17-anchorage-mews, text): 0.5% matches no claim
+- "0.5% 80% range −0.6% to 1.7%" (/20/street-ticker/ts17-anchorage-mews, text): 0.6% matches no claim
+- "▼1.2 pts a yeardown 1.2 pts a year80% range −2.3 to −0.1 pts" (/20/street-ticker/ts17-anchorage-mews, and 2 more pages, text): 1.2 pts matches no claim
+- "▼1.2 pts a yeardown 1.2 pts a year80% range −2.3 to −0.1 pts" (/20/street-ticker/ts17-anchorage-mews, and 1 more page, text): 2.3 matches no claim
+- "TS17, houses: No. 25 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 42 repeat sales on this st…" (/20/street-ticker/ts17-anchorage-mews, text): 25 matches no claim
+- "TS17, houses: No. 25 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 42 repeat sales on this st…" (/20/street-ticker/ts17-anchorage-mews, text): 3.4% matches no claim
+- "TS17, houses: No. 25 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 42 repeat sales on this st…" (/20/street-ticker/ts17-anchorage-mews, text): 42 matches no claim
+- "Line chart: Houses on Anchorage Mews rose 17.7% after inflation since 1995, 1.2 points a year behind TS17. TS17 1.8% a year, Stockton-on-Tees 1.9%, England and Wales 3.4%, against the street’s 0.5%…" (/20/street-ticker/ts17-anchorage-mews, aria-label): 17.7% matches no claim
+- "Line chart: Houses on Anchorage Mews rose 17.7% after inflation since 1995, 1.2 points a year behind TS17. TS17 1.8% a year, Stockton-on-Tees 1.9%, England and Wales 3.4%, against the street’s 0.5%…" (/20/street-ticker/ts17-anchorage-mews, aria-label): 1.2 points matches no claim
+- "Line chart: Houses on Anchorage Mews rose 17.7% after inflation since 1995, 1.2 points a year behind TS17. TS17 1.8% a year, Stockton-on-Tees 1.9%, England and Wales 3.4%, against the street’s 0.5%…" (/20/street-ticker/ts17-anchorage-mews, aria-label): 1.8% matches no claim
+- "Line chart: Houses on Anchorage Mews rose 17.7% after inflation since 1995, 1.2 points a year behind TS17. TS17 1.8% a year, Stockton-on-Tees 1.9%, England and Wales 3.4%, against the street’s 0.5%…" (/20/street-ticker/ts17-anchorage-mews, aria-label): 1.9% matches no claim
+- "Line chart: Houses on Anchorage Mews rose 17.7% after inflation since 1995, 1.2 points a year behind TS17. TS17 1.8% a year, Stockton-on-Tees 1.9%, England and Wales 3.4%, against the street’s 0.5%…" (/20/street-ticker/ts17-anchorage-mews, aria-label): 3.4% matches no claim
+- "Line chart: Houses on Anchorage Mews rose 17.7% after inflation since 1995, 1.2 points a year behind TS17. TS17 1.8% a year, Stockton-on-Tees 1.9%, England and Wales 3.4%, against the street’s 0.5%…" (/20/street-ticker/ts17-anchorage-mews, aria-label): 0.5% matches no claim
+- "Houses on Anchorage Mews rose 17.7% after inflation since 1995, 1.2 points a year behind TS17" (/20/street-ticker/ts17-anchorage-mews, text): 17.7% matches no claim
+- "Houses on Anchorage Mews rose 17.7% after inflation since 1995, 1.2 points a year behind TS17" (/20/street-ticker/ts17-anchorage-mews, text): 1.2 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 42 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ts17-anchorage-mews, text): 42 matches no claim
+- "−29.9%" (/20/street-ticker/ts17-anchorage-mews, text): 29.9% matches no claim
+- "▼1.4 pts a yeardown 1.4 pts a year80% range −2.3 to −0.5 pts" (/20/street-ticker/ts17-anchorage-mews, text): 1.4 pts matches no claim
+- "▼1.4 pts a yeardown 1.4 pts a year80% range −2.3 to −0.5 pts" (/20/street-ticker/ts17-anchorage-mews, text): 2.3 matches no claim
+- "▼1.4 pts a yeardown 1.4 pts a year80% range −2.3 to −0.5 pts" (/20/street-ticker/ts17-anchorage-mews, text): 0.5 pts matches no claim
+- "▼1.8 pts a yeardown 1.8 pts a year80% range −2.7 to −0.8 pts" (/20/street-ticker/ts17-anchorage-mews, text): 1.8 pts matches no claim
+- "▼1.8 pts a yeardown 1.8 pts a year80% range −2.7 to −0.8 pts" (/20/street-ticker/ts17-anchorage-mews, text): 2.7 matches no claim
+- "▼1.8 pts a yeardown 1.8 pts a year80% range −2.7 to −0.8 pts" (/20/street-ticker/ts17-anchorage-mews, text): 0.8 pts matches no claim
+- "England and Wales flats: 3.0% a year over the same years, after inflation. Built from 34 repeat sales on this street, from Jun 1998 to Aug 2025; before 1998 the line is TS17’s. Index to April 2026." (/20/street-ticker/ts17-anchorage-mews, text): 34 matches no claim
+- "Line chart: Flats on Anchorage Mews fell 29.9% after inflation since 1995, 1.4 points a year behind TS17. TS17 0.3% a year, Stockton-on-Tees 0.6%, England and Wales 3.0%, against the street’s -1.2%…" (/20/street-ticker/ts17-anchorage-mews, aria-label): 29.9% matches no claim
+- "Line chart: Flats on Anchorage Mews fell 29.9% after inflation since 1995, 1.4 points a year behind TS17. TS17 0.3% a year, Stockton-on-Tees 0.6%, England and Wales 3.0%, against the street’s -1.2%…" (/20/street-ticker/ts17-anchorage-mews, aria-label): 1.4 points matches no claim
+- "Line chart: Flats on Anchorage Mews fell 29.9% after inflation since 1995, 1.4 points a year behind TS17. TS17 0.3% a year, Stockton-on-Tees 0.6%, England and Wales 3.0%, against the street’s -1.2%…" (/20/street-ticker/ts17-anchorage-mews, aria-label): 0.6% matches no claim
+- "Flats on Anchorage Mews fell 29.9% after inflation since 1995, 1.4 points a year behind TS17" (/20/street-ticker/ts17-anchorage-mews, text): 29.9% matches no claim
+- "Flats on Anchorage Mews fell 29.9% after inflation since 1995, 1.4 points a year behind TS17" (/20/street-ticker/ts17-anchorage-mews, text): 1.4 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 34 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ts17-anchorage-mews, text): 34 matches no claim
+- "Houses on Cumberland Street, DL3, rose 163% since 1995, 1.2 points a year behind DL3" (/20/street-ticker/dl3-cumberland-street, text): 163% matches no claim
+- "Houses on Cumberland Street, DL3, rose 163% since 1995, 1.2 points a year behind DL3" (/20/street-ticker/dl3-cumberland-street, text): 1.2 points matches no claim
+- "DL3-CUMBERLAND STIndex 263 (1995 = 100)▲163% since 1995up 163% since 1995" (/20/street-ticker/dl3-cumberland-street, text): 263 matches no claim
+- "DL3-CUMBERLAND STIndex 263 (1995 = 100)▲163% since 1995up 163% since 1995" (/20/street-ticker/dl3-cumberland-street, text): 163% matches no claim
+- "Houses · 108 repeat sales" (/20/street-ticker/dl3-cumberland-street, text): 108 matches no claim
+- "+163%" (/20/street-ticker/dl3-cumberland-street, text): 163% matches no claim
+- "3.2% 80% range 2.2–4.3%" (/20/street-ticker/dl3-cumberland-street, text): 3.2% matches no claim
+- "3.2% 80% range 2.2–4.3%" (/20/street-ticker/dl3-cumberland-street, text): 2.2 matches no claim
+- "3.2% 80% range 2.2–4.3%" (/20/street-ticker/dl3-cumberland-street, text): 4.3% matches no claim
+- "▼1.2 pts a yeardown 1.2 pts a year80% range −2.3 to −0.2 pts" (/20/street-ticker/dl3-cumberland-street, text): 1.2 pts matches no claim
+- "▼1.2 pts a yeardown 1.2 pts a year80% range −2.3 to −0.2 pts" (/20/street-ticker/dl3-cumberland-street, text): 2.3 matches no claim
+- "DL3, houses: No. 46 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 108 repeat sales on this street, from Apr 19…" (/20/street-ticker/dl3-cumberland-street, text): 46 matches no claim
+- "DL3, houses: No. 46 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 108 repeat sales on this street, from Apr 19…" (/20/street-ticker/dl3-cumberland-street, text): 108 matches no claim
+- "Line chart: Houses on Cumberland Street rose 163% since 1995, 1.2 points a year behind DL3. DL3 4.4% a year, Darlington 4.4%, England and Wales 5.9%, against the street’s 3.2%." (/20/street-ticker/dl3-cumberland-street, aria-label): 163% matches no claim
+- "Line chart: Houses on Cumberland Street rose 163% since 1995, 1.2 points a year behind DL3. DL3 4.4% a year, Darlington 4.4%, England and Wales 5.9%, against the street’s 3.2%." (/20/street-ticker/dl3-cumberland-street, aria-label): 1.2 points matches no claim
+- "Line chart: Houses on Cumberland Street rose 163% since 1995, 1.2 points a year behind DL3. DL3 4.4% a year, Darlington 4.4%, England and Wales 5.9%, against the street’s 3.2%." (/20/street-ticker/dl3-cumberland-street, aria-label): 4.4% matches no claim
+- "Line chart: Houses on Cumberland Street rose 163% since 1995, 1.2 points a year behind DL3. DL3 4.4% a year, Darlington 4.4%, England and Wales 5.9%, against the street’s 3.2%." (/20/street-ticker/dl3-cumberland-street, aria-label): 3.2% matches no claim
+- "Houses on Cumberland Street rose 163% since 1995, 1.2 points a year behind DL3" (/20/street-ticker/dl3-cumberland-street, text): 163% matches no claim
+- "Houses on Cumberland Street rose 163% since 1995, 1.2 points a year behind DL3" (/20/street-ticker/dl3-cumberland-street, text): 1.2 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100, 1995 to April 2026, from 108 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/dl3-cumberland-street, text): 108 matches no claim
+- "Not enough repeat sales of flats on Cumberland Street for a line (it needs 10). Flats in DL3 rose 2.3% a year since 1995." (/20/street-ticker/dl3-cumberland-street, text): 2.3% matches no claim
+- "DL3-CUMBERLAND STIndex 126 (1995 = 100, real)▲25.5% since 1995, realup 25.5% since 1995, real" (/20/street-ticker/dl3-cumberland-street, text): 126 matches no claim
+- "DL3-CUMBERLAND STIndex 126 (1995 = 100, real)▲25.5% since 1995, realup 25.5% since 1995, real" (/20/street-ticker/dl3-cumberland-street, text): 25.5% matches no claim
+- "+25.5%" (/20/street-ticker/dl3-cumberland-street, text): 25.5% matches no claim
+- "0.7% 80% range −0.3% to 1.8%" (/20/street-ticker/dl3-cumberland-street, text): 0.7% matches no claim
+- "0.7% 80% range −0.3% to 1.8%" (/20/street-ticker/dl3-cumberland-street, text): 1.8% matches no claim
+- "▼1.2 pts a yeardown 1.2 pts a year80% range −2.2 to −0.2 pts" (/20/street-ticker/dl3-cumberland-street, text): 1.2 pts matches no claim
+- "▼1.2 pts a yeardown 1.2 pts a year80% range −2.2 to −0.2 pts" (/20/street-ticker/dl3-cumberland-street, text): 2.2 matches no claim
+- "DL3, houses: No. 46 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 108 repeat sales on this st…" (/20/street-ticker/dl3-cumberland-street, text): 46 matches no claim
+- "DL3, houses: No. 46 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 108 repeat sales on this st…" (/20/street-ticker/dl3-cumberland-street, text): 3.4% matches no claim
+- "DL3, houses: No. 46 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 108 repeat sales on this st…" (/20/street-ticker/dl3-cumberland-street, text): 108 matches no claim
+- "Line chart: Houses on Cumberland Street rose 25.5% after inflation since 1995, 1.2 points a year behind DL3. DL3 1.9% a year, Darlington 1.9%, England and Wales 3.4%, against the street’s 0.7%, all…" (/20/street-ticker/dl3-cumberland-street, aria-label): 25.5% matches no claim
+- "Line chart: Houses on Cumberland Street rose 25.5% after inflation since 1995, 1.2 points a year behind DL3. DL3 1.9% a year, Darlington 1.9%, England and Wales 3.4%, against the street’s 0.7%, all…" (/20/street-ticker/dl3-cumberland-street, aria-label): 1.2 points matches no claim
+- "Line chart: Houses on Cumberland Street rose 25.5% after inflation since 1995, 1.2 points a year behind DL3. DL3 1.9% a year, Darlington 1.9%, England and Wales 3.4%, against the street’s 0.7%, all…" (/20/street-ticker/dl3-cumberland-street, aria-label): 1.9% matches no claim
+- "Line chart: Houses on Cumberland Street rose 25.5% after inflation since 1995, 1.2 points a year behind DL3. DL3 1.9% a year, Darlington 1.9%, England and Wales 3.4%, against the street’s 0.7%, all…" (/20/street-ticker/dl3-cumberland-street, aria-label): 3.4% matches no claim
+- "Line chart: Houses on Cumberland Street rose 25.5% after inflation since 1995, 1.2 points a year behind DL3. DL3 1.9% a year, Darlington 1.9%, England and Wales 3.4%, against the street’s 0.7%, all…" (/20/street-ticker/dl3-cumberland-street, aria-label): 0.7% matches no claim
+- "Houses on Cumberland Street rose 25.5% after inflation since 1995, 1.2 points a year behind DL3" (/20/street-ticker/dl3-cumberland-street, text): 25.5% matches no claim
+- "Houses on Cumberland Street rose 25.5% after inflation since 1995, 1.2 points a year behind DL3" (/20/street-ticker/dl3-cumberland-street, text): 1.2 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 108 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/dl3-cumberland-street, text): 108 matches no claim
+- "Houses on Woodville Road, CH42, rose 243% since 1995, 1.2 points a year behind CH42" (/20/street-ticker/ch42-woodville-road, text): 243% matches no claim
+- "Houses on Woodville Road, CH42, rose 243% since 1995, 1.2 points a year behind CH42" (/20/street-ticker/ch42-woodville-road, text): 1.2 points matches no claim
+- "CH42-WOODVILLE RDIndex 343 (1995 = 100)▲243% since 1995up 243% since 1995" (/20/street-ticker/ch42-woodville-road, text): 343 matches no claim
+- "CH42-WOODVILLE RDIndex 343 (1995 = 100)▲243% since 1995up 243% since 1995" (/20/street-ticker/ch42-woodville-road, text): 243% matches no claim
+- "Houses · 86 repeat sales" (/20/street-ticker/ch42-woodville-road, text): 86 matches no claim
+- "+243%" (/20/street-ticker/ch42-woodville-road, text): 243% matches no claim
+- "4.1% 80% range 2.9–5.3%" (/20/street-ticker/ch42-woodville-road, text): 4.1% matches no claim
+- "4.1% 80% range 2.9–5.3%" (/20/street-ticker/ch42-woodville-road, text): 2.9 matches no claim
+- "4.1% 80% range 2.9–5.3%" (/20/street-ticker/ch42-woodville-road, text): 5.3% matches no claim
+- "CH42, houses: No. 322 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 86 repeat sales on this street, from Jan 1…" (/20/street-ticker/ch42-woodville-road, text): 322 matches no claim
+- "CH42, houses: No. 322 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 86 repeat sales on this street, from Jan 1…" (/20/street-ticker/ch42-woodville-road, text): 86 matches no claim
+- "Line chart: Houses on Woodville Road rose 243% since 1995, 1.2 points a year behind CH42. CH42 5.3% a year, Wirral 5.6%, England and Wales 5.9%, against the street’s 4.1%." (/20/street-ticker/ch42-woodville-road, aria-label): 243% matches no claim
+- "Line chart: Houses on Woodville Road rose 243% since 1995, 1.2 points a year behind CH42. CH42 5.3% a year, Wirral 5.6%, England and Wales 5.9%, against the street’s 4.1%." (/20/street-ticker/ch42-woodville-road, aria-label): 1.2 points matches no claim
+- "Line chart: Houses on Woodville Road rose 243% since 1995, 1.2 points a year behind CH42. CH42 5.3% a year, Wirral 5.6%, England and Wales 5.9%, against the street’s 4.1%." (/20/street-ticker/ch42-woodville-road, aria-label): 5.3% matches no claim
+- "Line chart: Houses on Woodville Road rose 243% since 1995, 1.2 points a year behind CH42. CH42 5.3% a year, Wirral 5.6%, England and Wales 5.9%, against the street’s 4.1%." (/20/street-ticker/ch42-woodville-road, aria-label): 5.6% matches no claim
+- "Line chart: Houses on Woodville Road rose 243% since 1995, 1.2 points a year behind CH42. CH42 5.3% a year, Wirral 5.6%, England and Wales 5.9%, against the street’s 4.1%." (/20/street-ticker/ch42-woodville-road, aria-label): 4.1% matches no claim
+- "Houses on Woodville Road rose 243% since 1995, 1.2 points a year behind CH42" (/20/street-ticker/ch42-woodville-road, text): 243% matches no claim
+- "Houses on Woodville Road rose 243% since 1995, 1.2 points a year behind CH42" (/20/street-ticker/ch42-woodville-road, text): 1.2 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100, 1995 to April 2026, from 86 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ch42-woodville-road, text): 86 matches no claim
+- "Not enough repeat sales of flats on Woodville Road for a line (it needs 10). Flats in CH42 rose 3.8% a year since 1995." (/20/street-ticker/ch42-woodville-road, text): 3.8% matches no claim
+- "CH42-WOODVILLE RDIndex 164 (1995 = 100, real)▲63.9% since 1995, realup 63.9% since 1995, real" (/20/street-ticker/ch42-woodville-road, text): 164 matches no claim
+- "CH42-WOODVILLE RDIndex 164 (1995 = 100, real)▲63.9% since 1995, realup 63.9% since 1995, real" (/20/street-ticker/ch42-woodville-road, text): 63.9% matches no claim
+- "+63.9%" (/20/street-ticker/ch42-woodville-road, text): 63.9% matches no claim
+- "1.6% 80% range 0.5–2.8%" (/20/street-ticker/ch42-woodville-road, text): 1.6% matches no claim
+- "1.6% 80% range 0.5–2.8%" (/20/street-ticker/ch42-woodville-road, text): 0.5 matches no claim
+- "CH42, houses: No. 322 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 86 repeat sales on this s…" (/20/street-ticker/ch42-woodville-road, text): 322 matches no claim
+- "CH42, houses: No. 322 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 86 repeat sales on this s…" (/20/street-ticker/ch42-woodville-road, text): 3.4% matches no claim
+- "CH42, houses: No. 322 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 86 repeat sales on this s…" (/20/street-ticker/ch42-woodville-road, text): 86 matches no claim
+- "Line chart: Houses on Woodville Road rose 63.9% after inflation since 1995, 1.2 points a year behind CH42. CH42 2.8% a year, Wirral 3.1%, England and Wales 3.4%, against the street’s 1.6%, all afte…" (/20/street-ticker/ch42-woodville-road, aria-label): 63.9% matches no claim
+- "Line chart: Houses on Woodville Road rose 63.9% after inflation since 1995, 1.2 points a year behind CH42. CH42 2.8% a year, Wirral 3.1%, England and Wales 3.4%, against the street’s 1.6%, all afte…" (/20/street-ticker/ch42-woodville-road, aria-label): 1.2 points matches no claim
+- "Line chart: Houses on Woodville Road rose 63.9% after inflation since 1995, 1.2 points a year behind CH42. CH42 2.8% a year, Wirral 3.1%, England and Wales 3.4%, against the street’s 1.6%, all afte…" (/20/street-ticker/ch42-woodville-road, aria-label): 3.1% matches no claim
+- "Line chart: Houses on Woodville Road rose 63.9% after inflation since 1995, 1.2 points a year behind CH42. CH42 2.8% a year, Wirral 3.1%, England and Wales 3.4%, against the street’s 1.6%, all afte…" (/20/street-ticker/ch42-woodville-road, aria-label): 3.4% matches no claim
+- "Line chart: Houses on Woodville Road rose 63.9% after inflation since 1995, 1.2 points a year behind CH42. CH42 2.8% a year, Wirral 3.1%, England and Wales 3.4%, against the street’s 1.6%, all afte…" (/20/street-ticker/ch42-woodville-road, aria-label): 1.6% matches no claim
+- "Houses on Woodville Road rose 63.9% after inflation since 1995, 1.2 points a year behind CH42" (/20/street-ticker/ch42-woodville-road, text): 63.9% matches no claim
+- "Houses on Woodville Road rose 63.9% after inflation since 1995, 1.2 points a year behind CH42" (/20/street-ticker/ch42-woodville-road, text): 1.2 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 86 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ch42-woodville-road, text): 86 matches no claim
+- "Not enough repeat sales of flats on Woodville Road for a line (it needs 10). Flats in CH42 rose 1.4% a year since 1995 after inflation." (/20/street-ticker/ch42-woodville-road, text): 1.4% matches no claim
+- "Houses on Trinity Mews, TS17, rose 149% since 1995, 1.2 points a year behind TS17" (/20/street-ticker/ts17-trinity-mews, text): 149% matches no claim
+- "Houses on Trinity Mews, TS17, rose 149% since 1995, 1.2 points a year behind TS17" (/20/street-ticker/ts17-trinity-mews, text): 1.2 points matches no claim
+- "TS17-TRINITY MEWSIndex 249 (1995 = 100)▲149% since 1995up 149% since 1995" (/20/street-ticker/ts17-trinity-mews, text): 249 matches no claim
+- "TS17-TRINITY MEWSIndex 249 (1995 = 100)▲149% since 1995up 149% since 1995" (/20/street-ticker/ts17-trinity-mews, text): 149% matches no claim
+- "Houses · 57 repeat sales" (/20/street-ticker/ts17-trinity-mews, text): 57 matches no claim
+- "▼1.2 pts a yeardown 1.2 pts a year80% range −2.4 to −0.0 pts" (/20/street-ticker/ts17-trinity-mews, text): 1.2 pts matches no claim
+- "▼1.2 pts a yeardown 1.2 pts a year80% range −2.4 to −0.0 pts" (/20/street-ticker/ts17-trinity-mews, text): 2.4 matches no claim
+- "▼1.2 pts a yeardown 1.2 pts a year80% range −2.4 to −0.0 pts" (/20/street-ticker/ts17-trinity-mews, text): 0.0 pts matches no claim
+- "TS17, houses: No. 25 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 57 repeat sales on this street, from Jan 19…" (/20/street-ticker/ts17-trinity-mews, text): 25 matches no claim
+- "TS17, houses: No. 25 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 57 repeat sales on this street, from Jan 19…" (/20/street-ticker/ts17-trinity-mews, text): 57 matches no claim
+- "Line chart: Houses on Trinity Mews rose 149% since 1995, 1.2 points a year behind TS17. TS17 4.2% a year, Stockton-on-Tees 4.4%, England and Wales 5.9%, against the street’s 3.0%." (/20/street-ticker/ts17-trinity-mews, aria-label): 149% matches no claim
+- "Line chart: Houses on Trinity Mews rose 149% since 1995, 1.2 points a year behind TS17. TS17 4.2% a year, Stockton-on-Tees 4.4%, England and Wales 5.9%, against the street’s 3.0%." (/20/street-ticker/ts17-trinity-mews, aria-label): 1.2 points matches no claim
+- "Line chart: Houses on Trinity Mews rose 149% since 1995, 1.2 points a year behind TS17. TS17 4.2% a year, Stockton-on-Tees 4.4%, England and Wales 5.9%, against the street’s 3.0%." (/20/street-ticker/ts17-trinity-mews, aria-label): 4.2% matches no claim
+- "Line chart: Houses on Trinity Mews rose 149% since 1995, 1.2 points a year behind TS17. TS17 4.2% a year, Stockton-on-Tees 4.4%, England and Wales 5.9%, against the street’s 3.0%." (/20/street-ticker/ts17-trinity-mews, aria-label): 4.4% matches no claim
+- "Houses on Trinity Mews rose 149% since 1995, 1.2 points a year behind TS17" (/20/street-ticker/ts17-trinity-mews, text): 149% matches no claim
+- "Houses on Trinity Mews rose 149% since 1995, 1.2 points a year behind TS17" (/20/street-ticker/ts17-trinity-mews, text): 1.2 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100, 1995 to April 2026, from 57 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ts17-trinity-mews, text): 57 matches no claim
+- "Flats · 21 repeat sales" (/20/street-ticker/ts17-trinity-mews, text): 21 matches no claim
+- "+41.1%" (/20/street-ticker/ts17-trinity-mews, text): 41.1% matches no claim
+- "1.1% 80% range −0.1% to 2.4%" (/20/street-ticker/ts17-trinity-mews, text): 1.1% matches no claim
+- "1.1% 80% range −0.1% to 2.4%" (/20/street-ticker/ts17-trinity-mews, text): 2.4% matches no claim
+- "▼1.6 pts a yeardown 1.6 pts a year80% range −2.8 to −0.3 pts" (/20/street-ticker/ts17-trinity-mews, text): 1.6 pts matches no claim
+- "▼1.9 pts a yeardown 1.9 pts a year80% range −3.2 to −0.7 pts" (/20/street-ticker/ts17-trinity-mews, text): 1.9 pts matches no claim
+- "▼1.9 pts a yeardown 1.9 pts a year80% range −3.2 to −0.7 pts" (/20/street-ticker/ts17-trinity-mews, text): 3.2 matches no claim
+- "▼1.9 pts a yeardown 1.9 pts a year80% range −3.2 to −0.7 pts" (/20/street-ticker/ts17-trinity-mews, text): 0.7 pts matches no claim
+- "England and Wales flats: 5.5% a year over the same years. Built from 21 repeat sales on this street, from Nov 1996 to Mar 2025; before 1996 the line is TS17’s. Index to April 2026." (/20/street-ticker/ts17-trinity-mews, text): 21 matches no claim
+- "Line chart: Flats on Trinity Mews rose 41.1% since 1995, 1.6 points a year behind TS17. TS17 2.7% a year, Stockton-on-Tees 3.1%, England and Wales 5.5%, against the street’s 1.1%." (/20/street-ticker/ts17-trinity-mews, aria-label): 41.1% matches no claim
+- "Line chart: Flats on Trinity Mews rose 41.1% since 1995, 1.6 points a year behind TS17. TS17 2.7% a year, Stockton-on-Tees 3.1%, England and Wales 5.5%, against the street’s 1.1%." (/20/street-ticker/ts17-trinity-mews, aria-label): 1.6 points matches no claim
+- "Line chart: Flats on Trinity Mews rose 41.1% since 1995, 1.6 points a year behind TS17. TS17 2.7% a year, Stockton-on-Tees 3.1%, England and Wales 5.5%, against the street’s 1.1%." (/20/street-ticker/ts17-trinity-mews, aria-label): 2.7% matches no claim
+- "Line chart: Flats on Trinity Mews rose 41.1% since 1995, 1.6 points a year behind TS17. TS17 2.7% a year, Stockton-on-Tees 3.1%, England and Wales 5.5%, against the street’s 1.1%." (/20/street-ticker/ts17-trinity-mews, aria-label): 3.1% matches no claim
+- "Line chart: Flats on Trinity Mews rose 41.1% since 1995, 1.6 points a year behind TS17. TS17 2.7% a year, Stockton-on-Tees 3.1%, England and Wales 5.5%, against the street’s 1.1%." (/20/street-ticker/ts17-trinity-mews, aria-label): 1.1% matches no claim
+- "Flats on Trinity Mews rose 41.1% since 1995, 1.6 points a year behind TS17" (/20/street-ticker/ts17-trinity-mews, text): 41.1% matches no claim
+- "Flats on Trinity Mews rose 41.1% since 1995, 1.6 points a year behind TS17" (/20/street-ticker/ts17-trinity-mews, text): 1.6 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100, 1995 to April 2026, from 21 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ts17-trinity-mews, text): 21 matches no claim
+- "TS17-TRINITY MEWSIndex 119 (1995 = 100, real)▲19.1% since 1995, realup 19.1% since 1995, real" (/20/street-ticker/ts17-trinity-mews, text): 119 matches no claim
+- "TS17-TRINITY MEWSIndex 119 (1995 = 100, real)▲19.1% since 1995, realup 19.1% since 1995, real" (/20/street-ticker/ts17-trinity-mews, text): 19.1% matches no claim
+- "+19.1%" (/20/street-ticker/ts17-trinity-mews, text): 19.1% matches no claim
+- "0.6% 80% range −0.6% to 1.7%" (/20/street-ticker/ts17-trinity-mews, text): 0.6% matches no claim
+- "▼1.2 pts a yeardown 1.2 pts a year80% range −2.3 to −0.0 pts" (/20/street-ticker/ts17-trinity-mews, text): 1.2 pts matches no claim
+- "▼1.2 pts a yeardown 1.2 pts a year80% range −2.3 to −0.0 pts" (/20/street-ticker/ts17-trinity-mews, text): 2.3 matches no claim
+- "▼1.2 pts a yeardown 1.2 pts a year80% range −2.3 to −0.0 pts" (/20/street-ticker/ts17-trinity-mews, text): 0.0 pts matches no claim
+- "▼1.3 pts a yeardown 1.3 pts a year80% range −2.5 to −0.2 pts" (/20/street-ticker/ts17-trinity-mews, text): 1.3 pts matches no claim
+- "▼1.3 pts a yeardown 1.3 pts a year80% range −2.5 to −0.2 pts" (/20/street-ticker/ts17-trinity-mews, text): 2.5 matches no claim
+- "TS17, houses: No. 25 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 57 repeat sales on this st…" (/20/street-ticker/ts17-trinity-mews, text): 25 matches no claim
+- "TS17, houses: No. 25 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 57 repeat sales on this st…" (/20/street-ticker/ts17-trinity-mews, text): 3.4% matches no claim
+- "TS17, houses: No. 25 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 57 repeat sales on this st…" (/20/street-ticker/ts17-trinity-mews, text): 57 matches no claim
+- "Line chart: Houses on Trinity Mews rose 19.1% after inflation since 1995, 1.2 points a year behind TS17. TS17 1.8% a year, Stockton-on-Tees 1.9%, England and Wales 3.4%, against the street’s 0.6%, …" (/20/street-ticker/ts17-trinity-mews, aria-label): 19.1% matches no claim
+- "Line chart: Houses on Trinity Mews rose 19.1% after inflation since 1995, 1.2 points a year behind TS17. TS17 1.8% a year, Stockton-on-Tees 1.9%, England and Wales 3.4%, against the street’s 0.6%, …" (/20/street-ticker/ts17-trinity-mews, aria-label): 1.2 points matches no claim
+- "Line chart: Houses on Trinity Mews rose 19.1% after inflation since 1995, 1.2 points a year behind TS17. TS17 1.8% a year, Stockton-on-Tees 1.9%, England and Wales 3.4%, against the street’s 0.6%, …" (/20/street-ticker/ts17-trinity-mews, aria-label): 1.8% matches no claim
+- "Line chart: Houses on Trinity Mews rose 19.1% after inflation since 1995, 1.2 points a year behind TS17. TS17 1.8% a year, Stockton-on-Tees 1.9%, England and Wales 3.4%, against the street’s 0.6%, …" (/20/street-ticker/ts17-trinity-mews, aria-label): 1.9% matches no claim
+- "Line chart: Houses on Trinity Mews rose 19.1% after inflation since 1995, 1.2 points a year behind TS17. TS17 1.8% a year, Stockton-on-Tees 1.9%, England and Wales 3.4%, against the street’s 0.6%, …" (/20/street-ticker/ts17-trinity-mews, aria-label): 3.4% matches no claim
+- "Line chart: Houses on Trinity Mews rose 19.1% after inflation since 1995, 1.2 points a year behind TS17. TS17 1.8% a year, Stockton-on-Tees 1.9%, England and Wales 3.4%, against the street’s 0.6%, …" (/20/street-ticker/ts17-trinity-mews, aria-label): 0.6% matches no claim
+- "Houses on Trinity Mews rose 19.1% after inflation since 1995, 1.2 points a year behind TS17" (/20/street-ticker/ts17-trinity-mews, text): 19.1% matches no claim
+- "Houses on Trinity Mews rose 19.1% after inflation since 1995, 1.2 points a year behind TS17" (/20/street-ticker/ts17-trinity-mews, text): 1.2 points matches no claim
+- "Repeat-sales price index, houses, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 57 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ts17-trinity-mews, text): 57 matches no claim
+- "−32.6%" (/20/street-ticker/ts17-trinity-mews, text): 32.6% matches no claim
+- "-1.3% 80% range −2.5% to -0.0%" (/20/street-ticker/ts17-trinity-mews, text): 2.5% matches no claim
+- "▼1.9 pts a yeardown 1.9 pts a year80% range −3.1 to −0.7 pts" (/20/street-ticker/ts17-trinity-mews, text): 1.9 pts matches no claim
+- "▼1.9 pts a yeardown 1.9 pts a year80% range −3.1 to −0.7 pts" (/20/street-ticker/ts17-trinity-mews, text): 3.1 matches no claim
+- "▼1.9 pts a yeardown 1.9 pts a year80% range −3.1 to −0.7 pts" (/20/street-ticker/ts17-trinity-mews, text): 0.7 pts matches no claim
+- "England and Wales flats: 3.0% a year over the same years, after inflation. Built from 21 repeat sales on this street, from Nov 1996 to Mar 2025; before 1996 the line is TS17’s. Index to April 2026." (/20/street-ticker/ts17-trinity-mews, text): 21 matches no claim
+- "Line chart: Flats on Trinity Mews fell 32.6% after inflation since 1995, 1.5 points a year behind TS17. TS17 0.3% a year, Stockton-on-Tees 0.6%, England and Wales 3.0%, against the street’s -1.3%, …" (/20/street-ticker/ts17-trinity-mews, aria-label): 32.6% matches no claim
+- "Line chart: Flats on Trinity Mews fell 32.6% after inflation since 1995, 1.5 points a year behind TS17. TS17 0.3% a year, Stockton-on-Tees 0.6%, England and Wales 3.0%, against the street’s -1.3%, …" (/20/street-ticker/ts17-trinity-mews, aria-label): 1.5 points matches no claim
+- "Line chart: Flats on Trinity Mews fell 32.6% after inflation since 1995, 1.5 points a year behind TS17. TS17 0.3% a year, Stockton-on-Tees 0.6%, England and Wales 3.0%, against the street’s -1.3%, …" (/20/street-ticker/ts17-trinity-mews, aria-label): 0.6% matches no claim
+- "Flats on Trinity Mews fell 32.6% after inflation since 1995, 1.5 points a year behind TS17" (/20/street-ticker/ts17-trinity-mews, text): 32.6% matches no claim
+- "Flats on Trinity Mews fell 32.6% after inflation since 1995, 1.5 points a year behind TS17" (/20/street-ticker/ts17-trinity-mews, text): 1.5 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 21 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ts17-trinity-mews, text): 21 matches no claim
+- "Flats on Riverside Road, NE66, rose 563% since 1995, 2.1 points a year ahead of NE66" (/20/street-ticker/ne66-riverside-road, text): 563% matches no claim
+- "NE66-RIVERSIDE RDIndex 663 (1995 = 100)▲563% since 1995up 563% since 1995" (/20/street-ticker/ne66-riverside-road, text): 663 matches no claim
+- "NE66-RIVERSIDE RDIndex 663 (1995 = 100)▲563% since 1995up 563% since 1995" (/20/street-ticker/ne66-riverside-road, text): 563% matches no claim
+- "+563%" (/20/street-ticker/ne66-riverside-road, text): 563% matches no claim
+- "6.4% 80% range 5.2–7.5%" (/20/street-ticker/ne66-riverside-road, text): 6.4% matches no claim
+- "6.4% 80% range 5.2–7.5%" (/20/street-ticker/ne66-riverside-road, text): 5.2 matches no claim
+- "6.4% 80% range 5.2–7.5%" (/20/street-ticker/ne66-riverside-road, text): 7.5% matches no claim
+- "▲2.1 pts a yearup 2.1 pts a year80% range 0.9 to 3.2 pts" (/20/street-ticker/ne66-riverside-road, text): 3.2 pts matches no claim
+- "▲2.6 pts a yearup 2.6 pts a year80% range 1.5 to 3.8 pts" (/20/street-ticker/ne66-riverside-road, text): 2.6 pts matches no claim
+- "▲2.6 pts a yearup 2.6 pts a year80% range 1.5 to 3.8 pts" (/20/street-ticker/ne66-riverside-road, text): 1.5 matches no claim
+- "▲2.6 pts a yearup 2.6 pts a year80% range 1.5 to 3.8 pts" (/20/street-ticker/ne66-riverside-road, text): 3.8 pts matches no claim
+- "Line chart: Flats on Riverside Road rose 563% since 1995, 2.1 points a year ahead of NE66. NE66 4.3% a year, Northumberland 3.7%, England and Wales 5.5%, against the street’s 6.4%." (/20/street-ticker/ne66-riverside-road, aria-label): 563% matches no claim
+- "Line chart: Flats on Riverside Road rose 563% since 1995, 2.1 points a year ahead of NE66. NE66 4.3% a year, Northumberland 3.7%, England and Wales 5.5%, against the street’s 6.4%." (/20/street-ticker/ne66-riverside-road, aria-label): 4.3% matches no claim
+- "Line chart: Flats on Riverside Road rose 563% since 1995, 2.1 points a year ahead of NE66. NE66 4.3% a year, Northumberland 3.7%, England and Wales 5.5%, against the street’s 6.4%." (/20/street-ticker/ne66-riverside-road, aria-label): 3.7% matches no claim
+- "Line chart: Flats on Riverside Road rose 563% since 1995, 2.1 points a year ahead of NE66. NE66 4.3% a year, Northumberland 3.7%, England and Wales 5.5%, against the street’s 6.4%." (/20/street-ticker/ne66-riverside-road, aria-label): 6.4% matches no claim
+- "Flats on Riverside Road rose 563% since 1995, 2.1 points a year ahead of NE66" (/20/street-ticker/ne66-riverside-road, text): 563% matches no claim
+- "Not enough repeat sales of houses on Riverside Road for a line (it needs 10). Houses in NE66 rose 5.7% a year since 1995." (/20/street-ticker/ne66-riverside-road, text): 5.7% matches no claim
+- "NE66-RIVERSIDE RDIndex 317 (1995 = 100, real)▲217% since 1995, realup 217% since 1995, real" (/20/street-ticker/ne66-riverside-road, text): 217% matches no claim
+- "+217%" (/20/street-ticker/ne66-riverside-road, text): 217% matches no claim
+- "3.8% 80% range 2.7–5.0%" (/20/street-ticker/ne66-riverside-road, and 1 more page, text): 3.8% matches no claim
+- "3.8% 80% range 2.7–5.0%" (/20/street-ticker/ne66-riverside-road, and 1 more page, text): 2.7 matches no claim
+- "▲2.0 pts a yearup 2.0 pts a year80% range 0.9 to 3.1 pts" (/20/street-ticker/ne66-riverside-road, text): 3.1 pts matches no claim
+- "▲2.6 pts a yearup 2.6 pts a year80% range 1.4 to 3.7 pts" (/20/street-ticker/ne66-riverside-road, text): 2.6 pts matches no claim
+- "▲2.6 pts a yearup 2.6 pts a year80% range 1.4 to 3.7 pts" (/20/street-ticker/ne66-riverside-road, text): 1.4 matches no claim
+- "▲2.6 pts a yearup 2.6 pts a year80% range 1.4 to 3.7 pts" (/20/street-ticker/ne66-riverside-road, text): 3.7 pts matches no claim
+- "Line chart: Flats on Riverside Road rose 217% after inflation since 1995, 2.0 points a year ahead of NE66. NE66 1.8% a year, Northumberland 1.3%, England and Wales 3.0%, against the street’s 3.8%, …" (/20/street-ticker/ne66-riverside-road, aria-label): 217% matches no claim
+- "Line chart: Flats on Riverside Road rose 217% after inflation since 1995, 2.0 points a year ahead of NE66. NE66 1.8% a year, Northumberland 1.3%, England and Wales 3.0%, against the street’s 3.8%, …" (/20/street-ticker/ne66-riverside-road, aria-label): 1.8% matches no claim
+- "Line chart: Flats on Riverside Road rose 217% after inflation since 1995, 2.0 points a year ahead of NE66. NE66 1.8% a year, Northumberland 1.3%, England and Wales 3.0%, against the street’s 3.8%, …" (/20/street-ticker/ne66-riverside-road, aria-label): 1.3% matches no claim
+- "Line chart: Flats on Riverside Road rose 217% after inflation since 1995, 2.0 points a year ahead of NE66. NE66 1.8% a year, Northumberland 1.3%, England and Wales 3.0%, against the street’s 3.8%, …" (/20/street-ticker/ne66-riverside-road, aria-label): 3.8% matches no claim
+- "Flats on Riverside Road rose 217% after inflation since 1995, 2.0 points a year ahead of NE66" (/20/street-ticker/ne66-riverside-road, text): 217% matches no claim
+- "Not enough repeat sales of houses on Riverside Road for a line (it needs 10). Houses in NE66 rose 3.2% a year since 1995 after inflation." (/20/street-ticker/ne66-riverside-road, text): 3.2% matches no claim
+- "Flats on Morris Street, DH3, rose 253% since 1995, 1.9 points a year ahead of DH3" (/20/street-ticker/dh3-morris-street, text): 253% matches no claim
+- "Flats on Morris Street, DH3, rose 253% since 1995, 1.9 points a year ahead of DH3" (/20/street-ticker/dh3-morris-street, text): 1.9 points matches no claim
+- "DH3-MORRIS STIndex 353 (1995 = 100)▲253% since 1995up 253% since 1995" (/20/street-ticker/dh3-morris-street, text): 353 matches no claim
+- "DH3-MORRIS STIndex 353 (1995 = 100)▲253% since 1995up 253% since 1995" (/20/street-ticker/dh3-morris-street, text): 253% matches no claim
+- "+253%" (/20/street-ticker/dh3-morris-street, text): 253% matches no claim
+- "4.2% 80% range 2.7–5.7%" (/20/street-ticker/dh3-morris-street, text): 4.2% matches no claim
+- "4.2% 80% range 2.7–5.7%" (/20/street-ticker/dh3-morris-street, text): 2.7 matches no claim
+- "4.2% 80% range 2.7–5.7%" (/20/street-ticker/dh3-morris-street, text): 5.7% matches no claim
+- "▲1.9 pts a yearup 1.9 pts a year80% range 0.4 to 3.4 pts" (/20/street-ticker/dh3-morris-street, text): 1.9 pts matches no claim
+- "▲1.9 pts a yearup 1.9 pts a year80% range 0.4 to 3.4 pts" (/20/street-ticker/dh3-morris-street, text): 0.4 matches no claim
+- "▲1.9 pts a yearup 1.9 pts a year80% range 0.4 to 3.4 pts" (/20/street-ticker/dh3-morris-street, text): 3.4 pts matches no claim
+- "Line chart: Flats on Morris Street rose 253% since 1995, 1.9 points a year ahead of DH3. DH3 2.3% a year, County Durham 2.9%, England and Wales 5.5%, against the street’s 4.2%." (/20/street-ticker/dh3-morris-street, aria-label): 253% matches no claim
+- "Line chart: Flats on Morris Street rose 253% since 1995, 1.9 points a year ahead of DH3. DH3 2.3% a year, County Durham 2.9%, England and Wales 5.5%, against the street’s 4.2%." (/20/street-ticker/dh3-morris-street, aria-label): 1.9 points matches no claim
+- "Line chart: Flats on Morris Street rose 253% since 1995, 1.9 points a year ahead of DH3. DH3 2.3% a year, County Durham 2.9%, England and Wales 5.5%, against the street’s 4.2%." (/20/street-ticker/dh3-morris-street, aria-label): 2.3% matches no claim
+- "Line chart: Flats on Morris Street rose 253% since 1995, 1.9 points a year ahead of DH3. DH3 2.3% a year, County Durham 2.9%, England and Wales 5.5%, against the street’s 4.2%." (/20/street-ticker/dh3-morris-street, aria-label): 2.9% matches no claim
+- "Line chart: Flats on Morris Street rose 253% since 1995, 1.9 points a year ahead of DH3. DH3 2.3% a year, County Durham 2.9%, England and Wales 5.5%, against the street’s 4.2%." (/20/street-ticker/dh3-morris-street, aria-label): 4.2% matches no claim
+- "Flats on Morris Street rose 253% since 1995, 1.9 points a year ahead of DH3" (/20/street-ticker/dh3-morris-street, text): 253% matches no claim
+- "Flats on Morris Street rose 253% since 1995, 1.9 points a year ahead of DH3" (/20/street-ticker/dh3-morris-street, text): 1.9 points matches no claim
+- "Not enough repeat sales of houses on Morris Street for a line (it needs 10). Houses in DH3 rose 4.6% a year since 1995." (/20/street-ticker/dh3-morris-street, text): 4.6% matches no claim
+- "DH3-MORRIS STIndex 169 (1995 = 100, real)▲68.8% since 1995, realup 68.8% since 1995, real" (/20/street-ticker/dh3-morris-street, text): 169 matches no claim
+- "DH3-MORRIS STIndex 169 (1995 = 100, real)▲68.8% since 1995, realup 68.8% since 1995, real" (/20/street-ticker/dh3-morris-street, text): 68.8% matches no claim
+- "+68.8%" (/20/street-ticker/dh3-morris-street, text): 68.8% matches no claim
+- "1.7% 80% range 0.3–3.2%" (/20/street-ticker/dh3-morris-street, text): 3.2% matches no claim
+- "▲1.9 pts a yearup 1.9 pts a year80% range 0.4 to 3.3 pts" (/20/street-ticker/dh3-morris-street, text): 1.9 pts matches no claim
+- "▲1.9 pts a yearup 1.9 pts a year80% range 0.4 to 3.3 pts" (/20/street-ticker/dh3-morris-street, text): 0.4 matches no claim
+- "In line 80% range −0.2 to 2.7 pts" (/20/street-ticker/dh3-morris-street, text): 2.7 pts matches no claim
+- "Line chart: Flats on Morris Street rose 68.8% after inflation since 1995, 1.9 points a year ahead of DH3. DH3 -0.1% a year, County Durham 0.5%, England and Wales 3.0%, against the street’s 1.7%, al…" (/20/street-ticker/dh3-morris-street, aria-label): 68.8% matches no claim
+- "Line chart: Flats on Morris Street rose 68.8% after inflation since 1995, 1.9 points a year ahead of DH3. DH3 -0.1% a year, County Durham 0.5%, England and Wales 3.0%, against the street’s 1.7%, al…" (/20/street-ticker/dh3-morris-street, aria-label): 1.9 points matches no claim
+- "Line chart: Flats on Morris Street rose 68.8% after inflation since 1995, 1.9 points a year ahead of DH3. DH3 -0.1% a year, County Durham 0.5%, England and Wales 3.0%, against the street’s 1.7%, al…" (/20/street-ticker/dh3-morris-street, aria-label): 0.5% matches no claim
+- "Flats on Morris Street rose 68.8% after inflation since 1995, 1.9 points a year ahead of DH3" (/20/street-ticker/dh3-morris-street, text): 68.8% matches no claim
+- "Flats on Morris Street rose 68.8% after inflation since 1995, 1.9 points a year ahead of DH3" (/20/street-ticker/dh3-morris-street, text): 1.9 points matches no claim
+- "Flats on Curzon Road, CH47, rose 514% since 1995, 1.7 points a year ahead of CH47" (/20/street-ticker/ch47-curzon-road, text): 514% matches no claim
+- "CH47-CURZON RDIndex 614 (1995 = 100)▲514% since 1995up 514% since 1995" (/20/street-ticker/ch47-curzon-road, text): 614 matches no claim
+- "CH47-CURZON RDIndex 614 (1995 = 100)▲514% since 1995up 514% since 1995" (/20/street-ticker/ch47-curzon-road, text): 514% matches no claim
+- "+514%" (/20/street-ticker/ch47-curzon-road, and 1 more page, text): 514% matches no claim
+- "6.1% 80% range 4.7–7.5%" (/20/street-ticker/ch47-curzon-road, text): 4.7 matches no claim
+- "6.1% 80% range 4.7–7.5%" (/20/street-ticker/ch47-curzon-road, text): 7.5% matches no claim
+- "▲1.7 pts a yearup 1.7 pts a year80% range 0.3 to 3.1 pts" (/20/street-ticker/ch47-curzon-road, text): 3.1 pts matches no claim
+- "▲2.0 pts a yearup 2.0 pts a year80% range 0.6 to 3.4 pts" (/20/street-ticker/ch47-curzon-road, text): 0.6 matches no claim
+- "▲2.0 pts a yearup 2.0 pts a year80% range 0.6 to 3.4 pts" (/20/street-ticker/ch47-curzon-road, text): 3.4 pts matches no claim
+- "CH47, flats: No. 397 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 12 repeat sales on this street, from Jul 1998…" (/20/street-ticker/ch47-curzon-road, text): 397 matches no claim
+- "Line chart: Flats on Curzon Road rose 514% since 1995, 1.7 points a year ahead of CH47. CH47 4.4% a year, Wirral 4.1%, England and Wales 5.5%, against the street’s 6.1%." (/20/street-ticker/ch47-curzon-road, aria-label): 514% matches no claim
+- "Line chart: Flats on Curzon Road rose 514% since 1995, 1.7 points a year ahead of CH47. CH47 4.4% a year, Wirral 4.1%, England and Wales 5.5%, against the street’s 6.1%." (/20/street-ticker/ch47-curzon-road, aria-label): 4.4% matches no claim
+- "Line chart: Flats on Curzon Road rose 514% since 1995, 1.7 points a year ahead of CH47. CH47 4.4% a year, Wirral 4.1%, England and Wales 5.5%, against the street’s 6.1%." (/20/street-ticker/ch47-curzon-road, aria-label): 4.1% matches no claim
+- "Flats on Curzon Road rose 514% since 1995, 1.7 points a year ahead of CH47" (/20/street-ticker/ch47-curzon-road, text): 514% matches no claim
+- "Not enough repeat sales of houses on Curzon Road for a line (it needs 10). Houses in CH47 rose 6.2% a year since 1995." (/20/street-ticker/ch47-curzon-road, text): 6.2% matches no claim
+- "CH47-CURZON RDIndex 293 (1995 = 100, real)▲193% since 1995, realup 193% since 1995, real" (/20/street-ticker/ch47-curzon-road, text): 293 matches no claim
+- "CH47-CURZON RDIndex 293 (1995 = 100, real)▲193% since 1995, realup 193% since 1995, real" (/20/street-ticker/ch47-curzon-road, text): 193% matches no claim
+- "+193%" (/20/street-ticker/ch47-curzon-road, and 1 more page, text): 193% matches no claim
+- "3.6% 80% range 2.2–4.9%" (/20/street-ticker/ch47-curzon-road, text): 3.6% matches no claim
+- "3.6% 80% range 2.2–4.9%" (/20/street-ticker/ch47-curzon-road, text): 2.2 matches no claim
+- "3.6% 80% range 2.2–4.9%" (/20/street-ticker/ch47-curzon-road, text): 4.9% matches no claim
+- "CH47, flats: No. 397 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 12 repeat sales on this stre…" (/20/street-ticker/ch47-curzon-road, text): 397 matches no claim
+- "Line chart: Flats on Curzon Road rose 193% after inflation since 1995, 1.7 points a year ahead of CH47. CH47 1.9% a year, Wirral 1.6%, England and Wales 3.0%, against the street’s 3.6%, all after i…" (/20/street-ticker/ch47-curzon-road, aria-label): 193% matches no claim
+- "Line chart: Flats on Curzon Road rose 193% after inflation since 1995, 1.7 points a year ahead of CH47. CH47 1.9% a year, Wirral 1.6%, England and Wales 3.0%, against the street’s 3.6%, all after i…" (/20/street-ticker/ch47-curzon-road, aria-label): 1.9% matches no claim
+- "Line chart: Flats on Curzon Road rose 193% after inflation since 1995, 1.7 points a year ahead of CH47. CH47 1.9% a year, Wirral 1.6%, England and Wales 3.0%, against the street’s 3.6%, all after i…" (/20/street-ticker/ch47-curzon-road, aria-label): 1.6% matches no claim
+- "Line chart: Flats on Curzon Road rose 193% after inflation since 1995, 1.7 points a year ahead of CH47. CH47 1.9% a year, Wirral 1.6%, England and Wales 3.0%, against the street’s 3.6%, all after i…" (/20/street-ticker/ch47-curzon-road, aria-label): 3.6% matches no claim
+- "Flats on Curzon Road rose 193% after inflation since 1995, 1.7 points a year ahead of CH47" (/20/street-ticker/ch47-curzon-road, text): 193% matches no claim
+- "Not enough repeat sales of houses on Curzon Road for a line (it needs 10). Houses in CH47 rose 3.6% a year since 1995 after inflation." (/20/street-ticker/ch47-curzon-road, text): 3.6% matches no claim
+- "Flats on Worley Avenue, NE9, rose 384% since 1995, 1.6 points a year ahead of NE9" (/20/street-ticker/ne9-worley-avenue, text): 1.6 points matches no claim
+- "NE9-WORLEY AVEIndex 484 (1995 = 100)▲384% since 1995up 384% since 1995" (/20/street-ticker/ne9-worley-avenue, text): 484 matches no claim
+- "Flats · 27 repeat sales" (/20/street-ticker/ne9-worley-avenue, text): 27 matches no claim
+- "5.3% 80% range 4.1–6.5%" (/20/street-ticker/ne9-worley-avenue, text): 5.3% matches no claim
+- "5.3% 80% range 4.1–6.5%" (/20/street-ticker/ne9-worley-avenue, text): 4.1 matches no claim
+- "5.3% 80% range 4.1–6.5%" (/20/street-ticker/ne9-worley-avenue, text): 6.5% matches no claim
+- "▲1.6 pts a yearup 1.6 pts a year80% range 0.4 to 2.8 pts" (/20/street-ticker/ne9-worley-avenue, text): 1.6 pts matches no claim
+- "▲1.6 pts a yearup 1.6 pts a year80% range 0.4 to 2.8 pts" (/20/street-ticker/ne9-worley-avenue, text): 0.4 matches no claim
+- "NE9, flats: No. 135 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 27 repeat sales on this street, from Nov 1995 …" (/20/street-ticker/ne9-worley-avenue, text): 135 matches no claim
+- "NE9, flats: No. 135 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 27 repeat sales on this street, from Nov 1995 …" (/20/street-ticker/ne9-worley-avenue, text): 27 matches no claim
+- "Line chart: Flats on Worley Avenue rose 384% since 1995, 1.6 points a year ahead of NE9. NE9 3.7% a year, Gateshead 3.9%, England and Wales 5.5%, against the street’s 5.3%." (/20/street-ticker/ne9-worley-avenue, aria-label): 1.6 points matches no claim
+- "Line chart: Flats on Worley Avenue rose 384% since 1995, 1.6 points a year ahead of NE9. NE9 3.7% a year, Gateshead 3.9%, England and Wales 5.5%, against the street’s 5.3%." (/20/street-ticker/ne9-worley-avenue, aria-label): 3.7% matches no claim
+- "Line chart: Flats on Worley Avenue rose 384% since 1995, 1.6 points a year ahead of NE9. NE9 3.7% a year, Gateshead 3.9%, England and Wales 5.5%, against the street’s 5.3%." (/20/street-ticker/ne9-worley-avenue, aria-label): 3.9% matches no claim
+- "Line chart: Flats on Worley Avenue rose 384% since 1995, 1.6 points a year ahead of NE9. NE9 3.7% a year, Gateshead 3.9%, England and Wales 5.5%, against the street’s 5.3%." (/20/street-ticker/ne9-worley-avenue, aria-label): 5.3% matches no claim
+- "Flats on Worley Avenue rose 384% since 1995, 1.6 points a year ahead of NE9" (/20/street-ticker/ne9-worley-avenue, text): 1.6 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100, 1995 to April 2026, from 27 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne9-worley-avenue, text): 27 matches no claim
+- "Not enough repeat sales of houses on Worley Avenue for a line (it needs 10). Houses in NE9 rose 5.4% a year since 1995." (/20/street-ticker/ne9-worley-avenue, text): 5.4% matches no claim
+- "NE9-WORLEY AVEIndex 231 (1995 = 100, real)▲131% since 1995, realup 131% since 1995, real" (/20/street-ticker/ne9-worley-avenue, text): 231 matches no claim
+- "NE9-WORLEY AVEIndex 231 (1995 = 100, real)▲131% since 1995, realup 131% since 1995, real" (/20/street-ticker/ne9-worley-avenue, text): 131% matches no claim
+- "+131%" (/20/street-ticker/ne9-worley-avenue, text): 131% matches no claim
+- "2.8% 80% range 1.6–4.0%" (/20/street-ticker/ne9-worley-avenue, text): 1.6 matches no claim
+- "▲1.5 pts a yearup 1.5 pts a year80% range 0.4 to 2.7 pts" (/20/street-ticker/ne9-worley-avenue, text): 1.5 pts matches no claim
+- "▲1.5 pts a yearup 1.5 pts a year80% range 0.4 to 2.7 pts" (/20/street-ticker/ne9-worley-avenue, text): 0.4 matches no claim
+- "▲1.5 pts a yearup 1.5 pts a year80% range 0.4 to 2.7 pts" (/20/street-ticker/ne9-worley-avenue, text): 2.7 pts matches no claim
+- "NE9, flats: No. 135 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 27 repeat sales on this stree…" (/20/street-ticker/ne9-worley-avenue, text): 135 matches no claim
+- "NE9, flats: No. 135 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 27 repeat sales on this stree…" (/20/street-ticker/ne9-worley-avenue, text): 27 matches no claim
+- "Line chart: Flats on Worley Avenue rose 131% after inflation since 1995, 1.5 points a year ahead of NE9. NE9 1.3% a year, Gateshead 1.5%, England and Wales 3.0%, against the street’s 2.8%, all afte…" (/20/street-ticker/ne9-worley-avenue, aria-label): 131% matches no claim
+- "Line chart: Flats on Worley Avenue rose 131% after inflation since 1995, 1.5 points a year ahead of NE9. NE9 1.3% a year, Gateshead 1.5%, England and Wales 3.0%, against the street’s 2.8%, all afte…" (/20/street-ticker/ne9-worley-avenue, aria-label): 1.5 points matches no claim
+- "Line chart: Flats on Worley Avenue rose 131% after inflation since 1995, 1.5 points a year ahead of NE9. NE9 1.3% a year, Gateshead 1.5%, England and Wales 3.0%, against the street’s 2.8%, all afte…" (/20/street-ticker/ne9-worley-avenue, aria-label): 1.3% matches no claim
+- "Line chart: Flats on Worley Avenue rose 131% after inflation since 1995, 1.5 points a year ahead of NE9. NE9 1.3% a year, Gateshead 1.5%, England and Wales 3.0%, against the street’s 2.8%, all afte…" (/20/street-ticker/ne9-worley-avenue, aria-label): 1.5% matches no claim
+- "Flats on Worley Avenue rose 131% after inflation since 1995, 1.5 points a year ahead of NE9" (/20/street-ticker/ne9-worley-avenue, text): 131% matches no claim
+- "Flats on Worley Avenue rose 131% after inflation since 1995, 1.5 points a year ahead of NE9" (/20/street-ticker/ne9-worley-avenue, text): 1.5 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 27 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne9-worley-avenue, text): 27 matches no claim
+- "Not enough repeat sales of houses on Worley Avenue for a line (it needs 10). Houses in NE9 rose 2.9% a year since 1995 after inflation." (/20/street-ticker/ne9-worley-avenue, text): 2.9% matches no claim
+- "Houses on Trewent Park, SA71, rose 442% since 1995, in line with SA71" (/20/street-ticker/sa71-trewent-park, text): 442% matches no claim
+- "SA71-TREWENT PKIndex 542 (1995 = 100)▲442% since 1995up 442% since 1995" (/20/street-ticker/sa71-trewent-park, text): 542 matches no claim
+- "SA71-TREWENT PKIndex 542 (1995 = 100)▲442% since 1995up 442% since 1995" (/20/street-ticker/sa71-trewent-park, text): 442% matches no claim
+- "Houses · 38 repeat sales" (/20/street-ticker/sa71-trewent-park, text): 38 matches no claim
+- "+442%" (/20/street-ticker/sa71-trewent-park, text): 442% matches no claim
+- "5.7% 80% range 4.4–6.9%" (/20/street-ticker/sa71-trewent-park, text): 5.7% matches no claim
+- "5.7% 80% range 4.4–6.9%" (/20/street-ticker/sa71-trewent-park, text): 4.4 matches no claim
+- "5.7% 80% range 4.4–6.9%" (/20/street-ticker/sa71-trewent-park, text): 6.9% matches no claim
+- "In line 80% range −1.2 to 1.2 pts" (/20/street-ticker/sa71-trewent-park, text): 1.2 matches no claim
+- "In line 80% range −1.2 to 1.2 pts" (/20/street-ticker/sa71-trewent-park, text): 1.2 pts matches no claim
+- "In line 80% range −1.3 to 1.1 pts" (/20/street-ticker/sa71-trewent-park, text): 1.3 matches no claim
+- "In line 80% range −1.3 to 1.1 pts" (/20/street-ticker/sa71-trewent-park, text): 1.1 pts matches no claim
+- "SA71, houses: No. 742 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 38 repeat sales on this street, from May 2…" (/20/street-ticker/sa71-trewent-park, text): 742 matches no claim
+- "SA71, houses: No. 742 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 38 repeat sales on this street, from May 2…" (/20/street-ticker/sa71-trewent-park, text): 38 matches no claim
+- "Line chart: Houses on Trewent Park rose 442% since 1995, in line with SA71. SA71 5.7% a year, Pembrokeshire 5.8%, England and Wales 5.9%, against the street’s 5.7%." (/20/street-ticker/sa71-trewent-park, aria-label): 442% matches no claim
+- "Line chart: Houses on Trewent Park rose 442% since 1995, in line with SA71. SA71 5.7% a year, Pembrokeshire 5.8%, England and Wales 5.9%, against the street’s 5.7%." (/20/street-ticker/sa71-trewent-park, aria-label): 5.7% matches no claim
+- "Houses on Trewent Park rose 442% since 1995, in line with SA71" (/20/street-ticker/sa71-trewent-park, text): 442% matches no claim
+- "Repeat-sales price index, houses, 1995 = 100, 1995 to April 2026, from 38 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/sa71-trewent-park, text): 38 matches no claim
+- "Flats · 29 repeat sales" (/20/street-ticker/sa71-trewent-park, text): 29 matches no claim
+- "+596%" (/20/street-ticker/sa71-trewent-park, text): 596% matches no claim
+- "6.5% 80% range 5.4–7.7%" (/20/street-ticker/sa71-trewent-park, text): 6.5% matches no claim
+- "6.5% 80% range 5.4–7.7%" (/20/street-ticker/sa71-trewent-park, text): 5.4 matches no claim
+- "6.5% 80% range 5.4–7.7%" (/20/street-ticker/sa71-trewent-park, text): 7.7% matches no claim
+- "▲1.5 pts a yearup 1.5 pts a year80% range 0.4 to 2.5 pts" (/20/street-ticker/sa71-trewent-park, text): 1.5 pts matches no claim
+- "▲1.5 pts a yearup 1.5 pts a year80% range 0.4 to 2.5 pts" (/20/street-ticker/sa71-trewent-park, text): 0.4 matches no claim
+- "▲1.5 pts a yearup 1.5 pts a year80% range 0.4 to 2.5 pts" (/20/street-ticker/sa71-trewent-park, text): 2.5 pts matches no claim
+- "England and Wales flats: 5.5% a year over the same years. Built from 29 repeat sales on this street, from Aug 1995 to May 2025. Index to April 2026." (/20/street-ticker/sa71-trewent-park, text): 29 matches no claim
+- "Line chart: Flats on Trewent Park rose 596% since 1995, 1.5 points a year ahead of SA71. SA71 5.1% a year, Pembrokeshire 5.1%, England and Wales 5.5%, against the street’s 6.5%." (/20/street-ticker/sa71-trewent-park, aria-label): 596% matches no claim
+- "Line chart: Flats on Trewent Park rose 596% since 1995, 1.5 points a year ahead of SA71. SA71 5.1% a year, Pembrokeshire 5.1%, England and Wales 5.5%, against the street’s 6.5%." (/20/street-ticker/sa71-trewent-park, aria-label): 1.5 points matches no claim
+- "Line chart: Flats on Trewent Park rose 596% since 1995, 1.5 points a year ahead of SA71. SA71 5.1% a year, Pembrokeshire 5.1%, England and Wales 5.5%, against the street’s 6.5%." (/20/street-ticker/sa71-trewent-park, aria-label): 5.1% matches no claim
+- "Line chart: Flats on Trewent Park rose 596% since 1995, 1.5 points a year ahead of SA71. SA71 5.1% a year, Pembrokeshire 5.1%, England and Wales 5.5%, against the street’s 6.5%." (/20/street-ticker/sa71-trewent-park, aria-label): 6.5% matches no claim
+- "Flats on Trewent Park rose 596% since 1995, 1.5 points a year ahead of SA71" (/20/street-ticker/sa71-trewent-park, text): 596% matches no claim
+- "Flats on Trewent Park rose 596% since 1995, 1.5 points a year ahead of SA71" (/20/street-ticker/sa71-trewent-park, text): 1.5 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100, 1995 to April 2026, from 29 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/sa71-trewent-park, text): 29 matches no claim
+- "SA71-TREWENT PKIndex 259 (1995 = 100, real)▲159% since 1995, realup 159% since 1995, real" (/20/street-ticker/sa71-trewent-park, text): 259 matches no claim
+- "SA71-TREWENT PKIndex 259 (1995 = 100, real)▲159% since 1995, realup 159% since 1995, real" (/20/street-ticker/sa71-trewent-park, text): 159% matches no claim
+- "+159%" (/20/street-ticker/sa71-trewent-park, text): 159% matches no claim
+- "3.1% 80% range 2.0–4.4%" (/20/street-ticker/sa71-trewent-park, text): 3.1% matches no claim
+- "3.1% 80% range 2.0–4.4%" (/20/street-ticker/sa71-trewent-park, text): 4.4% matches no claim
+- "SA71, houses: No. 742 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 38 repeat sales on this s…" (/20/street-ticker/sa71-trewent-park, text): 742 matches no claim
+- "SA71, houses: No. 742 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 38 repeat sales on this s…" (/20/street-ticker/sa71-trewent-park, text): 3.4% matches no claim
+- "SA71, houses: No. 742 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 38 repeat sales on this s…" (/20/street-ticker/sa71-trewent-park, text): 38 matches no claim
+- "Line chart: Houses on Trewent Park rose 159% after inflation since 1995, in line with SA71. SA71 3.1% a year, Pembrokeshire 3.2%, England and Wales 3.4%, against the street’s 3.1%, all after inflat…" (/20/street-ticker/sa71-trewent-park, aria-label): 159% matches no claim
+- "Line chart: Houses on Trewent Park rose 159% after inflation since 1995, in line with SA71. SA71 3.1% a year, Pembrokeshire 3.2%, England and Wales 3.4%, against the street’s 3.1%, all after inflat…" (/20/street-ticker/sa71-trewent-park, aria-label): 3.1% matches no claim
+- "Line chart: Houses on Trewent Park rose 159% after inflation since 1995, in line with SA71. SA71 3.1% a year, Pembrokeshire 3.2%, England and Wales 3.4%, against the street’s 3.1%, all after inflat…" (/20/street-ticker/sa71-trewent-park, aria-label): 3.2% matches no claim
+- "Line chart: Houses on Trewent Park rose 159% after inflation since 1995, in line with SA71. SA71 3.1% a year, Pembrokeshire 3.2%, England and Wales 3.4%, against the street’s 3.1%, all after inflat…" (/20/street-ticker/sa71-trewent-park, aria-label): 3.4% matches no claim
+- "Houses on Trewent Park rose 159% after inflation since 1995, in line with SA71" (/20/street-ticker/sa71-trewent-park, text): 159% matches no claim
+- "Repeat-sales price index, houses, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 38 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/sa71-trewent-park, text): 38 matches no claim
+- "+232%" (/20/street-ticker/sa71-trewent-park, text): 232% matches no claim
+- "4.0% 80% range 2.9–5.1%" (/20/street-ticker/sa71-trewent-park, text): 2.9 matches no claim
+- "4.0% 80% range 2.9–5.1%" (/20/street-ticker/sa71-trewent-park, text): 5.1% matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.4 to 2.5 pts" (/20/street-ticker/sa71-trewent-park, text): 1.4 pts matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.4 to 2.5 pts" (/20/street-ticker/sa71-trewent-park, text): 0.4 matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.4 to 2.5 pts" (/20/street-ticker/sa71-trewent-park, text): 2.5 pts matches no claim
+- "England and Wales flats: 3.0% a year over the same years, after inflation. Built from 29 repeat sales on this street, from Aug 1995 to May 2025. Index to April 2026." (/20/street-ticker/sa71-trewent-park, text): 29 matches no claim
+- "Line chart: Flats on Trewent Park rose 232% after inflation since 1995, 1.4 points a year ahead of SA71. SA71 2.6% a year, Pembrokeshire 2.6%, England and Wales 3.0%, against the street’s 4.0%, all…" (/20/street-ticker/sa71-trewent-park, aria-label): 232% matches no claim
+- "Line chart: Flats on Trewent Park rose 232% after inflation since 1995, 1.4 points a year ahead of SA71. SA71 2.6% a year, Pembrokeshire 2.6%, England and Wales 3.0%, against the street’s 4.0%, all…" (/20/street-ticker/sa71-trewent-park, aria-label): 1.4 points matches no claim
+- "Line chart: Flats on Trewent Park rose 232% after inflation since 1995, 1.4 points a year ahead of SA71. SA71 2.6% a year, Pembrokeshire 2.6%, England and Wales 3.0%, against the street’s 4.0%, all…" (/20/street-ticker/sa71-trewent-park, aria-label): 2.6% matches no claim
+- "Flats on Trewent Park rose 232% after inflation since 1995, 1.4 points a year ahead of SA71" (/20/street-ticker/sa71-trewent-park, text): 232% matches no claim
+- "Flats on Trewent Park rose 232% after inflation since 1995, 1.4 points a year ahead of SA71" (/20/street-ticker/sa71-trewent-park, text): 1.4 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 29 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/sa71-trewent-park, text): 29 matches no claim
+- "Flats on The Poplars, NG2, rose 482% since 1995, 1.5 points a year ahead of NG2" (/20/street-ticker/ng2-the-poplars, text): 482% matches no claim
+- "Flats on The Poplars, NG2, rose 482% since 1995, 1.5 points a year ahead of NG2" (/20/street-ticker/ng2-the-poplars, text): 1.5 points matches no claim
+- "NG2-THE POPLARSIndex 582 (1995 = 100)▲482% since 1995up 482% since 1995" (/20/street-ticker/ng2-the-poplars, text): 582 matches no claim
+- "NG2-THE POPLARSIndex 582 (1995 = 100)▲482% since 1995up 482% since 1995" (/20/street-ticker/ng2-the-poplars, text): 482% matches no claim
+- "Flats · 65 repeat sales" (/20/street-ticker/ng2-the-poplars, text): 65 matches no claim
+- "+482%" (/20/street-ticker/ng2-the-poplars, text): 482% matches no claim
+- "5.9% 80% range 5.1–6.7%" (/20/street-ticker/ng2-the-poplars, text): 5.1 matches no claim
+- "5.9% 80% range 5.1–6.7%" (/20/street-ticker/ng2-the-poplars, text): 6.7% matches no claim
+- "▲1.5 pts a yearup 1.5 pts a year80% range 0.7 to 2.2 pts" (/20/street-ticker/ng2-the-poplars, text): 1.5 pts matches no claim
+- "▲1.5 pts a yearup 1.5 pts a year80% range 0.7 to 2.2 pts" (/20/street-ticker/ng2-the-poplars, text): 0.7 matches no claim
+- "▲1.5 pts a yearup 1.5 pts a year80% range 0.7 to 2.2 pts" (/20/street-ticker/ng2-the-poplars, text): 2.2 pts matches no claim
+- "▲1.5 pts a yearup 1.5 pts a year80% range 0.7 to 2.3 pts" (/20/street-ticker/ng2-the-poplars, text): 1.5 pts matches no claim
+- "▲1.5 pts a yearup 1.5 pts a year80% range 0.7 to 2.3 pts" (/20/street-ticker/ng2-the-poplars, text): 0.7 matches no claim
+- "▲1.5 pts a yearup 1.5 pts a year80% range 0.7 to 2.3 pts" (/20/street-ticker/ng2-the-poplars, text): 2.3 pts matches no claim
+- "NG2, flats: No. 435 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 65 repeat sales on this street, from Nov 1995 …" (/20/street-ticker/ng2-the-poplars, text): 435 matches no claim
+- "NG2, flats: No. 435 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 65 repeat sales on this street, from Nov 1995 …" (/20/street-ticker/ng2-the-poplars, text): 65 matches no claim
+- "Line chart: Flats on The Poplars rose 482% since 1995, 1.5 points a year ahead of NG2. NG2 4.5% a year, Rushcliffe 4.4%, England and Wales 5.5%, against the street’s 5.9%." (/20/street-ticker/ng2-the-poplars, aria-label): 482% matches no claim
+- "Line chart: Flats on The Poplars rose 482% since 1995, 1.5 points a year ahead of NG2. NG2 4.5% a year, Rushcliffe 4.4%, England and Wales 5.5%, against the street’s 5.9%." (/20/street-ticker/ng2-the-poplars, aria-label): 1.5 points matches no claim
+- "Line chart: Flats on The Poplars rose 482% since 1995, 1.5 points a year ahead of NG2. NG2 4.5% a year, Rushcliffe 4.4%, England and Wales 5.5%, against the street’s 5.9%." (/20/street-ticker/ng2-the-poplars, aria-label): 4.5% matches no claim
+- "Line chart: Flats on The Poplars rose 482% since 1995, 1.5 points a year ahead of NG2. NG2 4.5% a year, Rushcliffe 4.4%, England and Wales 5.5%, against the street’s 5.9%." (/20/street-ticker/ng2-the-poplars, aria-label): 4.4% matches no claim
+- "Flats on The Poplars rose 482% since 1995, 1.5 points a year ahead of NG2" (/20/street-ticker/ng2-the-poplars, text): 482% matches no claim
+- "Flats on The Poplars rose 482% since 1995, 1.5 points a year ahead of NG2" (/20/street-ticker/ng2-the-poplars, text): 1.5 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100, 1995 to April 2026, from 65 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ng2-the-poplars, text): 65 matches no claim
+- "Not enough repeat sales of houses on The Poplars for a line (it needs 10). Houses in NG2 rose 6.2% a year since 1995." (/20/street-ticker/ng2-the-poplars, text): 6.2% matches no claim
+- "NG2-THE POPLARSIndex 278 (1995 = 100, real)▲178% since 1995, realup 178% since 1995, real" (/20/street-ticker/ng2-the-poplars, text): 278 matches no claim
+- "NG2-THE POPLARSIndex 278 (1995 = 100, real)▲178% since 1995, realup 178% since 1995, real" (/20/street-ticker/ng2-the-poplars, text): 178% matches no claim
+- "+178%" (/20/street-ticker/ng2-the-poplars, text): 178% matches no claim
+- "3.4% 80% range 2.6–4.2%" (/20/street-ticker/ng2-the-poplars, text): 3.4% matches no claim
+- "3.4% 80% range 2.6–4.2%" (/20/street-ticker/ng2-the-poplars, text): 2.6 matches no claim
+- "3.4% 80% range 2.6–4.2%" (/20/street-ticker/ng2-the-poplars, text): 4.2% matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.7 to 2.2 pts" (/20/street-ticker/ng2-the-poplars, text): 1.4 pts matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.7 to 2.2 pts" (/20/street-ticker/ng2-the-poplars, text): 0.7 matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.7 to 2.2 pts" (/20/street-ticker/ng2-the-poplars, text): 2.2 pts matches no claim
+- "NG2, flats: No. 435 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 65 repeat sales on this stree…" (/20/street-ticker/ng2-the-poplars, text): 435 matches no claim
+- "NG2, flats: No. 435 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 65 repeat sales on this stree…" (/20/street-ticker/ng2-the-poplars, text): 65 matches no claim
+- "Line chart: Flats on The Poplars rose 178% after inflation since 1995, 1.4 points a year ahead of NG2. NG2 2.0% a year, Rushcliffe 2.0%, England and Wales 3.0%, against the street’s 3.4%, all after…" (/20/street-ticker/ng2-the-poplars, aria-label): 178% matches no claim
+- "Line chart: Flats on The Poplars rose 178% after inflation since 1995, 1.4 points a year ahead of NG2. NG2 2.0% a year, Rushcliffe 2.0%, England and Wales 3.0%, against the street’s 3.4%, all after…" (/20/street-ticker/ng2-the-poplars, aria-label): 1.4 points matches no claim
+- "Line chart: Flats on The Poplars rose 178% after inflation since 1995, 1.4 points a year ahead of NG2. NG2 2.0% a year, Rushcliffe 2.0%, England and Wales 3.0%, against the street’s 3.4%, all after…" (/20/street-ticker/ng2-the-poplars, aria-label): 3.4% matches no claim
+- "Flats on The Poplars rose 178% after inflation since 1995, 1.4 points a year ahead of NG2" (/20/street-ticker/ng2-the-poplars, text): 178% matches no claim
+- "Flats on The Poplars rose 178% after inflation since 1995, 1.4 points a year ahead of NG2" (/20/street-ticker/ng2-the-poplars, text): 1.4 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 65 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ng2-the-poplars, text): 65 matches no claim
+- "Not enough repeat sales of houses on The Poplars for a line (it needs 10). Houses in NG2 rose 3.6% a year since 1995 after inflation." (/20/street-ticker/ng2-the-poplars, text): 3.6% matches no claim
+- "Flats on Salters Road, NE3, rose 362% since 1995, 1.5 points a year ahead of NE3" (/20/street-ticker/ne3-salters-road, text): 362% matches no claim
+- "Flats on Salters Road, NE3, rose 362% since 1995, 1.5 points a year ahead of NE3" (/20/street-ticker/ne3-salters-road, text): 1.5 points matches no claim
+- "NE3-SALTERS RDIndex 462 (1995 = 100)▲362% since 1995up 362% since 1995" (/20/street-ticker/ne3-salters-road, text): 462 matches no claim
+- "NE3-SALTERS RDIndex 462 (1995 = 100)▲362% since 1995up 362% since 1995" (/20/street-ticker/ne3-salters-road, text): 362% matches no claim
+- "Flats · 175 repeat sales" (/20/street-ticker/ne3-salters-road, text): 175 matches no claim
+- "+362%" (/20/street-ticker/ne3-salters-road, text): 362% matches no claim
+- "5.1% 80% range 4.4–5.8%" (/20/street-ticker/ne3-salters-road, text): 5.1% matches no claim
+- "5.1% 80% range 4.4–5.8%" (/20/street-ticker/ne3-salters-road, text): 4.4 matches no claim
+- "▲1.5 pts a yearup 1.5 pts a year80% range 0.8 to 2.1 pts" (/20/street-ticker/ne3-salters-road, text): 1.5 pts matches no claim
+- "▲1.5 pts a yearup 1.5 pts a year80% range 0.8 to 2.1 pts" (/20/street-ticker/ne3-salters-road, text): 0.8 matches no claim
+- "▲0.9 pts a yearup 0.9 pts a year80% range 0.2 to 1.6 pts" (/20/street-ticker/ne3-salters-road, text): 1.6 pts matches no claim
+- "NE3, flats: No. 120 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 175 repeat sales on this street, from Apr 1995…" (/20/street-ticker/ne3-salters-road, text): 120 matches no claim
+- "NE3, flats: No. 120 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 175 repeat sales on this street, from Apr 1995…" (/20/street-ticker/ne3-salters-road, text): 175 matches no claim
+- "Line chart: Flats on Salters Road rose 362% since 1995, 1.5 points a year ahead of NE3. NE3 3.7% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 5.1%." (/20/street-ticker/ne3-salters-road, aria-label): 362% matches no claim
+- "Line chart: Flats on Salters Road rose 362% since 1995, 1.5 points a year ahead of NE3. NE3 3.7% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 5.1%." (/20/street-ticker/ne3-salters-road, aria-label): 1.5 points matches no claim
+- "Line chart: Flats on Salters Road rose 362% since 1995, 1.5 points a year ahead of NE3. NE3 3.7% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 5.1%." (/20/street-ticker/ne3-salters-road, aria-label): 3.7% matches no claim
+- "Line chart: Flats on Salters Road rose 362% since 1995, 1.5 points a year ahead of NE3. NE3 3.7% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 5.1%." (/20/street-ticker/ne3-salters-road, aria-label): 4.2% matches no claim
+- "Line chart: Flats on Salters Road rose 362% since 1995, 1.5 points a year ahead of NE3. NE3 3.7% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 5.1%." (/20/street-ticker/ne3-salters-road, aria-label): 5.1% matches no claim
+- "Flats on Salters Road rose 362% since 1995, 1.5 points a year ahead of NE3" (/20/street-ticker/ne3-salters-road, text): 362% matches no claim
+- "Flats on Salters Road rose 362% since 1995, 1.5 points a year ahead of NE3" (/20/street-ticker/ne3-salters-road, text): 1.5 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100, 1995 to April 2026, from 175 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne3-salters-road, text): 175 matches no claim
+- "Houses · 77 repeat sales" (/20/street-ticker/ne3-salters-road, text): 77 matches no claim
+- "+472%" (/20/street-ticker/ne3-salters-road, text): 472% matches no claim
+- "5.9% 80% range 4.5–7.2%" (/20/street-ticker/ne3-salters-road, text): 4.5 matches no claim
+- "5.9% 80% range 4.5–7.2%" (/20/street-ticker/ne3-salters-road, text): 7.2% matches no claim
+- "In line 80% range −0.9 to 1.8 pts" (/20/street-ticker/ne3-salters-road, text): 1.8 pts matches no claim
+- "NE3, houses: No. 527 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 77 repeat sales on this street, from Jul 19…" (/20/street-ticker/ne3-salters-road, text): 527 matches no claim
+- "NE3, houses: No. 527 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 77 repeat sales on this street, from Jul 19…" (/20/street-ticker/ne3-salters-road, text): 77 matches no claim
+- "Line chart: Houses on Salters Road rose 472% since 1995, in line with NE3. NE3 5.5% a year, Newcastle upon Tyne 5.4%, England and Wales 5.9%, against the street’s 5.9%." (/20/street-ticker/ne3-salters-road, aria-label): 472% matches no claim
+- "Line chart: Houses on Salters Road rose 472% since 1995, in line with NE3. NE3 5.5% a year, Newcastle upon Tyne 5.4%, England and Wales 5.9%, against the street’s 5.9%." (/20/street-ticker/ne3-salters-road, aria-label): 5.4% matches no claim
+- "Houses on Salters Road rose 472% since 1995, in line with NE3" (/20/street-ticker/ne3-salters-road, text): 472% matches no claim
+- "Repeat-sales price index, houses, 1995 = 100, 1995 to April 2026, from 77 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne3-salters-road, text): 77 matches no claim
+- "NE3-SALTERS RDIndex 221 (1995 = 100, real)▲121% since 1995, realup 121% since 1995, real" (/20/street-ticker/ne3-salters-road, text): 221 matches no claim
+- "NE3-SALTERS RDIndex 221 (1995 = 100, real)▲121% since 1995, realup 121% since 1995, real" (/20/street-ticker/ne3-salters-road, text): 121% matches no claim
+- "+121%" (/20/street-ticker/ne3-salters-road, text): 121% matches no claim
+- "2.6% 80% range 1.9–3.3%" (/20/street-ticker/ne3-salters-road, text): 2.6% matches no claim
+- "2.6% 80% range 1.9–3.3%" (/20/street-ticker/ne3-salters-road, text): 1.9 matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.8 to 2.1 pts" (/20/street-ticker/ne3-salters-road, and 2 more pages, text): 1.4 pts matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.8 to 2.1 pts" (/20/street-ticker/ne3-salters-road, and 1 more page, text): 0.8 matches no claim
+- "▲0.9 pts a yearup 0.9 pts a year80% range 0.2 to 1.5 pts" (/20/street-ticker/ne3-salters-road, text): 1.5 pts matches no claim
+- "NE3, flats: No. 120 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 175 repeat sales on this stre…" (/20/street-ticker/ne3-salters-road, text): 120 matches no claim
+- "NE3, flats: No. 120 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 175 repeat sales on this stre…" (/20/street-ticker/ne3-salters-road, text): 175 matches no claim
+- "Line chart: Flats on Salters Road rose 121% after inflation since 1995, 1.4 points a year ahead of NE3. NE3 1.2% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s 2.6%,…" (/20/street-ticker/ne3-salters-road, aria-label): 121% matches no claim
+- "Line chart: Flats on Salters Road rose 121% after inflation since 1995, 1.4 points a year ahead of NE3. NE3 1.2% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s 2.6%,…" (/20/street-ticker/ne3-salters-road, aria-label): 1.4 points matches no claim
+- "Line chart: Flats on Salters Road rose 121% after inflation since 1995, 1.4 points a year ahead of NE3. NE3 1.2% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s 2.6%,…" (/20/street-ticker/ne3-salters-road, aria-label): 1.2% matches no claim
+- "Line chart: Flats on Salters Road rose 121% after inflation since 1995, 1.4 points a year ahead of NE3. NE3 1.2% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s 2.6%,…" (/20/street-ticker/ne3-salters-road, aria-label): 1.8% matches no claim
+- "Line chart: Flats on Salters Road rose 121% after inflation since 1995, 1.4 points a year ahead of NE3. NE3 1.2% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s 2.6%,…" (/20/street-ticker/ne3-salters-road, aria-label): 2.6% matches no claim
+- "Flats on Salters Road rose 121% after inflation since 1995, 1.4 points a year ahead of NE3" (/20/street-ticker/ne3-salters-road, text): 121% matches no claim
+- "Flats on Salters Road rose 121% after inflation since 1995, 1.4 points a year ahead of NE3" (/20/street-ticker/ne3-salters-road, text): 1.4 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 175 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne3-salters-road, text): 175 matches no claim
+- "+173%" (/20/street-ticker/ne3-salters-road, text): 173% matches no claim
+- "3.3% 80% range 2.0–4.6%" (/20/street-ticker/ne3-salters-road, text): 4.6% matches no claim
+- "In line 80% range −1.0 to 1.6 pts" (/20/street-ticker/ne3-salters-road, text): 1.6 pts matches no claim
+- "NE3, houses: No. 527 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 77 repeat sales on this st…" (/20/street-ticker/ne3-salters-road, text): 527 matches no claim
+- "NE3, houses: No. 527 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 77 repeat sales on this st…" (/20/street-ticker/ne3-salters-road, text): 3.4% matches no claim
+- "NE3, houses: No. 527 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 77 repeat sales on this st…" (/20/street-ticker/ne3-salters-road, text): 77 matches no claim
+- "Line chart: Houses on Salters Road rose 173% after inflation since 1995, in line with NE3. NE3 3.0% a year, Newcastle upon Tyne 2.9%, England and Wales 3.4%, against the street’s 3.3%, all after in…" (/20/street-ticker/ne3-salters-road, aria-label): 173% matches no claim
+- "Line chart: Houses on Salters Road rose 173% after inflation since 1995, in line with NE3. NE3 3.0% a year, Newcastle upon Tyne 2.9%, England and Wales 3.4%, against the street’s 3.3%, all after in…" (/20/street-ticker/ne3-salters-road, aria-label): 2.9% matches no claim
+- "Line chart: Houses on Salters Road rose 173% after inflation since 1995, in line with NE3. NE3 3.0% a year, Newcastle upon Tyne 2.9%, England and Wales 3.4%, against the street’s 3.3%, all after in…" (/20/street-ticker/ne3-salters-road, aria-label): 3.4% matches no claim
+- "Houses on Salters Road rose 173% after inflation since 1995, in line with NE3" (/20/street-ticker/ne3-salters-road, text): 173% matches no claim
+- "Repeat-sales price index, houses, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 77 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne3-salters-road, text): 77 matches no claim
+- "Flats on Viking Way, BN23, rose 542% since 1995, 1.4 points a year ahead of BN23" (/20/street-ticker/bn23-viking-way, text): 542% matches no claim
+- "Flats on Viking Way, BN23, rose 542% since 1995, 1.4 points a year ahead of BN23" (/20/street-ticker/bn23-viking-way, text): 1.4 points matches no claim
+- "BN23-VIKING WYIndex 642 (1995 = 100)▲542% since 1995up 542% since 1995" (/20/street-ticker/bn23-viking-way, text): 642 matches no claim
+- "BN23-VIKING WYIndex 642 (1995 = 100)▲542% since 1995up 542% since 1995" (/20/street-ticker/bn23-viking-way, text): 542% matches no claim
+- "Flats · 56 repeat sales" (/20/street-ticker/bn23-viking-way, text): 56 matches no claim
+- "+542%" (/20/street-ticker/bn23-viking-way, text): 542% matches no claim
+- "6.3% 80% range 5.6–7.0%" (/20/street-ticker/bn23-viking-way, text): 6.3% matches no claim
+- "6.3% 80% range 5.6–7.0%" (/20/street-ticker/bn23-viking-way, text): 5.6 matches no claim
+- "6.3% 80% range 5.6–7.0%" (/20/street-ticker/bn23-viking-way, text): 7.0% matches no claim
+- "▲1.3 pts a yearup 1.3 pts a year80% range 0.7 to 2.0 pts" (/20/street-ticker/bn23-viking-way, text): 1.3 pts matches no claim
+- "▲1.3 pts a yearup 1.3 pts a year80% range 0.7 to 2.0 pts" (/20/street-ticker/bn23-viking-way, text): 0.7 matches no claim
+- "BN23, flats: No. 608 of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 56 repeat sales on this street, from Aug 1995 to Dec 2025. In…" (/20/street-ticker/bn23-viking-way, text): 608 matches no claim
+- "BN23, flats: No. 608 of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 56 repeat sales on this street, from Aug 1995 to Dec 2025. In…" (/20/street-ticker/bn23-viking-way, text): 56 matches no claim
+- "Line chart: Flats on Viking Way rose 542% since 1995, 1.4 points a year ahead of BN23. BN23 4.8% a year, Eastbourne 4.9%, England and Wales 5.5%, against the street’s 6.3%." (/20/street-ticker/bn23-viking-way, aria-label): 542% matches no claim
+- "Line chart: Flats on Viking Way rose 542% since 1995, 1.4 points a year ahead of BN23. BN23 4.8% a year, Eastbourne 4.9%, England and Wales 5.5%, against the street’s 6.3%." (/20/street-ticker/bn23-viking-way, aria-label): 1.4 points matches no claim
+- "Line chart: Flats on Viking Way rose 542% since 1995, 1.4 points a year ahead of BN23. BN23 4.8% a year, Eastbourne 4.9%, England and Wales 5.5%, against the street’s 6.3%." (/20/street-ticker/bn23-viking-way, aria-label): 4.8% matches no claim
+- "Line chart: Flats on Viking Way rose 542% since 1995, 1.4 points a year ahead of BN23. BN23 4.8% a year, Eastbourne 4.9%, England and Wales 5.5%, against the street’s 6.3%." (/20/street-ticker/bn23-viking-way, aria-label): 4.9% matches no claim
+- "Line chart: Flats on Viking Way rose 542% since 1995, 1.4 points a year ahead of BN23. BN23 4.8% a year, Eastbourne 4.9%, England and Wales 5.5%, against the street’s 6.3%." (/20/street-ticker/bn23-viking-way, aria-label): 6.3% matches no claim
+- "Flats on Viking Way rose 542% since 1995, 1.4 points a year ahead of BN23" (/20/street-ticker/bn23-viking-way, text): 542% matches no claim
+- "Flats on Viking Way rose 542% since 1995, 1.4 points a year ahead of BN23" (/20/street-ticker/bn23-viking-way, text): 1.4 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100, 1995 to April 2026, from 56 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/bn23-viking-way, text): 56 matches no claim
+- "Houses · 25 repeat sales" (/20/street-ticker/bn23-viking-way, text): 25 matches no claim
+- "5.8% 80% range 5.3–6.3%" (/20/street-ticker/bn23-viking-way, text): 5.3 matches no claim
+- "5.8% 80% range 5.3–6.3%" (/20/street-ticker/bn23-viking-way, text): 6.3% matches no claim
+- "In line 80% range −0.4 to 0.5 pts" (/20/street-ticker/bn23-viking-way, text): 0.4 matches no claim
+- "In line 80% range −0.4 to 0.5 pts" (/20/street-ticker/bn23-viking-way, text): 0.5 pts matches no claim
+- "In line 80% range −0.7 to 0.3 pts" (/20/street-ticker/bn23-viking-way, text): 0.7 matches no claim
+- "BN23, houses: No. 923 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 25 repeat sales on this street, from Aug 1…" (/20/street-ticker/bn23-viking-way, text): 923 matches no claim
+- "BN23, houses: No. 923 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 25 repeat sales on this street, from Aug 1…" (/20/street-ticker/bn23-viking-way, text): 25 matches no claim
+- "Line chart: Houses on Viking Way rose 468% since 1995, in line with BN23. BN23 5.8% a year, Eastbourne 6.0%, England and Wales 5.9%, against the street’s 5.8%." (/20/street-ticker/bn23-viking-way, aria-label): 6.0% matches no claim
+- "Repeat-sales price index, houses, 1995 = 100, 1995 to April 2026, from 25 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/bn23-viking-way, text): 25 matches no claim
+- "BN23-VIKING WYIndex 307 (1995 = 100, real)▲207% since 1995, realup 207% since 1995, real" (/20/street-ticker/bn23-viking-way, text): 307 matches no claim
+- "BN23-VIKING WYIndex 307 (1995 = 100, real)▲207% since 1995, realup 207% since 1995, real" (/20/street-ticker/bn23-viking-way, text): 207% matches no claim
+- "+207%" (/20/street-ticker/bn23-viking-way, and 1 more page, text): 207% matches no claim
+- "3.7% 80% range 3.0–4.4%" (/20/street-ticker/bn23-viking-way, text): 3.7% matches no claim
+- "3.7% 80% range 3.0–4.4%" (/20/street-ticker/bn23-viking-way, text): 4.4% matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.7 to 2.1 pts" (/20/street-ticker/bn23-viking-way, text): 1.4 pts matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.7 to 2.1 pts" (/20/street-ticker/bn23-viking-way, text): 0.7 matches no claim
+- "▲1.3 pts a yearup 1.3 pts a year80% range 0.6 to 2.0 pts" (/20/street-ticker/bn23-viking-way, text): 1.3 pts matches no claim
+- "▲1.3 pts a yearup 1.3 pts a year80% range 0.6 to 2.0 pts" (/20/street-ticker/bn23-viking-way, text): 0.6 matches no claim
+- "BN23, flats: No. 608 of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 56 repeat sales on this street, from Aug 199…" (/20/street-ticker/bn23-viking-way, text): 608 matches no claim
+- "BN23, flats: No. 608 of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 56 repeat sales on this street, from Aug 199…" (/20/street-ticker/bn23-viking-way, text): 56 matches no claim
+- "Line chart: Flats on Viking Way rose 207% after inflation since 1995, 1.4 points a year ahead of BN23. BN23 2.3% a year, Eastbourne 2.4%, England and Wales 3.0%, against the street’s 3.7%, all afte…" (/20/street-ticker/bn23-viking-way, aria-label): 207% matches no claim
+- "Line chart: Flats on Viking Way rose 207% after inflation since 1995, 1.4 points a year ahead of BN23. BN23 2.3% a year, Eastbourne 2.4%, England and Wales 3.0%, against the street’s 3.7%, all afte…" (/20/street-ticker/bn23-viking-way, aria-label): 1.4 points matches no claim
+- "Line chart: Flats on Viking Way rose 207% after inflation since 1995, 1.4 points a year ahead of BN23. BN23 2.3% a year, Eastbourne 2.4%, England and Wales 3.0%, against the street’s 3.7%, all afte…" (/20/street-ticker/bn23-viking-way, aria-label): 2.3% matches no claim
+- "Line chart: Flats on Viking Way rose 207% after inflation since 1995, 1.4 points a year ahead of BN23. BN23 2.3% a year, Eastbourne 2.4%, England and Wales 3.0%, against the street’s 3.7%, all afte…" (/20/street-ticker/bn23-viking-way, aria-label): 2.4% matches no claim
+- "Line chart: Flats on Viking Way rose 207% after inflation since 1995, 1.4 points a year ahead of BN23. BN23 2.3% a year, Eastbourne 2.4%, England and Wales 3.0%, against the street’s 3.7%, all afte…" (/20/street-ticker/bn23-viking-way, aria-label): 3.7% matches no claim
+- "Flats on Viking Way rose 207% after inflation since 1995, 1.4 points a year ahead of BN23" (/20/street-ticker/bn23-viking-way, text): 207% matches no claim
+- "Flats on Viking Way rose 207% after inflation since 1995, 1.4 points a year ahead of BN23" (/20/street-ticker/bn23-viking-way, text): 1.4 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 56 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/bn23-viking-way, text): 56 matches no claim
+- "+171%" (/20/street-ticker/bn23-viking-way, text): 171% matches no claim
+- "3.3% 80% range 2.8–3.8%" (/20/street-ticker/bn23-viking-way, text): 3.8% matches no claim
+- "BN23, houses: No. 923 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 25 repeat sales on this s…" (/20/street-ticker/bn23-viking-way, text): 923 matches no claim
+- "BN23, houses: No. 923 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 25 repeat sales on this s…" (/20/street-ticker/bn23-viking-way, text): 3.4% matches no claim
+- "BN23, houses: No. 923 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 25 repeat sales on this s…" (/20/street-ticker/bn23-viking-way, text): 25 matches no claim
+- "Line chart: Houses on Viking Way rose 171% after inflation since 1995, in line with BN23. BN23 3.3% a year, Eastbourne 3.5%, England and Wales 3.4%, against the street’s 3.3%, all after inflation." (/20/street-ticker/bn23-viking-way, aria-label): 171% matches no claim
+- "Line chart: Houses on Viking Way rose 171% after inflation since 1995, in line with BN23. BN23 3.3% a year, Eastbourne 3.5%, England and Wales 3.4%, against the street’s 3.3%, all after inflation." (/20/street-ticker/bn23-viking-way, aria-label): 3.4% matches no claim
+- "Houses on Viking Way rose 171% after inflation since 1995, in line with BN23" (/20/street-ticker/bn23-viking-way, text): 171% matches no claim
+- "Repeat-sales price index, houses, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 25 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/bn23-viking-way, text): 25 matches no claim
+- "Flats on Audley Road, NE3, rose 357% since 1995, 1.4 points a year ahead of NE3" (/20/street-ticker/ne3-audley-road, text): 357% matches no claim
+- "Flats on Audley Road, NE3, rose 357% since 1995, 1.4 points a year ahead of NE3" (/20/street-ticker/ne3-audley-road, text): 1.4 points matches no claim
+- "NE3-AUDLEY RDIndex 457 (1995 = 100)▲357% since 1995up 357% since 1995" (/20/street-ticker/ne3-audley-road, text): 457 matches no claim
+- "NE3-AUDLEY RDIndex 457 (1995 = 100)▲357% since 1995up 357% since 1995" (/20/street-ticker/ne3-audley-road, text): 357% matches no claim
+- "Flats · 106 repeat sales" (/20/street-ticker/ne3-audley-road, text): 106 matches no claim
+- "+357%" (/20/street-ticker/ne3-audley-road, text): 357% matches no claim
+- "5.1% 80% range 4.2–5.9%" (/20/street-ticker/ne3-audley-road, text): 5.1% matches no claim
+- "5.1% 80% range 4.2–5.9%" (/20/street-ticker/ne3-audley-road, text): 4.2 matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.6 to 2.3 pts" (/20/street-ticker/ne3-audley-road, text): 1.4 pts matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.6 to 2.3 pts" (/20/street-ticker/ne3-audley-road, text): 0.6 matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.6 to 2.3 pts" (/20/street-ticker/ne3-audley-road, text): 2.3 pts matches no claim
+- "In line 80% range −0.0 to 1.7 pts" (/20/street-ticker/ne3-audley-road, text): 0.0 matches no claim
+- "NE3, flats: No. 120 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 106 repeat sales on this street, from May 1996…" (/20/street-ticker/ne3-audley-road, text): 120 matches no claim
+- "NE3, flats: No. 120 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 106 repeat sales on this street, from May 1996…" (/20/street-ticker/ne3-audley-road, text): 106 matches no claim
+- "Line chart: Flats on Audley Road rose 357% since 1995, 1.4 points a year ahead of NE3. NE3 3.7% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 5.1%." (/20/street-ticker/ne3-audley-road, aria-label): 357% matches no claim
+- "Line chart: Flats on Audley Road rose 357% since 1995, 1.4 points a year ahead of NE3. NE3 3.7% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 5.1%." (/20/street-ticker/ne3-audley-road, aria-label): 1.4 points matches no claim
+- "Line chart: Flats on Audley Road rose 357% since 1995, 1.4 points a year ahead of NE3. NE3 3.7% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 5.1%." (/20/street-ticker/ne3-audley-road, aria-label): 3.7% matches no claim
+- "Line chart: Flats on Audley Road rose 357% since 1995, 1.4 points a year ahead of NE3. NE3 3.7% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 5.1%." (/20/street-ticker/ne3-audley-road, aria-label): 4.2% matches no claim
+- "Line chart: Flats on Audley Road rose 357% since 1995, 1.4 points a year ahead of NE3. NE3 3.7% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 5.1%." (/20/street-ticker/ne3-audley-road, aria-label): 5.1% matches no claim
+- "Flats on Audley Road rose 357% since 1995, 1.4 points a year ahead of NE3" (/20/street-ticker/ne3-audley-road, text): 357% matches no claim
+- "Flats on Audley Road rose 357% since 1995, 1.4 points a year ahead of NE3" (/20/street-ticker/ne3-audley-road, text): 1.4 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100, 1995 to April 2026, from 106 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne3-audley-road, text): 106 matches no claim
+- "Houses · 33 repeat sales" (/20/street-ticker/ne3-audley-road, text): 33 matches no claim
+- "+417%" (/20/street-ticker/ne3-audley-road, text): 417% matches no claim
+- "5.5% 80% range 4.1–7.0%" (/20/street-ticker/ne3-audley-road, text): 4.1 matches no claim
+- "5.5% 80% range 4.1–7.0%" (/20/street-ticker/ne3-audley-road, text): 7.0% matches no claim
+- "In line 80% range −1.5 to 1.4 pts" (/20/street-ticker/ne3-audley-road, text): 1.5 matches no claim
+- "In line 80% range −1.5 to 1.4 pts" (/20/street-ticker/ne3-audley-road, text): 1.4 pts matches no claim
+- "In line 80% range −1.4 to 1.6 pts" (/20/street-ticker/ne3-audley-road, text): 1.4 matches no claim
+- "In line 80% range −1.4 to 1.6 pts" (/20/street-ticker/ne3-audley-road, text): 1.6 pts matches no claim
+- "NE3, houses: No. 527 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 33 repeat sales on this street, from Apr 19…" (/20/street-ticker/ne3-audley-road, text): 527 matches no claim
+- "NE3, houses: No. 527 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 33 repeat sales on this street, from Apr 19…" (/20/street-ticker/ne3-audley-road, text): 33 matches no claim
+- "Line chart: Houses on Audley Road rose 417% since 1995, in line with NE3. NE3 5.5% a year, Newcastle upon Tyne 5.4%, England and Wales 5.9%, against the street’s 5.5%." (/20/street-ticker/ne3-audley-road, aria-label): 417% matches no claim
+- "Line chart: Houses on Audley Road rose 417% since 1995, in line with NE3. NE3 5.5% a year, Newcastle upon Tyne 5.4%, England and Wales 5.9%, against the street’s 5.5%." (/20/street-ticker/ne3-audley-road, aria-label): 5.4% matches no claim
+- "Houses on Audley Road rose 417% since 1995, in line with NE3" (/20/street-ticker/ne3-audley-road, text): 417% matches no claim
+- "Repeat-sales price index, houses, 1995 = 100, 1995 to April 2026, from 33 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne3-audley-road, text): 33 matches no claim
+- "NE3-AUDLEY RDIndex 218 (1995 = 100, real)▲118% since 1995, realup 118% since 1995, real" (/20/street-ticker/ne3-audley-road, text): 218 matches no claim
+- "NE3-AUDLEY RDIndex 218 (1995 = 100, real)▲118% since 1995, realup 118% since 1995, real" (/20/street-ticker/ne3-audley-road, text): 118% matches no claim
+- "+118%" (/20/street-ticker/ne3-audley-road, text): 118% matches no claim
+- "2.6% 80% range 1.7–3.4%" (/20/street-ticker/ne3-audley-road, text): 2.6% matches no claim
+- "2.6% 80% range 1.7–3.4%" (/20/street-ticker/ne3-audley-road, text): 3.4% matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.5 to 2.2 pts" (/20/street-ticker/ne3-audley-road, text): 1.4 pts matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.5 to 2.2 pts" (/20/street-ticker/ne3-audley-road, text): 0.5 matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.5 to 2.2 pts" (/20/street-ticker/ne3-audley-road, text): 2.2 pts matches no claim
+- "NE3, flats: No. 120 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 106 repeat sales on this stre…" (/20/street-ticker/ne3-audley-road, text): 120 matches no claim
+- "NE3, flats: No. 120 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 106 repeat sales on this stre…" (/20/street-ticker/ne3-audley-road, text): 106 matches no claim
+- "Line chart: Flats on Audley Road rose 118% after inflation since 1995, 1.4 points a year ahead of NE3. NE3 1.2% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s 2.6%, …" (/20/street-ticker/ne3-audley-road, aria-label): 118% matches no claim
+- "Line chart: Flats on Audley Road rose 118% after inflation since 1995, 1.4 points a year ahead of NE3. NE3 1.2% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s 2.6%, …" (/20/street-ticker/ne3-audley-road, aria-label): 1.4 points matches no claim
+- "Line chart: Flats on Audley Road rose 118% after inflation since 1995, 1.4 points a year ahead of NE3. NE3 1.2% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s 2.6%, …" (/20/street-ticker/ne3-audley-road, aria-label): 1.2% matches no claim
+- "Line chart: Flats on Audley Road rose 118% after inflation since 1995, 1.4 points a year ahead of NE3. NE3 1.2% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s 2.6%, …" (/20/street-ticker/ne3-audley-road, aria-label): 1.8% matches no claim
+- "Line chart: Flats on Audley Road rose 118% after inflation since 1995, 1.4 points a year ahead of NE3. NE3 1.2% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s 2.6%, …" (/20/street-ticker/ne3-audley-road, aria-label): 2.6% matches no claim
+- "Flats on Audley Road rose 118% after inflation since 1995, 1.4 points a year ahead of NE3" (/20/street-ticker/ne3-audley-road, text): 118% matches no claim
+- "Flats on Audley Road rose 118% after inflation since 1995, 1.4 points a year ahead of NE3" (/20/street-ticker/ne3-audley-road, text): 1.4 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 106 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne3-audley-road, text): 106 matches no claim
+- "3.0% 80% range 1.6–4.4%" (/20/street-ticker/ne3-audley-road, text): 1.6 matches no claim
+- "3.0% 80% range 1.6–4.4%" (/20/street-ticker/ne3-audley-road, text): 4.4% matches no claim
+- "In line 80% range −1.4 to 1.4 pts" (/20/street-ticker/ne3-audley-road, text): 1.4 matches no claim
+- "In line 80% range −1.4 to 1.4 pts" (/20/street-ticker/ne3-audley-road, text): 1.4 pts matches no claim
+- "In line 80% range −1.3 to 1.5 pts" (/20/street-ticker/ne3-audley-road, text): 1.3 matches no claim
+- "In line 80% range −1.3 to 1.5 pts" (/20/street-ticker/ne3-audley-road, text): 1.5 pts matches no claim
+- "NE3, houses: No. 527 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 33 repeat sales on this st…" (/20/street-ticker/ne3-audley-road, text): 527 matches no claim
+- "NE3, houses: No. 527 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 33 repeat sales on this st…" (/20/street-ticker/ne3-audley-road, text): 3.4% matches no claim
+- "NE3, houses: No. 527 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 33 repeat sales on this st…" (/20/street-ticker/ne3-audley-road, text): 33 matches no claim
+- "Line chart: Houses on Audley Road rose 147% after inflation since 1995, in line with NE3. NE3 3.0% a year, Newcastle upon Tyne 2.9%, England and Wales 3.4%, against the street’s 3.0%, all after inf…" (/20/street-ticker/ne3-audley-road, aria-label): 147% matches no claim
+- "Line chart: Houses on Audley Road rose 147% after inflation since 1995, in line with NE3. NE3 3.0% a year, Newcastle upon Tyne 2.9%, England and Wales 3.4%, against the street’s 3.0%, all after inf…" (/20/street-ticker/ne3-audley-road, aria-label): 2.9% matches no claim
+- "Line chart: Houses on Audley Road rose 147% after inflation since 1995, in line with NE3. NE3 3.0% a year, Newcastle upon Tyne 2.9%, England and Wales 3.4%, against the street’s 3.0%, all after inf…" (/20/street-ticker/ne3-audley-road, aria-label): 3.4% matches no claim
+- "Houses on Audley Road rose 147% after inflation since 1995, in line with NE3" (/20/street-ticker/ne3-audley-road, text): 147% matches no claim
+- "Repeat-sales price index, houses, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 33 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne3-audley-road, text): 33 matches no claim
+- "Flats on Margaret Road, NE26, rose 566% since 1995, 1.4 points a year ahead of NE26" (/20/street-ticker/ne26-margaret-road, text): 566% matches no claim
+- "Flats on Margaret Road, NE26, rose 566% since 1995, 1.4 points a year ahead of NE26" (/20/street-ticker/ne26-margaret-road, text): 1.4 points matches no claim
+- "NE26-MARGARET RDIndex 666 (1995 = 100)▲566% since 1995up 566% since 1995" (/20/street-ticker/ne26-margaret-road, text): 666 matches no claim
+- "NE26-MARGARET RDIndex 666 (1995 = 100)▲566% since 1995up 566% since 1995" (/20/street-ticker/ne26-margaret-road, text): 566% matches no claim
+- "Flats · 33 repeat sales" (/20/street-ticker/ne26-margaret-road, text): 33 matches no claim
+- "+566%" (/20/street-ticker/ne26-margaret-road, text): 566% matches no claim
+- "6.4% 80% range 5.2–7.6%" (/20/street-ticker/ne26-margaret-road, text): 6.4% matches no claim
+- "6.4% 80% range 5.2–7.6%" (/20/street-ticker/ne26-margaret-road, text): 5.2 matches no claim
+- "6.4% 80% range 5.2–7.6%" (/20/street-ticker/ne26-margaret-road, text): 7.6% matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.2 to 2.6 pts" (/20/street-ticker/ne26-margaret-road, text): 1.4 pts matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.2 to 2.6 pts" (/20/street-ticker/ne26-margaret-road, text): 2.6 pts matches no claim
+- "▲1.8 pts a yearup 1.8 pts a year80% range 0.6 to 3.0 pts" (/20/street-ticker/ne26-margaret-road, text): 1.8 pts matches no claim
+- "▲1.8 pts a yearup 1.8 pts a year80% range 0.6 to 3.0 pts" (/20/street-ticker/ne26-margaret-road, text): 0.6 matches no claim
+- "NE26, flats: No. 522 of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 33 repeat sales on this street, from Oct 1995 to Jun 2025. In…" (/20/street-ticker/ne26-margaret-road, text): 522 matches no claim
+- "NE26, flats: No. 522 of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 33 repeat sales on this street, from Oct 1995 to Jun 2025. In…" (/20/street-ticker/ne26-margaret-road, text): 33 matches no claim
+- "Line chart: Flats on Margaret Road rose 566% since 1995, 1.4 points a year ahead of NE26. NE26 5.0% a year, North Tyneside 4.6%, England and Wales 5.5%, against the street’s 6.4%." (/20/street-ticker/ne26-margaret-road, aria-label): 566% matches no claim
+- "Line chart: Flats on Margaret Road rose 566% since 1995, 1.4 points a year ahead of NE26. NE26 5.0% a year, North Tyneside 4.6%, England and Wales 5.5%, against the street’s 6.4%." (/20/street-ticker/ne26-margaret-road, aria-label): 1.4 points matches no claim
+- "Line chart: Flats on Margaret Road rose 566% since 1995, 1.4 points a year ahead of NE26. NE26 5.0% a year, North Tyneside 4.6%, England and Wales 5.5%, against the street’s 6.4%." (/20/street-ticker/ne26-margaret-road, aria-label): 4.6% matches no claim
+- "Line chart: Flats on Margaret Road rose 566% since 1995, 1.4 points a year ahead of NE26. NE26 5.0% a year, North Tyneside 4.6%, England and Wales 5.5%, against the street’s 6.4%." (/20/street-ticker/ne26-margaret-road, aria-label): 6.4% matches no claim
+- "Flats on Margaret Road rose 566% since 1995, 1.4 points a year ahead of NE26" (/20/street-ticker/ne26-margaret-road, text): 566% matches no claim
+- "Flats on Margaret Road rose 566% since 1995, 1.4 points a year ahead of NE26" (/20/street-ticker/ne26-margaret-road, text): 1.4 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100, 1995 to April 2026, from 33 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne26-margaret-road, text): 33 matches no claim
+- "Not enough repeat sales of houses on Margaret Road for a line (it needs 10). Houses in NE26 rose 6.6% a year since 1995." (/20/street-ticker/ne26-margaret-road, text): 6.6% matches no claim
+- "NE26-MARGARET RDIndex 318 (1995 = 100, real)▲218% since 1995, realup 218% since 1995, real" (/20/street-ticker/ne26-margaret-road, text): 318 matches no claim
+- "NE26-MARGARET RDIndex 318 (1995 = 100, real)▲218% since 1995, realup 218% since 1995, real" (/20/street-ticker/ne26-margaret-road, text): 218% matches no claim
+- "+218%" (/20/street-ticker/ne26-margaret-road, text): 218% matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.2 to 2.5 pts" (/20/street-ticker/ne26-margaret-road, text): 1.4 pts matches no claim
+- "▲1.4 pts a yearup 1.4 pts a year80% range 0.2 to 2.5 pts" (/20/street-ticker/ne26-margaret-road, text): 2.5 pts matches no claim
+- "▲1.7 pts a yearup 1.7 pts a year80% range 0.6 to 2.9 pts" (/20/street-ticker/ne26-margaret-road, text): 0.6 matches no claim
+- "▲1.7 pts a yearup 1.7 pts a year80% range 0.6 to 2.9 pts" (/20/street-ticker/ne26-margaret-road, text): 2.9 pts matches no claim
+- "NE26, flats: No. 522 of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 33 repeat sales on this street, from Oct 199…" (/20/street-ticker/ne26-margaret-road, text): 522 matches no claim
+- "NE26, flats: No. 522 of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 33 repeat sales on this street, from Oct 199…" (/20/street-ticker/ne26-margaret-road, text): 33 matches no claim
+- "Line chart: Flats on Margaret Road rose 218% after inflation since 1995, 1.4 points a year ahead of NE26. NE26 2.5% a year, North Tyneside 2.1%, England and Wales 3.0%, against the street’s 3.8%, a…" (/20/street-ticker/ne26-margaret-road, aria-label): 218% matches no claim
+- "Line chart: Flats on Margaret Road rose 218% after inflation since 1995, 1.4 points a year ahead of NE26. NE26 2.5% a year, North Tyneside 2.1%, England and Wales 3.0%, against the street’s 3.8%, a…" (/20/street-ticker/ne26-margaret-road, aria-label): 1.4 points matches no claim
+- "Line chart: Flats on Margaret Road rose 218% after inflation since 1995, 1.4 points a year ahead of NE26. NE26 2.5% a year, North Tyneside 2.1%, England and Wales 3.0%, against the street’s 3.8%, a…" (/20/street-ticker/ne26-margaret-road, aria-label): 2.5% matches no claim
+- "Line chart: Flats on Margaret Road rose 218% after inflation since 1995, 1.4 points a year ahead of NE26. NE26 2.5% a year, North Tyneside 2.1%, England and Wales 3.0%, against the street’s 3.8%, a…" (/20/street-ticker/ne26-margaret-road, aria-label): 3.8% matches no claim
+- "Flats on Margaret Road rose 218% after inflation since 1995, 1.4 points a year ahead of NE26" (/20/street-ticker/ne26-margaret-road, text): 218% matches no claim
+- "Flats on Margaret Road rose 218% after inflation since 1995, 1.4 points a year ahead of NE26" (/20/street-ticker/ne26-margaret-road, text): 1.4 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 33 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne26-margaret-road, text): 33 matches no claim
+- "Not enough repeat sales of houses on Margaret Road for a line (it needs 10). Houses in NE26 rose 4.1% a year since 1995 after inflation." (/20/street-ticker/ne26-margaret-road, text): 4.1% matches no claim
+- "Flats on High Street, NE3, rose 39.8% since 1995, 2.6 points a year behind NE3" (/20/street-ticker/ne3-high-street, text): 39.8% matches no claim
+- "Flats on High Street, NE3, rose 39.8% since 1995, 2.6 points a year behind NE3" (/20/street-ticker/ne3-high-street, text): 2.6 points matches no claim
+- "NE3-HIGH STIndex 140 (1995 = 100)▲39.8% since 1995up 39.8% since 1995" (/20/street-ticker/ne3-high-street, text): 140 matches no claim
+- "NE3-HIGH STIndex 140 (1995 = 100)▲39.8% since 1995up 39.8% since 1995" (/20/street-ticker/ne3-high-street, text): 39.8% matches no claim
+- "Flats · 191 repeat sales" (/20/street-ticker/ne3-high-street, text): 191 matches no claim
+- "+39.8%" (/20/street-ticker/ne3-high-street, text): 39.8% matches no claim
+- "1.1% 80% range 0.4–1.8%" (/20/street-ticker/ne3-high-street, text): 1.1% matches no claim
+- "1.1% 80% range 0.4–1.8%" (/20/street-ticker/ne3-high-street, text): 0.4 matches no claim
+- "1.1% 80% range 0.4–1.8%" (/20/street-ticker/ne3-high-street, text): 1.8% matches no claim
+- "▼2.6 pts a yeardown 2.6 pts a year80% range −3.2 to −1.9 pts" (/20/street-ticker/ne3-high-street, text): 2.6 pts matches no claim
+- "▼2.6 pts a yeardown 2.6 pts a year80% range −3.2 to −1.9 pts" (/20/street-ticker/ne3-high-street, text): 3.2 matches no claim
+- "▼2.6 pts a yeardown 2.6 pts a year80% range −3.2 to −1.9 pts" (/20/street-ticker/ne3-high-street, text): 1.9 pts matches no claim
+- "▼3.1 pts a yeardown 3.1 pts a year80% range −3.8 to −2.5 pts" (/20/street-ticker/ne3-high-street, text): 3.1 pts matches no claim
+- "▼3.1 pts a yeardown 3.1 pts a year80% range −3.8 to −2.5 pts" (/20/street-ticker/ne3-high-street, text): 3.8 matches no claim
+- "▼3.1 pts a yeardown 3.1 pts a year80% range −3.8 to −2.5 pts" (/20/street-ticker/ne3-high-street, text): 2.5 pts matches no claim
+- "NE3, flats: No. 120 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 191 repeat sales on this street, from Mar 1995…" (/20/street-ticker/ne3-high-street, text): 120 matches no claim
+- "NE3, flats: No. 120 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 191 repeat sales on this street, from Mar 1995…" (/20/street-ticker/ne3-high-street, text): 191 matches no claim
+- "Line chart: Flats on High Street rose 39.8% since 1995, 2.6 points a year behind NE3. NE3 3.7% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 1.1%." (/20/street-ticker/ne3-high-street, aria-label): 39.8% matches no claim
+- "Line chart: Flats on High Street rose 39.8% since 1995, 2.6 points a year behind NE3. NE3 3.7% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 1.1%." (/20/street-ticker/ne3-high-street, aria-label): 2.6 points matches no claim
+- "Line chart: Flats on High Street rose 39.8% since 1995, 2.6 points a year behind NE3. NE3 3.7% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 1.1%." (/20/street-ticker/ne3-high-street, aria-label): 3.7% matches no claim
+- "Line chart: Flats on High Street rose 39.8% since 1995, 2.6 points a year behind NE3. NE3 3.7% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 1.1%." (/20/street-ticker/ne3-high-street, aria-label): 4.2% matches no claim
+- "Line chart: Flats on High Street rose 39.8% since 1995, 2.6 points a year behind NE3. NE3 3.7% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 1.1%." (/20/street-ticker/ne3-high-street, aria-label): 1.1% matches no claim
+- "Flats on High Street rose 39.8% since 1995, 2.6 points a year behind NE3" (/20/street-ticker/ne3-high-street, text): 39.8% matches no claim
+- "Flats on High Street rose 39.8% since 1995, 2.6 points a year behind NE3" (/20/street-ticker/ne3-high-street, text): 2.6 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100, 1995 to April 2026, from 191 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne3-high-street, text): 191 matches no claim
+- "Houses · 26 repeat sales" (/20/street-ticker/ne3-high-street, text): 26 matches no claim
+- "+445%" (/20/street-ticker/ne3-high-street, text): 445% matches no claim
+- "5.7% 80% range 4.2–7.2%" (/20/street-ticker/ne3-high-street, text): 5.7% matches no claim
+- "5.7% 80% range 4.2–7.2%" (/20/street-ticker/ne3-high-street, text): 4.2 matches no claim
+- "5.7% 80% range 4.2–7.2%" (/20/street-ticker/ne3-high-street, text): 7.2% matches no claim
+- "In line 80% range −1.3 to 1.7 pts" (/20/street-ticker/ne3-high-street, text): 1.3 matches no claim
+- "In line 80% range −1.2 to 1.8 pts" (/20/street-ticker/ne3-high-street, text): 1.2 matches no claim
+- "In line 80% range −1.2 to 1.8 pts" (/20/street-ticker/ne3-high-street, text): 1.8 pts matches no claim
+- "NE3, houses: No. 527 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 26 repeat sales on this street, from Mar 19…" (/20/street-ticker/ne3-high-street, text): 527 matches no claim
+- "NE3, houses: No. 527 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 26 repeat sales on this street, from Mar 19…" (/20/street-ticker/ne3-high-street, text): 26 matches no claim
+- "Line chart: Houses on High Street rose 445% since 1995, in line with NE3. NE3 5.5% a year, Newcastle upon Tyne 5.4%, England and Wales 5.9%, against the street’s 5.7%." (/20/street-ticker/ne3-high-street, aria-label): 445% matches no claim
+- "Line chart: Houses on High Street rose 445% since 1995, in line with NE3. NE3 5.5% a year, Newcastle upon Tyne 5.4%, England and Wales 5.9%, against the street’s 5.7%." (/20/street-ticker/ne3-high-street, aria-label): 5.4% matches no claim
+- "Line chart: Houses on High Street rose 445% since 1995, in line with NE3. NE3 5.5% a year, Newcastle upon Tyne 5.4%, England and Wales 5.9%, against the street’s 5.7%." (/20/street-ticker/ne3-high-street, aria-label): 5.7% matches no claim
+- "Houses on High Street rose 445% since 1995, in line with NE3" (/20/street-ticker/ne3-high-street, text): 445% matches no claim
+- "Repeat-sales price index, houses, 1995 = 100, 1995 to April 2026, from 26 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne3-high-street, text): 26 matches no claim
+- "NE3-HIGH STIndex 67 (1995 = 100, real)▼33.2% since 1995, realdown 33.2% since 1995, real" (/20/street-ticker/ne3-high-street, text): 67 matches no claim
+- "NE3-HIGH STIndex 67 (1995 = 100, real)▼33.2% since 1995, realdown 33.2% since 1995, real" (/20/street-ticker/ne3-high-street, text): 33.2% matches no claim
+- "−33.2%" (/20/street-ticker/ne3-high-street, text): 33.2% matches no claim
+- "-1.3% 80% range −1.9% to -0.7%" (/20/street-ticker/ne3-high-street, text): 1.9% matches no claim
+- "▼2.5 pts a yeardown 2.5 pts a year80% range −3.1 to −1.9 pts" (/20/street-ticker/ne3-high-street, text): 2.5 pts matches no claim
+- "▼2.5 pts a yeardown 2.5 pts a year80% range −3.1 to −1.9 pts" (/20/street-ticker/ne3-high-street, text): 3.1 matches no claim
+- "▼2.5 pts a yeardown 2.5 pts a year80% range −3.1 to −1.9 pts" (/20/street-ticker/ne3-high-street, text): 1.9 pts matches no claim
+- "▼3.1 pts a yeardown 3.1 pts a year80% range −3.7 to −2.4 pts" (/20/street-ticker/ne3-high-street, text): 3.1 pts matches no claim
+- "▼3.1 pts a yeardown 3.1 pts a year80% range −3.7 to −2.4 pts" (/20/street-ticker/ne3-high-street, text): 3.7 matches no claim
+- "▼3.1 pts a yeardown 3.1 pts a year80% range −3.7 to −2.4 pts" (/20/street-ticker/ne3-high-street, text): 2.4 pts matches no claim
+- "NE3, flats: No. 120 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 191 repeat sales on this stre…" (/20/street-ticker/ne3-high-street, text): 120 matches no claim
+- "NE3, flats: No. 120 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 191 repeat sales on this stre…" (/20/street-ticker/ne3-high-street, text): 191 matches no claim
+- "Line chart: Flats on High Street fell 33.2% after inflation since 1995, 2.5 points a year behind NE3. NE3 1.2% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s -1.3%, …" (/20/street-ticker/ne3-high-street, aria-label): 33.2% matches no claim
+- "Line chart: Flats on High Street fell 33.2% after inflation since 1995, 2.5 points a year behind NE3. NE3 1.2% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s -1.3%, …" (/20/street-ticker/ne3-high-street, aria-label): 2.5 points matches no claim
+- "Line chart: Flats on High Street fell 33.2% after inflation since 1995, 2.5 points a year behind NE3. NE3 1.2% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s -1.3%, …" (/20/street-ticker/ne3-high-street, aria-label): 1.2% matches no claim
+- "Line chart: Flats on High Street fell 33.2% after inflation since 1995, 2.5 points a year behind NE3. NE3 1.2% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s -1.3%, …" (/20/street-ticker/ne3-high-street, aria-label): 1.8% matches no claim
+- "Flats on High Street fell 33.2% after inflation since 1995, 2.5 points a year behind NE3" (/20/street-ticker/ne3-high-street, text): 33.2% matches no claim
+- "Flats on High Street fell 33.2% after inflation since 1995, 2.5 points a year behind NE3" (/20/street-ticker/ne3-high-street, text): 2.5 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 191 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne3-high-street, text): 191 matches no claim
+- "+160%" (/20/street-ticker/ne3-high-street, text): 160% matches no claim
+- "3.2% 80% range 1.7–4.6%" (/20/street-ticker/ne3-high-street, text): 3.2% matches no claim
+- "3.2% 80% range 1.7–4.6%" (/20/street-ticker/ne3-high-street, text): 4.6% matches no claim
+- "In line 80% range −1.3 to 1.6 pts" (/20/street-ticker/ne3-high-street, text): 1.3 matches no claim
+- "In line 80% range −1.3 to 1.6 pts" (/20/street-ticker/ne3-high-street, text): 1.6 pts matches no claim
+- "In line 80% range −1.2 to 1.7 pts" (/20/street-ticker/ne3-high-street, text): 1.2 matches no claim
+- "NE3, houses: No. 527 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 26 repeat sales on this st…" (/20/street-ticker/ne3-high-street, text): 527 matches no claim
+- "NE3, houses: No. 527 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 26 repeat sales on this st…" (/20/street-ticker/ne3-high-street, text): 3.4% matches no claim
+- "NE3, houses: No. 527 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 26 repeat sales on this st…" (/20/street-ticker/ne3-high-street, text): 26 matches no claim
+- "Line chart: Houses on High Street rose 160% after inflation since 1995, in line with NE3. NE3 3.0% a year, Newcastle upon Tyne 2.9%, England and Wales 3.4%, against the street’s 3.2%, all after inf…" (/20/street-ticker/ne3-high-street, aria-label): 160% matches no claim
+- "Line chart: Houses on High Street rose 160% after inflation since 1995, in line with NE3. NE3 3.0% a year, Newcastle upon Tyne 2.9%, England and Wales 3.4%, against the street’s 3.2%, all after inf…" (/20/street-ticker/ne3-high-street, aria-label): 2.9% matches no claim
+- "Line chart: Houses on High Street rose 160% after inflation since 1995, in line with NE3. NE3 3.0% a year, Newcastle upon Tyne 2.9%, England and Wales 3.4%, against the street’s 3.2%, all after inf…" (/20/street-ticker/ne3-high-street, aria-label): 3.4% matches no claim
+- "Line chart: Houses on High Street rose 160% after inflation since 1995, in line with NE3. NE3 3.0% a year, Newcastle upon Tyne 2.9%, England and Wales 3.4%, against the street’s 3.2%, all after inf…" (/20/street-ticker/ne3-high-street, aria-label): 3.2% matches no claim
+- "Houses on High Street rose 160% after inflation since 1995, in line with NE3" (/20/street-ticker/ne3-high-street, text): 160% matches no claim
+- "Repeat-sales price index, houses, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 26 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne3-high-street, text): 26 matches no claim
+- "Flats on The Strand, BN2, rose 254% since 1995, 2.5 points a year behind BN2" (/20/street-ticker/bn2-the-strand, text): 254% matches no claim
+- "Flats on The Strand, BN2, rose 254% since 1995, 2.5 points a year behind BN2" (/20/street-ticker/bn2-the-strand, text): 2.5 points matches no claim
+- "BN2-THE STRANDIndex 354 (1995 = 100)▲254% since 1995up 254% since 1995" (/20/street-ticker/bn2-the-strand, text): 354 matches no claim
+- "BN2-THE STRANDIndex 354 (1995 = 100)▲254% since 1995up 254% since 1995" (/20/street-ticker/bn2-the-strand, text): 254% matches no claim
+- "Flats · 595 repeat sales" (/20/street-ticker/bn2-the-strand, text): 595 matches no claim
+- "+254%" (/20/street-ticker/bn2-the-strand, text): 254% matches no claim
+- "4.2% 80% range 3.8–4.6%" (/20/street-ticker/bn2-the-strand, text): 4.2% matches no claim
+- "4.2% 80% range 3.8–4.6%" (/20/street-ticker/bn2-the-strand, text): 3.8 matches no claim
+- "4.2% 80% range 3.8–4.6%" (/20/street-ticker/bn2-the-strand, text): 4.6% matches no claim
+- "▼2.5 pts a yeardown 2.5 pts a year80% range −2.9 to −2.1 pts" (/20/street-ticker/bn2-the-strand, text): 2.5 pts matches no claim
+- "▼2.5 pts a yeardown 2.5 pts a year80% range −2.9 to −2.1 pts" (/20/street-ticker/bn2-the-strand, text): 2.9 matches no claim
+- "▼2.8 pts a yeardown 2.8 pts a year80% range −3.1 to −2.3 pts" (/20/street-ticker/bn2-the-strand, text): 3.1 matches no claim
+- "▼2.8 pts a yeardown 2.8 pts a year80% range −3.1 to −2.3 pts" (/20/street-ticker/bn2-the-strand, text): 2.3 pts matches no claim
+- "BN2, flats: No. 70 of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 595 repeat sales on this street, from Jun 1995 to Apr 2026. Ind…" (/20/street-ticker/bn2-the-strand, text): 70 matches no claim
+- "BN2, flats: No. 70 of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 595 repeat sales on this street, from Jun 1995 to Apr 2026. Ind…" (/20/street-ticker/bn2-the-strand, text): 595 matches no claim
+- "Line chart: Flats on The Strand rose 254% since 1995, 2.5 points a year behind BN2. BN2 6.7% a year, Brighton and Hove 7.0%, England and Wales 5.5%, against the street’s 4.2%." (/20/street-ticker/bn2-the-strand, aria-label): 254% matches no claim
+- "Line chart: Flats on The Strand rose 254% since 1995, 2.5 points a year behind BN2. BN2 6.7% a year, Brighton and Hove 7.0%, England and Wales 5.5%, against the street’s 4.2%." (/20/street-ticker/bn2-the-strand, aria-label): 2.5 points matches no claim
+- "Line chart: Flats on The Strand rose 254% since 1995, 2.5 points a year behind BN2. BN2 6.7% a year, Brighton and Hove 7.0%, England and Wales 5.5%, against the street’s 4.2%." (/20/street-ticker/bn2-the-strand, aria-label): 6.7% matches no claim
+- "Line chart: Flats on The Strand rose 254% since 1995, 2.5 points a year behind BN2. BN2 6.7% a year, Brighton and Hove 7.0%, England and Wales 5.5%, against the street’s 4.2%." (/20/street-ticker/bn2-the-strand, aria-label): 7.0% matches no claim
+- "Line chart: Flats on The Strand rose 254% since 1995, 2.5 points a year behind BN2. BN2 6.7% a year, Brighton and Hove 7.0%, England and Wales 5.5%, against the street’s 4.2%." (/20/street-ticker/bn2-the-strand, aria-label): 4.2% matches no claim
+- "Flats on The Strand rose 254% since 1995, 2.5 points a year behind BN2" (/20/street-ticker/bn2-the-strand, text): 254% matches no claim
+- "Flats on The Strand rose 254% since 1995, 2.5 points a year behind BN2" (/20/street-ticker/bn2-the-strand, text): 2.5 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100, 1995 to April 2026, from 595 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/bn2-the-strand, text): 595 matches no claim
+- "Not enough repeat sales of houses on The Strand for a line (it needs 10). Houses in BN2 rose 7.2% a year since 1995." (/20/street-ticker/bn2-the-strand, text): 7.2% matches no claim
+- "BN2-THE STRANDIndex 169 (1995 = 100, real)▲69.0% since 1995, realup 69.0% since 1995, real" (/20/street-ticker/bn2-the-strand, text): 169 matches no claim
+- "BN2-THE STRANDIndex 169 (1995 = 100, real)▲69.0% since 1995, realup 69.0% since 1995, real" (/20/street-ticker/bn2-the-strand, text): 69.0% matches no claim
+- "+69.0%" (/20/street-ticker/bn2-the-strand, text): 69.0% matches no claim
+- "1.7% 80% range 1.3–2.1%" (/20/street-ticker/bn2-the-strand, text): 1.3 matches no claim
+- "▼2.4 pts a yeardown 2.4 pts a year80% range −2.8 to −2.0 pts" (/20/street-ticker/bn2-the-strand, text): 2.4 pts matches no claim
+- "▼2.7 pts a yeardown 2.7 pts a year80% range −3.1 to −2.3 pts" (/20/street-ticker/bn2-the-strand, text): 2.7 pts matches no claim
+- "▼2.7 pts a yeardown 2.7 pts a year80% range −3.1 to −2.3 pts" (/20/street-ticker/bn2-the-strand, text): 3.1 matches no claim
+- "▼2.7 pts a yeardown 2.7 pts a year80% range −3.1 to −2.3 pts" (/20/street-ticker/bn2-the-strand, text): 2.3 pts matches no claim
+- "BN2, flats: No. 70 of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 595 repeat sales on this street, from Jun 1995…" (/20/street-ticker/bn2-the-strand, text): 70 matches no claim
+- "BN2, flats: No. 70 of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 595 repeat sales on this street, from Jun 1995…" (/20/street-ticker/bn2-the-strand, text): 595 matches no claim
+- "Line chart: Flats on The Strand rose 69.0% after inflation since 1995, 2.4 points a year behind BN2. BN2 4.1% a year, Brighton and Hove 4.4%, England and Wales 3.0%, against the street’s 1.7%, all …" (/20/street-ticker/bn2-the-strand, aria-label): 69.0% matches no claim
+- "Line chart: Flats on The Strand rose 69.0% after inflation since 1995, 2.4 points a year behind BN2. BN2 4.1% a year, Brighton and Hove 4.4%, England and Wales 3.0%, against the street’s 1.7%, all …" (/20/street-ticker/bn2-the-strand, aria-label): 2.4 points matches no claim
+- "Line chart: Flats on The Strand rose 69.0% after inflation since 1995, 2.4 points a year behind BN2. BN2 4.1% a year, Brighton and Hove 4.4%, England and Wales 3.0%, against the street’s 1.7%, all …" (/20/street-ticker/bn2-the-strand, aria-label): 4.1% matches no claim
+- "Line chart: Flats on The Strand rose 69.0% after inflation since 1995, 2.4 points a year behind BN2. BN2 4.1% a year, Brighton and Hove 4.4%, England and Wales 3.0%, against the street’s 1.7%, all …" (/20/street-ticker/bn2-the-strand, aria-label): 4.4% matches no claim
+- "Flats on The Strand rose 69.0% after inflation since 1995, 2.4 points a year behind BN2" (/20/street-ticker/bn2-the-strand, text): 69.0% matches no claim
+- "Flats on The Strand rose 69.0% after inflation since 1995, 2.4 points a year behind BN2" (/20/street-ticker/bn2-the-strand, text): 2.4 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 595 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/bn2-the-strand, text): 595 matches no claim
+- "Not enough repeat sales of houses on The Strand for a line (it needs 10). Houses in BN2 rose 4.7% a year since 1995 after inflation." (/20/street-ticker/bn2-the-strand, text): 4.7% matches no claim
+- "Flats on St Chads Road, LS16, rose 56.7% since 1995, 2.5 points a year behind LS16" (/20/street-ticker/ls16-st-chads-road, text): 56.7% matches no claim
+- "Flats on St Chads Road, LS16, rose 56.7% since 1995, 2.5 points a year behind LS16" (/20/street-ticker/ls16-st-chads-road, text): 2.5 points matches no claim
+- "LS16-ST CHADS RDIndex 157 (1995 = 100)▲56.7% since 1995up 56.7% since 1995" (/20/street-ticker/ls16-st-chads-road, text): 157 matches no claim
+- "LS16-ST CHADS RDIndex 157 (1995 = 100)▲56.7% since 1995up 56.7% since 1995" (/20/street-ticker/ls16-st-chads-road, text): 56.7% matches no claim
+- "Flats · 131 repeat sales" (/20/street-ticker/ls16-st-chads-road, text): 131 matches no claim
+- "+56.7%" (/20/street-ticker/ls16-st-chads-road, text): 56.7% matches no claim
+- "1.5% 80% range 0.6–2.4%" (/20/street-ticker/ls16-st-chads-road, text): 1.5% matches no claim
+- "1.5% 80% range 0.6–2.4%" (/20/street-ticker/ls16-st-chads-road, text): 0.6 matches no claim
+- "1.5% 80% range 0.6–2.4%" (/20/street-ticker/ls16-st-chads-road, text): 2.4% matches no claim
+- "▼2.5 pts a yeardown 2.5 pts a year80% range −3.3 to −1.6 pts" (/20/street-ticker/ls16-st-chads-road, text): 2.5 pts matches no claim
+- "▼2.5 pts a yeardown 2.5 pts a year80% range −3.3 to −1.6 pts" (/20/street-ticker/ls16-st-chads-road, text): 1.6 pts matches no claim
+- "▼2.3 pts a yeardown 2.3 pts a year80% range −3.2 to −1.5 pts" (/20/street-ticker/ls16-st-chads-road, text): 2.3 pts matches no claim
+- "▼2.3 pts a yeardown 2.3 pts a year80% range −3.2 to −1.5 pts" (/20/street-ticker/ls16-st-chads-road, text): 3.2 matches no claim
+- "▼2.3 pts a yeardown 2.3 pts a year80% range −3.2 to −1.5 pts" (/20/street-ticker/ls16-st-chads-road, text): 1.5 pts matches no claim
+- "LS16, flats: No. 215 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 131 repeat sales on this street, from May 199…" (/20/street-ticker/ls16-st-chads-road, text): 215 matches no claim
+- "LS16, flats: No. 215 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 131 repeat sales on this street, from May 199…" (/20/street-ticker/ls16-st-chads-road, text): 131 matches no claim
+- "Line chart: Flats on St Chads Road rose 56.7% since 1995, 2.5 points a year behind LS16. LS16 3.9% a year, Leeds 3.8%, England and Wales 5.5%, against the street’s 1.5%." (/20/street-ticker/ls16-st-chads-road, aria-label): 56.7% matches no claim
+- "Line chart: Flats on St Chads Road rose 56.7% since 1995, 2.5 points a year behind LS16. LS16 3.9% a year, Leeds 3.8%, England and Wales 5.5%, against the street’s 1.5%." (/20/street-ticker/ls16-st-chads-road, aria-label): 2.5 points matches no claim
+- "Line chart: Flats on St Chads Road rose 56.7% since 1995, 2.5 points a year behind LS16. LS16 3.9% a year, Leeds 3.8%, England and Wales 5.5%, against the street’s 1.5%." (/20/street-ticker/ls16-st-chads-road, aria-label): 3.9% matches no claim
+- "Line chart: Flats on St Chads Road rose 56.7% since 1995, 2.5 points a year behind LS16. LS16 3.9% a year, Leeds 3.8%, England and Wales 5.5%, against the street’s 1.5%." (/20/street-ticker/ls16-st-chads-road, aria-label): 3.8% matches no claim
+- "Line chart: Flats on St Chads Road rose 56.7% since 1995, 2.5 points a year behind LS16. LS16 3.9% a year, Leeds 3.8%, England and Wales 5.5%, against the street’s 1.5%." (/20/street-ticker/ls16-st-chads-road, aria-label): 1.5% matches no claim
+- "Flats on St Chads Road rose 56.7% since 1995, 2.5 points a year behind LS16" (/20/street-ticker/ls16-st-chads-road, text): 56.7% matches no claim
+- "Flats on St Chads Road rose 56.7% since 1995, 2.5 points a year behind LS16" (/20/street-ticker/ls16-st-chads-road, text): 2.5 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100, 1995 to April 2026, from 131 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ls16-st-chads-road, text): 131 matches no claim
+- "LS16-ST CHADS RDIndex 75 (1995 = 100, real)▼25.2% since 1995, realdown 25.2% since 1995, real" (/20/street-ticker/ls16-st-chads-road, text): 75 matches no claim
+- "LS16-ST CHADS RDIndex 75 (1995 = 100, real)▼25.2% since 1995, realdown 25.2% since 1995, real" (/20/street-ticker/ls16-st-chads-road, text): 25.2% matches no claim
+- "−25.2%" (/20/street-ticker/ls16-st-chads-road, text): 25.2% matches no claim
+- "-0.9% 80% range −1.8% to -0.1%" (/20/street-ticker/ls16-st-chads-road, text): 1.8% matches no claim
+- "▼2.4 pts a yeardown 2.4 pts a year80% range −3.3 to −1.5 pts" (/20/street-ticker/ls16-st-chads-road, and 2 more pages, text): 2.4 pts matches no claim
+- "▼2.4 pts a yeardown 2.4 pts a year80% range −3.3 to −1.5 pts" (/20/street-ticker/ls16-st-chads-road, and 1 more page, text): 1.5 pts matches no claim
+- "▼2.3 pts a yeardown 2.3 pts a year80% range −3.1 to −1.4 pts" (/20/street-ticker/ls16-st-chads-road, text): 2.3 pts matches no claim
+- "▼2.3 pts a yeardown 2.3 pts a year80% range −3.1 to −1.4 pts" (/20/street-ticker/ls16-st-chads-road, text): 3.1 matches no claim
+- "▼2.3 pts a yeardown 2.3 pts a year80% range −3.1 to −1.4 pts" (/20/street-ticker/ls16-st-chads-road, text): 1.4 pts matches no claim
+- "LS16, flats: No. 215 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 131 repeat sales on this str…" (/20/street-ticker/ls16-st-chads-road, text): 215 matches no claim
+- "LS16, flats: No. 215 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 131 repeat sales on this str…" (/20/street-ticker/ls16-st-chads-road, text): 131 matches no claim
+- "Line chart: Flats on St Chads Road fell 25.2% after inflation since 1995, 2.4 points a year behind LS16. LS16 1.5% a year, Leeds 1.3%, England and Wales 3.0%, against the street’s -0.9%, all after …" (/20/street-ticker/ls16-st-chads-road, aria-label): 25.2% matches no claim
+- "Line chart: Flats on St Chads Road fell 25.2% after inflation since 1995, 2.4 points a year behind LS16. LS16 1.5% a year, Leeds 1.3%, England and Wales 3.0%, against the street’s -0.9%, all after …" (/20/street-ticker/ls16-st-chads-road, aria-label): 2.4 points matches no claim
+- "Line chart: Flats on St Chads Road fell 25.2% after inflation since 1995, 2.4 points a year behind LS16. LS16 1.5% a year, Leeds 1.3%, England and Wales 3.0%, against the street’s -0.9%, all after …" (/20/street-ticker/ls16-st-chads-road, aria-label): 1.5% matches no claim
+- "Line chart: Flats on St Chads Road fell 25.2% after inflation since 1995, 2.4 points a year behind LS16. LS16 1.5% a year, Leeds 1.3%, England and Wales 3.0%, against the street’s -0.9%, all after …" (/20/street-ticker/ls16-st-chads-road, aria-label): 1.3% matches no claim
+- "Flats on St Chads Road fell 25.2% after inflation since 1995, 2.4 points a year behind LS16" (/20/street-ticker/ls16-st-chads-road, text): 25.2% matches no claim
+- "Flats on St Chads Road fell 25.2% after inflation since 1995, 2.4 points a year behind LS16" (/20/street-ticker/ls16-st-chads-road, text): 2.4 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 131 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ls16-st-chads-road, text): 131 matches no claim
+- "Not enough repeat sales of houses on St Chads Road for a line (it needs 10). Houses in LS16 rose 3.2% a year since 1995 after inflation." (/20/street-ticker/ls16-st-chads-road, text): 3.2% matches no claim
+- "Flats on Church Street, SK9, rose 60.7% since 1995, 2.4 points a year behind SK9" (/20/street-ticker/sk9-church-street, text): 60.7% matches no claim
+- "Flats on Church Street, SK9, rose 60.7% since 1995, 2.4 points a year behind SK9" (/20/street-ticker/sk9-church-street, text): 2.4 points matches no claim
+- "SK9-CHURCH STIndex 161 (1995 = 100)▲60.7% since 1995up 60.7% since 1995" (/20/street-ticker/sk9-church-street, text): 161 matches no claim
+- "SK9-CHURCH STIndex 161 (1995 = 100)▲60.7% since 1995up 60.7% since 1995" (/20/street-ticker/sk9-church-street, text): 60.7% matches no claim
+- "Flats · 85 repeat sales" (/20/street-ticker/sk9-church-street, and 2 more pages, text): 85 matches no claim
+- "+60.7%" (/20/street-ticker/sk9-church-street, text): 60.7% matches no claim
+- "1.6% 80% range 0.6–2.5%" (/20/street-ticker/sk9-church-street, text): 1.6% matches no claim
+- "1.6% 80% range 0.6–2.5%" (/20/street-ticker/sk9-church-street, text): 0.6 matches no claim
+- "1.6% 80% range 0.6–2.5%" (/20/street-ticker/sk9-church-street, text): 2.5% matches no claim
+- "▼2.2 pts a yeardown 2.2 pts a year80% range −3.1 to −1.3 pts" (/20/street-ticker/sk9-church-street, text): 2.2 pts matches no claim
+- "▼2.2 pts a yeardown 2.2 pts a year80% range −3.1 to −1.3 pts" (/20/street-ticker/sk9-church-street, text): 3.1 matches no claim
+- "▼2.2 pts a yeardown 2.2 pts a year80% range −3.1 to −1.3 pts" (/20/street-ticker/sk9-church-street, text): 1.3 pts matches no claim
+- "SK9, flats: No. 226 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 85 repeat sales on this street, from Mar 1998 …" (/20/street-ticker/sk9-church-street, text): 226 matches no claim
+- "SK9, flats: No. 226 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 85 repeat sales on this street, from Mar 1998 …" (/20/street-ticker/sk9-church-street, text): 85 matches no claim
+- "Line chart: Flats on Church Street rose 60.7% since 1995, 2.4 points a year behind SK9. SK9 4.0% a year, Cheshire East 3.8%, England and Wales 5.5%, against the street’s 1.6%." (/20/street-ticker/sk9-church-street, aria-label): 60.7% matches no claim
+- "Line chart: Flats on Church Street rose 60.7% since 1995, 2.4 points a year behind SK9. SK9 4.0% a year, Cheshire East 3.8%, England and Wales 5.5%, against the street’s 1.6%." (/20/street-ticker/sk9-church-street, aria-label): 2.4 points matches no claim
+- "Line chart: Flats on Church Street rose 60.7% since 1995, 2.4 points a year behind SK9. SK9 4.0% a year, Cheshire East 3.8%, England and Wales 5.5%, against the street’s 1.6%." (/20/street-ticker/sk9-church-street, aria-label): 3.8% matches no claim
+- "Line chart: Flats on Church Street rose 60.7% since 1995, 2.4 points a year behind SK9. SK9 4.0% a year, Cheshire East 3.8%, England and Wales 5.5%, against the street’s 1.6%." (/20/street-ticker/sk9-church-street, aria-label): 1.6% matches no claim
+- "Flats on Church Street rose 60.7% since 1995, 2.4 points a year behind SK9" (/20/street-ticker/sk9-church-street, text): 60.7% matches no claim
+- "Flats on Church Street rose 60.7% since 1995, 2.4 points a year behind SK9" (/20/street-ticker/sk9-church-street, text): 2.4 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100, 1995 to April 2026, from 85 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/sk9-church-street, and 1 more page, text): 85 matches no claim
+- "Not enough repeat sales of houses on Church Street for a line (it needs 10). Houses in SK9 rose 6.3% a year since 1995." (/20/street-ticker/sk9-church-street, text): 6.3% matches no claim
+- "SK9-CHURCH STIndex 77 (1995 = 100, real)▼23.3% since 1995, realdown 23.3% since 1995, real" (/20/street-ticker/sk9-church-street, text): 77 matches no claim
+- "SK9-CHURCH STIndex 77 (1995 = 100, real)▼23.3% since 1995, realdown 23.3% since 1995, real" (/20/street-ticker/sk9-church-street, text): 23.3% matches no claim
+- "−23.3%" (/20/street-ticker/sk9-church-street, text): 23.3% matches no claim
+- "-0.9% 80% range −1.8% to 0.0%" (/20/street-ticker/sk9-church-street, text): 1.8% matches no claim
+- "-0.9% 80% range −1.8% to 0.0%" (/20/street-ticker/sk9-church-street, text): 0.0% matches no claim
+- "▼2.4 pts a yeardown 2.4 pts a year80% range −3.2 to −1.5 pts" (/20/street-ticker/sk9-church-street, text): 2.4 pts matches no claim
+- "▼2.4 pts a yeardown 2.4 pts a year80% range −3.2 to −1.5 pts" (/20/street-ticker/sk9-church-street, text): 3.2 matches no claim
+- "▼2.4 pts a yeardown 2.4 pts a year80% range −3.2 to −1.5 pts" (/20/street-ticker/sk9-church-street, text): 1.5 pts matches no claim
+- "SK9, flats: No. 226 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 85 repeat sales on this stree…" (/20/street-ticker/sk9-church-street, text): 226 matches no claim
+- "SK9, flats: No. 226 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 85 repeat sales on this stree…" (/20/street-ticker/sk9-church-street, text): 85 matches no claim
+- "Line chart: Flats on Church Street fell 23.3% after inflation since 1995, 2.4 points a year behind SK9. SK9 1.5% a year, Cheshire East 1.3%, England and Wales 3.0%, against the street’s -0.9%, all …" (/20/street-ticker/sk9-church-street, aria-label): 23.3% matches no claim
+- "Line chart: Flats on Church Street fell 23.3% after inflation since 1995, 2.4 points a year behind SK9. SK9 1.5% a year, Cheshire East 1.3%, England and Wales 3.0%, against the street’s -0.9%, all …" (/20/street-ticker/sk9-church-street, aria-label): 2.4 points matches no claim
+- "Line chart: Flats on Church Street fell 23.3% after inflation since 1995, 2.4 points a year behind SK9. SK9 1.5% a year, Cheshire East 1.3%, England and Wales 3.0%, against the street’s -0.9%, all …" (/20/street-ticker/sk9-church-street, aria-label): 1.5% matches no claim
+- "Line chart: Flats on Church Street fell 23.3% after inflation since 1995, 2.4 points a year behind SK9. SK9 1.5% a year, Cheshire East 1.3%, England and Wales 3.0%, against the street’s -0.9%, all …" (/20/street-ticker/sk9-church-street, aria-label): 1.3% matches no claim
+- "Flats on Church Street fell 23.3% after inflation since 1995, 2.4 points a year behind SK9" (/20/street-ticker/sk9-church-street, text): 23.3% matches no claim
+- "Flats on Church Street fell 23.3% after inflation since 1995, 2.4 points a year behind SK9" (/20/street-ticker/sk9-church-street, text): 2.4 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 85 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/sk9-church-street, and 1 more page, text): 85 matches no claim
+- "Not enough repeat sales of houses on Church Street for a line (it needs 10). Houses in SK9 rose 3.8% a year since 1995 after inflation." (/20/street-ticker/sk9-church-street, text): 3.8% matches no claim
+- "Flats on Grosvenor Park, WV4, rose 23.9% since 1995, 2.3 points a year behind WV4" (/20/street-ticker/wv4-grosvenor-park, text): 23.9% matches no claim
+- "Flats on Grosvenor Park, WV4, rose 23.9% since 1995, 2.3 points a year behind WV4" (/20/street-ticker/wv4-grosvenor-park, text): 2.3 points matches no claim
+- "WV4-GROSVENOR PKIndex 124 (1995 = 100)▲23.9% since 1995up 23.9% since 1995" (/20/street-ticker/wv4-grosvenor-park, text): 124 matches no claim
+- "WV4-GROSVENOR PKIndex 124 (1995 = 100)▲23.9% since 1995up 23.9% since 1995" (/20/street-ticker/wv4-grosvenor-park, text): 23.9% matches no claim
+- "Flats · 66 repeat sales" (/20/street-ticker/wv4-grosvenor-park, text): 66 matches no claim
+- "+23.9%" (/20/street-ticker/wv4-grosvenor-park, text): 23.9% matches no claim
+- "0.7% 80% range 0.1–1.3%" (/20/street-ticker/wv4-grosvenor-park, text): 0.7% matches no claim
+- "0.7% 80% range 0.1–1.3%" (/20/street-ticker/wv4-grosvenor-park, text): 1.3% matches no claim
+- "▼2.3 pts a yeardown 2.3 pts a year80% range −2.9 to −1.8 pts" (/20/street-ticker/wv4-grosvenor-park, text): 2.3 pts matches no claim
+- "▼2.3 pts a yeardown 2.3 pts a year80% range −2.9 to −1.8 pts" (/20/street-ticker/wv4-grosvenor-park, text): 2.9 matches no claim
+- "▼2.3 pts a yeardown 2.3 pts a year80% range −2.9 to −1.8 pts" (/20/street-ticker/wv4-grosvenor-park, text): 1.8 pts matches no claim
+- "▼3.0 pts a yeardown 3.0 pts a year80% range −3.6 to −2.4 pts" (/20/street-ticker/wv4-grosvenor-park, text): 3.6 matches no claim
+- "▼3.0 pts a yeardown 3.0 pts a year80% range −3.6 to −2.4 pts" (/20/street-ticker/wv4-grosvenor-park, text): 2.4 pts matches no claim
+- "WV4, flats: No. 33 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 66 repeat sales on this street, from Mar 1995 t…" (/20/street-ticker/wv4-grosvenor-park, text): 33 matches no claim
+- "WV4, flats: No. 33 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 66 repeat sales on this street, from Mar 1995 t…" (/20/street-ticker/wv4-grosvenor-park, text): 66 matches no claim
+- "Line chart: Flats on Grosvenor Park rose 23.9% since 1995, 2.3 points a year behind WV4. WV4 3.0% a year, Wolverhampton 3.7%, England and Wales 5.5%, against the street’s 0.7%." (/20/street-ticker/wv4-grosvenor-park, aria-label): 23.9% matches no claim
+- "Line chart: Flats on Grosvenor Park rose 23.9% since 1995, 2.3 points a year behind WV4. WV4 3.0% a year, Wolverhampton 3.7%, England and Wales 5.5%, against the street’s 0.7%." (/20/street-ticker/wv4-grosvenor-park, aria-label): 2.3 points matches no claim
+- "Line chart: Flats on Grosvenor Park rose 23.9% since 1995, 2.3 points a year behind WV4. WV4 3.0% a year, Wolverhampton 3.7%, England and Wales 5.5%, against the street’s 0.7%." (/20/street-ticker/wv4-grosvenor-park, aria-label): 3.7% matches no claim
+- "Line chart: Flats on Grosvenor Park rose 23.9% since 1995, 2.3 points a year behind WV4. WV4 3.0% a year, Wolverhampton 3.7%, England and Wales 5.5%, against the street’s 0.7%." (/20/street-ticker/wv4-grosvenor-park, aria-label): 0.7% matches no claim
+- "Flats on Grosvenor Park rose 23.9% since 1995, 2.3 points a year behind WV4" (/20/street-ticker/wv4-grosvenor-park, text): 23.9% matches no claim
+- "Flats on Grosvenor Park rose 23.9% since 1995, 2.3 points a year behind WV4" (/20/street-ticker/wv4-grosvenor-park, text): 2.3 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100, 1995 to April 2026, from 66 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/wv4-grosvenor-park, text): 66 matches no claim
+- "WV4-GROSVENOR PKIndex 59 (1995 = 100, real)▼40.8% since 1995, realdown 40.8% since 1995, real" (/20/street-ticker/wv4-grosvenor-park, text): 59 matches no claim
+- "WV4-GROSVENOR PKIndex 59 (1995 = 100, real)▼40.8% since 1995, realdown 40.8% since 1995, real" (/20/street-ticker/wv4-grosvenor-park, text): 40.8% matches no claim
+- "−40.8%" (/20/street-ticker/wv4-grosvenor-park, text): 40.8% matches no claim
+- "-1.7% 80% range −2.3% to -1.1%" (/20/street-ticker/wv4-grosvenor-park, text): 2.3% matches no claim
+- "▼2.3 pts a yeardown 2.3 pts a year80% range −2.9 to −1.7 pts" (/20/street-ticker/wv4-grosvenor-park, and 6 more pages, text): 2.3 pts matches no claim
+- "▼2.3 pts a yeardown 2.3 pts a year80% range −2.9 to −1.7 pts" (/20/street-ticker/wv4-grosvenor-park, and 3 more pages, text): 2.9 matches no claim
+- "▼2.9 pts a yeardown 2.9 pts a year80% range −3.5 to −2.3 pts" (/20/street-ticker/wv4-grosvenor-park, text): 2.9 pts matches no claim
+- "▼2.9 pts a yeardown 2.9 pts a year80% range −3.5 to −2.3 pts" (/20/street-ticker/wv4-grosvenor-park, text): 2.3 pts matches no claim
+- "WV4, flats: No. 33 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 66 repeat sales on this street…" (/20/street-ticker/wv4-grosvenor-park, text): 33 matches no claim
+- "WV4, flats: No. 33 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 66 repeat sales on this street…" (/20/street-ticker/wv4-grosvenor-park, text): 66 matches no claim
+- "Line chart: Flats on Grosvenor Park fell 40.8% after inflation since 1995, 2.3 points a year behind WV4. WV4 0.6% a year, Wolverhampton 1.3%, England and Wales 3.0%, against the street’s -1.7%, all…" (/20/street-ticker/wv4-grosvenor-park, aria-label): 40.8% matches no claim
+- "Line chart: Flats on Grosvenor Park fell 40.8% after inflation since 1995, 2.3 points a year behind WV4. WV4 0.6% a year, Wolverhampton 1.3%, England and Wales 3.0%, against the street’s -1.7%, all…" (/20/street-ticker/wv4-grosvenor-park, aria-label): 2.3 points matches no claim
+- "Line chart: Flats on Grosvenor Park fell 40.8% after inflation since 1995, 2.3 points a year behind WV4. WV4 0.6% a year, Wolverhampton 1.3%, England and Wales 3.0%, against the street’s -1.7%, all…" (/20/street-ticker/wv4-grosvenor-park, aria-label): 0.6% matches no claim
+- "Line chart: Flats on Grosvenor Park fell 40.8% after inflation since 1995, 2.3 points a year behind WV4. WV4 0.6% a year, Wolverhampton 1.3%, England and Wales 3.0%, against the street’s -1.7%, all…" (/20/street-ticker/wv4-grosvenor-park, aria-label): 1.3% matches no claim
+- "Flats on Grosvenor Park fell 40.8% after inflation since 1995, 2.3 points a year behind WV4" (/20/street-ticker/wv4-grosvenor-park, text): 40.8% matches no claim
+- "Flats on Grosvenor Park fell 40.8% after inflation since 1995, 2.3 points a year behind WV4" (/20/street-ticker/wv4-grosvenor-park, text): 2.3 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 66 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/wv4-grosvenor-park, text): 66 matches no claim
+- "Flats on Kearsley Close, NE25, rose 60.2% since 1995, 2.3 points a year behind NE25" (/20/street-ticker/ne25-kearsley-close, text): 60.2% matches no claim
+- "Flats on Kearsley Close, NE25, rose 60.2% since 1995, 2.3 points a year behind NE25" (/20/street-ticker/ne25-kearsley-close, text): 2.3 points matches no claim
+- "NE25-KEARSLEY CLIndex 160 (1995 = 100)▲60.2% since 1995up 60.2% since 1995" (/20/street-ticker/ne25-kearsley-close, text): 160 matches no claim
+- "NE25-KEARSLEY CLIndex 160 (1995 = 100)▲60.2% since 1995up 60.2% since 1995" (/20/street-ticker/ne25-kearsley-close, text): 60.2% matches no claim
+- "Flats · 76 repeat sales" (/20/street-ticker/ne25-kearsley-close, text): 76 matches no claim
+- "+60.2%" (/20/street-ticker/ne25-kearsley-close, text): 60.2% matches no claim
+- "1.6% 80% range 0.2–3.0%" (/20/street-ticker/ne25-kearsley-close, text): 1.6% matches no claim
+- "▼2.3 pts a yeardown 2.3 pts a year80% range −3.7 to −0.9 pts" (/20/street-ticker/ne25-kearsley-close, text): 2.3 pts matches no claim
+- "▼2.3 pts a yeardown 2.3 pts a year80% range −3.7 to −0.9 pts" (/20/street-ticker/ne25-kearsley-close, text): 3.7 matches no claim
+- "▼3.0 pts a yeardown 3.0 pts a year80% range −4.5 to −1.6 pts" (/20/street-ticker/ne25-kearsley-close, text): 4.5 matches no claim
+- "▼3.0 pts a yeardown 3.0 pts a year80% range −4.5 to −1.6 pts" (/20/street-ticker/ne25-kearsley-close, text): 1.6 pts matches no claim
+- "NE25, flats: No. 181 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 76 repeat sales on this street, from Feb 1995…" (/20/street-ticker/ne25-kearsley-close, text): 181 matches no claim
+- "NE25, flats: No. 181 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 76 repeat sales on this street, from Feb 1995…" (/20/street-ticker/ne25-kearsley-close, text): 76 matches no claim
+- "Line chart: Flats on Kearsley Close rose 60.2% since 1995, 2.3 points a year behind NE25. NE25 3.9% a year, North Tyneside 4.6%, England and Wales 5.5%, against the street’s 1.6%." (/20/street-ticker/ne25-kearsley-close, aria-label): 60.2% matches no claim
+- "Line chart: Flats on Kearsley Close rose 60.2% since 1995, 2.3 points a year behind NE25. NE25 3.9% a year, North Tyneside 4.6%, England and Wales 5.5%, against the street’s 1.6%." (/20/street-ticker/ne25-kearsley-close, aria-label): 2.3 points matches no claim
+- "Line chart: Flats on Kearsley Close rose 60.2% since 1995, 2.3 points a year behind NE25. NE25 3.9% a year, North Tyneside 4.6%, England and Wales 5.5%, against the street’s 1.6%." (/20/street-ticker/ne25-kearsley-close, aria-label): 3.9% matches no claim
+- "Line chart: Flats on Kearsley Close rose 60.2% since 1995, 2.3 points a year behind NE25. NE25 3.9% a year, North Tyneside 4.6%, England and Wales 5.5%, against the street’s 1.6%." (/20/street-ticker/ne25-kearsley-close, aria-label): 4.6% matches no claim
+- "Line chart: Flats on Kearsley Close rose 60.2% since 1995, 2.3 points a year behind NE25. NE25 3.9% a year, North Tyneside 4.6%, England and Wales 5.5%, against the street’s 1.6%." (/20/street-ticker/ne25-kearsley-close, aria-label): 1.6% matches no claim
+- "Flats on Kearsley Close rose 60.2% since 1995, 2.3 points a year behind NE25" (/20/street-ticker/ne25-kearsley-close, text): 60.2% matches no claim
+- "Flats on Kearsley Close rose 60.2% since 1995, 2.3 points a year behind NE25" (/20/street-ticker/ne25-kearsley-close, text): 2.3 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100, 1995 to April 2026, from 76 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne25-kearsley-close, text): 76 matches no claim
+- "NE25-KEARSLEY CLIndex 76 (1995 = 100, real)▼23.5% since 1995, realdown 23.5% since 1995, real" (/20/street-ticker/ne25-kearsley-close, text): 76 matches no claim
+- "NE25-KEARSLEY CLIndex 76 (1995 = 100, real)▼23.5% since 1995, realdown 23.5% since 1995, real" (/20/street-ticker/ne25-kearsley-close, text): 23.5% matches no claim
+- "−23.5%" (/20/street-ticker/ne25-kearsley-close, text): 23.5% matches no claim
+- "-0.9% 80% range −2.2% to 0.5%" (/20/street-ticker/ne25-kearsley-close, text): 2.2% matches no claim
+- "-0.9% 80% range −2.2% to 0.5%" (/20/street-ticker/ne25-kearsley-close, text): 0.5% matches no claim
+- "▼2.3 pts a yeardown 2.3 pts a year80% range −3.6 to −0.9 pts" (/20/street-ticker/ne25-kearsley-close, text): 2.3 pts matches no claim
+- "▼2.3 pts a yeardown 2.3 pts a year80% range −3.6 to −0.9 pts" (/20/street-ticker/ne25-kearsley-close, text): 3.6 matches no claim
+- "▼3.0 pts a yeardown 3.0 pts a year80% range −4.3 to −1.6 pts" (/20/street-ticker/ne25-kearsley-close, text): 4.3 matches no claim
+- "▼3.0 pts a yeardown 3.0 pts a year80% range −4.3 to −1.6 pts" (/20/street-ticker/ne25-kearsley-close, text): 1.6 pts matches no claim
+- "NE25, flats: No. 181 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 76 repeat sales on this stre…" (/20/street-ticker/ne25-kearsley-close, text): 181 matches no claim
+- "NE25, flats: No. 181 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 76 repeat sales on this stre…" (/20/street-ticker/ne25-kearsley-close, text): 76 matches no claim
+- "Line chart: Flats on Kearsley Close fell 23.5% after inflation since 1995, 2.3 points a year behind NE25. NE25 1.4% a year, North Tyneside 2.1%, England and Wales 3.0%, against the street’s -0.9%, …" (/20/street-ticker/ne25-kearsley-close, aria-label): 23.5% matches no claim
+- "Line chart: Flats on Kearsley Close fell 23.5% after inflation since 1995, 2.3 points a year behind NE25. NE25 1.4% a year, North Tyneside 2.1%, England and Wales 3.0%, against the street’s -0.9%, …" (/20/street-ticker/ne25-kearsley-close, aria-label): 2.3 points matches no claim
+- "Line chart: Flats on Kearsley Close fell 23.5% after inflation since 1995, 2.3 points a year behind NE25. NE25 1.4% a year, North Tyneside 2.1%, England and Wales 3.0%, against the street’s -0.9%, …" (/20/street-ticker/ne25-kearsley-close, aria-label): 1.4% matches no claim
+- "Flats on Kearsley Close fell 23.5% after inflation since 1995, 2.3 points a year behind NE25" (/20/street-ticker/ne25-kearsley-close, text): 23.5% matches no claim
+- "Flats on Kearsley Close fell 23.5% after inflation since 1995, 2.3 points a year behind NE25" (/20/street-ticker/ne25-kearsley-close, text): 2.3 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 76 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne25-kearsley-close, text): 76 matches no claim
+- "Not enough repeat sales of houses on Kearsley Close for a line (it needs 10). Houses in NE25 rose 3.4% a year since 1995 after inflation." (/20/street-ticker/ne25-kearsley-close, text): 3.4% matches no claim
+- "Flats on Reid Park Road, NE2, rose 100% since 1995, 2.3 points a year behind NE2" (/20/street-ticker/ne2-reid-park-road, text): 2.3 points matches no claim
+- "Flats · 50 repeat sales" (/20/street-ticker/ne2-reid-park-road, text): 50 matches no claim
+- "2.3% 80% range 1.5–3.1%" (/20/street-ticker/ne2-reid-park-road, text): 2.3% matches no claim
+- "2.3% 80% range 1.5–3.1%" (/20/street-ticker/ne2-reid-park-road, text): 1.5 matches no claim
+- "2.3% 80% range 1.5–3.1%" (/20/street-ticker/ne2-reid-park-road, text): 3.1% matches no claim
+- "▼2.3 pts a yeardown 2.3 pts a year80% range −3.1 to −1.5 pts" (/20/street-ticker/ne2-reid-park-road, text): 2.3 pts matches no claim
+- "▼2.3 pts a yeardown 2.3 pts a year80% range −3.1 to −1.5 pts" (/20/street-ticker/ne2-reid-park-road, text): 3.1 matches no claim
+- "▼2.3 pts a yeardown 2.3 pts a year80% range −3.1 to −1.5 pts" (/20/street-ticker/ne2-reid-park-road, text): 1.5 pts matches no claim
+- "▼1.9 pts a yeardown 1.9 pts a year80% range −2.8 to −1.1 pts" (/20/street-ticker/ne2-reid-park-road, text): 1.9 pts matches no claim
+- "▼1.9 pts a yeardown 1.9 pts a year80% range −2.8 to −1.1 pts" (/20/street-ticker/ne2-reid-park-road, text): 1.1 pts matches no claim
+- "NE2, flats: No. 484 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 50 repeat sales on this street, from May 1995 …" (/20/street-ticker/ne2-reid-park-road, text): 484 matches no claim
+- "NE2, flats: No. 484 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 50 repeat sales on this street, from May 1995 …" (/20/street-ticker/ne2-reid-park-road, text): 50 matches no claim
+- "Line chart: Flats on Reid Park Road rose 100% since 1995, 2.3 points a year behind NE2. NE2 4.6% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 2.3%." (/20/street-ticker/ne2-reid-park-road, aria-label): 2.3 points matches no claim
+- "Line chart: Flats on Reid Park Road rose 100% since 1995, 2.3 points a year behind NE2. NE2 4.6% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 2.3%." (/20/street-ticker/ne2-reid-park-road, aria-label): 4.6% matches no claim
+- "Line chart: Flats on Reid Park Road rose 100% since 1995, 2.3 points a year behind NE2. NE2 4.6% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 2.3%." (/20/street-ticker/ne2-reid-park-road, aria-label): 4.2% matches no claim
+- "Line chart: Flats on Reid Park Road rose 100% since 1995, 2.3 points a year behind NE2. NE2 4.6% a year, Newcastle upon Tyne 4.2%, England and Wales 5.5%, against the street’s 2.3%." (/20/street-ticker/ne2-reid-park-road, aria-label): 2.3% matches no claim
+- "Flats on Reid Park Road rose 100% since 1995, 2.3 points a year behind NE2" (/20/street-ticker/ne2-reid-park-road, text): 2.3 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100, 1995 to April 2026, from 50 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne2-reid-park-road, text): 50 matches no claim
+- "Houses · 17 repeat sales" (/20/street-ticker/ne2-reid-park-road, text): 17 matches no claim
+- "+497%" (/20/street-ticker/ne2-reid-park-road, and 1 more page, text): 497% matches no claim
+- "6.0% 80% range 4.4–7.6%" (/20/street-ticker/ne2-reid-park-road, text): 6.0% matches no claim
+- "6.0% 80% range 4.4–7.6%" (/20/street-ticker/ne2-reid-park-road, text): 4.4 matches no claim
+- "6.0% 80% range 4.4–7.6%" (/20/street-ticker/ne2-reid-park-road, text): 7.6% matches no claim
+- "In line 80% range −1.4 to 1.8 pts" (/20/street-ticker/ne2-reid-park-road, text): 1.4 matches no claim
+- "In line 80% range −1.4 to 1.8 pts" (/20/street-ticker/ne2-reid-park-road, text): 1.8 pts matches no claim
+- "In line 80% range −1.0 to 2.2 pts" (/20/street-ticker/ne2-reid-park-road, text): 2.2 pts matches no claim
+- "NE2, houses: No. 929 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 17 repeat sales on this street, from Feb 19…" (/20/street-ticker/ne2-reid-park-road, text): 929 matches no claim
+- "NE2, houses: No. 929 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 17 repeat sales on this street, from Feb 19…" (/20/street-ticker/ne2-reid-park-road, text): 17 matches no claim
+- "Line chart: Houses on Reid Park Road rose 497% since 1995, in line with NE2. NE2 5.8% a year, Newcastle upon Tyne 5.4%, England and Wales 5.9%, against the street’s 6.0%." (/20/street-ticker/ne2-reid-park-road, aria-label): 497% matches no claim
+- "Line chart: Houses on Reid Park Road rose 497% since 1995, in line with NE2. NE2 5.8% a year, Newcastle upon Tyne 5.4%, England and Wales 5.9%, against the street’s 6.0%." (/20/street-ticker/ne2-reid-park-road, aria-label): 5.4% matches no claim
+- "Line chart: Houses on Reid Park Road rose 497% since 1995, in line with NE2. NE2 5.8% a year, Newcastle upon Tyne 5.4%, England and Wales 5.9%, against the street’s 6.0%." (/20/street-ticker/ne2-reid-park-road, aria-label): 6.0% matches no claim
+- "Houses on Reid Park Road rose 497% since 1995, in line with NE2" (/20/street-ticker/ne2-reid-park-road, text): 497% matches no claim
+- "Repeat-sales price index, houses, 1995 = 100, 1995 to April 2026, from 17 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne2-reid-park-road, text): 17 matches no claim
+- "NE2-REID PK RDIndex 96 (1995 = 100, real)▼4.3% since 1995, realdown 4.3% since 1995, real" (/20/street-ticker/ne2-reid-park-road, text): 4.3% matches no claim
+- "−4.3%" (/20/street-ticker/ne2-reid-park-road, text): 4.3% matches no claim
+- "-0.1% 80% range −0.9% to 0.6%" (/20/street-ticker/ne2-reid-park-road, text): 0.6% matches no claim
+- "▼2.2 pts a yeardown 2.2 pts a year80% range −3.0 to −1.4 pts" (/20/street-ticker/ne2-reid-park-road, text): 2.2 pts matches no claim
+- "▼2.2 pts a yeardown 2.2 pts a year80% range −3.0 to −1.4 pts" (/20/street-ticker/ne2-reid-park-road, text): 1.4 pts matches no claim
+- "▼1.9 pts a yeardown 1.9 pts a year80% range −2.7 to −1.1 pts" (/20/street-ticker/ne2-reid-park-road, text): 1.9 pts matches no claim
+- "▼1.9 pts a yeardown 1.9 pts a year80% range −2.7 to −1.1 pts" (/20/street-ticker/ne2-reid-park-road, text): 2.7 matches no claim
+- "▼1.9 pts a yeardown 1.9 pts a year80% range −2.7 to −1.1 pts" (/20/street-ticker/ne2-reid-park-road, text): 1.1 pts matches no claim
+- "NE2, flats: No. 484 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 50 repeat sales on this stree…" (/20/street-ticker/ne2-reid-park-road, text): 484 matches no claim
+- "NE2, flats: No. 484 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 50 repeat sales on this stree…" (/20/street-ticker/ne2-reid-park-road, text): 50 matches no claim
+- "Line chart: Flats on Reid Park Road fell 4.3% after inflation since 1995, 2.2 points a year behind NE2. NE2 2.1% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s -0.1%…" (/20/street-ticker/ne2-reid-park-road, aria-label): 4.3% matches no claim
+- "Line chart: Flats on Reid Park Road fell 4.3% after inflation since 1995, 2.2 points a year behind NE2. NE2 2.1% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s -0.1%…" (/20/street-ticker/ne2-reid-park-road, aria-label): 2.2 points matches no claim
+- "Line chart: Flats on Reid Park Road fell 4.3% after inflation since 1995, 2.2 points a year behind NE2. NE2 2.1% a year, Newcastle upon Tyne 1.8%, England and Wales 3.0%, against the street’s -0.1%…" (/20/street-ticker/ne2-reid-park-road, aria-label): 1.8% matches no claim
+- "Flats on Reid Park Road fell 4.3% after inflation since 1995, 2.2 points a year behind NE2" (/20/street-ticker/ne2-reid-park-road, text): 4.3% matches no claim
+- "Flats on Reid Park Road fell 4.3% after inflation since 1995, 2.2 points a year behind NE2" (/20/street-ticker/ne2-reid-park-road, text): 2.2 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 50 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne2-reid-park-road, text): 50 matches no claim
+- "+185%" (/20/street-ticker/ne2-reid-park-road, text): 185% matches no claim
+- "3.5% 80% range 1.9–5.1%" (/20/street-ticker/ne2-reid-park-road, text): 1.9 matches no claim
+- "3.5% 80% range 1.9–5.1%" (/20/street-ticker/ne2-reid-park-road, text): 5.1% matches no claim
+- "In line 80% range −1.3 to 1.8 pts" (/20/street-ticker/ne2-reid-park-road, text): 1.3 matches no claim
+- "In line 80% range −1.3 to 1.8 pts" (/20/street-ticker/ne2-reid-park-road, text): 1.8 pts matches no claim
+- "NE2, houses: No. 929 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 17 repeat sales on this st…" (/20/street-ticker/ne2-reid-park-road, text): 929 matches no claim
+- "NE2, houses: No. 929 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 17 repeat sales on this st…" (/20/street-ticker/ne2-reid-park-road, text): 3.4% matches no claim
+- "NE2, houses: No. 929 from the bottom of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 17 repeat sales on this st…" (/20/street-ticker/ne2-reid-park-road, text): 17 matches no claim
+- "Line chart: Houses on Reid Park Road rose 185% after inflation since 1995, in line with NE2. NE2 3.3% a year, Newcastle upon Tyne 2.9%, England and Wales 3.4%, against the street’s 3.5%, all after …" (/20/street-ticker/ne2-reid-park-road, aria-label): 185% matches no claim
+- "Line chart: Houses on Reid Park Road rose 185% after inflation since 1995, in line with NE2. NE2 3.3% a year, Newcastle upon Tyne 2.9%, England and Wales 3.4%, against the street’s 3.5%, all after …" (/20/street-ticker/ne2-reid-park-road, aria-label): 2.9% matches no claim
+- "Line chart: Houses on Reid Park Road rose 185% after inflation since 1995, in line with NE2. NE2 3.3% a year, Newcastle upon Tyne 2.9%, England and Wales 3.4%, against the street’s 3.5%, all after …" (/20/street-ticker/ne2-reid-park-road, aria-label): 3.4% matches no claim
+- "Houses on Reid Park Road rose 185% after inflation since 1995, in line with NE2" (/20/street-ticker/ne2-reid-park-road, text): 185% matches no claim
+- "Repeat-sales price index, houses, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 17 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ne2-reid-park-road, text): 17 matches no claim
+- "Houses on Rayleigh Road, SS9, rose 633% since 1995, in line with SS9" (/20/street-ticker/ss9-rayleigh-road, text): 633% matches no claim
+- "SS9-RAYLEIGH RDIndex 733 (1995 = 100)▲633% since 1995up 633% since 1995" (/20/street-ticker/ss9-rayleigh-road, text): 733 matches no claim
+- "SS9-RAYLEIGH RDIndex 733 (1995 = 100)▲633% since 1995up 633% since 1995" (/20/street-ticker/ss9-rayleigh-road, text): 633% matches no claim
+- "Houses · 175 repeat sales" (/20/street-ticker/ss9-rayleigh-road, text): 175 matches no claim
+- "+633%" (/20/street-ticker/ss9-rayleigh-road, text): 633% matches no claim
+- "6.7% 80% range 6.2–7.2%" (/20/street-ticker/ss9-rayleigh-road, text): 6.7% matches no claim
+- "6.7% 80% range 6.2–7.2%" (/20/street-ticker/ss9-rayleigh-road, text): 6.2 matches no claim
+- "6.7% 80% range 6.2–7.2%" (/20/street-ticker/ss9-rayleigh-road, text): 7.2% matches no claim
+- "In line 80% range −0.8 to 0.3 pts" (/20/street-ticker/ss9-rayleigh-road, text): 0.8 matches no claim
+- "In line 80% range −0.6 to 0.4 pts" (/20/street-ticker/ss9-rayleigh-road, text): 0.6 matches no claim
+- "In line 80% range −0.6 to 0.4 pts" (/20/street-ticker/ss9-rayleigh-road, text): 0.4 pts matches no claim
+- "SS9, houses: No. 141 of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 175 repeat sales on this street, from Mar 1995 to Mar 2026.…" (/20/street-ticker/ss9-rayleigh-road, text): 141 matches no claim
+- "SS9, houses: No. 141 of 2,136 house districts in England and Wales. England and Wales houses: 5.9% a year over the same years. Built from 175 repeat sales on this street, from Mar 1995 to Mar 2026.…" (/20/street-ticker/ss9-rayleigh-road, text): 175 matches no claim
+- "Line chart: Houses on Rayleigh Road rose 633% since 1995, in line with SS9. SS9 7.0% a year, Southend-on-Sea 6.8%, England and Wales 5.9%, against the street’s 6.7%." (/20/street-ticker/ss9-rayleigh-road, aria-label): 633% matches no claim
+- "Line chart: Houses on Rayleigh Road rose 633% since 1995, in line with SS9. SS9 7.0% a year, Southend-on-Sea 6.8%, England and Wales 5.9%, against the street’s 6.7%." (/20/street-ticker/ss9-rayleigh-road, aria-label): 7.0% matches no claim
+- "Line chart: Houses on Rayleigh Road rose 633% since 1995, in line with SS9. SS9 7.0% a year, Southend-on-Sea 6.8%, England and Wales 5.9%, against the street’s 6.7%." (/20/street-ticker/ss9-rayleigh-road, aria-label): 6.8% matches no claim
+- "Line chart: Houses on Rayleigh Road rose 633% since 1995, in line with SS9. SS9 7.0% a year, Southend-on-Sea 6.8%, England and Wales 5.9%, against the street’s 6.7%." (/20/street-ticker/ss9-rayleigh-road, aria-label): 6.7% matches no claim
+- "Houses on Rayleigh Road rose 633% since 1995, in line with SS9" (/20/street-ticker/ss9-rayleigh-road, text): 633% matches no claim
+- "Repeat-sales price index, houses, 1995 = 100, 1995 to April 2026, from 175 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ss9-rayleigh-road, text): 175 matches no claim
+- "Flats · 115 repeat sales" (/20/street-ticker/ss9-rayleigh-road, text): 115 matches no claim
+- "+230%" (/20/street-ticker/ss9-rayleigh-road, and 2 more pages, text): 230% matches no claim
+- "4.0% 80% range 3.4–4.6%" (/20/street-ticker/ss9-rayleigh-road, text): 3.4 matches no claim
+- "4.0% 80% range 3.4–4.6%" (/20/street-ticker/ss9-rayleigh-road, text): 4.6% matches no claim
+- "▼2.1 pts a yeardown 2.1 pts a year80% range −2.6 to −1.5 pts" (/20/street-ticker/ss9-rayleigh-road, text): 2.6 matches no claim
+- "▼2.1 pts a yeardown 2.1 pts a year80% range −2.6 to −1.5 pts" (/20/street-ticker/ss9-rayleigh-road, text): 1.5 pts matches no claim
+- "SS9, flats: No. 124 of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 115 repeat sales on this street, from Apr 1995 to Apr 2026. In…" (/20/street-ticker/ss9-rayleigh-road, text): 124 matches no claim
+- "SS9, flats: No. 124 of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 115 repeat sales on this street, from Apr 1995 to Apr 2026. In…" (/20/street-ticker/ss9-rayleigh-road, text): 115 matches no claim
+- "Line chart: Flats on Rayleigh Road rose 230% since 1995, 2.3 points a year behind SS9. SS9 6.2% a year, Southend-on-Sea 6.0%, England and Wales 5.5%, against the street’s 4.0%." (/20/street-ticker/ss9-rayleigh-road, aria-label): 230% matches no claim
+- "Line chart: Flats on Rayleigh Road rose 230% since 1995, 2.3 points a year behind SS9. SS9 6.2% a year, Southend-on-Sea 6.0%, England and Wales 5.5%, against the street’s 4.0%." (/20/street-ticker/ss9-rayleigh-road, aria-label): 2.3 points matches no claim
+- "Line chart: Flats on Rayleigh Road rose 230% since 1995, 2.3 points a year behind SS9. SS9 6.2% a year, Southend-on-Sea 6.0%, England and Wales 5.5%, against the street’s 4.0%." (/20/street-ticker/ss9-rayleigh-road, aria-label): 6.2% matches no claim
+- "Line chart: Flats on Rayleigh Road rose 230% since 1995, 2.3 points a year behind SS9. SS9 6.2% a year, Southend-on-Sea 6.0%, England and Wales 5.5%, against the street’s 4.0%." (/20/street-ticker/ss9-rayleigh-road, aria-label): 6.0% matches no claim
+- "Flats on Rayleigh Road rose 230% since 1995, 2.3 points a year behind SS9" (/20/street-ticker/ss9-rayleigh-road, text): 230% matches no claim
+- "Flats on Rayleigh Road rose 230% since 1995, 2.3 points a year behind SS9" (/20/street-ticker/ss9-rayleigh-road, text): 2.3 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100, 1995 to April 2026, from 115 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ss9-rayleigh-road, text): 115 matches no claim
+- "SS9-RAYLEIGH RDIndex 350 (1995 = 100, real)▲250% since 1995, realup 250% since 1995, real" (/20/street-ticker/ss9-rayleigh-road, text): 350 matches no claim
+- "SS9-RAYLEIGH RDIndex 350 (1995 = 100, real)▲250% since 1995, realup 250% since 1995, real" (/20/street-ticker/ss9-rayleigh-road, text): 250% matches no claim
+- "+250%" (/20/street-ticker/ss9-rayleigh-road, text): 250% matches no claim
+- "4.2% 80% range 3.7–4.7%" (/20/street-ticker/ss9-rayleigh-road, text): 4.2% matches no claim
+- "4.2% 80% range 3.7–4.7%" (/20/street-ticker/ss9-rayleigh-road, text): 3.7 matches no claim
+- "4.2% 80% range 3.7–4.7%" (/20/street-ticker/ss9-rayleigh-road, text): 4.7% matches no claim
+- "In line 80% range −0.8 to 0.2 pts" (/20/street-ticker/ss9-rayleigh-road, text): 0.8 matches no claim
+- "SS9, houses: No. 141 of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 175 repeat sales on this street, from Mar …" (/20/street-ticker/ss9-rayleigh-road, text): 141 matches no claim
+- "SS9, houses: No. 141 of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 175 repeat sales on this street, from Mar …" (/20/street-ticker/ss9-rayleigh-road, text): 3.4% matches no claim
+- "SS9, houses: No. 141 of 2,136 house districts in England and Wales. England and Wales houses: 3.4% a year over the same years, after inflation. Built from 175 repeat sales on this street, from Mar …" (/20/street-ticker/ss9-rayleigh-road, text): 175 matches no claim
+- "Line chart: Houses on Rayleigh Road rose 250% after inflation since 1995, in line with SS9. SS9 4.4% a year, Southend-on-Sea 4.3%, England and Wales 3.4%, against the street’s 4.2%, all after infla…" (/20/street-ticker/ss9-rayleigh-road, aria-label): 250% matches no claim
+- "Line chart: Houses on Rayleigh Road rose 250% after inflation since 1995, in line with SS9. SS9 4.4% a year, Southend-on-Sea 4.3%, England and Wales 3.4%, against the street’s 4.2%, all after infla…" (/20/street-ticker/ss9-rayleigh-road, aria-label): 4.4% matches no claim
+- "Line chart: Houses on Rayleigh Road rose 250% after inflation since 1995, in line with SS9. SS9 4.4% a year, Southend-on-Sea 4.3%, England and Wales 3.4%, against the street’s 4.2%, all after infla…" (/20/street-ticker/ss9-rayleigh-road, aria-label): 4.3% matches no claim
+- "Line chart: Houses on Rayleigh Road rose 250% after inflation since 1995, in line with SS9. SS9 4.4% a year, Southend-on-Sea 4.3%, England and Wales 3.4%, against the street’s 4.2%, all after infla…" (/20/street-ticker/ss9-rayleigh-road, aria-label): 3.4% matches no claim
+- "Line chart: Houses on Rayleigh Road rose 250% after inflation since 1995, in line with SS9. SS9 4.4% a year, Southend-on-Sea 4.3%, England and Wales 3.4%, against the street’s 4.2%, all after infla…" (/20/street-ticker/ss9-rayleigh-road, aria-label): 4.2% matches no claim
+- "Houses on Rayleigh Road rose 250% after inflation since 1995, in line with SS9" (/20/street-ticker/ss9-rayleigh-road, text): 250% matches no claim
+- "Repeat-sales price index, houses, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 175 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ss9-rayleigh-road, text): 175 matches no claim
+- "+57.5%" (/20/street-ticker/ss9-rayleigh-road, text): 57.5% matches no claim
+- "1.5% 80% range 0.9–2.1%" (/20/street-ticker/ss9-rayleigh-road, text): 1.5% matches no claim
+- "▼2.2 pts a yeardown 2.2 pts a year80% range −2.8 to −1.6 pts" (/20/street-ticker/ss9-rayleigh-road, and 2 more pages, text): 2.2 pts matches no claim
+- "▼2.2 pts a yeardown 2.2 pts a year80% range −2.8 to −1.6 pts" (/20/street-ticker/ss9-rayleigh-road, and 1 more page, text): 1.6 pts matches no claim
+- "▼2.0 pts a yeardown 2.0 pts a year80% range −2.6 to −1.4 pts" (/20/street-ticker/ss9-rayleigh-road, text): 2.6 matches no claim
+- "▼2.0 pts a yeardown 2.0 pts a year80% range −2.6 to −1.4 pts" (/20/street-ticker/ss9-rayleigh-road, text): 1.4 pts matches no claim
+- "SS9, flats: No. 124 of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 115 repeat sales on this street, from Apr 199…" (/20/street-ticker/ss9-rayleigh-road, text): 124 matches no claim
+- "SS9, flats: No. 124 of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 115 repeat sales on this street, from Apr 199…" (/20/street-ticker/ss9-rayleigh-road, text): 115 matches no claim
+- "Line chart: Flats on Rayleigh Road rose 57.5% after inflation since 1995, 2.2 points a year behind SS9. SS9 3.7% a year, Southend-on-Sea 3.5%, England and Wales 3.0%, against the street’s 1.5%, all…" (/20/street-ticker/ss9-rayleigh-road, aria-label): 57.5% matches no claim
+- "Line chart: Flats on Rayleigh Road rose 57.5% after inflation since 1995, 2.2 points a year behind SS9. SS9 3.7% a year, Southend-on-Sea 3.5%, England and Wales 3.0%, against the street’s 1.5%, all…" (/20/street-ticker/ss9-rayleigh-road, aria-label): 2.2 points matches no claim
+- "Line chart: Flats on Rayleigh Road rose 57.5% after inflation since 1995, 2.2 points a year behind SS9. SS9 3.7% a year, Southend-on-Sea 3.5%, England and Wales 3.0%, against the street’s 1.5%, all…" (/20/street-ticker/ss9-rayleigh-road, aria-label): 3.7% matches no claim
+- "Line chart: Flats on Rayleigh Road rose 57.5% after inflation since 1995, 2.2 points a year behind SS9. SS9 3.7% a year, Southend-on-Sea 3.5%, England and Wales 3.0%, against the street’s 1.5%, all…" (/20/street-ticker/ss9-rayleigh-road, aria-label): 1.5% matches no claim
+- "Flats on Rayleigh Road rose 57.5% after inflation since 1995, 2.2 points a year behind SS9" (/20/street-ticker/ss9-rayleigh-road, text): 57.5% matches no claim
+- "Flats on Rayleigh Road rose 57.5% after inflation since 1995, 2.2 points a year behind SS9" (/20/street-ticker/ss9-rayleigh-road, text): 2.2 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 115 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/ss9-rayleigh-road, text): 115 matches no claim
+- "Flats on Stadium Road, SS2, rose 200% since 1995, 2.3 points a year behind SS2" (/20/street-ticker/ss2-stadium-road, text): 2.3 points matches no claim
+- "3.6% 80% range 3.0–4.2%" (/20/street-ticker/ss2-stadium-road, text): 3.6% matches no claim
+- "3.6% 80% range 3.0–4.2%" (/20/street-ticker/ss2-stadium-road, text): 4.2% matches no claim
+- "▼2.4 pts a yeardown 2.4 pts a year80% range −3.0 to −1.8 pts" (/20/street-ticker/ss2-stadium-road, text): 2.4 pts matches no claim
+- "▼2.4 pts a yeardown 2.4 pts a year80% range −3.0 to −1.8 pts" (/20/street-ticker/ss2-stadium-road, text): 1.8 pts matches no claim
+- "SS2, flats: No. 194 of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 85 repeat sales on this street, from Jan 1995 to Jan 2026. Ind…" (/20/street-ticker/ss2-stadium-road, text): 194 matches no claim
+- "SS2, flats: No. 194 of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 85 repeat sales on this street, from Jan 1995 to Jan 2026. Ind…" (/20/street-ticker/ss2-stadium-road, text): 85 matches no claim
+- "Line chart: Flats on Stadium Road rose 200% since 1995, 2.3 points a year behind SS2. SS2 5.9% a year, Southend-on-Sea 6.0%, England and Wales 5.5%, against the street’s 3.6%." (/20/street-ticker/ss2-stadium-road, aria-label): 2.3 points matches no claim
+- "Line chart: Flats on Stadium Road rose 200% since 1995, 2.3 points a year behind SS2. SS2 5.9% a year, Southend-on-Sea 6.0%, England and Wales 5.5%, against the street’s 3.6%." (/20/street-ticker/ss2-stadium-road, aria-label): 6.0% matches no claim
+- "Line chart: Flats on Stadium Road rose 200% since 1995, 2.3 points a year behind SS2. SS2 5.9% a year, Southend-on-Sea 6.0%, England and Wales 5.5%, against the street’s 3.6%." (/20/street-ticker/ss2-stadium-road, aria-label): 3.6% matches no claim
+- "Flats on Stadium Road rose 200% since 1995, 2.3 points a year behind SS2" (/20/street-ticker/ss2-stadium-road, text): 2.3 points matches no claim
+- "Not enough repeat sales of houses on Stadium Road for a line (it needs 10). Houses in SS2 rose 6.7% a year since 1995." (/20/street-ticker/ss2-stadium-road, text): 6.7% matches no claim
+- "SS2-STADIUM RDIndex 143 (1995 = 100, real)▲43.2% since 1995, realup 43.2% since 1995, real" (/20/street-ticker/ss2-stadium-road, text): 143 matches no claim
+- "SS2-STADIUM RDIndex 143 (1995 = 100, real)▲43.2% since 1995, realup 43.2% since 1995, real" (/20/street-ticker/ss2-stadium-road, text): 43.2% matches no claim
+- "+43.2%" (/20/street-ticker/ss2-stadium-road, text): 43.2% matches no claim
+- "1.2% 80% range 0.6–1.8%" (/20/street-ticker/ss2-stadium-road, text): 1.2% matches no claim
+- "1.2% 80% range 0.6–1.8%" (/20/street-ticker/ss2-stadium-road, text): 0.6 matches no claim
+- "1.2% 80% range 0.6–1.8%" (/20/street-ticker/ss2-stadium-road, text): 1.8% matches no claim
+- "SS2, flats: No. 194 of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 85 repeat sales on this street, from Jan 1995…" (/20/street-ticker/ss2-stadium-road, text): 194 matches no claim
+- "SS2, flats: No. 194 of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 85 repeat sales on this street, from Jan 1995…" (/20/street-ticker/ss2-stadium-road, text): 85 matches no claim
+- "Line chart: Flats on Stadium Road rose 43.2% after inflation since 1995, 2.2 points a year behind SS2. SS2 3.4% a year, Southend-on-Sea 3.5%, England and Wales 3.0%, against the street’s 1.2%, all …" (/20/street-ticker/ss2-stadium-road, aria-label): 43.2% matches no claim
+- "Line chart: Flats on Stadium Road rose 43.2% after inflation since 1995, 2.2 points a year behind SS2. SS2 3.4% a year, Southend-on-Sea 3.5%, England and Wales 3.0%, against the street’s 1.2%, all …" (/20/street-ticker/ss2-stadium-road, aria-label): 2.2 points matches no claim
+- "Line chart: Flats on Stadium Road rose 43.2% after inflation since 1995, 2.2 points a year behind SS2. SS2 3.4% a year, Southend-on-Sea 3.5%, England and Wales 3.0%, against the street’s 1.2%, all …" (/20/street-ticker/ss2-stadium-road, aria-label): 3.4% matches no claim
+- "Line chart: Flats on Stadium Road rose 43.2% after inflation since 1995, 2.2 points a year behind SS2. SS2 3.4% a year, Southend-on-Sea 3.5%, England and Wales 3.0%, against the street’s 1.2%, all …" (/20/street-ticker/ss2-stadium-road, aria-label): 1.2% matches no claim
+- "Flats on Stadium Road rose 43.2% after inflation since 1995, 2.2 points a year behind SS2" (/20/street-ticker/ss2-stadium-road, text): 43.2% matches no claim
+- "Flats on Stadium Road rose 43.2% after inflation since 1995, 2.2 points a year behind SS2" (/20/street-ticker/ss2-stadium-road, text): 2.2 points matches no claim
+- "Not enough repeat sales of houses on Stadium Road for a line (it needs 10). Houses in SS2 rose 4.2% a year since 1995 after inflation." (/20/street-ticker/ss2-stadium-road, text): 4.2% matches no claim
+- "Flats on Ribblesdale Court, LA4, rose 56.0% since 1995, 2.2 points a year behind LA4" (/20/street-ticker/la4-ribblesdale-court, text): 56.0% matches no claim
+- "Flats on Ribblesdale Court, LA4, rose 56.0% since 1995, 2.2 points a year behind LA4" (/20/street-ticker/la4-ribblesdale-court, text): 2.2 points matches no claim
+- "LA4-RIBBLESDALE CTIndex 156 (1995 = 100)▲56.0% since 1995up 56.0% since 1995" (/20/street-ticker/la4-ribblesdale-court, text): 156 matches no claim
+- "LA4-RIBBLESDALE CTIndex 156 (1995 = 100)▲56.0% since 1995up 56.0% since 1995" (/20/street-ticker/la4-ribblesdale-court, text): 56.0% matches no claim
+- "Flats · 58 repeat sales" (/20/street-ticker/la4-ribblesdale-court, text): 58 matches no claim
+- "+56.0%" (/20/street-ticker/la4-ribblesdale-court, text): 56.0% matches no claim
+- "1.5% 80% range 0.3–2.6%" (/20/street-ticker/la4-ribblesdale-court, text): 1.5% matches no claim
+- "1.5% 80% range 0.3–2.6%" (/20/street-ticker/la4-ribblesdale-court, text): 2.6% matches no claim
+- "▼2.2 pts a yeardown 2.2 pts a year80% range −3.4 to −1.1 pts" (/20/street-ticker/la4-ribblesdale-court, text): 2.2 pts matches no claim
+- "▼2.2 pts a yeardown 2.2 pts a year80% range −3.4 to −1.1 pts" (/20/street-ticker/la4-ribblesdale-court, text): 3.4 matches no claim
+- "▼2.2 pts a yeardown 2.2 pts a year80% range −3.4 to −1.1 pts" (/20/street-ticker/la4-ribblesdale-court, text): 1.1 pts matches no claim
+- "▼2.2 pts a yeardown 2.2 pts a year80% range −3.3 to −1.1 pts" (/20/street-ticker/la4-ribblesdale-court, text): 2.2 pts matches no claim
+- "▼2.2 pts a yeardown 2.2 pts a year80% range −3.3 to −1.1 pts" (/20/street-ticker/la4-ribblesdale-court, text): 1.1 pts matches no claim
+- "LA4, flats: No. 128 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 58 repeat sales on this street, from Feb 1998 …" (/20/street-ticker/la4-ribblesdale-court, text): 128 matches no claim
+- "LA4, flats: No. 128 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 5.5% a year over the same years. Built from 58 repeat sales on this street, from Feb 1998 …" (/20/street-ticker/la4-ribblesdale-court, text): 58 matches no claim
+- "Line chart: Flats on Ribblesdale Court rose 56.0% since 1995, 2.2 points a year behind LA4. LA4 3.7% a year, Lancaster 3.7%, England and Wales 5.5%, against the street’s 1.5%." (/20/street-ticker/la4-ribblesdale-court, aria-label): 56.0% matches no claim
+- "Line chart: Flats on Ribblesdale Court rose 56.0% since 1995, 2.2 points a year behind LA4. LA4 3.7% a year, Lancaster 3.7%, England and Wales 5.5%, against the street’s 1.5%." (/20/street-ticker/la4-ribblesdale-court, aria-label): 2.2 points matches no claim
+- "Line chart: Flats on Ribblesdale Court rose 56.0% since 1995, 2.2 points a year behind LA4. LA4 3.7% a year, Lancaster 3.7%, England and Wales 5.5%, against the street’s 1.5%." (/20/street-ticker/la4-ribblesdale-court, aria-label): 3.7% matches no claim
+- "Line chart: Flats on Ribblesdale Court rose 56.0% since 1995, 2.2 points a year behind LA4. LA4 3.7% a year, Lancaster 3.7%, England and Wales 5.5%, against the street’s 1.5%." (/20/street-ticker/la4-ribblesdale-court, aria-label): 1.5% matches no claim
+- "Flats on Ribblesdale Court rose 56.0% since 1995, 2.2 points a year behind LA4" (/20/street-ticker/la4-ribblesdale-court, text): 56.0% matches no claim
+- "Flats on Ribblesdale Court rose 56.0% since 1995, 2.2 points a year behind LA4" (/20/street-ticker/la4-ribblesdale-court, text): 2.2 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100, 1995 to April 2026, from 58 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/la4-ribblesdale-court, text): 58 matches no claim
+- "Not enough repeat sales of houses on Ribblesdale Court for a line (it needs 10). Houses in LA4 rose 5.3% a year since 1995." (/20/street-ticker/la4-ribblesdale-court, text): 5.3% matches no claim
+- "LA4-RIBBLESDALE CTIndex 74 (1995 = 100, real)▼25.5% since 1995, realdown 25.5% since 1995, real" (/20/street-ticker/la4-ribblesdale-court, text): 74 matches no claim
+- "LA4-RIBBLESDALE CTIndex 74 (1995 = 100, real)▼25.5% since 1995, realdown 25.5% since 1995, real" (/20/street-ticker/la4-ribblesdale-court, text): 25.5% matches no claim
+- "−25.5%" (/20/street-ticker/la4-ribblesdale-court, text): 25.5% matches no claim
+- "LA4, flats: No. 128 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 58 repeat sales on this stree…" (/20/street-ticker/la4-ribblesdale-court, text): 128 matches no claim
+- "LA4, flats: No. 128 from the bottom of 1,229 flat districts in England and Wales. England and Wales flats: 3.0% a year over the same years, after inflation. Built from 58 repeat sales on this stree…" (/20/street-ticker/la4-ribblesdale-court, text): 58 matches no claim
+- "Line chart: Flats on Ribblesdale Court fell 25.5% after inflation since 1995, 2.2 points a year behind LA4. LA4 1.2% a year, Lancaster 1.2%, England and Wales 3.0%, against the street’s -1.0%, all …" (/20/street-ticker/la4-ribblesdale-court, aria-label): 25.5% matches no claim
+- "Line chart: Flats on Ribblesdale Court fell 25.5% after inflation since 1995, 2.2 points a year behind LA4. LA4 1.2% a year, Lancaster 1.2%, England and Wales 3.0%, against the street’s -1.0%, all …" (/20/street-ticker/la4-ribblesdale-court, aria-label): 2.2 points matches no claim
+- "Line chart: Flats on Ribblesdale Court fell 25.5% after inflation since 1995, 2.2 points a year behind LA4. LA4 1.2% a year, Lancaster 1.2%, England and Wales 3.0%, against the street’s -1.0%, all …" (/20/street-ticker/la4-ribblesdale-court, aria-label): 1.2% matches no claim
+- "Flats on Ribblesdale Court fell 25.5% after inflation since 1995, 2.2 points a year behind LA4" (/20/street-ticker/la4-ribblesdale-court, text): 25.5% matches no claim
+- "Flats on Ribblesdale Court fell 25.5% after inflation since 1995, 2.2 points a year behind LA4" (/20/street-ticker/la4-ribblesdale-court, text): 2.2 points matches no claim
+- "Repeat-sales price index, flats, 1995 = 100 in 1995 prices (CPI), 1995 to April 2026, from 58 repeat sales. Shaded: the street’s 80% range" (/20/street-ticker/la4-ribblesdale-court, text): 58 matches no claim
+- "Houses in E5 (Hackney) rose 1,523% since 1995: Joint first of 2,136 house districts in England and Wales" (/20/street-ticker/e5-district, text): 1,523% matches no claim
+- "+1,523%" (/20/street-ticker/e5-district, text): 1,523% matches no claim
+- "Line chart: Houses in E5 rose 1,523% since 1995, against Hackney and England and Wales." (/20/street-ticker/e5-district, aria-label): 1,523% matches no claim
+- "Houses in E5 rose 1,523% since 1995" (/20/street-ticker/e5-district, text): 1,523% matches no claim
+- "Flats · 3,365 repeat sales" (/20/street-ticker/e5-district, text): 3,365 matches no claim
+- "+1,060%" (/20/street-ticker/e5-district, and 1 more page, text): 1,060% matches no claim
+- "8.3% 80% range 8.2–8.5%" (/20/street-ticker/e5-district, text): 8.3% matches no claim
+- "8.3% 80% range 8.2–8.5%" (/20/street-ticker/e5-district, text): 8.2 matches no claim
+- "Line chart: Flats in E5 rose 1,060% since 1995, against Hackney and England and Wales." (/20/street-ticker/e5-district, aria-label): 1,060% matches no claim
+- "Flats in E5 rose 1,060% since 1995" (/20/street-ticker/e5-district, text): 1,060% matches no claim
+- "+675%" (/20/street-ticker/e5-district, text): 675% matches no claim
+- "6.9% 80% range 6.7–7.1%" (/20/street-ticker/e5-district, and 1 more page, text): 6.9% matches no claim
+- "6.9% 80% range 6.7–7.1%" (/20/street-ticker/e5-district, and 1 more page, text): 6.7 matches no claim
+- "6.9% 80% range 6.7–7.1%" (/20/street-ticker/e5-district, and 1 more page, text): 7.1% matches no claim
+- "Line chart: Houses in E5 rose 675% after inflation since 1995, against Hackney and England and Wales." (/20/street-ticker/e5-district, aria-label): 675% matches no claim
+- "Houses in E5 rose 675% after inflation since 1995" (/20/street-ticker/e5-district, text): 675% matches no claim
+- "5.7% 80% range 5.6–5.9%" (/20/street-ticker/e5-district, text): 5.7% matches no claim
+- "5.7% 80% range 5.6–5.9%" (/20/street-ticker/e5-district, text): 5.6 matches no claim
+- "3 of the 124 street lines here clearly break away from E5 (the 80% range of the gap excludes zero); the rest move with it." (/20/street-ticker/e5-district, text): 124 matches no claim
+- "The 89 streets in E5 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against E5 over the same years" (/20/street-ticker/e5-district, text): 89 matches no claim
+- "Adley Streethouses · 23 sales" (/20/street-ticker/e5-district, text): 23 matches no claim
+- "8.6%" (/20/street-ticker/e5-district, and 105 more pages, text): 8.6% matches no claim
+- "Alconbury Roadflats · 21 sales" (/20/street-ticker/e5-district, text): 21 matches no claim
+- "8.0%" (/20/street-ticker/e5-district, and 143 more pages, text): 8.0% matches no claim
+- "Alfearn Roadhouses · 17 sales" (/20/street-ticker/e5-district, text): 17 matches no claim
+- "Ashenden Roadhouses · 29 sales" (/20/street-ticker/e5-district, text): 29 matches no claim
+- "8.3%" (/20/street-ticker/e5-district, and 62 more pages, text): 8.3% matches no claim
+- "Bakers Hillflats · 47 sales" (/20/street-ticker/e5-district, text): 47 matches no claim
+- "8.2%" (/20/street-ticker/e5-district, and 85 more pages, text): 8.2% matches no claim
+- "Blurton Roadhouses · 28 sales" (/20/street-ticker/e5-district, text): 28 matches no claim
+- "Brooke Roadflats · 49 sales" (/20/street-ticker/e5-district, text): 49 matches no claim
+- "Casimir Roadhouses · 20 sales" (/20/street-ticker/e5-district, text): 20 matches no claim
+- "Chatsworth Roadhouses · 32 sales" (/20/street-ticker/e5-district, text): 32 matches no claim
+- "Chatsworth Roadflats · 51 sales" (/20/street-ticker/e5-district, text): 51 matches no claim
+- "Clapton Passageflats · 15 sales" (/20/street-ticker/e5-district, text): 15 matches no claim
+- "Clapton Squareflats · 69 sales" (/20/street-ticker/e5-district, text): 69 matches no claim
+- "Clarence Placeflats · 20 sales" (/20/street-ticker/e5-district, text): 20 matches no claim
+- "Clarence Roadhouses · 13 sales" (/20/street-ticker/e5-district, text): 13 matches no claim
+- "Clarence Roadflats · 76 sales" (/20/street-ticker/e5-district, text): 76 matches no claim
+- "8.1%" (/20/street-ticker/e5-district, and 131 more pages, text): 8.1% matches no claim
+- "Clifden Roadhouses · 34 sales" (/20/street-ticker/e5-district, text): 34 matches no claim
+- "8.4%" (/20/street-ticker/e5-district, and 41 more pages, text): 8.4% matches no claim
+- "Colenso Roadflats · 17 sales" (/20/street-ticker/e5-district, text): 17 matches no claim
+- "Cricketfield Roadhouses · 17 sales" (/20/street-ticker/e5-district, text): 17 matches no claim
+- "Cricketfield Roadflats · 92 sales" (/20/street-ticker/e5-district, text): 92 matches no claim
+- "9.2%" (/20/street-ticker/e5-district, and 122 more pages, text): 9.2% matches no claim
+- "Daubeney Roadhouses · 43 sales" (/20/street-ticker/e5-district, text): 43 matches no claim
+- "Daubeney Roadflats · 91 sales" (/20/street-ticker/e5-district, text): 91 matches no claim
+- "7.8%" (/20/street-ticker/e5-district, and 74 more pages, text): 7.8% matches no claim
+- "Dunlace Roadhouses · 55 sales" (/20/street-ticker/e5-district, text): 55 matches no claim
+- "Dunlace Roadflats · 85 sales" (/20/street-ticker/e5-district, text): 85 matches no claim
+- "Elderfield Roadhouses · 61 sales" (/20/street-ticker/e5-district, text): 61 matches no claim
+- "Elderfield Roadflats · 60 sales" (/20/street-ticker/e5-district, text): 60 matches no claim
+- "8.9%" (/20/street-ticker/e5-district, text): 8.9% matches no claim
+- "Evering Roadhouses · 15 sales" (/20/street-ticker/e5-district, text): 15 matches no claim
+- "Evering Roadflats · 65 sales" (/20/street-ticker/e5-district, text): 65 matches no claim
+- "Geldeston Roadhouses · 13 sales" (/20/street-ticker/e5-district, text): 13 matches no claim
+- "Glenarm Roadhouses · 57 sales" (/20/street-ticker/e5-district, text): 57 matches no claim
+- "Glenarm Roadflats · 87 sales" (/20/street-ticker/e5-district, text): 87 matches no claim
+- "Glyn Roadflats · 57 sales" (/20/street-ticker/e5-district, text): 57 matches no claim
+- "Goulton Roadflats · 37 sales" (/20/street-ticker/e5-district, text): 37 matches no claim
+- "Gunton Roadhouses · 21 sales" (/20/street-ticker/e5-district, text): 21 matches no claim
+- "Harry Zeital Wayflats · 43 sales · from 2009" (/20/street-ticker/e5-district, text): 43 matches no claim
+- "5.4%" (/20/street-ticker/e5-district, and 6 more pages, text): 5.4% matches no claim
+- "Heyworth Roadflats · 27 sales" (/20/street-ticker/e5-district, text): 27 matches no claim
+- "Ickburgh Roadhouses · 28 sales" (/20/street-ticker/e5-district, text): 28 matches no claim
+- "Ickburgh Roadflats · 60 sales" (/20/street-ticker/e5-district, text): 60 matches no claim
+- "Kenninghall Roadflats · 57 sales" (/20/street-ticker/e5-district, text): 57 matches no claim
+- "Leagrave Streetflats · 17 sales" (/20/street-ticker/e5-district, text): 17 matches no claim
+- "Leaside Roadflats · 24 sales" (/20/street-ticker/e5-district, text): 24 matches no claim
+- "Lockhurst Streethouses · 28 sales" (/20/street-ticker/e5-district, text): 28 matches no claim
+- "Lower Clapton Roadflats · 114 sales" (/20/street-ticker/e5-district, text): 114 matches no claim
+- "Median Roadflats · 32 sales" (/20/street-ticker/e5-district, text): 32 matches no claim
+- "8.7%" (/20/street-ticker/e5-district, and 120 more pages, text): 8.7% matches no claim
+- "Meeson Streethouses · 13 sales" (/20/street-ticker/e5-district, text): 13 matches no claim
+- "Mildenhall Roadhouses · 34 sales" (/20/street-ticker/e5-district, text): 34 matches no claim
+- "Mildenhall Roadflats · 21 sales" (/20/street-ticker/e5-district, text): 21 matches no claim
+- "Millfields Roadhouses · 44 sales" (/20/street-ticker/e5-district, text): 44 matches no claim
+- "Millfields Roadflats · 27 sales" (/20/street-ticker/e5-district, text): 27 matches no claim
+- "Mount Pleasant Hillflats · 17 sales" (/20/street-ticker/e5-district, text): 17 matches no claim
+- "Mount Pleasant Lanehouses · 17 sales" (/20/street-ticker/e5-district, text): 17 matches no claim
+- "Mount Pleasant Laneflats · 39 sales" (/20/street-ticker/e5-district, text): 39 matches no claim
+- "Narford Roadflats · 13 sales" (/20/street-ticker/e5-district, text): 13 matches no claim
+- "Newick Roadhouses · 20 sales" (/20/street-ticker/e5-district, text): 20 matches no claim
+- "Newick Roadflats · 17 sales" (/20/street-ticker/e5-district, text): 17 matches no claim
+- "Nightingale Roadflats · 42 sales" (/20/street-ticker/e5-district, text): 42 matches no claim
+- "Northwold Roadflats · 20 sales" (/20/street-ticker/e5-district, text): 20 matches no claim
+- "Pembury Roadflats · 61 sales" (/20/street-ticker/e5-district, text): 61 matches no claim
+- "Powell Roadflats · 44 sales" (/20/street-ticker/e5-district, text): 44 matches no claim
+- "Powerscroft Roadhouses · 76 sales" (/20/street-ticker/e5-district, text): 76 matches no claim
+- "Powerscroft Roadflats · 78 sales" (/20/street-ticker/e5-district, text): 78 matches no claim
+- "Queensdown Roadflats · 75 sales" (/20/street-ticker/e5-district, text): 75 matches no claim
+- "Reighton Roadhouses · 24 sales" (/20/street-ticker/e5-district, text): 24 matches no claim
+- "Reighton Roadflats · 37 sales" (/20/street-ticker/e5-district, text): 37 matches no claim
+- "Rendlesham Roadflats · 20 sales" (/20/street-ticker/e5-district, text): 20 matches no claim
+- "Riverside Closeflats · 152 sales" (/20/street-ticker/e5-district, text): 152 matches no claim
+- "−0.5 pts" (/20/street-ticker/e5-district, and 3 more pages, text): 0.5 pts matches no claim
+- "Roding Roadhouses · 64 sales" (/20/street-ticker/e5-district, text): 64 matches no claim
+- "Roding Roadflats · 28 sales" (/20/street-ticker/e5-district, text): 28 matches no claim
+- "Rushmore Roadhouses · 62 sales" (/20/street-ticker/e5-district, text): 62 matches no claim
+- "Sach Roadhouses · 15 sales" (/20/street-ticker/e5-district, text): 15 matches no claim
+- "Sach Roadflats · 18 sales" (/20/street-ticker/e5-district, text): 18 matches no claim
+- "Sewdley Streethouses · 27 sales" (/20/street-ticker/e5-district, text): 27 matches no claim
+- "7.7%" (/20/street-ticker/e5-district, and 53 more pages, text): 7.7% matches no claim
+- "Springfieldflats · 29 sales" (/20/street-ticker/e5-district, text): 29 matches no claim
+- "Stellman Closehouses · 17 sales" (/20/street-ticker/e5-district, text): 17 matches no claim
+- "The Mountflats · 13 sales" (/20/street-ticker/e5-district, text): 13 matches no claim
+- "Thistlewaite Roadflats · 32 sales" (/20/street-ticker/e5-district, text): 32 matches no claim
+- "Thornby Roadhouses · 18 sales" (/20/street-ticker/e5-district, text): 18 matches no claim
+- "Tower Mewsflats · 14 sales" (/20/street-ticker/e5-district, text): 14 matches no claim
+- "Trehurst Streethouses · 25 sales" (/20/street-ticker/e5-district, text): 25 matches no claim
+- "Upper Clapton Roadflats · 121 sales" (/20/street-ticker/e5-district, text): 121 matches no claim
+- "Walsingham Roadhouses · 15 sales" (/20/street-ticker/e5-district, text): 15 matches no claim
+- "Warwick Groveflats · 34 sales" (/20/street-ticker/e5-district, text): 34 matches no claim
+- "Wattisfield Roadhouses · 13 sales" (/20/street-ticker/e5-district, text): 13 matches no claim
+- "Woodmill Roadflats · 63 sales · from 2007" (/20/street-ticker/e5-district, text): 63 matches no claim
+- "−0.8 pts" (/20/street-ticker/e5-district, and 3 more pages, text): 0.8 pts matches no claim
+- "Houses in E8 (Hackney) rose 1,507% since 1995: Joint first of 2,136 house districts in England and Wales (No. 2 on its central estimate)" (/20/street-ticker/e8-district, text): 1,507% matches no claim
+- "Houses · 1,095 repeat sales" (/20/street-ticker/e8-district, text): 1,095 matches no claim
+- "+1,507%" (/20/street-ticker/e8-district, text): 1,507% matches no claim
+- "Line chart: Houses in E8 rose 1,507% since 1995, against Hackney and England and Wales." (/20/street-ticker/e8-district, aria-label): 1,507% matches no claim
+- "Houses in E8 rose 1,507% since 1995" (/20/street-ticker/e8-district, text): 1,507% matches no claim
+- "Flats · 3,199 repeat sales" (/20/street-ticker/e8-district, text): 3,199 matches no claim
+- "+1,110%" (/20/street-ticker/e8-district, text): 1,110% matches no claim
+- "8.5% 80% range 8.4–8.6%" (/20/street-ticker/e8-district, text): 8.4 matches no claim
+- "8.5% 80% range 8.4–8.6%" (/20/street-ticker/e8-district, text): 8.6% matches no claim
+- "Line chart: Flats in E8 rose 1,110% since 1995, against Hackney and England and Wales." (/20/street-ticker/e8-district, aria-label): 1,110% matches no claim
+- "Flats in E8 rose 1,110% since 1995" (/20/street-ticker/e8-district, text): 1,110% matches no claim
+- "+668%" (/20/street-ticker/e8-district, text): 668% matches no claim
+- "Line chart: Houses in E8 rose 668% after inflation since 1995, against Hackney and England and Wales." (/20/street-ticker/e8-district, aria-label): 668% matches no claim
+- "Houses in E8 rose 668% after inflation since 1995" (/20/street-ticker/e8-district, text): 668% matches no claim
+- "+478%" (/20/street-ticker/e8-district, text): 478% matches no claim
+- "5.9% 80% range 5.8–6.0%" (/20/street-ticker/e8-district, text): 6.0% matches no claim
+- "Line chart: Flats in E8 rose 478% after inflation since 1995, against Hackney and England and Wales." (/20/street-ticker/e8-district, aria-label): 478% matches no claim
+- "Flats in E8 rose 478% after inflation since 1995" (/20/street-ticker/e8-district, text): 478% matches no claim
+- "1 of the 103 street lines here clearly break away from E8 (the 80% range of the gap excludes zero); the rest move with it." (/20/street-ticker/e8-district, text): 103 matches no claim
+- "Albion Drivehouses · 27 sales" (/20/street-ticker/e8-district, text): 27 matches no claim
+- "Albion Driveflats · 35 sales" (/20/street-ticker/e8-district, text): 35 matches no claim
+- "Amhurst Roadflats · 302 sales" (/20/street-ticker/e8-district, text): 302 matches no claim
+- "Appleby Roadhouses · 15 sales" (/20/street-ticker/e8-district, text): 15 matches no claim
+- "Arcola Streetflats · 15 sales" (/20/street-ticker/e8-district, text): 15 matches no claim
+- "Beck Roadhouses · 32 sales" (/20/street-ticker/e8-district, text): 32 matches no claim
+- "Brett Roadflats · 28 sales" (/20/street-ticker/e8-district, text): 28 matches no claim
+- "Broadway Marketflats · 29 sales" (/20/street-ticker/e8-district, text): 29 matches no claim
+- "Broke Walkflats · 20 sales" (/20/street-ticker/e8-district, text): 20 matches no claim
+- "Brougham Roadhouses · 14 sales" (/20/street-ticker/e8-district, text): 14 matches no claim
+- "Brownlow Roadhouses · 15 sales" (/20/street-ticker/e8-district, text): 15 matches no claim
+- "Brownlow Roadflats · 15 sales" (/20/street-ticker/e8-district, text): 15 matches no claim
+- "Cecilia Roadflats · 57 sales" (/20/street-ticker/e8-district, text): 57 matches no claim
+- "Celandine Driveflats · 21 sales" (/20/street-ticker/e8-district, text): 21 matches no claim
+- "Colvestone Crescentflats · 60 sales" (/20/street-ticker/e8-district, text): 60 matches no claim
+- "Dalston Lanehouses · 18 sales" (/20/street-ticker/e8-district, text): 18 matches no claim
+- "Dalston Laneflats · 153 sales" (/20/street-ticker/e8-district, text): 153 matches no claim
+- "−0.6 pts" (/20/street-ticker/e8-district, and 4 more pages, text): 0.6 pts matches no claim
+- "Dalston Squareflats · 35 sales · from 2010" (/20/street-ticker/e8-district, text): 35 matches no claim
+- "Downs Park Roadflats · 38 sales" (/20/street-ticker/e8-district, text): 38 matches no claim
+- "Duncan Roadflats · 17 sales" (/20/street-ticker/e8-district, text): 17 matches no claim
+- "Eleanor Roadhouses · 27 sales" (/20/street-ticker/e8-district, text): 27 matches no claim
+- "Eleanor Roadflats · 13 sales" (/20/street-ticker/e8-district, text): 13 matches no claim
+- "8.8%" (/20/street-ticker/e8-district, and 396 more pages, text): 8.8% matches no claim
+- "Fassett Squarehouses · 15 sales" (/20/street-ticker/e8-district, text): 15 matches no claim
+- "Fassett Squareflats · 24 sales" (/20/street-ticker/e8-district, text): 24 matches no claim
+- "Fields Estateflats · 17 sales" (/20/street-ticker/e8-district, text): 17 matches no claim
+- "Florfield Roadflats · 15 sales · from 2002" (/20/street-ticker/e8-district, text): 15 matches no claim
+- "Forest Roadflats · 41 sales" (/20/street-ticker/e8-district, text): 41 matches no claim
+- "Gateway Mewsflats · 33 sales" (/20/street-ticker/e8-district, text): 33 matches no claim
+- "Gayhurst Roadhouses · 35 sales" (/20/street-ticker/e8-district, text): 35 matches no claim
+- "Gould Terracehouses · 14 sales" (/20/street-ticker/e8-district, text): 14 matches no claim
+- "Graham Roadhouses · 29 sales" (/20/street-ticker/e8-district, text): 29 matches no claim
+- "Graham Roadflats · 193 sales" (/20/street-ticker/e8-district, text): 193 matches no claim
+- "Greenwood Roadflats · 76 sales" (/20/street-ticker/e8-district, text): 76 matches no claim
+- "Hacon Squareflats · 26 sales · from 2005" (/20/street-ticker/e8-district, text): 26 matches no claim
+- "Holly Streetflats · 26 sales" (/20/street-ticker/e8-district, text): 26 matches no claim
+- "Horton Roadflats · 23 sales" (/20/street-ticker/e8-district, text): 23 matches no claim
+- "Independent Placeflats · 38 sales" (/20/street-ticker/e8-district, text): 38 matches no claim
+- "Institute Placeflats · 26 sales" (/20/street-ticker/e8-district, text): 26 matches no claim
+- "Jacaranda Groveflats · 15 sales · from 2003" (/20/street-ticker/e8-district, text): 15 matches no claim
+- "4.9%" (/20/street-ticker/e8-district, and 100 more pages, text): 4.9% matches no claim
+- "Kingsland Roadhouses · 14 sales" (/20/street-ticker/e8-district, text): 14 matches no claim
+- "Lansdowne Drivehouses · 32 sales" (/20/street-ticker/e8-district, text): 32 matches no claim
+- "Lansdowne Driveflats · 70 sales" (/20/street-ticker/e8-district, text): 70 matches no claim
+- "Lavender Grovehouses · 56 sales" (/20/street-ticker/e8-district, text): 56 matches no claim
+- "Malvern Roadhouses · 27 sales" (/20/street-ticker/e8-district, text): 27 matches no claim
+- "Malvern Roadflats · 13 sales" (/20/street-ticker/e8-district, text): 13 matches no claim
+- "Mapledene Roadhouses · 40 sales" (/20/street-ticker/e8-district, text): 40 matches no claim
+- "Marcon Placeflats · 35 sales · from 2005" (/20/street-ticker/e8-district, text): 35 matches no claim
+- "Mare Streetflats · 58 sales" (/20/street-ticker/e8-district, text): 58 matches no claim
+- "Martello Streetflats · 49 sales · from 2005" (/20/street-ticker/e8-district, text): 49 matches no claim
+- "Middleton Roadhouses · 46 sales" (/20/street-ticker/e8-district, text): 46 matches no claim
+- "Montague Roadhouses · 15 sales" (/20/street-ticker/e8-district, text): 15 matches no claim
+- "Montague Roadflats · 31 sales" (/20/street-ticker/e8-district, text): 31 matches no claim
+- "Morland Estateflats · 24 sales" (/20/street-ticker/e8-district, text): 24 matches no claim
+- "Navarino Roadhouses · 14 sales" (/20/street-ticker/e8-district, text): 14 matches no claim
+- "Navarino Roadflats · 76 sales" (/20/street-ticker/e8-district, text): 76 matches no claim
+- "Parkholme Roadflats · 27 sales" (/20/street-ticker/e8-district, text): 27 matches no claim
+- "Pownall Roadflats · 81 sales" (/20/street-ticker/e8-district, text): 81 matches no claim
+- "9.1%" (/20/street-ticker/e8-district, text): 9.1% matches no claim
+- "Queensbridge Roadhouses · 34 sales" (/20/street-ticker/e8-district, text): 34 matches no claim
+- "Queensbridge Roadflats · 73 sales" (/20/street-ticker/e8-district, text): 73 matches no claim
+- "Richmond Roadhouses · 27 sales" (/20/street-ticker/e8-district, text): 27 matches no claim
+- "Richmond Roadflats · 103 sales" (/20/street-ticker/e8-district, text): 103 matches no claim
+- "Rochford Walkflats · 25 sales" (/20/street-ticker/e8-district, text): 25 matches no claim
+- "Roseberry Placeflats · 13 sales · from 2013" (/20/street-ticker/e8-district, text): 13 matches no claim
+- "3.4%" (/20/street-ticker/e8-district, and 83 more pages, text): 3.4% matches no claim
+- "Sandringham Roadhouses · 14 sales" (/20/street-ticker/e8-district, text): 14 matches no claim
+- "Sandringham Roadflats · 73 sales" (/20/street-ticker/e8-district, text): 73 matches no claim
+- "Shacklewell Lanehouses · 13 sales" (/20/street-ticker/e8-district, text): 13 matches no claim
+- "Shacklewell Laneflats · 66 sales" (/20/street-ticker/e8-district, text): 66 matches no claim
+- "Shrubland Roadflats · 50 sales" (/20/street-ticker/e8-district, text): 50 matches no claim
+- "Sylvester Roadflats · 34 sales" (/20/street-ticker/e8-district, text): 34 matches no claim
+- "Time Squareflats · 49 sales" (/20/street-ticker/e8-district, text): 49 matches no claim
+- "Wayland Avenueflats · 15 sales" (/20/street-ticker/e8-district, text): 15 matches no claim
+- "Wilton Wayhouses · 29 sales" (/20/street-ticker/e8-district, text): 29 matches no claim
+- "Wilton Wayflats · 50 sales" (/20/street-ticker/e8-district, text): 50 matches no claim
+- "Houses in SE15 (Southwark) rose 1,458% since 1995: Joint first of 2,136 house districts in England and Wales (No. 3 on its central estimate)" (/20/street-ticker/se15-district, text): 1,458% matches no claim
+- "Houses · 3,571 repeat sales" (/20/street-ticker/se15-district, text): 3,571 matches no claim
+- "+1,458%" (/20/street-ticker/se15-district, text): 1,458% matches no claim
+- "Line chart: Houses in SE15 rose 1,458% since 1995, against Southwark and England and Wales." (/20/street-ticker/se15-district, aria-label): 1,458% matches no claim
+- "Houses in SE15 rose 1,458% since 1995" (/20/street-ticker/se15-district, text): 1,458% matches no claim
+- "Flats · 4,685 repeat sales" (/20/street-ticker/se15-district, text): 4,685 matches no claim
+- "+979%" (/20/street-ticker/se15-district, text): 979% matches no claim
+- "8.1% 80% range 8.0–8.2%" (/20/street-ticker/se15-district, and 1 more page, text): 8.1% matches no claim
+- "8.1% 80% range 8.0–8.2%" (/20/street-ticker/se15-district, and 1 more page, text): 8.0 matches no claim
+- "8.1% 80% range 8.0–8.2%" (/20/street-ticker/se15-district, and 1 more page, text): 8.2% matches no claim
+- "Line chart: Flats in SE15 rose 979% since 1995, against Southwark and England and Wales." (/20/street-ticker/se15-district, aria-label): 979% matches no claim
+- "Flats in SE15 rose 979% since 1995" (/20/street-ticker/se15-district, text): 979% matches no claim
+- "+644%" (/20/street-ticker/se15-district, text): 644% matches no claim
+- "6.8% 80% range 6.7–6.9%" (/20/street-ticker/se15-district, text): 6.8% matches no claim
+- "6.8% 80% range 6.7–6.9%" (/20/street-ticker/se15-district, text): 6.7 matches no claim
+- "6.8% 80% range 6.7–6.9%" (/20/street-ticker/se15-district, text): 6.9% matches no claim
+- "Line chart: Houses in SE15 rose 644% after inflation since 1995, against Southwark and England and Wales." (/20/street-ticker/se15-district, aria-label): 644% matches no claim
+- "Houses in SE15 rose 644% after inflation since 1995" (/20/street-ticker/se15-district, text): 644% matches no claim
+- "+415%" (/20/street-ticker/se15-district, text): 415% matches no claim
+- "5.5% 80% range 5.4–5.6%" (/20/street-ticker/se15-district, and 1 more page, text): 5.4 matches no claim
+- "5.5% 80% range 5.4–5.6%" (/20/street-ticker/se15-district, and 1 more page, text): 5.6% matches no claim
+- "Line chart: Flats in SE15 rose 415% after inflation since 1995, against Southwark and England and Wales." (/20/street-ticker/se15-district, aria-label): 415% matches no claim
+- "Flats in SE15 rose 415% after inflation since 1995" (/20/street-ticker/se15-district, text): 415% matches no claim
+- "None of the 233 street lines here clearly breaks away from SE15: each one’s 80% range of its gap with the district includes zero." (/20/street-ticker/se15-district, text): 233 matches no claim
+- "The 172 streets in SE15 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against SE15 over the same years" (/20/street-ticker/se15-district, text): 172 matches no claim
+- "Adys Roadhouses · 28 sales" (/20/street-ticker/se15-district, text): 28 matches no claim
+- "Adys Roadflats · 31 sales" (/20/street-ticker/se15-district, text): 31 matches no claim
+- "Amott Roadhouses · 41 sales" (/20/street-ticker/se15-district, text): 41 matches no claim
+- "Amott Roadflats · 24 sales" (/20/street-ticker/se15-district, text): 24 matches no claim
+- "Ansdell Roadhouses · 34 sales" (/20/street-ticker/se15-district, text): 34 matches no claim
+- "6.6%" (/20/street-ticker/se15-district, text): 6.6% matches no claim
+- "Astbury Roadhouses · 41 sales" (/20/street-ticker/se15-district, text): 41 matches no claim
+- "Astbury Roadflats · 13 sales" (/20/street-ticker/se15-district, text): 13 matches no claim
+- "7.9%" (/20/street-ticker/se15-district, and 138 more pages, text): 7.9% matches no claim
+- "Asylum Roadhouses · 15 sales" (/20/street-ticker/se15-district, text): 15 matches no claim
+- "Asylum Roadflats · 56 sales" (/20/street-ticker/se15-district, text): 56 matches no claim
+- "Athenlay Roadflats · 52 sales" (/20/street-ticker/se15-district, text): 52 matches no claim
+- "Avondale Risehouses · 28 sales" (/20/street-ticker/se15-district, text): 28 matches no claim
+- "Avondale Riseflats · 26 sales" (/20/street-ticker/se15-district, text): 26 matches no claim
+- "Azenby Roadflats · 21 sales" (/20/street-ticker/se15-district, text): 21 matches no claim
+- "Barforth Roadhouses · 13 sales" (/20/street-ticker/se15-district, text): 13 matches no claim
+- "Barforth Roadflats · 40 sales" (/20/street-ticker/se15-district, text): 40 matches no claim
+- "Bath Closeflats · 33 sales" (/20/street-ticker/se15-district, text): 33 matches no claim
+- "Bellenden Roadhouses · 89 sales" (/20/street-ticker/se15-district, text): 89 matches no claim
+- "Bellenden Roadflats · 91 sales" (/20/street-ticker/se15-district, text): 91 matches no claim
+- "Bird in Bush Roadflats · 18 sales" (/20/street-ticker/se15-district, text): 18 matches no claim
+- "Blenheim Grovehouses · 18 sales" (/20/street-ticker/se15-district, text): 18 matches no claim
+- "Blenheim Groveflats · 24 sales" (/20/street-ticker/se15-district, text): 24 matches no claim
+- "Borland Roadflats · 43 sales · from 2002" (/20/street-ticker/se15-district, text): 43 matches no claim
+- "4.7%" (/20/street-ticker/se15-district, and 171 more pages, text): 4.7% matches no claim
+- "Brayards Roadhouses · 34 sales" (/20/street-ticker/se15-district, text): 34 matches no claim
+- "Brayards Roadflats · 13 sales" (/20/street-ticker/se15-district, text): 13 matches no claim
+- "Calypso Crescentflats · 13 sales · from 2008" (/20/street-ticker/se15-district, text): 13 matches no claim
+- "3.8%" (/20/street-ticker/se15-district, and 175 more pages, text): 3.8% matches no claim
+- "Carden Roadhouses · 24 sales" (/20/street-ticker/se15-district, text): 24 matches no claim
+- "Carden Roadflats · 29 sales" (/20/street-ticker/se15-district, text): 29 matches no claim
+- "Caulfield Roadhouses · 17 sales" (/20/street-ticker/se15-district, text): 17 matches no claim
+- "Chadwick Roadhouses · 68 sales" (/20/street-ticker/se15-district, text): 68 matches no claim
+- "Chadwick Roadflats · 35 sales" (/20/street-ticker/se15-district, text): 35 matches no claim
+- "Cheltenham Roadhouses · 37 sales" (/20/street-ticker/se15-district, text): 37 matches no claim
+- "Cheltenham Roadflats · 60 sales" (/20/street-ticker/se15-district, text): 60 matches no claim
+- "Choumert Roadhouses · 67 sales" (/20/street-ticker/se15-district, text): 67 matches no claim
+- "Choumert Roadflats · 37 sales" (/20/street-ticker/se15-district, text): 37 matches no claim
+- "Choumert Squarehouses · 35 sales" (/20/street-ticker/se15-district, text): 35 matches no claim
+- "Clifton Crescenthouses · 14 sales" (/20/street-ticker/se15-district, text): 14 matches no claim
+- "Colls Roadhouses · 13 sales" (/20/street-ticker/se15-district, text): 13 matches no claim
+- "Commercial Wayflats · 28 sales" (/20/street-ticker/se15-district, text): 28 matches no claim
+- "Consort Roadhouses · 31 sales" (/20/street-ticker/se15-district, text): 31 matches no claim
+- "Consort Roadflats · 64 sales" (/20/street-ticker/se15-district, text): 64 matches no claim
+- "Copleston Roadhouses · 46 sales" (/20/street-ticker/se15-district, text): 46 matches no claim
+- "Copleston Roadflats · 120 sales" (/20/street-ticker/se15-district, text): 120 matches no claim
+- "Crewys Roadhouses · 27 sales" (/20/street-ticker/se15-district, text): 27 matches no claim
+- "Cronin Streetflats · 13 sales · from 2003" (/20/street-ticker/se15-district, text): 13 matches no claim
+- "Danby Streethouses · 43 sales" (/20/street-ticker/se15-district, text): 43 matches no claim
+- "Danby Streetflats · 20 sales" (/20/street-ticker/se15-district, text): 20 matches no claim
+- "Dayton Grovehouses · 15 sales" (/20/street-ticker/se15-district, text): 15 matches no claim
+- "Denman Roadhouses · 39 sales" (/20/street-ticker/se15-district, text): 39 matches no claim
+- "Denman Roadflats · 43 sales" (/20/street-ticker/se15-district, text): 43 matches no claim
+- "Dewar Streetflats · 37 sales" (/20/street-ticker/se15-district, text): 37 matches no claim
+- "East Dulwich Roadflats · 25 sales" (/20/street-ticker/se15-district, text): 25 matches no claim
+- "Elcot Avenuehouses · 17 sales" (/20/street-ticker/se15-district, text): 17 matches no claim
+- "Elmhurst Villashouses · 13 sales" (/20/street-ticker/se15-district, text): 13 matches no claim
+- "Ethnard Roadhouses · 15 sales" (/20/street-ticker/se15-district, text): 15 matches no claim
+- "Evan Cook Closeflats · 37 sales · from 2007" (/20/street-ticker/se15-district, text): 37 matches no claim
+- "Evelina Roadflats · 14 sales" (/20/street-ticker/se15-district, text): 14 matches no claim
+- "Fenwick Roadhouses · 15 sales" (/20/street-ticker/se15-district, text): 15 matches no claim
+- "Fenwick Roadflats · 74 sales" (/20/street-ticker/se15-district, text): 74 matches no claim
+- "Friary Estateflats · 27 sales" (/20/street-ticker/se15-district, text): 27 matches no claim
+- "Friary Roadhouses · 17 sales" (/20/street-ticker/se15-district, text): 17 matches no claim
+- "Friary Roadflats · 37 sales" (/20/street-ticker/se15-district, text): 37 matches no claim
+- "Gautrey Roadflats · 50 sales" (/20/street-ticker/se15-district, text): 50 matches no claim
+- "Gervase Streetflats · 31 sales · from 2003" (/20/street-ticker/se15-district, text): 31 matches no claim
+- "Gibbon Roadflats · 23 sales" (/20/street-ticker/se15-district, text): 23 matches no claim
+- "Glengall Roadhouses · 15 sales" (/20/street-ticker/se15-district, text): 15 matches no claim
+- "Glengall Roadflats · 23 sales" (/20/street-ticker/se15-district, text): 23 matches no claim
+- "Goldsmith Roadflats · 23 sales · from 2002" (/20/street-ticker/se15-district, text): 23 matches no claim
+- "Gordon Roadhouses · 35 sales" (/20/street-ticker/se15-district, text): 35 matches no claim
+- "Gordon Roadflats · 37 sales" (/20/street-ticker/se15-district, text): 37 matches no claim
+- "Gowlett Roadhouses · 23 sales" (/20/street-ticker/se15-district, text): 23 matches no claim
+- "Gowlett Roadflats · 29 sales" (/20/street-ticker/se15-district, text): 29 matches no claim
+- "Granville Squareflats · 56 sales" (/20/street-ticker/se15-district, text): 56 matches no claim
+- "Grenard Closeflats · 15 sales · from 2002" (/20/street-ticker/se15-district, text): 15 matches no claim
+- "Harlescott Roadhouses · 35 sales" (/20/street-ticker/se15-district, text): 35 matches no claim
+- "Hawkslade Roadhouses · 15 sales" (/20/street-ticker/se15-district, text): 15 matches no claim
+- "Hichisson Roadhouses · 54 sales" (/20/street-ticker/se15-district, text): 54 matches no claim
+- "Hichisson Roadflats · 21 sales" (/20/street-ticker/se15-district, text): 21 matches no claim
+- "Highshore Roadhouses · 14 sales" (/20/street-ticker/se15-district, text): 14 matches no claim
+- "Holbeck Rowhouses · 23 sales" (/20/street-ticker/se15-district, text): 23 matches no claim
+- "Holly Grovehouses · 15 sales" (/20/street-ticker/se15-district, text): 15 matches no claim
+- "Hollydale Roadhouses · 62 sales" (/20/street-ticker/se15-district, text): 62 matches no claim
+- "Howbury Roadhouses · 28 sales" (/20/street-ticker/se15-district, text): 28 matches no claim
+- "Howden Streethouses · 21 sales" (/20/street-ticker/se15-district, text): 21 matches no claim
+- "Ilderton Roadflats · 18 sales" (/20/street-ticker/se15-district, text): 18 matches no claim
+- "Inverton Roadflats · 25 sales" (/20/street-ticker/se15-district, text): 25 matches no claim
+- "Ivydale Roadhouses · 184 sales" (/20/street-ticker/se15-district, text): 184 matches no claim
+- "Ivydale Roadflats · 129 sales" (/20/street-ticker/se15-district, text): 129 matches no claim
+- "Kelly Avenueflats · 49 sales · from 2002" (/20/street-ticker/se15-district, text): 49 matches no claim
+- "Kelvington Roadhouses · 17 sales" (/20/street-ticker/se15-district, text): 17 matches no claim
+- "Keston Roadhouses · 14 sales" (/20/street-ticker/se15-district, text): 14 matches no claim
+- "Keston Roadflats · 17 sales" (/20/street-ticker/se15-district, text): 17 matches no claim
+- "Kings Grovehouses · 20 sales" (/20/street-ticker/se15-district, text): 20 matches no claim
+- "Kings Groveflats · 71 sales" (/20/street-ticker/se15-district, text): 71 matches no claim
+- "Kinsale Roadflats · 24 sales" (/20/street-ticker/se15-district, text): 24 matches no claim
+- "Kirkwood Roadhouses · 65 sales" (/20/street-ticker/se15-district, text): 65 matches no claim
+- "Kirkwood Roadflats · 25 sales" (/20/street-ticker/se15-district, text): 25 matches no claim
+- "Lausanne Roadflats · 37 sales" (/20/street-ticker/se15-district, text): 37 matches no claim
+- "Leontine Closeflats · 18 sales" (/20/street-ticker/se15-district, text): 18 matches no claim
+- "Limesford Roadhouses · 31 sales" (/20/street-ticker/se15-district, text): 31 matches no claim
+- "Linden Groveflats · 43 sales" (/20/street-ticker/se15-district, text): 43 matches no claim
+- "Lovelinch Closeflats · 41 sales" (/20/street-ticker/se15-district, text): 41 matches no claim
+- "Lugard Roadhouses · 32 sales" (/20/street-ticker/se15-district, text): 32 matches no claim
+- "Lyndhurst Grovehouses · 41 sales" (/20/street-ticker/se15-district, text): 41 matches no claim
+- "Lyndhurst Wayhouses · 46 sales" (/20/street-ticker/se15-district, text): 46 matches no claim
+- "Lyndhurst Wayflats · 28 sales" (/20/street-ticker/se15-district, text): 28 matches no claim
+- "Machell Roadhouses · 32 sales" (/20/street-ticker/se15-district, text): 32 matches no claim
+- "Manaton Closeflats · 28 sales" (/20/street-ticker/se15-district, text): 28 matches no claim
+- "Marmont Roadflats · 21 sales" (/20/street-ticker/se15-district, text): 21 matches no claim
+- "Marsden Roadflats · 15 sales" (/20/street-ticker/se15-district, text): 15 matches no claim
+- "Maxted Roadhouses · 41 sales" (/20/street-ticker/se15-district, text): 41 matches no claim
+- "Maxted Roadflats · 31 sales" (/20/street-ticker/se15-district, text): 31 matches no claim
+- "Meeting House Laneflats · 27 sales" (/20/street-ticker/se15-district, text): 27 matches no claim
+- "Moncrieff Streethouses · 13 sales" (/20/street-ticker/se15-district, text): 13 matches no claim
+- "Montpelier Roadhouses · 44 sales" (/20/street-ticker/se15-district, text): 44 matches no claim
+- "Montpelier Roadflats · 23 sales" (/20/street-ticker/se15-district, text): 23 matches no claim
+- "Mortlock Closeflats · 14 sales" (/20/street-ticker/se15-district, text): 14 matches no claim
+- "Muschamp Roadhouses · 20 sales" (/20/street-ticker/se15-district, text): 20 matches no claim
+- "Muschamp Roadflats · 32 sales" (/20/street-ticker/se15-district, text): 32 matches no claim
+- "Naylor Roadflats · 27 sales" (/20/street-ticker/se15-district, text): 27 matches no claim
+- "Nigel Roadhouses · 33 sales" (/20/street-ticker/se15-district, text): 33 matches no claim
+- "Nunhead Grovehouses · 39 sales" (/20/street-ticker/se15-district, text): 39 matches no claim
+- "Nunhead Groveflats · 24 sales" (/20/street-ticker/se15-district, text): 24 matches no claim
+- "Nunhead Laneflats · 44 sales" (/20/street-ticker/se15-district, text): 44 matches no claim
+- "Nutbrook Streethouses · 27 sales" (/20/street-ticker/se15-district, text): 27 matches no claim
+- "Old Kent Roadflats · 21 sales" (/20/street-ticker/se15-district, text): 21 matches no claim
+- "Ondine Roadflats · 24 sales" (/20/street-ticker/se15-district, text): 24 matches no claim
+- "Oxenford Streetflats · 28 sales" (/20/street-ticker/se15-district, text): 28 matches no claim
+- "Peckham Groveflats · 86 sales · from 2004" (/20/street-ticker/se15-district, text): 86 matches no claim
+- "Peckham High Streetflats · 25 sales" (/20/street-ticker/se15-district, text): 25 matches no claim
+- "Peckham Hill Streethouses · 13 sales" (/20/street-ticker/se15-district, text): 13 matches no claim
+- "Peckham Hill Streetflats · 57 sales" (/20/street-ticker/se15-district, text): 57 matches no claim
+- "Peckham Park Roadflats · 17 sales" (/20/street-ticker/se15-district, text): 17 matches no claim
+- "Peckham Roadflats · 21 sales · from 2002" (/20/street-ticker/se15-district, text): 21 matches no claim
+- "Peckham Ryehouses · 28 sales" (/20/street-ticker/se15-district, text): 28 matches no claim
+- "Peckham Ryeflats · 223 sales" (/20/street-ticker/se15-district, text): 223 matches no claim
+- "Pennethorne Roadhouses · 17 sales" (/20/street-ticker/se15-district, text): 17 matches no claim
+- "Philip Walkflats · 20 sales" (/20/street-ticker/se15-district, text): 20 matches no claim
+- "Queens Roadflats · 74 sales" (/20/street-ticker/se15-district, text): 74 matches no claim
+- "Rosenthorpe Roadhouses · 25 sales" (/20/street-ticker/se15-district, text): 25 matches no claim
+- "Rye Hill Parkflats · 115 sales" (/20/street-ticker/se15-district, text): 115 matches no claim
+- "Rye Lanehouses · 14 sales" (/20/street-ticker/se15-district, text): 14 matches no claim
+- "Rye Laneflats · 35 sales" (/20/street-ticker/se15-district, text): 35 matches no claim
+- "Rye Roadhouses · 13 sales" (/20/street-ticker/se15-district, text): 13 matches no claim
+- "Sartor Roadhouses · 18 sales" (/20/street-ticker/se15-district, text): 18 matches no claim
+- "Scylla Roadhouses · 28 sales" (/20/street-ticker/se15-district, text): 28 matches no claim
+- "Scylla Roadflats · 28 sales" (/20/street-ticker/se15-district, text): 28 matches no claim
+- "St Georges Wayflats · 29 sales · from 2004" (/20/street-ticker/se15-district, text): 29 matches no claim
+- "St Marys Roadhouses · 13 sales" (/20/street-ticker/se15-district, text): 13 matches no claim
+- "St Marys Roadflats · 63 sales" (/20/street-ticker/se15-district, text): 63 matches no claim
+- "Staveley Closeflats · 26 sales" (/20/street-ticker/se15-district, text): 26 matches no claim
+- "Sternhall Laneflats · 25 sales · from 2003" (/20/street-ticker/se15-district, text): 25 matches no claim
+- "Stuart Roadhouses · 17 sales" (/20/street-ticker/se15-district, text): 17 matches no claim
+- "Surrey Roadhouses · 39 sales" (/20/street-ticker/se15-district, text): 39 matches no claim
+- "Surrey Roadflats · 61 sales" (/20/street-ticker/se15-district, text): 61 matches no claim
+- "Talfourd Roadhouses · 26 sales" (/20/street-ticker/se15-district, text): 26 matches no claim
+- "Talfourd Roadflats · 85 sales" (/20/street-ticker/se15-district, text): 85 matches no claim
+- "Tower Mill Roadflats · 15 sales · from 2004" (/20/street-ticker/se15-district, text): 15 matches no claim
+- "Trafalgar Avenuehouses · 25 sales" (/20/street-ticker/se15-district, text): 25 matches no claim
+- "Tresco Roadhouses · 20 sales" (/20/street-ticker/se15-district, text): 20 matches no claim
+- "Waghorn Streethouses · 32 sales" (/20/street-ticker/se15-district, text): 32 matches no claim
+- "Waghorn Streetflats · 14 sales" (/20/street-ticker/se15-district, text): 14 matches no claim
+- "Waveney Avenueflats · 14 sales" (/20/street-ticker/se15-district, text): 14 matches no claim
+- "Whorlton Roadflats · 25 sales" (/20/street-ticker/se15-district, text): 25 matches no claim
+- "Woods Roadflats · 41 sales" (/20/street-ticker/se15-district, text): 41 matches no claim
+- "7.4%" (/20/street-ticker/se15-district, and 9 more pages, text): 7.4% matches no claim
+- "Wroxton Roadhouses · 15 sales" (/20/street-ticker/se15-district, text): 15 matches no claim
+- "Yarnfield Squareflats · 17 sales" (/20/street-ticker/se15-district, text): 17 matches no claim
+- "York Groveflats · 73 sales" (/20/street-ticker/se15-district, text): 73 matches no claim
+- "Houses in E9 (Hackney) rose 1,401% since 1995: No. 4 of 2,136 house districts in England and Wales" (/20/street-ticker/e9-district, text): 1,401% matches no claim
+- "Houses · 1,150 repeat sales" (/20/street-ticker/e9-district, text): 1,150 matches no claim
+- "+1,401%" (/20/street-ticker/e9-district, text): 1,401% matches no claim
+- "9.2% 80% range 9.1–9.3%" (/20/street-ticker/e9-district, text): 9.2% matches no claim
+- "9.2% 80% range 9.1–9.3%" (/20/street-ticker/e9-district, text): 9.1 matches no claim
+- "Line chart: Houses in E9 rose 1,401% since 1995, against Hackney and England and Wales." (/20/street-ticker/e9-district, aria-label): 1,401% matches no claim
+- "Houses in E9 rose 1,401% since 1995" (/20/street-ticker/e9-district, text): 1,401% matches no claim
+- "Flats · 2,933 repeat sales" (/20/street-ticker/e9-district, text): 2,933 matches no claim
+- "8.3% 80% range 8.2–8.4%" (/20/street-ticker/e9-district, text): 8.3% matches no claim
+- "8.3% 80% range 8.2–8.4%" (/20/street-ticker/e9-district, text): 8.2 matches no claim
+- "8.3% 80% range 8.2–8.4%" (/20/street-ticker/e9-district, text): 8.4% matches no claim
+- "Line chart: Flats in E9 rose 1,060% since 1995, against Hackney and England and Wales." (/20/street-ticker/e9-district, aria-label): 1,060% matches no claim
+- "Flats in E9 rose 1,060% since 1995" (/20/street-ticker/e9-district, text): 1,060% matches no claim
+- "+617%" (/20/street-ticker/e9-district, text): 617% matches no claim
+- "6.6% 80% range 6.5–6.7%" (/20/street-ticker/e9-district, text): 6.6% matches no claim
+- "6.6% 80% range 6.5–6.7%" (/20/street-ticker/e9-district, text): 6.5 matches no claim
+- "6.6% 80% range 6.5–6.7%" (/20/street-ticker/e9-district, text): 6.7% matches no claim
+- "Line chart: Houses in E9 rose 617% after inflation since 1995, against Hackney and England and Wales." (/20/street-ticker/e9-district, aria-label): 617% matches no claim
+- "Houses in E9 rose 617% after inflation since 1995" (/20/street-ticker/e9-district, text): 617% matches no claim
+- "5.7% 80% range 5.6–5.8%" (/20/street-ticker/e9-district, text): 5.7% matches no claim
+- "5.7% 80% range 5.6–5.8%" (/20/street-ticker/e9-district, text): 5.6 matches no claim
+- "1 of the 112 street lines here clearly break away from E9 (the 80% range of the gap excludes zero); the rest move with it." (/20/street-ticker/e9-district, text): 112 matches no claim
+- "The 92 streets in E9 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against E9 over the same years" (/20/street-ticker/e9-district, text): 92 matches no claim
+- "Ainsworth Roadflats · 33 sales" (/20/street-ticker/e9-district, text): 33 matches no claim
+- "Alpine Groveflats · 17 sales" (/20/street-ticker/e9-district, text): 17 matches no claim
+- "Ballance Roadflats · 18 sales" (/20/street-ticker/e9-district, text): 18 matches no claim
+- "Banbury Roadflats · 15 sales" (/20/street-ticker/e9-district, text): 15 matches no claim
+- "Barnabas Roadflats · 13 sales" (/20/street-ticker/e9-district, text): 13 matches no claim
+- "Belsham Streetflats · 21 sales" (/20/street-ticker/e9-district, text): 21 matches no claim
+- "Benn Streethouses · 13 sales" (/20/street-ticker/e9-district, text): 13 matches no claim
+- "Bramshaw Roadflats · 42 sales · from 2002" (/20/street-ticker/e9-district, text): 42 matches no claim
+- "Brookfield Roadflats · 56 sales" (/20/street-ticker/e9-district, text): 56 matches no claim
+- "Brooksby S Walkflats · 54 sales" (/20/street-ticker/e9-district, text): 54 matches no claim
+- "Bushberry Roadhouses · 39 sales" (/20/street-ticker/e9-district, text): 39 matches no claim
+- "Buxhall Crescentflats · 21 sales" (/20/street-ticker/e9-district, text): 21 matches no claim
+- "Cadogan Terracehouses · 29 sales" (/20/street-ticker/e9-district, text): 29 matches no claim
+- "Cadogan Terraceflats · 88 sales" (/20/street-ticker/e9-district, text): 88 matches no claim
+- "Cassland Roadhouses · 47 sales" (/20/street-ticker/e9-district, text): 47 matches no claim
+- "Cassland Roadflats · 25 sales" (/20/street-ticker/e9-district, text): 25 matches no claim
+- "Chatham Placeflats · 43 sales" (/20/street-ticker/e9-district, text): 43 matches no claim
+- "Chelmer Roadflats · 32 sales" (/20/street-ticker/e9-district, text): 32 matches no claim
+- "Church Crescentflats · 14 sales" (/20/street-ticker/e9-district, text): 14 matches no claim
+- "Coopersale Roadhouses · 44 sales" (/20/street-ticker/e9-district, text): 44 matches no claim
+- "Danesdale Roadhouses · 15 sales" (/20/street-ticker/e9-district, text): 15 matches no claim
+- "Darnley Roadflats · 38 sales" (/20/street-ticker/e9-district, text): 38 matches no claim
+- "Earlston Groveflats · 46 sales" (/20/street-ticker/e9-district, text): 46 matches no claim
+- "Eastwayflats · 24 sales · from 2002" (/20/street-ticker/e9-district, text): 24 matches no claim
+- "Edmeston Closeflats · 70 sales" (/20/street-ticker/e9-district, text): 70 matches no claim
+- "Frampton Park Roadflats · 28 sales" (/20/street-ticker/e9-district, text): 28 matches no claim
+- "Fremont Streetflats · 20 sales" (/20/street-ticker/e9-district, text): 20 matches no claim
+- "Gascoyne Roadflats · 28 sales" (/20/street-ticker/e9-district, text): 28 matches no claim
+- "Gore Roadflats · 35 sales" (/20/street-ticker/e9-district, text): 35 matches no claim
+- "Groombridge Roadhouses · 14 sales" (/20/street-ticker/e9-district, text): 14 matches no claim
+- "Hassett Roadhouses · 57 sales" (/20/street-ticker/e9-district, text): 57 matches no claim
+- "Homerton High Streetflats · 91 sales" (/20/street-ticker/e9-district, text): 91 matches no claim
+- "Homerton Roadflats · 58 sales" (/20/street-ticker/e9-district, text): 58 matches no claim
+- "Jackson Closehouses · 15 sales" (/20/street-ticker/e9-district, text): 15 matches no claim
+- "Kenworthy Roadhouses · 34 sales" (/20/street-ticker/e9-district, text): 34 matches no claim
+- "Kenworthy Roadflats · 29 sales" (/20/street-ticker/e9-district, text): 29 matches no claim
+- "Killowen Roadflats · 20 sales" (/20/street-ticker/e9-district, text): 20 matches no claim
+- "King Edward S Roadflats · 163 sales" (/20/street-ticker/e9-district, text): 163 matches no claim
+- "Lauriston Roadhouses · 14 sales" (/20/street-ticker/e9-district, text): 14 matches no claim
+- "Lauriston Roadflats · 74 sales" (/20/street-ticker/e9-district, text): 74 matches no claim
+- "Leabank Squareflats · 62 sales" (/20/street-ticker/e9-district, text): 62 matches no claim
+- "Loddiges Roadflats · 21 sales" (/20/street-ticker/e9-district, text): 21 matches no claim
+- "Mabley Streetflats · 113 sales" (/20/street-ticker/e9-district, text): 113 matches no claim
+- "Mehetabel Roadhouses · 24 sales" (/20/street-ticker/e9-district, text): 24 matches no claim
+- "Meynell Roadhouses · 13 sales" (/20/street-ticker/e9-district, text): 13 matches no claim
+- "Morning Laneflats · 23 sales" (/20/street-ticker/e9-district, text): 23 matches no claim
+- "Northiam Streetflats · 78 sales" (/20/street-ticker/e9-district, text): 78 matches no claim
+- "Oriel Roadhouses · 38 sales" (/20/street-ticker/e9-district, text): 38 matches no claim
+- "Park Closeflats · 37 sales" (/20/street-ticker/e9-district, text): 37 matches no claim
+- "Parkside Estateflats · 43 sales" (/20/street-ticker/e9-district, text): 43 matches no claim
+- "Pennethorne Closeflats · 26 sales" (/20/street-ticker/e9-district, text): 26 matches no claim
+- "+0.7 pts" (/20/street-ticker/e9-district, text): 0.7 pts matches no claim
+- "Pickering Closeflats · 20 sales" (/20/street-ticker/e9-district, text): 20 matches no claim
+- "Poole Roadhouses · 13 sales" (/20/street-ticker/e9-district, text): 13 matches no claim
+- "Poole Roadflats · 38 sales" (/20/street-ticker/e9-district, text): 38 matches no claim
+- "Queen Anne Roadhouses · 13 sales" (/20/street-ticker/e9-district, text): 13 matches no claim
+- "Rutland Roadflats · 24 sales · from 2002" (/20/street-ticker/e9-district, text): 24 matches no claim
+- "Sharon Gardenshouses · 33 sales" (/20/street-ticker/e9-district, text): 33 matches no claim
+- "Shore Placeflats · 23 sales" (/20/street-ticker/e9-district, text): 23 matches no claim
+- "Shore Roadflats · 39 sales" (/20/street-ticker/e9-district, text): 39 matches no claim
+- "Skipworth Roadflats · 14 sales" (/20/street-ticker/e9-district, text): 14 matches no claim
+- "Southborough Roadhouses · 28 sales" (/20/street-ticker/e9-district, text): 28 matches no claim
+- "Southborough Roadflats · 41 sales" (/20/street-ticker/e9-district, text): 41 matches no claim
+- "St Agnes Closeflats · 25 sales" (/20/street-ticker/e9-district, text): 25 matches no claim
+- "St Thomas S Placehouses · 15 sales" (/20/street-ticker/e9-district, text): 15 matches no claim
+- "Stevens Avenuehouses · 34 sales" (/20/street-ticker/e9-district, text): 34 matches no claim
+- "Sutton Placeflats · 13 sales" (/20/street-ticker/e9-district, text): 13 matches no claim
+- "Sutton Squarehouses · 40 sales" (/20/street-ticker/e9-district, text): 40 matches no claim
+- "Sutton Squareflats · 28 sales" (/20/street-ticker/e9-district, text): 28 matches no claim
+- "Trelawney Estateflats · 31 sales" (/20/street-ticker/e9-district, text): 31 matches no claim
+- "Tudor Roadflats · 18 sales" (/20/street-ticker/e9-district, text): 18 matches no claim
+- "Valentine Roadhouses · 26 sales" (/20/street-ticker/e9-district, text): 26 matches no claim
+- "Victoria Park Roadhouses · 39 sales" (/20/street-ticker/e9-district, text): 39 matches no claim
+- "Victoria Park Roadflats · 172 sales" (/20/street-ticker/e9-district, text): 172 matches no claim
+- "Warneford Streethouses · 13 sales" (/20/street-ticker/e9-district, text): 13 matches no claim
+- "Warneford Streetflats · 17 sales" (/20/street-ticker/e9-district, text): 17 matches no claim
+- "Well Streetflats · 68 sales" (/20/street-ticker/e9-district, text): 68 matches no claim
+- "Wetherell Roadflats · 17 sales" (/20/street-ticker/e9-district, text): 17 matches no claim
+- "Wick Roadhouses · 13 sales" (/20/street-ticker/e9-district, text): 13 matches no claim
+- "Wick Roadflats · 35 sales" (/20/street-ticker/e9-district, text): 35 matches no claim
+- "Houses in SE22 (Southwark) rose 1,390% since 1995: Joint first of 2,136 house districts in England and Wales (No. 5 on its central estimate)" (/20/street-ticker/se22-district, text): 1,390% matches no claim
+- "Houses · 3,938 repeat sales" (/20/street-ticker/se22-district, text): 3,938 matches no claim
+- "+1,390%" (/20/street-ticker/se22-district, text): 1,390% matches no claim
+- "9.2% 80% range 9.1–9.4%" (/20/street-ticker/se22-district, text): 9.2% matches no claim
+- "9.2% 80% range 9.1–9.4%" (/20/street-ticker/se22-district, text): 9.1 matches no claim
+- "Line chart: Houses in SE22 rose 1,390% since 1995, against Southwark and England and Wales." (/20/street-ticker/se22-district, aria-label): 1,390% matches no claim
+- "Houses in SE22 rose 1,390% since 1995" (/20/street-ticker/se22-district, text): 1,390% matches no claim
+- "Flats · 4,401 repeat sales" (/20/street-ticker/se22-district, text): 4,401 matches no claim
+- "+931%" (/20/street-ticker/se22-district, text): 931% matches no claim
+- "7.9% 80% range 7.8–8.0%" (/20/street-ticker/se22-district, and 2 more pages, text): 7.9% matches no claim
+- "7.9% 80% range 7.8–8.0%" (/20/street-ticker/se22-district, and 2 more pages, text): 7.8 matches no claim
+- "7.9% 80% range 7.8–8.0%" (/20/street-ticker/se22-district, and 2 more pages, text): 8.0% matches no claim
+- "Line chart: Flats in SE22 rose 931% since 1995, against Southwark and England and Wales." (/20/street-ticker/se22-district, aria-label): 931% matches no claim
+- "Flats in SE22 rose 931% since 1995" (/20/street-ticker/se22-district, text): 931% matches no claim
+- "+611%" (/20/street-ticker/se22-district, text): 611% matches no claim
+- "6.6% 80% range 6.5–6.8%" (/20/street-ticker/se22-district, text): 6.6% matches no claim
+- "6.6% 80% range 6.5–6.8%" (/20/street-ticker/se22-district, text): 6.5 matches no claim
+- "6.6% 80% range 6.5–6.8%" (/20/street-ticker/se22-district, text): 6.8% matches no claim
+- "Line chart: Houses in SE22 rose 611% after inflation since 1995, against Southwark and England and Wales." (/20/street-ticker/se22-district, aria-label): 611% matches no claim
+- "Houses in SE22 rose 611% after inflation since 1995" (/20/street-ticker/se22-district, text): 611% matches no claim
+- "+392%" (/20/street-ticker/se22-district, text): 392% matches no claim
+- "5.3% 80% range 5.3–5.5%" (/20/street-ticker/se22-district, text): 5.3% matches no claim
+- "5.3% 80% range 5.3–5.5%" (/20/street-ticker/se22-district, text): 5.3 matches no claim
+- "Line chart: Flats in SE22 rose 392% after inflation since 1995, against Southwark and England and Wales." (/20/street-ticker/se22-district, aria-label): 392% matches no claim
+- "Flats in SE22 rose 392% after inflation since 1995" (/20/street-ticker/se22-district, text): 392% matches no claim
+- "3 of the 150 street lines here clearly break away from SE22 (the 80% range of the gap excludes zero); the rest move with it." (/20/street-ticker/se22-district, text): 150 matches no claim
+- "The 97 streets in SE22 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against SE22 over the same years" (/20/street-ticker/se22-district, text): 97 matches no claim
+- "Archdale Roadhouses · 39 sales" (/20/street-ticker/se22-district, text): 39 matches no claim
+- "Ashbourne Grovehouses · 29 sales" (/20/street-ticker/se22-district, text): 29 matches no claim
+- "Ashbourne Groveflats · 15 sales" (/20/street-ticker/se22-district, text): 15 matches no claim
+- "Barry Roadhouses · 48 sales" (/20/street-ticker/se22-district, text): 48 matches no claim
+- "Barry Roadflats · 294 sales" (/20/street-ticker/se22-district, text): 294 matches no claim
+- "Bassano Streetflats · 15 sales" (/20/street-ticker/se22-district, text): 15 matches no claim
+- "Bawdale Roadhouses · 31 sales" (/20/street-ticker/se22-district, text): 31 matches no claim
+- "Bawdale Roadflats · 24 sales" (/20/street-ticker/se22-district, text): 24 matches no claim
+- "Beauval Roadhouses · 61 sales" (/20/street-ticker/se22-district, text): 61 matches no claim
+- "Beauval Roadflats · 23 sales" (/20/street-ticker/se22-district, text): 23 matches no claim
+- "Belvoir Roadhouses · 15 sales" (/20/street-ticker/se22-district, text): 15 matches no claim
+- "Belvoir Roadflats · 29 sales" (/20/street-ticker/se22-district, text): 29 matches no claim
+- "Blackwater Streetflats · 17 sales" (/20/street-ticker/se22-district, text): 17 matches no claim
+- "Burrow Roadhouses · 46 sales" (/20/street-ticker/se22-district, text): 46 matches no claim
+- "Colwell Roadhouses · 31 sales" (/20/street-ticker/se22-district, text): 31 matches no claim
+- "Colwell Roadflats · 21 sales" (/20/street-ticker/se22-district, text): 21 matches no claim
+- "Colyton Roadhouses · 14 sales" (/20/street-ticker/se22-district, text): 14 matches no claim
+- "Colyton Roadflats · 42 sales" (/20/street-ticker/se22-district, text): 42 matches no claim
+- "Cornflower Terracehouses · 20 sales" (/20/street-ticker/se22-district, text): 20 matches no claim
+- "Crawthew Grovehouses · 64 sales" (/20/street-ticker/se22-district, text): 64 matches no claim
+- "Crawthew Groveflats · 18 sales" (/20/street-ticker/se22-district, text): 18 matches no claim
+- "Crebor Streetflats · 34 sales" (/20/street-ticker/se22-district, text): 34 matches no claim
+- "Crystal Palace Roadhouses · 126 sales" (/20/street-ticker/se22-district, text): 126 matches no claim
+- "Crystal Palace Roadflats · 207 sales" (/20/street-ticker/se22-district, text): 207 matches no claim
+- "Darrell Roadhouses · 39 sales" (/20/street-ticker/se22-district, text): 39 matches no claim
+- "Derwent Groveflats · 33 sales" (/20/street-ticker/se22-district, text): 33 matches no claim
+- "Dovercourt Roadhouses · 57 sales" (/20/street-ticker/se22-district, text): 57 matches no claim
+- "Dunstans Grovehouses · 15 sales" (/20/street-ticker/se22-district, text): 15 matches no claim
+- "East Dulwich Estateflats · 35 sales · from 2014" (/20/street-ticker/se22-district, text): 35 matches no claim
+- "East Dulwich Grovehouses · 26 sales" (/20/street-ticker/se22-district, text): 26 matches no claim
+- "East Dulwich Groveflats · 111 sales" (/20/street-ticker/se22-district, text): 111 matches no claim
+- "East Dulwich Roadflats · 202 sales" (/20/street-ticker/se22-district, text): 202 matches no claim
+- "Elsie Roadhouses · 20 sales" (/20/street-ticker/se22-district, text): 20 matches no claim
+- "Eynella Roadhouses · 14 sales" (/20/street-ticker/se22-district, text): 14 matches no claim
+- "Fellbrigg Roadhouses · 33 sales" (/20/street-ticker/se22-district, text): 33 matches no claim
+- "Fellbrigg Roadflats · 21 sales" (/20/street-ticker/se22-district, text): 21 matches no claim
+- "Ferris Roadhouses · 13 sales" (/20/street-ticker/se22-district, text): 13 matches no claim
+- "Ferris Roadflats · 27 sales" (/20/street-ticker/se22-district, text): 27 matches no claim
+- "Forest Hill Roadhouses · 23 sales" (/20/street-ticker/se22-district, text): 23 matches no claim
+- "Forest Hill Roadflats · 136 sales" (/20/street-ticker/se22-district, text): 136 matches no claim
+- "Friern Roadhouses · 143 sales" (/20/street-ticker/se22-district, text): 143 matches no claim
+- "Friern Roadflats · 138 sales" (/20/street-ticker/se22-district, text): 138 matches no claim
+- "Glengarry Roadhouses · 34 sales" (/20/street-ticker/se22-district, text): 34 matches no claim
+- "Glengarry Roadflats · 55 sales" (/20/street-ticker/se22-district, text): 55 matches no claim
+- "Goodrich Roadhouses · 82 sales" (/20/street-ticker/se22-district, text): 82 matches no claim
+- "Goodrich Roadflats · 49 sales" (/20/street-ticker/se22-district, text): 49 matches no claim
+- "Grove Valeflats · 34 sales" (/20/street-ticker/se22-district, text): 34 matches no claim
+- "Hansler Roadhouses · 20 sales" (/20/street-ticker/se22-district, text): 20 matches no claim
+- "Hansler Roadflats · 29 sales" (/20/street-ticker/se22-district, text): 29 matches no claim
+- "Hayes Groveflats · 29 sales · from 2007" (/20/street-ticker/se22-district, text): 29 matches no claim
+- "Heber Roadhouses · 53 sales" (/20/street-ticker/se22-district, text): 53 matches no claim
+- "Henslowe Roadhouses · 67 sales" (/20/street-ticker/se22-district, text): 67 matches no claim
+- "Henslowe Roadflats · 43 sales" (/20/street-ticker/se22-district, text): 43 matches no claim
+- "Highwood Closeflats · 44 sales · from 2006" (/20/street-ticker/se22-district, text): 44 matches no claim
+- "Hillcourt Roadhouses · 31 sales" (/20/street-ticker/se22-district, text): 31 matches no claim
+- "Hillcourt Roadflats · 40 sales" (/20/street-ticker/se22-district, text): 40 matches no claim
+- "Hindmans Roadhouses · 54 sales" (/20/street-ticker/se22-district, text): 54 matches no claim
+- "Hindmans Roadflats · 37 sales" (/20/street-ticker/se22-district, text): 37 matches no claim
+- "Jennings Roadhouses · 64 sales" (/20/street-ticker/se22-district, text): 64 matches no claim
+- "Kelmore Grovehouses · 20 sales" (/20/street-ticker/se22-district, text): 20 matches no claim
+- "Lacon Roadhouses · 20 sales" (/20/street-ticker/se22-district, text): 20 matches no claim
+- "Landcroft Roadhouses · 90 sales" (/20/street-ticker/se22-district, text): 90 matches no claim
+- "Landcroft Roadflats · 57 sales" (/20/street-ticker/se22-district, text): 57 matches no claim
+- "Landells Roadhouses · 280 sales" (/20/street-ticker/se22-district, text): 280 matches no claim
+- "Landells Roadflats · 14 sales" (/20/street-ticker/se22-district, text): 14 matches no claim
+- "Lordship Lanehouses · 102 sales" (/20/street-ticker/se22-district, text): 102 matches no claim
+- "Lordship Laneflats · 437 sales" (/20/street-ticker/se22-district, text): 437 matches no claim
+- "Marmora Roadflats · 97 sales" (/20/street-ticker/se22-district, text): 97 matches no claim
+- "Melbourne Grovehouses · 75 sales" (/20/street-ticker/se22-district, text): 75 matches no claim
+- "Melbourne Groveflats · 74 sales" (/20/street-ticker/se22-district, text): 74 matches no claim
+- "Melford Roadhouses · 14 sales" (/20/street-ticker/se22-district, text): 14 matches no claim
+- "Melford Roadflats · 35 sales" (/20/street-ticker/se22-district, text): 35 matches no claim
+- "7.5%" (/20/street-ticker/se22-district, and 12 more pages, text): 7.5% matches no claim
+- "Nutfield Roadhouses · 37 sales" (/20/street-ticker/se22-district, text): 37 matches no claim
+- "Oakhurst Grovehouses · 17 sales" (/20/street-ticker/se22-district, text): 17 matches no claim
+- "Oakhurst Groveflats · 131 sales" (/20/street-ticker/se22-district, text): 131 matches no claim
+- "Overhill Roadhouses · 38 sales" (/20/street-ticker/se22-district, text): 38 matches no claim
+- "Overhill Roadflats · 193 sales" (/20/street-ticker/se22-district, text): 193 matches no claim
+- "7.3%" (/20/street-ticker/se22-district, and 3 more pages, text): 7.3% matches no claim
+- "Peckham Ryeflats · 158 sales" (/20/street-ticker/se22-district, text): 158 matches no claim
+- "Pellatt Roadhouses · 65 sales" (/20/street-ticker/se22-district, text): 65 matches no claim
+- "Pellatt Roadflats · 15 sales" (/20/street-ticker/se22-district, text): 15 matches no claim
+- "Playfield Crescenthouses · 24 sales" (/20/street-ticker/se22-district, text): 24 matches no claim
+- "Playfield Crescentflats · 15 sales" (/20/street-ticker/se22-district, text): 15 matches no claim
+- "Rodwell Roadhouses · 57 sales" (/20/street-ticker/se22-district, text): 57 matches no claim
+- "Rodwell Roadflats · 34 sales" (/20/street-ticker/se22-district, text): 34 matches no claim
+- "Ryedalehouses · 60 sales" (/20/street-ticker/se22-district, text): 60 matches no claim
+- "Scutari Roadhouses · 15 sales" (/20/street-ticker/se22-district, text): 15 matches no claim
+- "Shawbury Roadflats · 14 sales" (/20/street-ticker/se22-district, text): 14 matches no claim
+- "Shelbury Roadhouses · 14 sales" (/20/street-ticker/se22-district, text): 14 matches no claim
+- "Silvester Roadhouses · 91 sales" (/20/street-ticker/se22-district, text): 91 matches no claim
+- "Silvester Roadflats · 26 sales" (/20/street-ticker/se22-district, text): 26 matches no claim
+- "Solway Roadflats · 15 sales" (/20/street-ticker/se22-district, text): 15 matches no claim
+- "St Aidans Roadhouses · 52 sales" (/20/street-ticker/se22-district, text): 52 matches no claim
+- "St Aidans Roadflats · 58 sales" (/20/street-ticker/se22-district, text): 58 matches no claim
+- "St Barnabas Closehouses · 13 sales" (/20/street-ticker/se22-district, text): 13 matches no claim
+- "St Francis Roadhouses · 47 sales" (/20/street-ticker/se22-district, text): 47 matches no claim
+- "St Francis Roadflats · 14 sales" (/20/street-ticker/se22-district, text): 14 matches no claim
+- "Tarbert Roadhouses · 15 sales" (/20/street-ticker/se22-district, text): 15 matches no claim
+- "Tell Grovehouses · 21 sales" (/20/street-ticker/se22-district, text): 21 matches no claim
+- "The Gardenshouses · 15 sales" (/20/street-ticker/se22-district, text): 15 matches no claim
+- "The Gardensflats · 23 sales" (/20/street-ticker/se22-district, text): 23 matches no claim
+- "Therapia Roadhouses · 23 sales" (/20/street-ticker/se22-district, text): 23 matches no claim
+- "Therapia Roadflats · 66 sales" (/20/street-ticker/se22-district, text): 66 matches no claim
+- "Thompson Roadhouses · 32 sales" (/20/street-ticker/se22-district, text): 32 matches no claim
+- "Tintagel Crescenthouses · 25 sales" (/20/street-ticker/se22-district, text): 25 matches no claim
+- "Townley Roadhouses · 13 sales" (/20/street-ticker/se22-district, text): 13 matches no claim
+- "Trossachs Roadhouses · 26 sales" (/20/street-ticker/se22-district, text): 26 matches no claim
+- "Tyrrell Roadhouses · 21 sales" (/20/street-ticker/se22-district, text): 21 matches no claim
+- "Ulverscroft Roadhouses · 68 sales" (/20/street-ticker/se22-district, text): 68 matches no claim
+- "Underhill Roadhouses · 148 sales" (/20/street-ticker/se22-district, text): 148 matches no claim
+- "Underhill Roadflats · 341 sales" (/20/street-ticker/se22-district, text): 341 matches no claim
+- "Upland Roadhouses · 170 sales" (/20/street-ticker/se22-district, text): 170 matches no claim
+- "Upland Roadflats · 112 sales" (/20/street-ticker/se22-district, text): 112 matches no claim
+- "Whateley Roadhouses · 70 sales" (/20/street-ticker/se22-district, text): 70 matches no claim
+- "Woodwarde Roadhouses · 81 sales" (/20/street-ticker/se22-district, text): 81 matches no claim
+- "Worlingham Roadhouses · 43 sales" (/20/street-ticker/se22-district, text): 43 matches no claim
+- "Worlingham Roadflats · 33 sales" (/20/street-ticker/se22-district, text): 33 matches no claim
+- "Houses in SE24 (Lambeth) rose 1,228% since 1995: No. 6 of 2,136 house districts in England and Wales" (/20/street-ticker/se24-district, text): 1,228% matches no claim
+- "Houses · 1,751 repeat sales" (/20/street-ticker/se24-district, text): 1,751 matches no claim
+- "+1,228%" (/20/street-ticker/se24-district, text): 1,228% matches no claim
+- "8.8% 80% range 8.7–8.9%" (/20/street-ticker/se24-district, and 1 more page, text): 8.8% matches no claim
+- "8.8% 80% range 8.7–8.9%" (/20/street-ticker/se24-district, and 1 more page, text): 8.7 matches no claim
+- "8.8% 80% range 8.7–8.9%" (/20/street-ticker/se24-district, and 1 more page, text): 8.9% matches no claim
+- "Line chart: Houses in SE24 rose 1,228% since 1995, against Lambeth and England and Wales." (/20/street-ticker/se24-district, aria-label): 1,228% matches no claim
+- "Houses in SE24 rose 1,228% since 1995" (/20/street-ticker/se24-district, text): 1,228% matches no claim
+- "Flats · 2,454 repeat sales" (/20/street-ticker/se24-district, text): 2,454 matches no claim
+- "+916%" (/20/street-ticker/se24-district, and 1 more page, text): 916% matches no claim
+- "7.9% 80% range 7.7–8.0%" (/20/street-ticker/se24-district, text): 7.9% matches no claim
+- "7.9% 80% range 7.7–8.0%" (/20/street-ticker/se24-district, text): 7.7 matches no claim
+- "7.9% 80% range 7.7–8.0%" (/20/street-ticker/se24-district, text): 8.0% matches no claim
+- "Line chart: Flats in SE24 rose 916% since 1995, against Lambeth and England and Wales." (/20/street-ticker/se24-district, aria-label): 916% matches no claim
+- "Flats in SE24 rose 916% since 1995" (/20/street-ticker/se24-district, text): 916% matches no claim
+- "+534%" (/20/street-ticker/se24-district, text): 534% matches no claim
+- "6.2% 80% range 6.1–6.3%" (/20/street-ticker/se24-district, and 1 more page, text): 6.2% matches no claim
+- "6.2% 80% range 6.1–6.3%" (/20/street-ticker/se24-district, and 1 more page, text): 6.3% matches no claim
+- "Line chart: Houses in SE24 rose 534% after inflation since 1995, against Lambeth and England and Wales." (/20/street-ticker/se24-district, aria-label): 534% matches no claim
+- "Houses in SE24 rose 534% after inflation since 1995" (/20/street-ticker/se24-district, text): 534% matches no claim
+- "+385%" (/20/street-ticker/se24-district, and 1 more page, text): 385% matches no claim
+- "5.3% 80% range 5.1–5.4%" (/20/street-ticker/se24-district, text): 5.3% matches no claim
+- "5.3% 80% range 5.1–5.4%" (/20/street-ticker/se24-district, text): 5.1 matches no claim
+- "5.3% 80% range 5.1–5.4%" (/20/street-ticker/se24-district, text): 5.4% matches no claim
+- "Line chart: Flats in SE24 rose 385% after inflation since 1995, against Lambeth and England and Wales." (/20/street-ticker/se24-district, aria-label): 385% matches no claim
+- "Flats in SE24 rose 385% after inflation since 1995" (/20/street-ticker/se24-district, text): 385% matches no claim
+- "1 of the 89 street lines here clearly break away from SE24 (the 80% range of the gap excludes zero); the rest move with it." (/20/street-ticker/se24-district, text): 89 matches no claim
+- "The 60 streets in SE24 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against SE24 over the same years" (/20/street-ticker/se24-district, text): 60 matches no claim
+- "Ardbeg Roadflats · 38 sales" (/20/street-ticker/se24-district, text): 38 matches no claim
+- "Beckwith Roadhouses · 33 sales" (/20/street-ticker/se24-district, text): 33 matches no claim
+- "Beckwith Roadflats · 51 sales" (/20/street-ticker/se24-district, text): 51 matches no claim
+- "Brantwood Roadhouses · 27 sales" (/20/street-ticker/se24-district, text): 27 matches no claim
+- "Brockwell Park Gardenshouses · 33 sales" (/20/street-ticker/se24-district, text): 33 matches no claim
+- "Burbage Roadhouses · 26 sales" (/20/street-ticker/se24-district, text): 26 matches no claim
+- "Carver Roadhouses · 13 sales" (/20/street-ticker/se24-district, text): 13 matches no claim
+- "Casino Avenuehouses · 20 sales" (/20/street-ticker/se24-district, text): 20 matches no claim
+- "Chaucer Roadhouses · 34 sales" (/20/street-ticker/se24-district, and 1 more page, text): 34 matches no claim
+- "Chaucer Roadflats · 69 sales" (/20/street-ticker/se24-district, text): 69 matches no claim
+- "Croxted Roadhouses · 40 sales" (/20/street-ticker/se24-district, text): 40 matches no claim
+- "Croxted Roadflats · 27 sales" (/20/street-ticker/se24-district, text): 27 matches no claim
+- "Danecroft Roadhouses · 58 sales" (/20/street-ticker/se24-district, text): 58 matches no claim
+- "Deerbrook Roadhouses · 13 sales" (/20/street-ticker/se24-district, text): 13 matches no claim
+- "Deerdale Roadflats · 13 sales" (/20/street-ticker/se24-district, text): 13 matches no claim
+- "Delawyk Crescenthouses · 26 sales" (/20/street-ticker/se24-district, text): 26 matches no claim
+- "Elfindale Roadhouses · 58 sales" (/20/street-ticker/se24-district, text): 58 matches no claim
+- "Elfindale Roadflats · 15 sales" (/20/street-ticker/se24-district, text): 15 matches no claim
+- "Elmwood Roadflats · 44 sales" (/20/street-ticker/se24-district, text): 44 matches no claim
+- "Fawnbrake Avenuehouses · 63 sales" (/20/street-ticker/se24-district, text): 63 matches no claim
+- "Fawnbrake Avenueflats · 75 sales" (/20/street-ticker/se24-district, text): 75 matches no claim
+- "Ferndene Roadhouses · 35 sales" (/20/street-ticker/se24-district, text): 35 matches no claim
+- "Frankfurt Roadhouses · 59 sales" (/20/street-ticker/se24-district, text): 59 matches no claim
+- "Gubyon Avenuehouses · 31 sales" (/20/street-ticker/se24-district, text): 31 matches no claim
+- "Gubyon Avenueflats · 33 sales" (/20/street-ticker/se24-district, text): 33 matches no claim
+- "Guernsey Grovehouses · 23 sales" (/20/street-ticker/se24-district, text): 23 matches no claim
+- "Half Moon Lanehouses · 34 sales" (/20/street-ticker/se24-district, text): 34 matches no claim
+- "Half Moon Laneflats · 56 sales" (/20/street-ticker/se24-district, text): 56 matches no claim
+- "−1.4 pts" (/20/street-ticker/se24-district, and 1 more page, text): 1.4 pts matches no claim
+- "Herne Hillflats · 149 sales" (/20/street-ticker/se24-district, text): 149 matches no claim
+- "Herne Hill Roadhouses · 62 sales" (/20/street-ticker/se24-district, text): 62 matches no claim
+- "Herne Hill Roadflats · 165 sales" (/20/street-ticker/se24-district, text): 165 matches no claim
+- "Hinton Roadhouses · 28 sales" (/20/street-ticker/se24-district, text): 28 matches no claim
+- "Hinton Roadflats · 38 sales" (/20/street-ticker/se24-district, text): 38 matches no claim
+- "Hollingbourne Roadhouses · 35 sales" (/20/street-ticker/se24-district, text): 35 matches no claim
+- "Holmdene Avenuehouses · 42 sales" (/20/street-ticker/se24-district, text): 42 matches no claim
+- "Holmdene Avenueflats · 56 sales" (/20/street-ticker/se24-district, text): 56 matches no claim
+- "Hurst Streetflats · 37 sales" (/20/street-ticker/se24-district, text): 37 matches no claim
+- "Kestrel Avenueflats · 69 sales" (/20/street-ticker/se24-district, text): 69 matches no claim
+- "Lowden Roadhouses · 83 sales" (/20/street-ticker/se24-district, text): 83 matches no claim
+- "Mayall Roadhouses · 91 sales" (/20/street-ticker/se24-district, text): 91 matches no claim
+- "Mayall Roadflats · 35 sales" (/20/street-ticker/se24-district, text): 35 matches no claim
+- "Milkwood Roadhouses · 44 sales" (/20/street-ticker/se24-district, text): 44 matches no claim
+- "Milkwood Roadflats · 69 sales" (/20/street-ticker/se24-district, text): 69 matches no claim
+- "Milton Roadhouses · 43 sales" (/20/street-ticker/se24-district, text): 43 matches no claim
+- "Milton Roadflats · 69 sales" (/20/street-ticker/se24-district, text): 69 matches no claim
+- "Norwood Roadhouses · 25 sales" (/20/street-ticker/se24-district, text): 25 matches no claim
+- "Norwood Roadflats · 304 sales" (/20/street-ticker/se24-district, text): 304 matches no claim
+- "Oakbank Groveflats · 25 sales" (/20/street-ticker/se24-district, text): 25 matches no claim
+- "Peabody Estateflats · 41 sales · from 2006" (/20/street-ticker/se24-district, text): 41 matches no claim
+- "Poplar Roadhouses · 33 sales" (/20/street-ticker/se24-district, text): 33 matches no claim
+- "Poplar Walkflats · 14 sales" (/20/street-ticker/se24-district, text): 14 matches no claim
+- "Railton Roadhouses · 64 sales" (/20/street-ticker/se24-district, text): 64 matches no claim
+- "Railton Roadflats · 87 sales" (/20/street-ticker/se24-district, text): 87 matches no claim
+- "Red Post Hillhouses · 39 sales" (/20/street-ticker/se24-district, text): 39 matches no claim
+- "Red Post Hillflats · 21 sales" (/20/street-ticker/se24-district, text): 21 matches no claim
+- "Regent Roadhouses · 18 sales" (/20/street-ticker/se24-district, text): 18 matches no claim
+- "Romola Roadflats · 71 sales" (/20/street-ticker/se24-district, text): 71 matches no claim
+- "Rosendale Roadflats · 18 sales" (/20/street-ticker/se24-district, text): 18 matches no claim
+- "Ruskin Walkhouses · 52 sales" (/20/street-ticker/se24-district, text): 52 matches no claim
+- "Rymer Streethouses · 29 sales" (/20/street-ticker/se24-district, text): 29 matches no claim
+- "Shakespeare Roadhouses · 70 sales" (/20/street-ticker/se24-district, text): 70 matches no claim
+- "Stradella Roadhouses · 32 sales" (/20/street-ticker/se24-district, text): 32 matches no claim
+- "Sunray Avenuehouses · 17 sales" (/20/street-ticker/se24-district, text): 17 matches no claim
+- "Wingmore Roadhouses · 15 sales" (/20/street-ticker/se24-district, text): 15 matches no claim
+- "Wyneham Roadflats · 57 sales" (/20/street-ticker/se24-district, text): 57 matches no claim
+- "Houses in SE4 (Lewisham) rose 1,218% since 1995: No. 7 of 2,136 house districts in England and Wales" (/20/street-ticker/se4-district, text): 1,218% matches no claim
+- "Houses in SE4 (Lewisham) rose 1,218% since 1995: No. 7 of 2,136 house districts in England and Wales" (/20/street-ticker/se4-district, text): 7 matches no claim
+- "Houses · 2,621 repeat sales" (/20/street-ticker/se4-district, text): 2,621 matches no claim
+- "+1,218%" (/20/street-ticker/se4-district, text): 1,218% matches no claim
+- "8.8% 80% range 8.7–9.0%" (/20/street-ticker/se4-district, text): 8.8% matches no claim
+- "8.8% 80% range 8.7–9.0%" (/20/street-ticker/se4-district, text): 8.7 matches no claim
+- "No. 7 of 2,136 house districts in England and Wales." (/20/street-ticker/se4-district, text): 7 matches no claim
+- "Line chart: Houses in SE4 rose 1,218% since 1995, against Lewisham and England and Wales." (/20/street-ticker/se4-district, aria-label): 1,218% matches no claim
+- "Houses in SE4 rose 1,218% since 1995" (/20/street-ticker/se4-district, text): 1,218% matches no claim
+- "Flats · 3,366 repeat sales" (/20/street-ticker/se4-district, text): 3,366 matches no claim
+- "Line chart: Flats in SE4 rose 916% since 1995, against Lewisham and England and Wales." (/20/street-ticker/se4-district, aria-label): 916% matches no claim
+- "Flats in SE4 rose 916% since 1995" (/20/street-ticker/se4-district, text): 916% matches no claim
+- "+530%" (/20/street-ticker/se4-district, text): 530% matches no claim
+- "6.2% 80% range 6.2–6.4%" (/20/street-ticker/se4-district, text): 6.2% matches no claim
+- "6.2% 80% range 6.2–6.4%" (/20/street-ticker/se4-district, text): 6.2 matches no claim
+- "6.2% 80% range 6.2–6.4%" (/20/street-ticker/se4-district, text): 6.4% matches no claim
+- "Line chart: Houses in SE4 rose 530% after inflation since 1995, against Lewisham and England and Wales." (/20/street-ticker/se4-district, aria-label): 530% matches no claim
+- "Houses in SE4 rose 530% after inflation since 1995" (/20/street-ticker/se4-district, text): 530% matches no claim
+- "5.3% 80% range 5.2–5.4%" (/20/street-ticker/se4-district, and 1 more page, text): 5.3% matches no claim
+- "5.3% 80% range 5.2–5.4%" (/20/street-ticker/se4-district, and 1 more page, text): 5.2 matches no claim
+- "5.3% 80% range 5.2–5.4%" (/20/street-ticker/se4-district, and 1 more page, text): 5.4% matches no claim
+- "Line chart: Flats in SE4 rose 385% after inflation since 1995, against Lewisham and England and Wales." (/20/street-ticker/se4-district, aria-label): 385% matches no claim
+- "Flats in SE4 rose 385% after inflation since 1995" (/20/street-ticker/se4-district, text): 385% matches no claim
+- "None of the 142 street lines here clearly breaks away from SE4: each one’s 80% range of its gap with the district includes zero." (/20/street-ticker/se4-district, text): 142 matches no claim
+- "The 93 streets in SE4 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against SE4 over the same years" (/20/street-ticker/se4-district, text): 93 matches no claim
+- "Abbotswell Roadhouses · 13 sales" (/20/street-ticker/se4-district, text): 13 matches no claim
+- "Adelaide Avenuehouses · 17 sales" (/20/street-ticker/se4-district, text): 17 matches no claim
+- "Adelaide Avenueflats · 150 sales" (/20/street-ticker/se4-district, text): 150 matches no claim
+- "Amyruth Roadhouses · 13 sales" (/20/street-ticker/se4-district, text): 13 matches no claim
+- "Arabin Roadhouses · 26 sales" (/20/street-ticker/se4-district, text): 26 matches no claim
+- "Arica Roadhouses · 62 sales" (/20/street-ticker/se4-district, text): 62 matches no claim
+- "Arica Roadflats · 13 sales" (/20/street-ticker/se4-district, text): 13 matches no claim
+- "Aspinall Roadhouses · 17 sales" (/20/street-ticker/se4-district, text): 17 matches no claim
+- "Avignon Roadhouses · 15 sales" (/20/street-ticker/se4-district, text): 15 matches no claim
+- "Avignon Roadflats · 34 sales" (/20/street-ticker/se4-district, text): 34 matches no claim
+- "Bearstead Risehouses · 15 sales" (/20/street-ticker/se4-district, text): 15 matches no claim
+- "Beverley Courthouses · 18 sales" (/20/street-ticker/se4-district, text): 18 matches no claim
+- "Bexhill Roadhouses · 70 sales" (/20/street-ticker/se4-district, text): 70 matches no claim
+- "Braxfield Roadhouses · 33 sales" (/20/street-ticker/se4-district, text): 33 matches no claim
+- "Braxfield Roadflats · 33 sales" (/20/street-ticker/se4-district, text): 33 matches no claim
+- "Breakspears Mewshouses · 15 sales" (/20/street-ticker/se4-district, text): 15 matches no claim
+- "Breakspears Roadhouses · 29 sales" (/20/street-ticker/se4-district, text): 29 matches no claim
+- "Breakspears Roadflats · 196 sales" (/20/street-ticker/se4-district, text): 196 matches no claim
+- "Brightling Roadhouses · 21 sales" (/20/street-ticker/se4-district, text): 21 matches no claim
+- "Brockill Crescenthouses · 26 sales" (/20/street-ticker/se4-district, text): 26 matches no claim
+- "Brockley Grovehouses · 62 sales" (/20/street-ticker/se4-district, text): 62 matches no claim
+- "Brockley Groveflats · 47 sales" (/20/street-ticker/se4-district, text): 47 matches no claim
+- "Brockley Hall Roadhouses · 13 sales" (/20/street-ticker/se4-district, text): 13 matches no claim
+- "Brockley Roadhouses · 24 sales" (/20/street-ticker/se4-district, text): 24 matches no claim
+- "Brockley Roadflats · 88 sales" (/20/street-ticker/se4-district, text): 88 matches no claim
+- "Buckthorne Roadhouses · 53 sales" (/20/street-ticker/se4-district, text): 53 matches no claim
+- "Chalsey Roadflats · 33 sales" (/20/street-ticker/se4-district, text): 33 matches no claim
+- "Chudleigh Roadhouses · 62 sales" (/20/street-ticker/se4-district, text): 62 matches no claim
+- "Chudleigh Roadflats · 25 sales" (/20/street-ticker/se4-district, text): 25 matches no claim
+- "Comerford Roadhouses · 23 sales" (/20/street-ticker/se4-district, text): 23 matches no claim
+- "Cranfield Roadflats · 66 sales" (/20/street-ticker/se4-district, text): 66 matches no claim
+- "Crofton Park Roadhouses · 106 sales" (/20/street-ticker/se4-district, text): 106 matches no claim
+- "Crofton Park Roadflats · 44 sales" (/20/street-ticker/se4-district, text): 44 matches no claim
+- "Croftongate Wayhouses · 17 sales" (/20/street-ticker/se4-district, text): 17 matches no claim
+- "Croftongate Wayflats · 46 sales" (/20/street-ticker/se4-district, text): 46 matches no claim
+- "Dalrymple Roadhouses · 14 sales" (/20/street-ticker/se4-district, text): 14 matches no claim
+- "Dalrymple Roadflats · 27 sales" (/20/street-ticker/se4-district, text): 27 matches no claim
+- "Darfield Roadhouses · 33 sales" (/20/street-ticker/se4-district, text): 33 matches no claim
+- "Darfield Roadflats · 26 sales" (/20/street-ticker/se4-district, text): 26 matches no claim
+- "Drakefell Roadhouses · 26 sales" (/20/street-ticker/se4-district, text): 26 matches no claim
+- "Drakefell Roadflats · 55 sales" (/20/street-ticker/se4-district, text): 55 matches no claim
+- "Dressington Avenuehouses · 20 sales" (/20/street-ticker/se4-district, text): 20 matches no claim
+- "Dundalk Roadflats · 27 sales" (/20/street-ticker/se4-district, text): 27 matches no claim
+- "Endwell Roadhouses · 20 sales" (/20/street-ticker/se4-district, text): 20 matches no claim
+- "Ewhurst Roadhouses · 75 sales" (/20/street-ticker/se4-district, text): 75 matches no claim
+- "Finland Roadhouses · 25 sales" (/20/street-ticker/se4-district, text): 25 matches no claim
+- "Finland Roadflats · 35 sales" (/20/street-ticker/se4-district, text): 35 matches no claim
+- "Foxberry Roadhouses · 46 sales" (/20/street-ticker/se4-district, text): 46 matches no claim
+- "Foxberry Roadflats · 35 sales" (/20/street-ticker/se4-district, text): 35 matches no claim
+- "Foxborough Gardenshouses · 39 sales" (/20/street-ticker/se4-district, text): 39 matches no claim
+- "Foxborough Gardensflats · 17 sales" (/20/street-ticker/se4-district, text): 17 matches no claim
+- "Foxwell Streetflats · 38 sales" (/20/street-ticker/se4-district, text): 38 matches no claim
+- "Frendsbury Roadflats · 14 sales · from 2007" (/20/street-ticker/se4-district, text): 14 matches no claim
+- "Garsington Mewshouses · 14 sales" (/20/street-ticker/se4-district, text): 14 matches no claim
+- "Geoffrey Roadflats · 34 sales" (/20/street-ticker/se4-district, text): 34 matches no claim
+- "Gordonbrock Roadhouses · 13 sales" (/20/street-ticker/se4-district, text): 13 matches no claim
+- "Greatfield Closeflats · 13 sales" (/20/street-ticker/se4-district, text): 13 matches no claim
+- "Harcourt Roadhouses · 21 sales" (/20/street-ticker/se4-district, text): 21 matches no claim
+- "Harefield Roadhouses · 17 sales" (/20/street-ticker/se4-district, text): 17 matches no claim
+- "Hazeldon Roadhouses · 34 sales" (/20/street-ticker/se4-district, text): 34 matches no claim
+- "Hazeldon Roadflats · 29 sales" (/20/street-ticker/se4-district, text): 29 matches no claim
+- "Henryson Roadhouses · 13 sales" (/20/street-ticker/se4-district, text): 13 matches no claim
+- "Hilly Fields Crescentflats · 27 sales" (/20/street-ticker/se4-district, text): 27 matches no claim
+- "Holdenby Roadhouses · 37 sales" (/20/street-ticker/se4-district, text): 37 matches no claim
+- "Holdenby Roadflats · 17 sales" (/20/street-ticker/se4-district, text): 17 matches no claim
+- "Howson Roadhouses · 58 sales" (/20/street-ticker/se4-district, text): 58 matches no claim
+- "Howson Roadflats · 20 sales" (/20/street-ticker/se4-district, text): 20 matches no claim
+- "Ivy Roadflats · 18 sales" (/20/street-ticker/se4-district, text): 18 matches no claim
+- "Kneller Roadhouses · 42 sales" (/20/street-ticker/se4-district, text): 42 matches no claim
+- "Lewisham Wayflats · 103 sales" (/20/street-ticker/se4-district, text): 103 matches no claim
+- "Lloyd Villasflats · 53 sales" (/20/street-ticker/se4-district, text): 53 matches no claim
+- "Malpas Roadhouses · 93 sales" (/20/street-ticker/se4-district, text): 93 matches no claim
+- "Malpas Roadflats · 60 sales" (/20/street-ticker/se4-district, text): 60 matches no claim
+- "Manor Avenuehouses · 15 sales" (/20/street-ticker/se4-district, text): 15 matches no claim
+- "Manor Avenueflats · 157 sales" (/20/street-ticker/se4-district, text): 157 matches no claim
+- "Mantle Roadflats · 13 sales" (/20/street-ticker/se4-district, text): 13 matches no claim
+- "Manwood Roadhouses · 151 sales" (/20/street-ticker/se4-district, text): 151 matches no claim
+- "Merritt Roadhouses · 44 sales" (/20/street-ticker/se4-district, text): 44 matches no claim
+- "Merritt Roadflats · 51 sales" (/20/street-ticker/se4-district, text): 51 matches no claim
+- "Montague Avenueflats · 27 sales" (/20/street-ticker/se4-district, text): 27 matches no claim
+- "Pendrell Roadhouses · 14 sales" (/20/street-ticker/se4-district, text): 14 matches no claim
+- "Pendrell Roadflats · 27 sales" (/20/street-ticker/se4-district, text): 27 matches no claim
+- "Pincott Placehouses · 27 sales" (/20/street-ticker/se4-district, text): 27 matches no claim
+- "Pincott Placeflats · 71 sales" (/20/street-ticker/se4-district, text): 71 matches no claim
+- "Revelon Roadhouses · 40 sales" (/20/street-ticker/se4-district, text): 40 matches no claim
+- "Rokeby Roadhouses · 21 sales" (/20/street-ticker/se4-district, text): 21 matches no claim
+- "Rushford Roadhouses · 33 sales" (/20/street-ticker/se4-district, text): 33 matches no claim
+- "Salehurst Roadhouses · 130 sales" (/20/street-ticker/se4-district, text): 130 matches no claim
+- "Sevenoaks Roadhouses · 33 sales" (/20/street-ticker/se4-district, text): 33 matches no claim
+- "Seymour Gardenshouses · 29 sales" (/20/street-ticker/se4-district, text): 29 matches no claim
+- "Seymour Gardensflats · 50 sales" (/20/street-ticker/se4-district, text): 50 matches no claim
+- "St Asaph Roadhouses · 49 sales" (/20/street-ticker/se4-district, text): 49 matches no claim
+- "St Asaph Roadflats · 115 sales" (/20/street-ticker/se4-district, text): 115 matches no claim
+- "St Margarets Roadhouses · 18 sales" (/20/street-ticker/se4-district, text): 18 matches no claim
+- "St Margarets Roadflats · 32 sales" (/20/street-ticker/se4-district, text): 32 matches no claim
+- "St Norbert Roadhouses · 27 sales" (/20/street-ticker/se4-district, text): 27 matches no claim
+- "Tack Mewshouses · 13 sales" (/20/street-ticker/se4-district, text): 13 matches no claim
+- "Tressillian Roadhouses · 43 sales" (/20/street-ticker/se4-district, text): 43 matches no claim
+- "Tressillian Roadflats · 255 sales" (/20/street-ticker/se4-district, text): 255 matches no claim
+- "Turnham Roadflats · 26 sales" (/20/street-ticker/se4-district, text): 26 matches no claim
+- "Tyrwhitt Roadflats · 155 sales" (/20/street-ticker/se4-district, text): 155 matches no claim
+- "Upper Brockley Roadhouses · 54 sales" (/20/street-ticker/se4-district, text): 54 matches no claim
+- "Whitbread Roadhouses · 14 sales" (/20/street-ticker/se4-district, text): 14 matches no claim
+- "Whitbread Roadflats · 33 sales" (/20/street-ticker/se4-district, text): 33 matches no claim
+- "Wickham Gardensflats · 15 sales" (/20/street-ticker/se4-district, text): 15 matches no claim
+- "Wickham Roadhouses · 14 sales" (/20/street-ticker/se4-district, text): 14 matches no claim
+- "Wickham Roadflats · 250 sales" (/20/street-ticker/se4-district, text): 250 matches no claim
+- "Houses in E17 (Waltham Forest) rose 1,216% since 1995: No. 8 of 2,136 house districts in England and Wales" (/20/street-ticker/e17-district, text): 1,216% matches no claim
+- "Houses · 10,692 repeat sales" (/20/street-ticker/e17-district, text): 10,692 matches no claim
+- "+1,216%" (/20/street-ticker/e17-district, text): 1,216% matches no claim
+- "Line chart: Houses in E17 rose 1,216% since 1995, against Waltham Forest and England and Wales." (/20/street-ticker/e17-district, aria-label): 1,216% matches no claim
+- "Houses in E17 rose 1,216% since 1995" (/20/street-ticker/e17-district, text): 1,216% matches no claim
+- "Flats · 9,019 repeat sales" (/20/street-ticker/e17-district, text): 9,019 matches no claim
+- "+948%" (/20/street-ticker/e17-district, text): 948% matches no claim
+- "8.0% 80% range 7.9–8.0%" (/20/street-ticker/e17-district, text): 8.0% matches no claim
+- "8.0% 80% range 7.9–8.0%" (/20/street-ticker/e17-district, text): 7.9 matches no claim
+- "No. 7 of 1,229 flat districts in England and Wales." (/20/street-ticker/e17-district, text): 7 matches no claim
+- "Line chart: Flats in E17 rose 948% since 1995, against Waltham Forest and England and Wales." (/20/street-ticker/e17-district, aria-label): 948% matches no claim
+- "Flats in E17 rose 948% since 1995" (/20/street-ticker/e17-district, text): 948% matches no claim
+- "+529%" (/20/street-ticker/e17-district, text): 529% matches no claim
+- "Line chart: Houses in E17 rose 529% after inflation since 1995, against Waltham Forest and England and Wales." (/20/street-ticker/e17-district, aria-label): 529% matches no claim
+- "Houses in E17 rose 529% after inflation since 1995" (/20/street-ticker/e17-district, text): 529% matches no claim
+- "+401%" (/20/street-ticker/e17-district, text): 401% matches no claim
+- "5.4% 80% range 5.3–5.5%" (/20/street-ticker/e17-district, text): 5.4% matches no claim
+- "5.4% 80% range 5.3–5.5%" (/20/street-ticker/e17-district, text): 5.3 matches no claim
+- "Line chart: Flats in E17 rose 401% after inflation since 1995, against Waltham Forest and England and Wales." (/20/street-ticker/e17-district, aria-label): 401% matches no claim
+- "Flats in E17 rose 401% after inflation since 1995" (/20/street-ticker/e17-district, text): 401% matches no claim
+- "9 of the 481 street lines here clearly break away from E17 (the 80% range of the gap excludes zero); the rest move with it." (/20/street-ticker/e17-district, text): 481 matches no claim
+- "The 360 streets in E17 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against E17 over the same years" (/20/street-ticker/e17-district, text): 360 matches no claim
+- "Acacia Roadhouses · 89 sales" (/20/street-ticker/e17-district, text): 89 matches no claim
+- "Addison Roadhouses · 15 sales" (/20/street-ticker/e17-district, text): 15 matches no claim
+- "Albert Roadhouses · 24 sales" (/20/street-ticker/e17-district, text): 24 matches no claim
+- "Albert Roadflats · 18 sales" (/20/street-ticker/e17-district, text): 18 matches no claim
+- "Ardleigh Roadhouses · 29 sales" (/20/street-ticker/e17-district, text): 29 matches no claim
+- "Arkley Roadflats · 21 sales" (/20/street-ticker/e17-district, text): 21 matches no claim
+- "Ascham Endhouses · 13 sales" (/20/street-ticker/e17-district, text): 13 matches no claim
+- "Attlee Terraceflats · 27 sales" (/20/street-ticker/e17-district, text): 27 matches no claim
+- "Aubrey Roadhouses · 48 sales" (/20/street-ticker/e17-district, text): 48 matches no claim
+- "Aveling Park Roadhouses · 72 sales" (/20/street-ticker/e17-district, text): 72 matches no claim
+- "Avon Roadflats · 18 sales" (/20/street-ticker/e17-district, text): 18 matches no claim
+- "Avondale Roadhouses · 13 sales" (/20/street-ticker/e17-district, text): 13 matches no claim
+- "Badlis Roadhouses · 21 sales" (/20/street-ticker/e17-district, text): 21 matches no claim
+- "Badlis Roadflats · 55 sales" (/20/street-ticker/e17-district, text): 55 matches no claim
+- "Bakers Avenueflats · 17 sales" (/20/street-ticker/e17-district, text): 17 matches no claim
+- "Barclay Roadhouses · 110 sales" (/20/street-ticker/e17-district, text): 110 matches no claim
+- "Barclay Roadflats · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "Barrett Roadhouses · 37 sales" (/20/street-ticker/e17-district, text): 37 matches no claim
+- "Barrett Roadflats · 26 sales" (/20/street-ticker/e17-district, text): 26 matches no claim
+- "Beacontree Avenuehouses · 25 sales" (/20/street-ticker/e17-district, text): 25 matches no claim
+- "Bedford Roadhouses · 75 sales" (/20/street-ticker/e17-district, text): 75 matches no claim
+- "Belgrave Roadhouses · 99 sales" (/20/street-ticker/e17-district, text): 99 matches no claim
+- "Belgrave Roadflats · 13 sales" (/20/street-ticker/e17-district, text): 13 matches no claim
+- "Belle Vue Roadhouses · 23 sales" (/20/street-ticker/e17-district, text): 23 matches no claim
+- "Bemsted Roadhouses · 25 sales" (/20/street-ticker/e17-district, text): 25 matches no claim
+- "Bemsted Roadflats · 68 sales" (/20/street-ticker/e17-district, text): 68 matches no claim
+- "Beresford Roadhouses · 31 sales" (/20/street-ticker/e17-district, text): 31 matches no claim
+- "Beulah Roadhouses · 76 sales" (/20/street-ticker/e17-district, text): 76 matches no claim
+- "Beulah Roadflats · 59 sales" (/20/street-ticker/e17-district, text): 59 matches no claim
+- "Billet Roadhouses · 77 sales" (/20/street-ticker/e17-district, text): 77 matches no claim
+- "Billet Roadflats · 37 sales" (/20/street-ticker/e17-district, text): 37 matches no claim
+- "Bishops Closeflats · 20 sales" (/20/street-ticker/e17-district, text): 20 matches no claim
+- "Blackhorse Lanehouses · 70 sales" (/20/street-ticker/e17-district, text): 70 matches no claim
+- "Blackhorse Laneflats · 24 sales" (/20/street-ticker/e17-district, text): 24 matches no claim
+- "Blackhorse Roadhouses · 18 sales" (/20/street-ticker/e17-district, text): 18 matches no claim
+- "Blackhorse Roadflats · 29 sales" (/20/street-ticker/e17-district, text): 29 matches no claim
+- "Blenheim Roadhouses · 55 sales" (/20/street-ticker/e17-district, text): 55 matches no claim
+- "Blyth Roadflats · 125 sales" (/20/street-ticker/e17-district, text): 125 matches no claim
+- "Boundary Roadhouses · 52 sales" (/20/street-ticker/e17-district, text): 52 matches no claim
+- "Boundary Roadflats · 39 sales" (/20/street-ticker/e17-district, text): 39 matches no claim
+- "Bowdon Roadhouses · 26 sales" (/20/street-ticker/e17-district, text): 26 matches no claim
+- "Bramley Closehouses · 26 sales" (/20/street-ticker/e17-district, text): 26 matches no claim
+- "Brettenham Roadflats · 398 sales" (/20/street-ticker/e17-district, text): 398 matches no claim
+- "Bridge Endhouses · 42 sales" (/20/street-ticker/e17-district, text): 42 matches no claim
+- "Brighton Avenueflats · 59 sales" (/20/street-ticker/e17-district, text): 59 matches no claim
+- "Bromley Roadhouses · 64 sales" (/20/street-ticker/e17-district, text): 64 matches no claim
+- "Brookdale Roadhouses · 46 sales" (/20/street-ticker/e17-district, text): 46 matches no claim
+- "Brookfield Avenuehouses · 31 sales" (/20/street-ticker/e17-district, text): 31 matches no claim
+- "Brookscroft Roadhouses · 58 sales" (/20/street-ticker/e17-district, text): 58 matches no claim
+- "Brookscroft Roadflats · 28 sales" (/20/street-ticker/e17-district, text): 28 matches no claim
+- "Browns Roadhouses · 28 sales" (/20/street-ticker/e17-district, text): 28 matches no claim
+- "Brunswick Streethouses · 35 sales" (/20/street-ticker/e17-district, text): 35 matches no claim
+- "Bunyan Roadhouses · 51 sales" (/20/street-ticker/e17-district, text): 51 matches no claim
+- "Butterfieldsflats · 15 sales · from 2015" (/20/street-ticker/e17-district, text): 15 matches no claim
+- "Buxton Roadflats · 15 sales" (/20/street-ticker/e17-district, text): 15 matches no claim
+- "Byron Roadhouses · 76 sales" (/20/street-ticker/e17-district, text): 76 matches no claim
+- "Cairo Roadflats · 27 sales" (/20/street-ticker/e17-district, text): 27 matches no claim
+- "Callis Roadflats · 32 sales" (/20/street-ticker/e17-district, text): 32 matches no claim
+- "Camden Roadflats · 29 sales" (/20/street-ticker/e17-district, text): 29 matches no claim
+- "Campus Roadhouses · 15 sales" (/20/street-ticker/e17-district, text): 15 matches no claim
+- "Canning Roadhouses · 23 sales" (/20/street-ticker/e17-district, text): 23 matches no claim
+- "Carisbrooke Roadflats · 29 sales" (/20/street-ticker/e17-district, text): 29 matches no claim
+- "Carlton Roadhouses · 53 sales" (/20/street-ticker/e17-district, text): 53 matches no claim
+- "Carr Roadhouses · 20 sales" (/20/street-ticker/e17-district, text): 20 matches no claim
+- "Carr Roadflats · 303 sales" (/20/street-ticker/e17-district, text): 303 matches no claim
+- "Cassiobury Roadhouses · 31 sales" (/20/street-ticker/e17-district, text): 31 matches no claim
+- "Castleton Roadhouses · 21 sales" (/20/street-ticker/e17-district, text): 21 matches no claim
+- "Cazenove Roadhouses · 34 sales" (/20/street-ticker/e17-district, text): 34 matches no claim
+- "Cecil Roadhouses · 20 sales" (/20/street-ticker/e17-district, text): 20 matches no claim
+- "Cedars Avenuehouses · 15 sales" (/20/street-ticker/e17-district, text): 15 matches no claim
+- "Century Roadhouses · 65 sales" (/20/street-ticker/e17-district, text): 65 matches no claim
+- "Chamberlain Placeflats · 133 sales" (/20/street-ticker/e17-district, text): 133 matches no claim
+- "Chatham Roadhouses · 54 sales" (/20/street-ticker/e17-district, text): 54 matches no claim
+- "Chelmsford Roadhouses · 107 sales" (/20/street-ticker/e17-district, text): 107 matches no claim
+- "Cheshire Closehouses · 18 sales" (/20/street-ticker/e17-district, text): 18 matches no claim
+- "Chester Roadhouses · 41 sales" (/20/street-ticker/e17-district, text): 41 matches no claim
+- "Chestnut Avenue Southhouses · 47 sales" (/20/street-ticker/e17-district, text): 47 matches no claim
+- "Chewton Roadflats · 93 sales" (/20/street-ticker/e17-district, text): 93 matches no claim
+- "Chingford Roadhouses · 119 sales" (/20/street-ticker/e17-district, text): 119 matches no claim
+- "Chingford Roadflats · 92 sales" (/20/street-ticker/e17-district, text): 92 matches no claim
+- "Church Hillflats · 42 sales" (/20/street-ticker/e17-district, text): 42 matches no claim
+- "Church Hill Roadhouses · 15 sales" (/20/street-ticker/e17-district, text): 15 matches no claim
+- "Clacton Roadhouses · 103 sales" (/20/street-ticker/e17-district, text): 103 matches no claim
+- "Claremont Roadhouses · 15 sales" (/20/street-ticker/e17-district, text): 15 matches no claim
+- "Clarence Roadhouses · 65 sales" (/20/street-ticker/e17-district, text): 65 matches no claim
+- "Clarendon Roadhouses · 24 sales" (/20/street-ticker/e17-district, text): 24 matches no claim
+- "Clarendon Roadflats · 24 sales" (/20/street-ticker/e17-district, text): 24 matches no claim
+- "Cleveland Park Avenueflats · 70 sales" (/20/street-ticker/e17-district, text): 70 matches no claim
+- "Clifford Roadhouses · 24 sales" (/20/street-ticker/e17-district, text): 24 matches no claim
+- "Clifton Avenuehouses · 13 sales" (/20/street-ticker/e17-district, text): 13 matches no claim
+- "Coleridge Roadhouses · 17 sales" (/20/street-ticker/e17-district, text): 17 matches no claim
+- "Comely Bank Roadhouses · 13 sales" (/20/street-ticker/e17-district, text): 13 matches no claim
+- "Comely Bank Roadflats · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "Copeland Roadhouses · 26 sales" (/20/street-ticker/e17-district, text): 26 matches no claim
+- "Coppermill Lanehouses · 25 sales" (/20/street-ticker/e17-district, text): 25 matches no claim
+- "Coppermill Laneflats · 122 sales" (/20/street-ticker/e17-district, text): 122 matches no claim
+- "Corbett Roadhouses · 42 sales" (/20/street-ticker/e17-district, text): 42 matches no claim
+- "Cornwallis Roadflats · 63 sales" (/20/street-ticker/e17-district, text): 63 matches no claim
+- "Cottenham Roadflats · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "Courtenay Roadflats · 66 sales" (/20/street-ticker/e17-district, text): 66 matches no claim
+- "Cromwell Roadhouses · 55 sales" (/20/street-ticker/e17-district, text): 55 matches no claim
+- "Cumberland Roadhouses · 26 sales" (/20/street-ticker/e17-district, text): 26 matches no claim
+- "Devonshire Roadflats · 17 sales" (/20/street-ticker/e17-district, text): 17 matches no claim
+- "Diana Roadflats · 134 sales" (/20/street-ticker/e17-district, text): 134 matches no claim
+- "Douglas Avenuehouses · 43 sales" (/20/street-ticker/e17-district, text): 43 matches no claim
+- "Downsfield Roadhouses · 42 sales" (/20/street-ticker/e17-district, text): 42 matches no claim
+- "Eden Roadhouses · 71 sales" (/20/street-ticker/e17-district, text): 71 matches no claim
+- "Edinburgh Roadhouses · 29 sales" (/20/street-ticker/e17-district, text): 29 matches no claim
+- "Edinburgh Roadflats · 26 sales" (/20/street-ticker/e17-district, text): 26 matches no claim
+- "Edward Roadflats · 224 sales" (/20/street-ticker/e17-district, text): 224 matches no claim
+- "+0.4 pts" (/20/street-ticker/e17-district, text): 0.4 pts matches no claim
+- "Elmfield Roadhouses · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "Elmsdale Roadhouses · 24 sales" (/20/street-ticker/e17-district, text): 24 matches no claim
+- "Elmsdale Roadflats · 34 sales" (/20/street-ticker/e17-district, text): 34 matches no claim
+- "Elphinstone Roadhouses · 73 sales" (/20/street-ticker/e17-district, text): 73 matches no claim
+- "Erskine Roadhouses · 17 sales" (/20/street-ticker/e17-district, text): 17 matches no claim
+- "Erskine Roadflats · 38 sales" (/20/street-ticker/e17-district, text): 38 matches no claim
+- "Exeter Roadhouses · 17 sales" (/20/street-ticker/e17-district, text): 17 matches no claim
+- "Exmouth Roadhouses · 48 sales" (/20/street-ticker/e17-district, text): 48 matches no claim
+- "Fairfield Roadhouses · 38 sales" (/20/street-ticker/e17-district, text): 38 matches no claim
+- "Falmer Roadhouses · 28 sales" (/20/street-ticker/e17-district, text): 28 matches no claim
+- "Falmer Roadflats · 13 sales" (/20/street-ticker/e17-district, text): 13 matches no claim
+- "Farnan Avenuehouses · 40 sales" (/20/street-ticker/e17-district, text): 40 matches no claim
+- "Farnborough Avenuehouses · 25 sales" (/20/street-ticker/e17-district, text): 25 matches no claim
+- "Ferndale Avenuehouses · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "Fernhill Courtflats · 15 sales" (/20/street-ticker/e17-district, text): 15 matches no claim
+- "First Avenueflats · 20 sales" (/20/street-ticker/e17-district, text): 20 matches no claim
+- "Fleeming Roadflats · 254 sales" (/20/street-ticker/e17-district, text): 254 matches no claim
+- "Folkestone Roadflats · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "Forest Risehouses · 13 sales" (/20/street-ticker/e17-district, text): 13 matches no claim
+- "Forest Riseflats · 44 sales" (/20/street-ticker/e17-district, text): 44 matches no claim
+- "Forest Roadhouses · 68 sales" (/20/street-ticker/e17-district, text): 68 matches no claim
+- "Forest Roadflats · 208 sales" (/20/street-ticker/e17-district, text): 208 matches no claim
+- "Forest View Roadhouses · 40 sales" (/20/street-ticker/e17-district, text): 40 matches no claim
+- "Forster Roadhouses · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "Fraser Roadflats · 18 sales" (/20/street-ticker/e17-district, text): 18 matches no claim
+- "Fulbourne Roadhouses · 128 sales" (/20/street-ticker/e17-district, text): 128 matches no claim
+- "Fyfield Roadhouses · 40 sales" (/20/street-ticker/e17-district, text): 40 matches no claim
+- "Gandhi Closeflats · 55 sales" (/20/street-ticker/e17-district, text): 55 matches no claim
+- "Garner Roadhouses · 54 sales" (/20/street-ticker/e17-district, text): 54 matches no claim
+- "Gaywood Roadhouses · 23 sales" (/20/street-ticker/e17-district, text): 23 matches no claim
+- "Glenthorne Roadhouses · 20 sales" (/20/street-ticker/e17-district, text): 20 matches no claim
+- "Glenthorne Roadflats · 34 sales" (/20/street-ticker/e17-district, text): 34 matches no claim
+- "Gloucester Roadhouses · 55 sales" (/20/street-ticker/e17-district, text): 55 matches no claim
+- "Goldsmith Roadhouses · 70 sales" (/20/street-ticker/e17-district, text): 70 matches no claim
+- "Gosport Roadhouses · 51 sales" (/20/street-ticker/e17-district, text): 51 matches no claim
+- "Granville Roadhouses · 47 sales" (/20/street-ticker/e17-district, text): 47 matches no claim
+- "Granville Roadflats · 31 sales" (/20/street-ticker/e17-district, text): 31 matches no claim
+- "Green Pond Closeflats · 168 sales" (/20/street-ticker/e17-district, text): 168 matches no claim
+- "Green Pond Roadflats · 15 sales" (/20/street-ticker/e17-district, text): 15 matches no claim
+- "Greenacre Gardensflats · 49 sales" (/20/street-ticker/e17-district, text): 49 matches no claim
+- "Greenleaf Roadflats · 29 sales" (/20/street-ticker/e17-district, text): 29 matches no claim
+- "Greenway Avenuehouses · 64 sales" (/20/street-ticker/e17-district, text): 64 matches no claim
+- "Greville Roadhouses · 34 sales" (/20/street-ticker/e17-district, text): 34 matches no claim
+- "Grosvenor Park Roadhouses · 37 sales" (/20/street-ticker/e17-district, text): 37 matches no claim
+- "Grove Roadhouses · 66 sales" (/20/street-ticker/e17-district, text): 66 matches no claim
+- "Grove Roadflats · 55 sales" (/20/street-ticker/e17-district, text): 55 matches no claim
+- "Guildford Roadhouses · 25 sales" (/20/street-ticker/e17-district, text): 25 matches no claim
+- "Hale End Roadhouses · 40 sales" (/20/street-ticker/e17-district, text): 40 matches no claim
+- "Hamilton Roadhouses · 23 sales" (/20/street-ticker/e17-district, text): 23 matches no claim
+- "Haroldstone Roadhouses · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "Haroldstone Roadflats · 39 sales" (/20/street-ticker/e17-district, text): 39 matches no claim
+- "Harris Streetflats · 68 sales" (/20/street-ticker/e17-district, text): 68 matches no claim
+- "Hartington Roadhouses · 76 sales" (/20/street-ticker/e17-district, text): 76 matches no claim
+- "Hatherley Roadhouses · 21 sales" (/20/street-ticker/e17-district, text): 21 matches no claim
+- "Hatherley Roadflats · 46 sales" (/20/street-ticker/e17-district, text): 46 matches no claim
+- "Havant Roadhouses · 47 sales" (/20/street-ticker/e17-district, text): 47 matches no claim
+- "Havant Roadflats · 20 sales" (/20/street-ticker/e17-district, text): 20 matches no claim
+- "Hawarden Roadflats · 61 sales" (/20/street-ticker/e17-district, text): 61 matches no claim
+- "Hawker Placeflats · 78 sales · from 2007" (/20/street-ticker/e17-district, text): 78 matches no claim
+- "2.7%" (/20/street-ticker/e17-district, and 15 more pages, text): 2.7% matches no claim
+- "−1.6 pts" (/20/street-ticker/e17-district, text): 1.6 pts matches no claim
+- "Hazelwood Roadhouses · 18 sales" (/20/street-ticker/e17-district, text): 18 matches no claim
+- "Hazelwood Roadflats · 53 sales" (/20/street-ticker/e17-district, text): 53 matches no claim
+- "Hecham Closehouses · 13 sales" (/20/street-ticker/e17-district, text): 13 matches no claim
+- "Hervey Park Roadhouses · 57 sales" (/20/street-ticker/e17-district, text): 57 matches no claim
+- "Hibbert Roadhouses · 15 sales" (/20/street-ticker/e17-district, text): 15 matches no claim
+- "High Streetflats · 17 sales" (/20/street-ticker/e17-district, text): 17 matches no claim
+- "Higham Hill Roadhouses · 94 sales" (/20/street-ticker/e17-district, text): 94 matches no claim
+- "Hillcrest Roadhouses · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "Hillside Gardenshouses · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "Hitcham Roadflats · 104 sales" (/20/street-ticker/e17-district, text): 104 matches no claim
+- "Hoe Streethouses · 35 sales" (/20/street-ticker/e17-district, text): 35 matches no claim
+- "Hoe Streetflats · 48 sales" (/20/street-ticker/e17-district, text): 48 matches no claim
+- "Howard Roadhouses · 44 sales" (/20/street-ticker/e17-district, text): 44 matches no claim
+- "Howard Roadflats · 99 sales" (/20/street-ticker/e17-district, text): 99 matches no claim
+- "Hurst Roadhouses · 32 sales" (/20/street-ticker/e17-district, text): 32 matches no claim
+- "Ivy Roadhouses · 18 sales" (/20/street-ticker/e17-district, text): 18 matches no claim
+- "Jewel Roadhouses · 32 sales" (/20/street-ticker/e17-district, text): 32 matches no claim
+- "Kenilworth Avenuehouses · 66 sales" (/20/street-ticker/e17-district, text): 66 matches no claim
+- "Kimberley Roadhouses · 25 sales" (/20/street-ticker/e17-district, text): 25 matches no claim
+- "King Edward Roadhouses · 54 sales" (/20/street-ticker/e17-district, text): 54 matches no claim
+- "Kitchener Roadhouses · 27 sales" (/20/street-ticker/e17-district, text): 27 matches no claim
+- "Knebworth Avenuehouses · 17 sales" (/20/street-ticker/e17-district, text): 17 matches no claim
+- "Lambkins Mewsflats · 18 sales · from 2006" (/20/street-ticker/e17-district, text): 18 matches no claim
+- "Lancaster Roadhouses · 82 sales" (/20/street-ticker/e17-district, text): 82 matches no claim
+- "Lansdowne Roadhouses · 34 sales" (/20/street-ticker/e17-district, text): 34 matches no claim
+- "Lea Bridge Roadhouses · 15 sales" (/20/street-ticker/e17-district, text): 15 matches no claim
+- "Lea Bridge Roadflats · 13 sales" (/20/street-ticker/e17-district, text): 13 matches no claim
+- "Leucha Roadflats · 60 sales" (/20/street-ticker/e17-district, text): 60 matches no claim
+- "Liden Closeflats · 42 sales" (/20/street-ticker/e17-district, text): 42 matches no claim
+- "Livingstone Roadhouses · 26 sales" (/20/street-ticker/e17-district, text): 26 matches no claim
+- "Lloyd Roadflats · 31 sales" (/20/street-ticker/e17-district, text): 31 matches no claim
+- "Luther King Closeflats · 78 sales" (/20/street-ticker/e17-district, text): 78 matches no claim
+- "Luton Roadhouses · 49 sales" (/20/street-ticker/e17-district, text): 49 matches no claim
+- "Lyne Crescenthouses · 35 sales" (/20/street-ticker/e17-district, text): 35 matches no claim
+- "Macdonald Roadhouses · 60 sales" (/20/street-ticker/e17-district, text): 60 matches no claim
+- "Manor Roadhouses · 46 sales" (/20/street-ticker/e17-district, text): 46 matches no claim
+- "Manor Roadflats · 57 sales" (/20/street-ticker/e17-district, text): 57 matches no claim
+- "Mansfield Roadhouses · 34 sales" (/20/street-ticker/e17-district, text): 34 matches no claim
+- "Markhouse Avenuehouses · 42 sales" (/20/street-ticker/e17-district, text): 42 matches no claim
+- "Markhouse Roadhouses · 29 sales" (/20/street-ticker/e17-district, text): 29 matches no claim
+- "Markhouse Roadflats · 151 sales" (/20/street-ticker/e17-district, text): 151 matches no claim
+- "Markmanor Avenuehouses · 31 sales" (/20/street-ticker/e17-district, text): 31 matches no claim
+- "Marten Roadhouses · 83 sales" (/20/street-ticker/e17-district, text): 83 matches no claim
+- "Mayfield Roadhouses · 39 sales" (/20/street-ticker/e17-district, text): 39 matches no claim
+- "Maynard Roadhouses · 105 sales" (/20/street-ticker/e17-district, text): 105 matches no claim
+- "Melbourne Roadhouses · 23 sales" (/20/street-ticker/e17-district, text): 23 matches no claim
+- "Melford Roadhouses · 35 sales" (/20/street-ticker/e17-district, text): 35 matches no claim
+- "Melville Roadhouses · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "Melville Roadflats · 27 sales" (/20/street-ticker/e17-district, text): 27 matches no claim
+- "Mersey Roadflats · 112 sales" (/20/street-ticker/e17-district, text): 112 matches no claim
+- "+0.5 pts" (/20/street-ticker/e17-district, text): 0.5 pts matches no claim
+- "Merton Roadhouses · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "Milton Roadhouses · 64 sales" (/20/street-ticker/e17-district, text): 64 matches no claim
+- "Morland Roadhouses · 43 sales" (/20/street-ticker/e17-district, text): 43 matches no claim
+- "Mount Pleasant Roadhouses · 33 sales" (/20/street-ticker/e17-district, text): 33 matches no claim
+- "Myrtle Roadhouses · 26 sales" (/20/street-ticker/e17-district, text): 26 matches no claim
+- "Netley Roadhouses · 18 sales" (/20/street-ticker/e17-district, text): 18 matches no claim
+- "Norfolk Roadhouses · 15 sales" (/20/street-ticker/e17-district, text): 15 matches no claim
+- "North Countess Roadflats · 25 sales" (/20/street-ticker/e17-district, text): 25 matches no claim
+- "Northbank Roadhouses · 64 sales" (/20/street-ticker/e17-district, text): 64 matches no claim
+- "Northcote Roadhouses · 44 sales" (/20/street-ticker/e17-district, text): 44 matches no claim
+- "Northcote Roadflats · 34 sales" (/20/street-ticker/e17-district, text): 34 matches no claim
+- "Oakfield Roadhouses · 90 sales" (/20/street-ticker/e17-district, text): 90 matches no claim
+- "Onra Roadhouses · 20 sales" (/20/street-ticker/e17-district, text): 20 matches no claim
+- "Orford Roadhouses · 25 sales" (/20/street-ticker/e17-district, text): 25 matches no claim
+- "Orford Roadflats · 81 sales" (/20/street-ticker/e17-district, text): 81 matches no claim
+- "Palmerston Roadhouses · 24 sales" (/20/street-ticker/e17-district, text): 24 matches no claim
+- "Park Roadhouses · 24 sales" (/20/street-ticker/e17-district, text): 24 matches no claim
+- "Parkhurst Roadhouses · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "Parkstone Roadhouses · 31 sales" (/20/street-ticker/e17-district, text): 31 matches no claim
+- "Pasquier Roadhouses · 35 sales" (/20/street-ticker/e17-district, text): 35 matches no claim
+- "Pearl Roadhouses · 51 sales" (/20/street-ticker/e17-district, text): 51 matches no claim
+- "Pembar Avenuehouses · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "Pembroke Roadhouses · 37 sales" (/20/street-ticker/e17-district, text): 37 matches no claim
+- "Pembroke Roadflats · 43 sales" (/20/street-ticker/e17-district, text): 43 matches no claim
+- "Pendlestone Roadhouses · 26 sales" (/20/street-ticker/e17-district, text): 26 matches no claim
+- "Pendlestone Roadflats · 25 sales" (/20/street-ticker/e17-district, text): 25 matches no claim
+- "Pennant Terraceflats · 15 sales" (/20/street-ticker/e17-district, text): 15 matches no claim
+- "Penrhyn Avenuehouses · 56 sales" (/20/street-ticker/e17-district, text): 56 matches no claim
+- "Penrhyn Crescenthouses · 21 sales" (/20/street-ticker/e17-district, text): 21 matches no claim
+- "Pentire Roadhouses · 67 sales" (/20/street-ticker/e17-district, text): 67 matches no claim
+- "Pretoria Avenuehouses · 32 sales" (/20/street-ticker/e17-district, text): 32 matches no claim
+- "Pretoria Avenueflats · 35 sales" (/20/street-ticker/e17-district, text): 35 matches no claim
+- "Priors Crofthouses · 15 sales" (/20/street-ticker/e17-district, text): 15 matches no claim
+- "Priory Avenuehouses · 32 sales" (/20/street-ticker/e17-district, text): 32 matches no claim
+- "Prospect Hillflats · 55 sales" (/20/street-ticker/e17-district, text): 55 matches no claim
+- "Queen Elizabeth Roadhouses · 44 sales" (/20/street-ticker/e17-district, text): 44 matches no claim
+- "Queens Roadhouses · 42 sales" (/20/street-ticker/e17-district, text): 42 matches no claim
+- "Radbourne Crescentflats · 15 sales" (/20/street-ticker/e17-district, text): 15 matches no claim
+- "Raglan Roadflats · 21 sales" (/20/street-ticker/e17-district, text): 21 matches no claim
+- "Randolph Roadhouses · 13 sales" (/20/street-ticker/e17-district, text): 13 matches no claim
+- "Ravenswood Roadhouses · 18 sales" (/20/street-ticker/e17-district, text): 18 matches no claim
+- "Renness Roadhouses · 29 sales" (/20/street-ticker/e17-district, text): 29 matches no claim
+- "Rensburg Roadhouses · 60 sales" (/20/street-ticker/e17-district, text): 60 matches no claim
+- "Ringwood Roadflats · 44 sales" (/20/street-ticker/e17-district, text): 44 matches no claim
+- "Ritchings Avenuehouses · 52 sales" (/20/street-ticker/e17-district, text): 52 matches no claim
+- "Roberts Roadhouses · 34 sales" (/20/street-ticker/e17-district, text): 34 matches no claim
+- "Roberts Roadflats · 24 sales" (/20/street-ticker/e17-district, text): 24 matches no claim
+- "Roland Roadhouses · 18 sales" (/20/street-ticker/e17-district, text): 18 matches no claim
+- "Roland Roadflats · 20 sales" (/20/street-ticker/e17-district, text): 20 matches no claim
+- "Roma Roadhouses · 44 sales" (/20/street-ticker/e17-district, text): 44 matches no claim
+- "Ruby Roadhouses · 28 sales" (/20/street-ticker/e17-district, text): 28 matches no claim
+- "Rushbrook Crescenthouses · 24 sales" (/20/street-ticker/e17-district, text): 24 matches no claim
+- "Russell Roadhouses · 26 sales" (/20/street-ticker/e17-district, text): 26 matches no claim
+- "Salisbury Roadhouses · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "Salisbury Roadflats · 26 sales" (/20/street-ticker/e17-district, text): 26 matches no claim
+- "Second Avenuehouses · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "Shakespeare Roadhouses · 40 sales" (/20/street-ticker/e17-district, text): 40 matches no claim
+- "Shernhall Streethouses · 55 sales" (/20/street-ticker/e17-district, text): 55 matches no claim
+- "Shernhall Streetflats · 61 sales" (/20/street-ticker/e17-district, text): 61 matches no claim
+- "Somers Roadflats · 32 sales" (/20/street-ticker/e17-district, text): 32 matches no claim
+- "Somerset Roadhouses · 43 sales" (/20/street-ticker/e17-district, text): 43 matches no claim
+- "2.2%" (/20/street-ticker/e17-district, and 9 more pages, text): 2.2% matches no claim
+- "Spencer Roadhouses · 42 sales" (/20/street-ticker/e17-district, text): 42 matches no claim
+- "Spruce Hills Roadhouses · 60 sales" (/20/street-ticker/e17-district, text): 60 matches no claim
+- "Spruce Hills Roadflats · 24 sales" (/20/street-ticker/e17-district, text): 24 matches no claim
+- "St Andrews Roadhouses · 17 sales" (/20/street-ticker/e17-district, text): 17 matches no claim
+- "St Barnabas Roadhouses · 23 sales" (/20/street-ticker/e17-district, text): 23 matches no claim
+- "St Barnabas Roadflats · 33 sales" (/20/street-ticker/e17-district, text): 33 matches no claim
+- "St James S Streetflats · 20 sales" (/20/street-ticker/e17-district, text): 20 matches no claim
+- "St Johns Roadhouses · 134 sales" (/20/street-ticker/e17-district, text): 134 matches no claim
+- "St Johns Roadflats · 50 sales" (/20/street-ticker/e17-district, text): 50 matches no claim
+- "St Mary Roadhouses · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "St Mary Roadflats · 26 sales" (/20/street-ticker/e17-district, text): 26 matches no claim
+- "Station Roadflats · 21 sales" (/20/street-ticker/e17-district, text): 21 matches no claim
+- "Stirling Roadhouses · 40 sales" (/20/street-ticker/e17-district, text): 40 matches no claim
+- "Stocksfield Roadflats · 99 sales" (/20/street-ticker/e17-district, text): 99 matches no claim
+- "Stow Crescenthouses · 20 sales" (/20/street-ticker/e17-district, text): 20 matches no claim
+- "Sturge Avenuehouses · 41 sales" (/20/street-ticker/e17-district, text): 41 matches no claim
+- "Sybourn Streetflats · 25 sales" (/20/street-ticker/e17-district, text): 25 matches no claim
+- "Tavistock Avenueflats · 18 sales" (/20/street-ticker/e17-district, text): 18 matches no claim
+- "Tenby Roadflats · 24 sales" (/20/street-ticker/e17-district, text): 24 matches no claim
+- "Tennyson Roadhouses · 15 sales" (/20/street-ticker/e17-district, text): 15 matches no claim
+- "The Crescenthouses · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "The Driveflats · 65 sales" (/20/street-ticker/e17-district, text): 65 matches no claim
+- "The Risingshouses · 17 sales" (/20/street-ticker/e17-district, text): 17 matches no claim
+- "Theydon Streetflats · 97 sales" (/20/street-ticker/e17-district, text): 97 matches no claim
+- "Third Avenueflats · 33 sales" (/20/street-ticker/e17-district, text): 33 matches no claim
+- "5.7%" (/20/street-ticker/e17-district, text): 5.7% matches no claim
+- "Thorpe Crescenthouses · 15 sales" (/20/street-ticker/e17-district, text): 15 matches no claim
+- "Thorpe Crescentflats · 13 sales" (/20/street-ticker/e17-district, text): 13 matches no claim
+- "Thorpe Roadhouses · 29 sales" (/20/street-ticker/e17-district, text): 29 matches no claim
+- "Tower Hamlets Roadhouses · 35 sales" (/20/street-ticker/e17-district, text): 35 matches no claim
+- "Trevose Roadhouses · 23 sales" (/20/street-ticker/e17-district, text): 23 matches no claim
+- "Tudor Courtflats · 58 sales" (/20/street-ticker/e17-district, text): 58 matches no claim
+- "Turner Roadhouses · 91 sales" (/20/street-ticker/e17-district, text): 91 matches no claim
+- "Ulverston Roadhouses · 31 sales" (/20/street-ticker/e17-district, text): 31 matches no claim
+- "Upper Walthamstow Roadflats · 32 sales" (/20/street-ticker/e17-district, text): 32 matches no claim
+- "Vallentin Roadhouses · 21 sales" (/20/street-ticker/e17-district, text): 21 matches no claim
+- "Verulam Avenuehouses · 13 sales" (/20/street-ticker/e17-district, text): 13 matches no claim
+- "Verulam Avenueflats · 37 sales" (/20/street-ticker/e17-district, text): 37 matches no claim
+- "Victoria Roadhouses · 24 sales" (/20/street-ticker/e17-district, text): 24 matches no claim
+- "Victoria Roadflats · 26 sales" (/20/street-ticker/e17-district, text): 26 matches no claim
+- "Violet Roadhouses · 18 sales" (/20/street-ticker/e17-district, text): 18 matches no claim
+- "Wadham Avenuehouses · 26 sales" (/20/street-ticker/e17-district, text): 26 matches no claim
+- "Walpole Roadhouses · 23 sales" (/20/street-ticker/e17-district, text): 23 matches no claim
+- "Warner Roadhouses · 13 sales" (/20/street-ticker/e17-district, text): 13 matches no claim
+- "Warner Roadflats · 212 sales" (/20/street-ticker/e17-district, text): 212 matches no claim
+- "Warwick Roadhouses · 13 sales" (/20/street-ticker/e17-district, text): 13 matches no claim
+- "Waverley Roadhouses · 34 sales" (/20/street-ticker/e17-district, text): 34 matches no claim
+- "Waverley Roadflats · 49 sales" (/20/street-ticker/e17-district, text): 49 matches no claim
+- "Wellesley Roadhouses · 34 sales" (/20/street-ticker/e17-district, text): 34 matches no claim
+- "Wellington Roadhouses · 38 sales" (/20/street-ticker/e17-district, text): 38 matches no claim
+- "West Avenueflats · 44 sales" (/20/street-ticker/e17-district, text): 44 matches no claim
+- "West Avenue Roadhouses · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "West Avenue Roadflats · 20 sales" (/20/street-ticker/e17-district, text): 20 matches no claim
+- "Westbury Roadflats · 56 sales" (/20/street-ticker/e17-district, text): 56 matches no claim
+- "Wetherden Streetflats · 53 sales" (/20/street-ticker/e17-district, text): 53 matches no claim
+- "Willow Walkflats · 25 sales" (/20/street-ticker/e17-district, text): 25 matches no claim
+- "Wingfield Roadhouses · 24 sales" (/20/street-ticker/e17-district, text): 24 matches no claim
+- "Wingfield Roadflats · 17 sales" (/20/street-ticker/e17-district, text): 17 matches no claim
+- "Winns Avenueflats · 145 sales" (/20/street-ticker/e17-district, text): 145 matches no claim
+- "Winns Terraceflats · 58 sales" (/20/street-ticker/e17-district, text): 58 matches no claim
+- "Wolsey Avenuehouses · 17 sales" (/20/street-ticker/e17-district, text): 17 matches no claim
+- "Wood Streetflats · 89 sales" (/20/street-ticker/e17-district, text): 89 matches no claim
+- "Woodbury Roadhouses · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "Woodend Roadhouses · 53 sales" (/20/street-ticker/e17-district, text): 53 matches no claim
+- "Woodford New Roadflats · 23 sales" (/20/street-ticker/e17-district, text): 23 matches no claim
+- "Woodlands Roadhouses · 72 sales" (/20/street-ticker/e17-district, text): 72 matches no claim
+- "Woodlands Roadflats · 47 sales" (/20/street-ticker/e17-district, text): 47 matches no claim
+- "Woodside Park Avenuehouses · 14 sales" (/20/street-ticker/e17-district, text): 14 matches no claim
+- "Woodstock Roadhouses · 23 sales" (/20/street-ticker/e17-district, text): 23 matches no claim
+- "Woodville Roadhouses · 84 sales" (/20/street-ticker/e17-district, text): 84 matches no claim
+- "Worcester Roadhouses · 18 sales" (/20/street-ticker/e17-district, text): 18 matches no claim
+- "Yunus Khan Closeflats · 99 sales" (/20/street-ticker/e17-district, text): 99 matches no claim
+- "−0.7 pts" (/20/street-ticker/e17-district, and 1 more page, text): 0.7 pts matches no claim
+- "Houses in N16 (Hackney) rose 1,186% since 1995: No. 9 of 2,136 house districts in England and Wales" (/20/street-ticker/n16-district, text): 1,186% matches no claim
+- "Houses · 2,527 repeat sales" (/20/street-ticker/n16-district, text): 2,527 matches no claim
+- "+1,186%" (/20/street-ticker/n16-district, text): 1,186% matches no claim
+- "8.7% 80% range 8.5–8.9%" (/20/street-ticker/n16-district, text): 8.7% matches no claim
+- "8.7% 80% range 8.5–8.9%" (/20/street-ticker/n16-district, text): 8.9% matches no claim
+- "Line chart: Houses in N16 rose 1,186% since 1995, against Hackney and England and Wales." (/20/street-ticker/n16-district, aria-label): 1,186% matches no claim
+- "Houses in N16 rose 1,186% since 1995" (/20/street-ticker/n16-district, text): 1,186% matches no claim
+- "Flats · 5,678 repeat sales" (/20/street-ticker/n16-district, text): 5,678 matches no claim
+- "+934%" (/20/street-ticker/n16-district, text): 934% matches no claim
+- "Line chart: Flats in N16 rose 934% since 1995, against Hackney and England and Wales." (/20/street-ticker/n16-district, aria-label): 934% matches no claim
+- "Flats in N16 rose 934% since 1995" (/20/street-ticker/n16-district, text): 934% matches no claim
+- "6.1% 80% range 5.9–6.3%" (/20/street-ticker/n16-district, text): 6.3% matches no claim
+- "Line chart: Houses in N16 rose 514% after inflation since 1995, against Hackney and England and Wales." (/20/street-ticker/n16-district, aria-label): 514% matches no claim
+- "Houses in N16 rose 514% after inflation since 1995" (/20/street-ticker/n16-district, text): 514% matches no claim
+- "+394%" (/20/street-ticker/n16-district, text): 394% matches no claim
+- "Line chart: Flats in N16 rose 394% after inflation since 1995, against Hackney and England and Wales." (/20/street-ticker/n16-district, aria-label): 394% matches no claim
+- "Flats in N16 rose 394% after inflation since 1995" (/20/street-ticker/n16-district, text): 394% matches no claim
+- "2 of the 195 street lines here clearly break away from N16 (the 80% range of the gap excludes zero); the rest move with it." (/20/street-ticker/n16-district, text): 195 matches no claim
+- "The 141 streets in N16 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against N16 over the same years" (/20/street-ticker/n16-district, text): 141 matches no claim
+- "Aden Grovehouses · 43 sales" (/20/street-ticker/n16-district, text): 43 matches no claim
+- "Aden Groveflats · 23 sales" (/20/street-ticker/n16-district, text): 23 matches no claim
+- "Albion Groveflats · 18 sales" (/20/street-ticker/n16-district, text): 18 matches no claim
+- "Albion Roadhouses · 38 sales" (/20/street-ticker/n16-district, text): 38 matches no claim
+- "Albion Roadflats · 286 sales" (/20/street-ticker/n16-district, text): 286 matches no claim
+- "Alkham Roadflats · 106 sales" (/20/street-ticker/n16-district, text): 106 matches no claim
+- "Allen Roadflats · 56 sales" (/20/street-ticker/n16-district, text): 56 matches no claim
+- "Allerton Roadhouses · 28 sales" (/20/street-ticker/n16-district, text): 28 matches no claim
+- "Amhurst Parkflats · 108 sales" (/20/street-ticker/n16-district, text): 108 matches no claim
+- "Amhurst Roadflats · 105 sales" (/20/street-ticker/n16-district, text): 105 matches no claim
+- "Ayrsome Roadhouses · 41 sales" (/20/street-ticker/n16-district, text): 41 matches no claim
+- "Barbauld Roadhouses · 18 sales" (/20/street-ticker/n16-district, text): 18 matches no claim
+- "Barrett S Groveflats · 20 sales" (/20/street-ticker/n16-district, text): 20 matches no claim
+- "Barretts Groveflats · 17 sales" (/20/street-ticker/n16-district, text): 17 matches no claim
+- "Bayston Roadhouses · 38 sales" (/20/street-ticker/n16-district, text): 38 matches no claim
+- "Beatty Roadflats · 87 sales" (/20/street-ticker/n16-district, text): 87 matches no claim
+- "Belgrade Roadhouses · 68 sales" (/20/street-ticker/n16-district, text): 68 matches no claim
+- "Benthal Roadhouses · 14 sales" (/20/street-ticker/n16-district, text): 14 matches no claim
+- "Benthal Roadflats · 39 sales" (/20/street-ticker/n16-district, text): 39 matches no claim
+- "Bethune Roadflats · 84 sales" (/20/street-ticker/n16-district, text): 84 matches no claim
+- "Boleyn Roadflats · 21 sales · from 2003" (/20/street-ticker/n16-district, text): 21 matches no claim
+- "Bouverie Roadhouses · 25 sales" (/20/street-ticker/n16-district, text): 25 matches no claim
+- "Bouverie Roadflats · 53 sales" (/20/street-ticker/n16-district, text): 53 matches no claim
+- "Brighton Roadhouses · 35 sales" (/20/street-ticker/n16-district, text): 35 matches no claim
+- "Brighton Roadflats · 53 sales" (/20/street-ticker/n16-district, text): 53 matches no claim
+- "Brodia Roadhouses · 13 sales" (/20/street-ticker/n16-district, text): 13 matches no claim
+- "Brooke Roadhouses · 21 sales" (/20/street-ticker/n16-district, text): 21 matches no claim
+- "Burma Roadflats · 49 sales" (/20/street-ticker/n16-district, text): 49 matches no claim
+- "Carysfort Roadhouses · 39 sales" (/20/street-ticker/n16-district, text): 39 matches no claim
+- "Carysfort Roadflats · 52 sales" (/20/street-ticker/n16-district, text): 52 matches no claim
+- "Castlewood Roadhouses · 13 sales" (/20/street-ticker/n16-district, text): 13 matches no claim
+- "Castlewood Roadflats · 68 sales" (/20/street-ticker/n16-district, text): 68 matches no claim
+- "Cazenove Roadflats · 147 sales" (/20/street-ticker/n16-district, text): 147 matches no claim
+- "Chesholm Roadhouses · 27 sales" (/20/street-ticker/n16-district, text): 27 matches no claim
+- "Church Walkflats · 25 sales" (/20/street-ticker/n16-district, text): 25 matches no claim
+- "Clissold Crescentflats · 70 sales" (/20/street-ticker/n16-district, text): 70 matches no claim
+- "Colberg Placeflats · 14 sales" (/20/street-ticker/n16-district, text): 14 matches no claim
+- "Cranwich Roadhouses · 15 sales" (/20/street-ticker/n16-district, text): 15 matches no claim
+- "Cranwich Roadflats · 70 sales" (/20/street-ticker/n16-district, text): 70 matches no claim
+- "Darville Roadhouses · 20 sales" (/20/street-ticker/n16-district, text): 20 matches no claim
+- "Darville Roadflats · 20 sales" (/20/street-ticker/n16-district, text): 20 matches no claim
+- "Defoe Roadflats · 49 sales" (/20/street-ticker/n16-district, text): 49 matches no claim
+- "Denver Roadflats · 26 sales" (/20/street-ticker/n16-district, text): 26 matches no claim
+- "Dunsmure Roadflats · 65 sales" (/20/street-ticker/n16-district, text): 65 matches no claim
+- "Dynevor Roadhouses · 52 sales" (/20/street-ticker/n16-district, text): 52 matches no claim
+- "Edwards Lanehouses · 13 sales" (/20/street-ticker/n16-district, text): 13 matches no claim
+- "Evering Roadhouses · 17 sales" (/20/street-ticker/n16-district, text): 17 matches no claim
+- "Evering Roadflats · 183 sales" (/20/street-ticker/n16-district, text): 183 matches no claim
+- "Farleigh Roadhouses · 13 sales" (/20/street-ticker/n16-district, text): 13 matches no claim
+- "Farleigh Roadflats · 73 sales" (/20/street-ticker/n16-district, text): 73 matches no claim
+- "Forburg Roadhouses · 15 sales" (/20/street-ticker/n16-district, text): 15 matches no claim
+- "Forburg Roadflats · 53 sales" (/20/street-ticker/n16-district, text): 53 matches no claim
+- "Foulden Roadhouses · 44 sales" (/20/street-ticker/n16-district, text): 44 matches no claim
+- "Foulden Roadflats · 46 sales" (/20/street-ticker/n16-district, text): 46 matches no claim
+- "Garnham Closeflats · 26 sales" (/20/street-ticker/n16-district, text): 26 matches no claim
+- "George Downing Estateflats · 28 sales" (/20/street-ticker/n16-district, text): 28 matches no claim
+- "Gibson Gardensflats · 168 sales" (/20/street-ticker/n16-district, text): 168 matches no claim
+- "Green Laneshouses · 21 sales" (/20/street-ticker/n16-district, text): 21 matches no claim
+- "Green Lanesflats · 125 sales" (/20/street-ticker/n16-district, text): 125 matches no claim
+- "Harcombe Roadhouses · 42 sales" (/20/street-ticker/n16-district, text): 42 matches no claim
+- "Hawksley Roadhouses · 37 sales" (/20/street-ticker/n16-district, text): 37 matches no claim
+- "Hawksley Roadflats · 15 sales" (/20/street-ticker/n16-district, text): 15 matches no claim
+- "Holmleigh Roadflats · 46 sales" (/20/street-ticker/n16-district, text): 46 matches no claim
+- "Indigo Mewsflats · 39 sales" (/20/street-ticker/n16-district, text): 39 matches no claim
+- "Jenner Roadflats · 32 sales" (/20/street-ticker/n16-district, text): 32 matches no claim
+- "Kersley Roadhouses · 17 sales" (/20/street-ticker/n16-district, text): 17 matches no claim
+- "Kynaston Roadhouses · 49 sales" (/20/street-ticker/n16-district, text): 49 matches no claim
+- "Kyverdale Roadhouses · 28 sales" (/20/street-ticker/n16-district, text): 28 matches no claim
+- "Kyverdale Roadflats · 49 sales" (/20/street-ticker/n16-district, text): 49 matches no claim
+- "Lavers Roadhouses · 26 sales" (/20/street-ticker/n16-district, text): 26 matches no claim
+- "Lavers Roadflats · 23 sales" (/20/street-ticker/n16-district, text): 23 matches no claim
+- "Leswin Roadhouses · 27 sales" (/20/street-ticker/n16-district, text): 27 matches no claim
+- "Lidfield Roadhouses · 31 sales" (/20/street-ticker/n16-district, text): 31 matches no claim
+- "Listria Parkhouses · 38 sales" (/20/street-ticker/n16-district, text): 38 matches no claim
+- "Londesborough Roadflats · 29 sales" (/20/street-ticker/n16-district, text): 29 matches no claim
+- "Lordship Parkflats · 143 sales" (/20/street-ticker/n16-district, text): 143 matches no claim
+- "Lordship Roadhouses · 28 sales" (/20/street-ticker/n16-district, text): 28 matches no claim
+- "Lordship Roadflats · 102 sales" (/20/street-ticker/n16-district, text): 102 matches no claim
+- "Lordship Terraceflats · 20 sales" (/20/street-ticker/n16-district, text): 20 matches no claim
+- "Manor Roadhouses · 14 sales" (/20/street-ticker/n16-district, text): 14 matches no claim
+- "Manor Roadflats · 113 sales" (/20/street-ticker/n16-district, text): 113 matches no claim
+- "Manse Roadhouses · 14 sales" (/20/street-ticker/n16-district, text): 14 matches no claim
+- "Manse Roadflats · 34 sales" (/20/street-ticker/n16-district, text): 34 matches no claim
+- "Matthias Roadflats · 17 sales" (/20/street-ticker/n16-district, text): 17 matches no claim
+- "Maury Roadflats · 46 sales" (/20/street-ticker/n16-district, text): 46 matches no claim
+- "Mayville Estateflats · 35 sales" (/20/street-ticker/n16-district, text): 35 matches no claim
+- "Milton Garden Estateflats · 23 sales" (/20/street-ticker/n16-district, text): 23 matches no claim
+- "Milton Grovehouses · 18 sales" (/20/street-ticker/n16-district, text): 18 matches no claim
+- "Milton Groveflats · 49 sales" (/20/street-ticker/n16-district, text): 49 matches no claim
+- "Moundfield Roadhouses · 13 sales" (/20/street-ticker/n16-district, text): 13 matches no claim
+- "Moundfield Roadflats · 23 sales" (/20/street-ticker/n16-district, text): 23 matches no claim
+- "Nevill Roadhouses · 42 sales" (/20/street-ticker/n16-district, text): 42 matches no claim
+- "Nevill Roadflats · 89 sales" (/20/street-ticker/n16-district, text): 89 matches no claim
+- "Newington Greenflats · 26 sales" (/20/street-ticker/n16-district, text): 26 matches no claim
+- "Norcott Roadhouses · 23 sales" (/20/street-ticker/n16-district, text): 23 matches no claim
+- "Norcott Roadflats · 14 sales" (/20/street-ticker/n16-district, text): 14 matches no claim
+- "Northfield Roadflats · 13 sales" (/20/street-ticker/n16-district, text): 13 matches no claim
+- "Northwold Roadflats · 53 sales" (/20/street-ticker/n16-district, text): 53 matches no claim
+- "Oldfield Roadhouses · 62 sales" (/20/street-ticker/n16-district, text): 62 matches no claim
+- "Olinda Roadhouses · 50 sales" (/20/street-ticker/n16-district, text): 50 matches no claim
+- "Osbaldeston Roadflats · 49 sales" (/20/street-ticker/n16-district, text): 49 matches no claim
+- "Painsthorpe Roadhouses · 29 sales" (/20/street-ticker/n16-district, text): 29 matches no claim
+- "Palatine Avenueflats · 13 sales" (/20/street-ticker/n16-district, text): 13 matches no claim
+- "Palatine Roadhouses · 51 sales" (/20/street-ticker/n16-district, text): 51 matches no claim
+- "Palatine Roadflats · 25 sales" (/20/street-ticker/n16-district, text): 25 matches no claim
+- "Pellerin Roadhouses · 17 sales" (/20/street-ticker/n16-district, text): 17 matches no claim
+- "Pellerin Roadflats · 20 sales" (/20/street-ticker/n16-district, text): 20 matches no claim
+- "Piano Laneflats · 67 sales · from 2002" (/20/street-ticker/n16-district, text): 67 matches no claim
+- "Prince George Roadhouses · 49 sales" (/20/street-ticker/n16-district, text): 49 matches no claim
+- "Prince George Roadflats · 20 sales" (/20/street-ticker/n16-district, text): 20 matches no claim
+- "Princess May Roadhouses · 17 sales" (/20/street-ticker/n16-district, text): 17 matches no claim
+- "Princess May Roadflats · 108 sales" (/20/street-ticker/n16-district, text): 108 matches no claim
+- "Queen Elizabeths Walkflats · 28 sales" (/20/street-ticker/n16-district, text): 28 matches no claim
+- "Rectory Roadflats · 63 sales" (/20/street-ticker/n16-district, text): 63 matches no claim
+- "Royal Closehouses · 20 sales" (/20/street-ticker/n16-district, text): 20 matches no claim
+- "Salcombe Roadflats · 84 sales" (/20/street-ticker/n16-district, text): 84 matches no claim
+- "Sandbrook Roadhouses · 25 sales" (/20/street-ticker/n16-district, text): 25 matches no claim
+- "Scholars Placeflats · 27 sales · from 2002" (/20/street-ticker/n16-district, text): 27 matches no claim
+- "Shacklewell Roadflats · 21 sales" (/20/street-ticker/n16-district, text): 21 matches no claim
+- "Shakspeare Walkhouses · 14 sales" (/20/street-ticker/n16-district, text): 14 matches no claim
+- "Shakspeare Walkflats · 66 sales" (/20/street-ticker/n16-district, text): 66 matches no claim
+- "Somerford Grove Estateflats · 26 sales" (/20/street-ticker/n16-district, text): 26 matches no claim
+- "Springdale Roadhouses · 27 sales" (/20/street-ticker/n16-district, text): 27 matches no claim
+- "Springdale Roadflats · 67 sales" (/20/street-ticker/n16-district, text): 67 matches no claim
+- "St Andrews Mewsflats · 31 sales" (/20/street-ticker/n16-district, text): 31 matches no claim
+- "St Jude Streethouses · 27 sales" (/20/street-ticker/n16-district, text): 27 matches no claim
+- "St Kilda S Roadflats · 13 sales" (/20/street-ticker/n16-district, text): 13 matches no claim
+- "Stamford Grove Eastflats · 14 sales" (/20/street-ticker/n16-district, text): 14 matches no claim
+- "Stamford Grove Westflats · 27 sales" (/20/street-ticker/n16-district, text): 27 matches no claim
+- "Stamford Hillflats · 116 sales" (/20/street-ticker/n16-district, text): 116 matches no claim
+- "Stoke Newington Church Streetflats · 111 sales" (/20/street-ticker/n16-district, text): 111 matches no claim
+- "Stoke Newington High Streetflats · 131 sales" (/20/street-ticker/n16-district, text): 131 matches no claim
+- "Stoke Newington Roadflats · 33 sales" (/20/street-ticker/n16-district, text): 33 matches no claim
+- "Sydner Roadhouses · 39 sales" (/20/street-ticker/n16-district, text): 39 matches no claim
+- "Tyssen Roadhouses · 20 sales" (/20/street-ticker/n16-district, text): 20 matches no claim
+- "Victorian Grovehouses · 14 sales" (/20/street-ticker/n16-district, text): 14 matches no claim
+- "Walford Roadflats · 68 sales" (/20/street-ticker/n16-district, text): 68 matches no claim
+- "Watermint Quayhouses · 13 sales" (/20/street-ticker/n16-district, text): 13 matches no claim
+- "Watermint Quayflats · 27 sales" (/20/street-ticker/n16-district, text): 27 matches no claim
+- "West Bankflats · 52 sales" (/20/street-ticker/n16-district, text): 52 matches no claim
+- "Windus Roadflats · 34 sales" (/20/street-ticker/n16-district, text): 34 matches no claim
+- "Winston Roadhouses · 82 sales" (/20/street-ticker/n16-district, text): 82 matches no claim
+- "Winston Roadflats · 15 sales" (/20/street-ticker/n16-district, text): 15 matches no claim
+- "Woodlea Roadhouses · 15 sales" (/20/street-ticker/n16-district, text): 15 matches no claim
+- "Yoakley Roadhouses · 38 sales" (/20/street-ticker/n16-district, text): 38 matches no claim
+- "Yoakley Roadflats · 15 sales" (/20/street-ticker/n16-district, text): 15 matches no claim
+- "Houses in E10 (Waltham Forest) rose 1,150% since 1995: No. 10 of 2,136 house districts in England and Wales" (/20/street-ticker/e10-district, text): 1,150% matches no claim
+- "Houses · 2,810 repeat sales" (/20/street-ticker/e10-district, text): 2,810 matches no claim
+- "+1,150%" (/20/street-ticker/e10-district, text): 1,150% matches no claim
+- "8.6% 80% range 8.5–8.7%" (/20/street-ticker/e10-district, text): 8.6% matches no claim
+- "8.6% 80% range 8.5–8.7%" (/20/street-ticker/e10-district, text): 8.7% matches no claim
+- "Line chart: Houses in E10 rose 1,150% since 1995, against Waltham Forest and England and Wales." (/20/street-ticker/e10-district, aria-label): 1,150% matches no claim
+- "Houses in E10 rose 1,150% since 1995" (/20/street-ticker/e10-district, text): 1,150% matches no claim
+- "Flats · 3,543 repeat sales" (/20/street-ticker/e10-district, text): 3,543 matches no claim
+- "+980%" (/20/street-ticker/e10-district, text): 980% matches no claim
+- "Line chart: Flats in E10 rose 980% since 1995, against Waltham Forest and England and Wales." (/20/street-ticker/e10-district, aria-label): 980% matches no claim
+- "Flats in E10 rose 980% since 1995" (/20/street-ticker/e10-district, text): 980% matches no claim
+- "6.0% 80% range 5.9–6.1%" (/20/street-ticker/e10-district, text): 6.0% matches no claim
+- "Line chart: Houses in E10 rose 497% after inflation since 1995, against Waltham Forest and England and Wales." (/20/street-ticker/e10-district, aria-label): 497% matches no claim
+- "Houses in E10 rose 497% after inflation since 1995" (/20/street-ticker/e10-district, text): 497% matches no claim
+- "1 of the 151 street lines here clearly break away from E10 (the 80% range of the gap excludes zero); the rest move with it." (/20/street-ticker/e10-district, text): 151 matches no claim
+- "The 111 streets in E10 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against E10 over the same years" (/20/street-ticker/e10-district, text): 111 matches no claim
+- "Abbotts Park Roadhouses · 15 sales" (/20/street-ticker/e10-district, text): 15 matches no claim
+- "Abbotts Park Roadflats · 15 sales" (/20/street-ticker/e10-district, text): 15 matches no claim
+- "Adelaide Roadhouses · 42 sales" (/20/street-ticker/e10-district, text): 42 matches no claim
+- "Albany Roadflats · 39 sales" (/20/street-ticker/e10-district, text): 39 matches no claim
+- "Albert Roadhouses · 21 sales" (/20/street-ticker/e10-district, text): 21 matches no claim
+- "Albert Roadflats · 180 sales" (/20/street-ticker/e10-district, text): 180 matches no claim
+- "Balmoral Roadhouses · 24 sales" (/20/street-ticker/e10-district, text): 24 matches no claim
+- "Beaconsfield Roadhouses · 14 sales" (/20/street-ticker/e10-district, text): 14 matches no claim
+- "Belgrave Roadhouses · 26 sales" (/20/street-ticker/e10-district, text): 26 matches no claim
+- "Belmont Park Roadhouses · 35 sales" (/20/street-ticker/e10-district, text): 35 matches no claim
+- "Bloxhall Roadflats · 72 sales" (/20/street-ticker/e10-district, text): 72 matches no claim
+- "Brewster Roadflats · 25 sales" (/20/street-ticker/e10-district, text): 25 matches no claim
+- "Brisbane Roadflats · 28 sales · from 2005" (/20/street-ticker/e10-district, text): 28 matches no claim
+- "Brunswick Roadflats · 93 sales" (/20/street-ticker/e10-district, text): 93 matches no claim
+- "Buckingham Roadflats · 13 sales" (/20/street-ticker/e10-district, text): 13 matches no claim
+- "Buckland Roadflats · 25 sales" (/20/street-ticker/e10-district, text): 25 matches no claim
+- "Burchell Roadflats · 13 sales" (/20/street-ticker/e10-district, text): 13 matches no claim
+- "Byron Roadhouses · 78 sales" (/20/street-ticker/e10-district, text): 78 matches no claim
+- "Canterbury Roadhouses · 33 sales" (/20/street-ticker/e10-district, text): 33 matches no claim
+- "Capworth Streethouses · 78 sales" (/20/street-ticker/e10-district, text): 78 matches no claim
+- "Capworth Streetflats · 47 sales" (/20/street-ticker/e10-district, text): 47 matches no claim
+- "Carnarvon Roadhouses · 25 sales" (/20/street-ticker/e10-district, text): 25 matches no claim
+- "Chesterfield Roadhouses · 37 sales" (/20/street-ticker/e10-district, text): 37 matches no claim
+- "Church Roadhouses · 47 sales" (/20/street-ticker/e10-district, text): 47 matches no claim
+- "Claude Roadhouses · 25 sales" (/20/street-ticker/e10-district, text): 25 matches no claim
+- "Claude Roadflats · 90 sales" (/20/street-ticker/e10-district, text): 90 matches no claim
+- "Clementina Roadflats · 129 sales" (/20/street-ticker/e10-district, text): 129 matches no claim
+- "Colchester Roadhouses · 44 sales" (/20/street-ticker/e10-district, text): 44 matches no claim
+- "Colchester Roadflats · 18 sales" (/20/street-ticker/e10-district, text): 18 matches no claim
+- "Coopers Lanehouses · 37 sales" (/20/street-ticker/e10-district, text): 37 matches no claim
+- "Dagenham Roadhouses · 18 sales" (/20/street-ticker/e10-district, text): 18 matches no claim
+- "Dawlish Roadhouses · 73 sales" (/20/street-ticker/e10-district, text): 73 matches no claim
+- "Dawlish Roadflats · 71 sales" (/20/street-ticker/e10-district, text): 71 matches no claim
+- "Dunedin Roadhouses · 44 sales" (/20/street-ticker/e10-district, text): 44 matches no claim
+- "Dunton Roadhouses · 14 sales" (/20/street-ticker/e10-district, text): 14 matches no claim
+- "Essex Roadhouses · 33 sales" (/20/street-ticker/e10-district, text): 33 matches no claim
+- "Essex Roadflats · 29 sales" (/20/street-ticker/e10-district, text): 29 matches no claim
+- "Farmer Roadhouses · 143 sales" (/20/street-ticker/e10-district, text): 143 matches no claim
+- "Francis Roadhouses · 24 sales" (/20/street-ticker/e10-district, text): 24 matches no claim
+- "Francis Roadflats · 186 sales" (/20/street-ticker/e10-district, text): 186 matches no claim
+- "Goldsmith Roadflats · 53 sales" (/20/street-ticker/e10-district, text): 53 matches no claim
+- "Grange Park Roadhouses · 27 sales" (/20/street-ticker/e10-district, text): 27 matches no claim
+- "Grange Park Roadflats · 62 sales" (/20/street-ticker/e10-district, text): 62 matches no claim
+- "High Road Leytonhouses · 37 sales" (/20/street-ticker/e10-district, text): 37 matches no claim
+- "High Road Leytonflats · 142 sales" (/20/street-ticker/e10-district, text): 142 matches no claim
+- "Huxley Roadhouses · 14 sales" (/20/street-ticker/e10-district, text): 14 matches no claim
+- "Huxley Roadflats · 57 sales" (/20/street-ticker/e10-district, text): 57 matches no claim
+- "James Lanehouses · 17 sales" (/20/street-ticker/e10-district, text): 17 matches no claim
+- "Kettlebaston Roadflats · 83 sales" (/20/street-ticker/e10-district, text): 83 matches no claim
+- "Knotts Green Roadhouses · 14 sales" (/20/street-ticker/e10-district, text): 14 matches no claim
+- "Lawton Roadflats · 43 sales" (/20/street-ticker/e10-district, text): 43 matches no claim
+- "Lea Bridge Roadhouses · 38 sales" (/20/street-ticker/e10-district, text): 38 matches no claim
+- "Lea Bridge Roadflats · 226 sales" (/20/street-ticker/e10-district, text): 226 matches no claim
+- "Lea Hall Roadhouses · 15 sales" (/20/street-ticker/e10-district, text): 15 matches no claim
+- "Leasowes Roadflats · 29 sales" (/20/street-ticker/e10-district, text): 29 matches no claim
+- "Leigh Roadhouses · 13 sales" (/20/street-ticker/e10-district, text): 13 matches no claim
+- "Leigh Roadflats · 18 sales" (/20/street-ticker/e10-district, text): 18 matches no claim
+- "Leyton Green Roadhouses · 13 sales" (/20/street-ticker/e10-district, text): 13 matches no claim
+- "Lindley Roadhouses · 26 sales" (/20/street-ticker/e10-district, text): 26 matches no claim
+- "Liverpool Roadhouses · 32 sales" (/20/street-ticker/e10-district, text): 32 matches no claim
+- "Lyndhurst Driveflats · 25 sales" (/20/street-ticker/e10-district, text): 25 matches no claim
+- "Malta Roadhouses · 28 sales" (/20/street-ticker/e10-district, text): 28 matches no claim
+- "Manor Roadhouses · 31 sales" (/20/street-ticker/e10-district, text): 31 matches no claim
+- "Manor Roadflats · 50 sales" (/20/street-ticker/e10-district, text): 50 matches no claim
+- "Maud Roadflats · 14 sales · from 2003" (/20/street-ticker/e10-district, text): 14 matches no claim
+- "Morieux Roadflats · 54 sales" (/20/street-ticker/e10-district, text): 54 matches no claim
+- "Morley Roadhouses · 51 sales" (/20/street-ticker/e10-district, text): 51 matches no claim
+- "Morley Roadflats · 88 sales" (/20/street-ticker/e10-district, text): 88 matches no claim
+- "Murchison Roadhouses · 77 sales" (/20/street-ticker/e10-district, text): 77 matches no claim
+- "Murchison Roadflats · 101 sales" (/20/street-ticker/e10-district, text): 101 matches no claim
+- "Newport Roadhouses · 13 sales" (/20/street-ticker/e10-district, text): 13 matches no claim
+- "Newport Roadflats · 158 sales" (/20/street-ticker/e10-district, text): 158 matches no claim
+- "Norlington Roadflats · 17 sales" (/20/street-ticker/e10-district, text): 17 matches no claim
+- "Nottingham Roadhouses · 20 sales" (/20/street-ticker/e10-district, text): 20 matches no claim
+- "Osborne Roadhouses · 14 sales" (/20/street-ticker/e10-district, text): 14 matches no claim
+- "Overton Roadhouses · 25 sales" (/20/street-ticker/e10-district, text): 25 matches no claim
+- "Palamos Roadhouses · 37 sales" (/20/street-ticker/e10-district, text): 37 matches no claim
+- "Park Roadhouses · 15 sales" (/20/street-ticker/e10-district, text): 15 matches no claim
+- "Park Roadflats · 15 sales" (/20/street-ticker/e10-district, text): 15 matches no claim
+- "Perth Roadflats · 58 sales" (/20/street-ticker/e10-district, text): 58 matches no claim
+- "Peterborough Roadhouses · 48 sales" (/20/street-ticker/e10-district, text): 48 matches no claim
+- "Primrose Roadhouses · 34 sales" (/20/street-ticker/e10-district, text): 34 matches no claim
+- "Primrose Roadflats · 13 sales" (/20/street-ticker/e10-district, text): 13 matches no claim
+- "Radlix Roadflats · 14 sales" (/20/street-ticker/e10-district, text): 14 matches no claim
+- "Rosedene Terraceflats · 13 sales · from 2010" (/20/street-ticker/e10-district, text): 13 matches no claim
+- "Ruckholt Closehouses · 13 sales" (/20/street-ticker/e10-district, text): 13 matches no claim
+- "Ruckholt Roadhouses · 27 sales" (/20/street-ticker/e10-district, text): 27 matches no claim
+- "Ruckholt Roadflats · 40 sales" (/20/street-ticker/e10-district, text): 40 matches no claim
+- "Sanderstead Roadhouses · 24 sales" (/20/street-ticker/e10-district, text): 24 matches no claim
+- "Sedgwick Roadhouses · 41 sales" (/20/street-ticker/e10-district, text): 41 matches no claim
+- "Seymour Roadflats · 110 sales" (/20/street-ticker/e10-district, text): 110 matches no claim
+- "Shortlands Roadhouses · 15 sales" (/20/street-ticker/e10-district, text): 15 matches no claim
+- "Shrubland Roadflats · 13 sales" (/20/street-ticker/e10-district, text): 13 matches no claim
+- "Simonds Roadflats · 21 sales" (/20/street-ticker/e10-district, text): 21 matches no claim
+- "Sophia Roadhouses · 13 sales" (/20/street-ticker/e10-district, text): 13 matches no claim
+- "St Georges Roadhouses · 34 sales" (/20/street-ticker/e10-district, text): 34 matches no claim
+- "St Georges Roadflats · 18 sales" (/20/street-ticker/e10-district, text): 18 matches no claim
+- "St Marys Roadhouses · 44 sales" (/20/street-ticker/e10-district, text): 44 matches no claim
+- "Sunnyside Roadhouses · 32 sales" (/20/street-ticker/e10-district, text): 32 matches no claim
+- "Thant Closeflats · 31 sales" (/20/street-ticker/e10-district, text): 31 matches no claim
+- "Thornhill Gardensflats · 17 sales" (/20/street-ticker/e10-district, text): 17 matches no claim
+- "Thornhill Roadhouses · 31 sales" (/20/street-ticker/e10-district, text): 31 matches no claim
+- "Thornhill Roadflats · 25 sales" (/20/street-ticker/e10-district, text): 25 matches no claim
+- "Tyndall Roadhouses · 27 sales" (/20/street-ticker/e10-district, text): 27 matches no claim
+- "Tyndall Roadflats · 15 sales" (/20/street-ticker/e10-district, text): 15 matches no claim
+- "Vicarage Roadhouses · 40 sales" (/20/street-ticker/e10-district, text): 40 matches no claim
+- "Vicarage Roadflats · 110 sales" (/20/street-ticker/e10-district, text): 110 matches no claim
+- "Viking Placeflats · 57 sales" (/20/street-ticker/e10-district, text): 57 matches no claim
+- "Warren Roadhouses · 17 sales" (/20/street-ticker/e10-district, text): 17 matches no claim
+- "Warren Roadflats · 29 sales" (/20/street-ticker/e10-district, text): 29 matches no claim
+- "Waterloo Roadhouses · 33 sales" (/20/street-ticker/e10-district, text): 33 matches no claim
+- "Wesley Roadhouses · 41 sales" (/20/street-ticker/e10-district, text): 41 matches no claim
+- "West End Avenueflats · 14 sales" (/20/street-ticker/e10-district, text): 14 matches no claim
+- "Whitney Roadhouses · 17 sales" (/20/street-ticker/e10-district, text): 17 matches no claim
+- "Whitney Roadflats · 21 sales" (/20/street-ticker/e10-district, text): 21 matches no claim
+- "William Streethouses · 14 sales" (/20/street-ticker/e10-district, text): 14 matches no claim
+- "Wilmot Roadhouses · 43 sales" (/20/street-ticker/e10-district, text): 43 matches no claim
+- "Windsor Roadhouses · 29 sales" (/20/street-ticker/e10-district, text): 29 matches no claim
+- "Houses in TS1 (Middlesbrough) rose 183% since 1995: Joint last of 2,136 house districts in England and Wales" (/20/street-ticker/ts1-district, text): 183% matches no claim
+- "+183%" (/20/street-ticker/ts1-district, text): 183% matches no claim
+- "3.5% 80% range 3.3–3.6%" (/20/street-ticker/ts1-district, text): 3.6% matches no claim
+- "Line chart: Houses in TS1 rose 183% since 1995, against Middlesbrough and England and Wales." (/20/street-ticker/ts1-district, aria-label): 183% matches no claim
+- "Houses in TS1 rose 183% since 1995" (/20/street-ticker/ts1-district, text): 183% matches no claim
+- "Flats · 43 repeat sales" (/20/street-ticker/ts1-district, text): 43 matches no claim
+- "+79.1%" (/20/street-ticker/ts1-district, text): 79.1% matches no claim
+- "1.9%" (/20/street-ticker/ts1-district, and 15 more pages, text): 1.9% matches no claim
+- "Line chart: Flats in TS1 rose 79.1% since 1995, against Middlesbrough and England and Wales." (/20/street-ticker/ts1-district, aria-label): 79.1% matches no claim
+- "Flats in TS1 rose 79.1% since 1995" (/20/street-ticker/ts1-district, text): 79.1% matches no claim
+- "+35.3%" (/20/street-ticker/ts1-district, text): 35.3% matches no claim
+- "1.0% 80% range 0.8–1.1%" (/20/street-ticker/ts1-district, text): 0.8 matches no claim
+- "1.0% 80% range 0.8–1.1%" (/20/street-ticker/ts1-district, text): 1.1% matches no claim
+- "Line chart: Houses in TS1 rose 35.3% after inflation since 1995, against Middlesbrough and England and Wales." (/20/street-ticker/ts1-district, aria-label): 35.3% matches no claim
+- "Houses in TS1 rose 35.3% after inflation since 1995" (/20/street-ticker/ts1-district, text): 35.3% matches no claim
+- "−14.5%" (/20/street-ticker/ts1-district, text): 14.5% matches no claim
+- "Line chart: Flats in TS1 fell 14.5% after inflation since 1995, against Middlesbrough and England and Wales." (/20/street-ticker/ts1-district, aria-label): 14.5% matches no claim
+- "Flats in TS1 fell 14.5% after inflation since 1995" (/20/street-ticker/ts1-district, text): 14.5% matches no claim
+- "1 of the 101 street lines here clearly break away from TS1 (the 80% range of the gap excludes zero); the rest move with it." (/20/street-ticker/ts1-district, text): 101 matches no claim
+- "Abingdon Roadhouses · 59 sales" (/20/street-ticker/ts1-district, text): 59 matches no claim
+- "Acton Streethouses · 32 sales" (/20/street-ticker/ts1-district, text): 32 matches no claim
+- "3.6%" (/20/street-ticker/ts1-district, and 124 more pages, text): 3.6% matches no claim
+- "Aire Streethouses · 84 sales" (/20/street-ticker/ts1-district, text): 84 matches no claim
+- "3.1%" (/20/street-ticker/ts1-district, and 20 more pages, text): 3.1% matches no claim
+- "Albany Streethouses · 41 sales" (/20/street-ticker/ts1-district, text): 41 matches no claim
+- "Amber Streethouses · 24 sales" (/20/street-ticker/ts1-district, text): 24 matches no claim
+- "Aske Roadhouses · 31 sales" (/20/street-ticker/ts1-district, text): 31 matches no claim
+- "Athol Streethouses · 31 sales" (/20/street-ticker/ts1-district, text): 31 matches no claim
+- "Aubrey Streethouses · 56 sales" (/20/street-ticker/ts1-district, text): 56 matches no claim
+- "Ayresome Streethouses · 72 sales" (/20/street-ticker/ts1-district, text): 72 matches no claim
+- "Borough Roadhouses · 55 sales" (/20/street-ticker/ts1-district, text): 55 matches no claim
+- "Boswell Streethouses · 25 sales" (/20/street-ticker/ts1-district, text): 25 matches no claim
+- "Bow Streethouses · 46 sales" (/20/street-ticker/ts1-district, text): 46 matches no claim
+- "Camden Streethouses · 14 sales" (/20/street-ticker/ts1-district, text): 14 matches no claim
+- "Carlow Streethouses · 94 sales" (/20/street-ticker/ts1-district, text): 94 matches no claim
+- "Clarendon Roadhouses · 14 sales" (/20/street-ticker/ts1-district, text): 14 matches no claim
+- "Clifton Streethouses · 23 sales" (/20/street-ticker/ts1-district, text): 23 matches no claim
+- "Costa Streethouses · 115 sales" (/20/street-ticker/ts1-district, text): 115 matches no claim
+- "2.9%" (/20/street-ticker/ts1-district, and 13 more pages, text): 2.9% matches no claim
+- "Craven Streethouses · 35 sales" (/20/street-ticker/ts1-district, text): 35 matches no claim
+- "Crescent Roadhouses · 115 sales" (/20/street-ticker/ts1-district, text): 115 matches no claim
+- "Diamond Roadhouses · 17 sales" (/20/street-ticker/ts1-district, text): 17 matches no claim
+- "Egerton Streethouses · 64 sales" (/20/street-ticker/ts1-district, text): 64 matches no claim
+- "Emerald Streethouses · 21 sales" (/20/street-ticker/ts1-district, text): 21 matches no claim
+- "Errol Streethouses · 44 sales" (/20/street-ticker/ts1-district, text): 44 matches no claim
+- "Esher Streethouses · 28 sales" (/20/street-ticker/ts1-district, text): 28 matches no claim
+- "Essex Streethouses · 98 sales" (/20/street-ticker/ts1-district, text): 98 matches no claim
+- "Falkland Streethouses · 37 sales" (/20/street-ticker/ts1-district, text): 37 matches no claim
+- "Falmouth Streethouses · 52 sales" (/20/street-ticker/ts1-district, text): 52 matches no claim
+- "Finsbury Streethouses · 33 sales" (/20/street-ticker/ts1-district, text): 33 matches no claim
+- "Garnet Streethouses · 27 sales" (/20/street-ticker/ts1-district, text): 27 matches no claim
+- "Gresham Roadhouses · 55 sales" (/20/street-ticker/ts1-district, text): 55 matches no claim
+- "Haddon Streethouses · 74 sales" (/20/street-ticker/ts1-district, text): 74 matches no claim
+- "Harford Streethouses · 83 sales" (/20/street-ticker/ts1-district, text): 83 matches no claim
+- "Kildare Streethouses · 89 sales" (/20/street-ticker/ts1-district, text): 89 matches no claim
+- "Kingston Streethouses · 33 sales" (/20/street-ticker/ts1-district, text): 33 matches no claim
+- "Laurel Streethouses · 32 sales" (/20/street-ticker/ts1-district, text): 32 matches no claim
+- "Laycock Streethouses · 38 sales" (/20/street-ticker/ts1-district, text): 38 matches no claim
+- "Leven Streethouses · 53 sales" (/20/street-ticker/ts1-district, text): 53 matches no claim
+- "Linthorpe Roadflats · 21 sales · from 2007" (/20/street-ticker/ts1-district, text): 21 matches no claim
+- "−1.8 pts" (/20/street-ticker/ts1-district, text): 1.8 pts matches no claim
+- "Lonsdale Streethouses · 14 sales" (/20/street-ticker/ts1-district, text): 14 matches no claim
+- "Lovaine Streethouses · 13 sales" (/20/street-ticker/ts1-district, text): 13 matches no claim
+- "Manor Streethouses · 46 sales" (/20/street-ticker/ts1-district, text): 46 matches no claim
+- "Maple Streethouses · 31 sales" (/20/street-ticker/ts1-district, text): 31 matches no claim
+- "Meath Streethouses · 84 sales" (/20/street-ticker/ts1-district, text): 84 matches no claim
+- "Myrtle Streethouses · 20 sales" (/20/street-ticker/ts1-district, text): 20 matches no claim
+- "Newlands Roadhouses · 15 sales" (/20/street-ticker/ts1-district, text): 15 matches no claim
+- "Outram Streethouses · 92 sales" (/20/street-ticker/ts1-district, text): 92 matches no claim
+- "Palm Streethouses · 33 sales" (/20/street-ticker/ts1-district, text): 33 matches no claim
+- "Park Lanehouses · 48 sales" (/20/street-ticker/ts1-district, text): 48 matches no claim
+- "Parliament Roadhouses · 92 sales" (/20/street-ticker/ts1-district, text): 92 matches no claim
+- "Peel Streethouses · 33 sales" (/20/street-ticker/ts1-district, text): 33 matches no claim
+- "Pelham Streethouses · 64 sales" (/20/street-ticker/ts1-district, text): 64 matches no claim
+- "Percy Streethouses · 91 sales" (/20/street-ticker/ts1-district, text): 91 matches no claim
+- "Portman Streethouses · 113 sales" (/20/street-ticker/ts1-district, text): 113 matches no claim
+- "Princes Roadhouses · 73 sales" (/20/street-ticker/ts1-district, text): 73 matches no claim
+- "Romney Streethouses · 29 sales" (/20/street-ticker/ts1-district, text): 29 matches no claim
+- "Roscoe Streethouses · 53 sales" (/20/street-ticker/ts1-district, text): 53 matches no claim
+- "Ross Streethouses · 24 sales" (/20/street-ticker/ts1-district, text): 24 matches no claim
+- "Ruby Streethouses · 25 sales" (/20/street-ticker/ts1-district, text): 25 matches no claim
+- "Selbourne Streethouses · 24 sales" (/20/street-ticker/ts1-district, text): 24 matches no claim
+- "Southfield Roadhouses · 15 sales" (/20/street-ticker/ts1-district, text): 15 matches no claim
+- "Stowe Streethouses · 33 sales" (/20/street-ticker/ts1-district, text): 33 matches no claim
+- "Talbot Streethouses · 28 sales" (/20/street-ticker/ts1-district, text): 28 matches no claim
+- "Tennyson Streethouses · 37 sales" (/20/street-ticker/ts1-district, text): 37 matches no claim
+- "Union Streethouses · 83 sales" (/20/street-ticker/ts1-district, text): 83 matches no claim
+- "Victoria Roadhouses · 46 sales" (/20/street-ticker/ts1-district, text): 46 matches no claim
+- "Walpole Streethouses · 32 sales" (/20/street-ticker/ts1-district, text): 32 matches no claim
+- "Warren Streethouses · 51 sales" (/20/street-ticker/ts1-district, text): 51 matches no claim
+- "Warwick Streethouses · 62 sales" (/20/street-ticker/ts1-district, text): 62 matches no claim
+- "Wembley Streethouses · 15 sales" (/20/street-ticker/ts1-district, text): 15 matches no claim
+- "Wentworth Streethouses · 33 sales" (/20/street-ticker/ts1-district, text): 33 matches no claim
+- "Wicklow Streethouses · 110 sales" (/20/street-ticker/ts1-district, text): 110 matches no claim
+- "Windsor Streethouses · 14 sales" (/20/street-ticker/ts1-district, text): 14 matches no claim
+- "Houses in DL4 (County Durham) rose 193% since 1995: Joint last of 2,136 house districts in England and Wales (No. 2 from the bottom on its central estimate)" (/20/street-ticker/dl4-district, text): 193% matches no claim
+- "Houses · 1,843 repeat sales" (/20/street-ticker/dl4-district, text): 1,843 matches no claim
+- "3.6% 80% range 3.4–3.6%" (/20/street-ticker/dl4-district, text): 3.6% matches no claim
+- "3.6% 80% range 3.4–3.6%" (/20/street-ticker/dl4-district, text): 3.4 matches no claim
+- "Line chart: Houses in DL4 rose 193% since 1995, against County Durham and England and Wales." (/20/street-ticker/dl4-district, aria-label): 193% matches no claim
+- "Houses in DL4 rose 193% since 1995" (/20/street-ticker/dl4-district, text): 193% matches no claim
+- "+39.9%" (/20/street-ticker/dl4-district, text): 39.9% matches no claim
+- "1.1% 80% range 0.9–1.2%" (/20/street-ticker/dl4-district, text): 1.1% matches no claim
+- "1.1% 80% range 0.9–1.2%" (/20/street-ticker/dl4-district, text): 1.2% matches no claim
+- "Line chart: Houses in DL4 rose 39.9% after inflation since 1995, against County Durham and England and Wales." (/20/street-ticker/dl4-district, aria-label): 39.9% matches no claim
+- "Houses in DL4 rose 39.9% after inflation since 1995" (/20/street-ticker/dl4-district, text): 39.9% matches no claim
+- "None of the 68 street lines here clearly breaks away from DL4: each one’s 80% range of its gap with the district includes zero." (/20/street-ticker/dl4-district, text): 68 matches no claim
+- "The 68 streets in DL4 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against DL4 over the same years" (/20/street-ticker/dl4-district, text): 68 matches no claim
+- "Albert Streethouses · 26 sales" (/20/street-ticker/dl4-district, text): 26 matches no claim
+- "Albion Avenuehouses · 17 sales" (/20/street-ticker/dl4-district, text): 17 matches no claim
+- "All Saints Roadhouses · 39 sales" (/20/street-ticker/dl4-district, text): 39 matches no claim
+- "Auckland Terracehouses · 52 sales" (/20/street-ticker/dl4-district, text): 52 matches no claim
+- "Bouch Streethouses · 60 sales" (/20/street-ticker/dl4-district, text): 60 matches no claim
+- "Busty Terracehouses · 15 sales" (/20/street-ticker/dl4-district, text): 15 matches no claim
+- "1.8%" (/20/street-ticker/dl4-district, and 11 more pages, text): 1.8% matches no claim
+- "Byerley Roadhouses · 134 sales" (/20/street-ticker/dl4-district, text): 134 matches no claim
+- "Cedar Grovehouses · 43 sales" (/20/street-ticker/dl4-district, text): 43 matches no claim
+- "Church Streethouses · 21 sales" (/20/street-ticker/dl4-district, text): 21 matches no claim
+- "Co Operative Streethouses · 18 sales" (/20/street-ticker/dl4-district, text): 18 matches no claim
+- "Dale Roadhouses · 24 sales" (/20/street-ticker/dl4-district, text): 24 matches no claim
+- "Dalton Crescenthouses · 13 sales" (/20/street-ticker/dl4-district, text): 13 matches no claim
+- "Dean Streethouses · 21 sales" (/20/street-ticker/dl4-district, text): 21 matches no claim
+- "Dent Streethouses · 34 sales" (/20/street-ticker/dl4-district, text): 34 matches no claim
+- "Diamond Streethouses · 15 sales" (/20/street-ticker/dl4-district, text): 15 matches no claim
+- "Foundry Streethouses · 26 sales" (/20/street-ticker/dl4-district, text): 26 matches no claim
+- "Freville Streethouses · 32 sales" (/20/street-ticker/dl4-district, text): 32 matches no claim
+- "George Streethouses · 33 sales" (/20/street-ticker/dl4-district, text): 33 matches no claim
+- "Henry Streethouses · 26 sales" (/20/street-ticker/dl4-district, text): 26 matches no claim
+- "Holly Hillhouses · 33 sales" (/20/street-ticker/dl4-district, text): 33 matches no claim
+- "Jubilee Crescenthouses · 13 sales" (/20/street-ticker/dl4-district, text): 13 matches no claim
+- "Jubilee Roadhouses · 21 sales" (/20/street-ticker/dl4-district, text): 21 matches no claim
+- "Kilburn Streethouses · 14 sales" (/20/street-ticker/dl4-district, text): 14 matches no claim
+- "King Edward Streethouses · 24 sales" (/20/street-ticker/dl4-district, text): 24 matches no claim
+- "Lambton Streethouses · 32 sales" (/20/street-ticker/dl4-district, text): 32 matches no claim
+- "Magnolia Wayhouses · 13 sales" (/20/street-ticker/dl4-district, text): 13 matches no claim
+- "Main Streethouses · 27 sales" (/20/street-ticker/dl4-district, text): 27 matches no claim
+- "Pearl Streethouses · 26 sales" (/20/street-ticker/dl4-district, text): 26 matches no claim
+- "Primitive Streethouses · 13 sales" (/20/street-ticker/dl4-district, text): 13 matches no claim
+- "Primrose Drivehouses · 13 sales · from 2007" (/20/street-ticker/dl4-district, text): 13 matches no claim
+- "Redworth Roadhouses · 55 sales" (/20/street-ticker/dl4-district, text): 55 matches no claim
+- "Regent Streethouses · 26 sales" (/20/street-ticker/dl4-district, text): 26 matches no claim
+- "Ruby Streethouses · 15 sales" (/20/street-ticker/dl4-district, text): 15 matches no claim
+- "St Johns Roadhouses · 17 sales" (/20/street-ticker/dl4-district, text): 17 matches no claim
+- "Teesdale Walkhouses · 14 sales" (/20/street-ticker/dl4-district, text): 14 matches no claim
+- "Thickley Terracehouses · 15 sales" (/20/street-ticker/dl4-district, text): 15 matches no claim
+- "Thomas Streethouses · 31 sales" (/20/street-ticker/dl4-district, text): 31 matches no claim
+- "Victoria Streethouses · 33 sales" (/20/street-ticker/dl4-district, text): 33 matches no claim
+- "Walter Streethouses · 17 sales" (/20/street-ticker/dl4-district, text): 17 matches no claim
+- "Waterloo Terracehouses · 13 sales" (/20/street-ticker/dl4-district, text): 13 matches no claim
+- "Wesley Crescenthouses · 14 sales" (/20/street-ticker/dl4-district, text): 14 matches no claim
+- "Windsor Courthouses · 23 sales" (/20/street-ticker/dl4-district, text): 23 matches no claim
+- "Houses in TS26 (Hartlepool) rose 203% since 1995: No. 3 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/ts26-district, text): 203% matches no claim
+- "Houses · 5,570 repeat sales" (/20/street-ticker/ts26-district, text): 5,570 matches no claim
+- "+203%" (/20/street-ticker/ts26-district, and 1 more page, text): 203% matches no claim
+- "3.7% 80% range 3.6–3.8%" (/20/street-ticker/ts26-district, and 2 more pages, text): 3.7% matches no claim
+- "3.7% 80% range 3.6–3.8%" (/20/street-ticker/ts26-district, and 2 more pages, text): 3.6 matches no claim
+- "3.7% 80% range 3.6–3.8%" (/20/street-ticker/ts26-district, and 2 more pages, text): 3.8% matches no claim
+- "Line chart: Houses in TS26 rose 203% since 1995, against Hartlepool and England and Wales." (/20/street-ticker/ts26-district, aria-label): 203% matches no claim
+- "Houses in TS26 rose 203% since 1995" (/20/street-ticker/ts26-district, text): 203% matches no claim
+- "Flats · 114 repeat sales" (/20/street-ticker/ts26-district, text): 114 matches no claim
+- "+142%" (/20/street-ticker/ts26-district, text): 142% matches no claim
+- "Line chart: Flats in TS26 rose 142% since 1995, against Hartlepool and England and Wales." (/20/street-ticker/ts26-district, aria-label): 142% matches no claim
+- "Flats in TS26 rose 142% since 1995" (/20/street-ticker/ts26-district, text): 142% matches no claim
+- "+44.5%" (/20/street-ticker/ts26-district, and 1 more page, text): 44.5% matches no claim
+- "1.2% 80% range 1.1–1.3%" (/20/street-ticker/ts26-district, text): 1.2% matches no claim
+- "1.2% 80% range 1.1–1.3%" (/20/street-ticker/ts26-district, text): 1.1 matches no claim
+- "1.2% 80% range 1.1–1.3%" (/20/street-ticker/ts26-district, text): 1.3% matches no claim
+- "Line chart: Houses in TS26 rose 44.5% after inflation since 1995, against Hartlepool and England and Wales." (/20/street-ticker/ts26-district, aria-label): 44.5% matches no claim
+- "Houses in TS26 rose 44.5% after inflation since 1995" (/20/street-ticker/ts26-district, text): 44.5% matches no claim
+- "+15.4%" (/20/street-ticker/ts26-district, text): 15.4% matches no claim
+- "0.5%" (/20/street-ticker/ts26-district, and 2 more pages, text): 0.5% matches no claim
+- "Line chart: Flats in TS26 rose 15.4% after inflation since 1995, against Hartlepool and England and Wales." (/20/street-ticker/ts26-district, aria-label): 15.4% matches no claim
+- "Flats in TS26 rose 15.4% after inflation since 1995" (/20/street-ticker/ts26-district, text): 15.4% matches no claim
+- "None of the 165 street lines here clearly breaks away from TS26: each one’s 80% range of its gap with the district includes zero." (/20/street-ticker/ts26-district, text): 165 matches no claim
+- "The 164 streets in TS26 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against TS26 over the same years" (/20/street-ticker/ts26-district, text): 164 matches no claim
+- "Alderson Streethouses · 27 sales" (/20/street-ticker/ts26-district, text): 27 matches no claim
+- "Arncliffe Gardenshouses · 34 sales" (/20/street-ticker/ts26-district, text): 34 matches no claim
+- "Baden Streethouses · 49 sales" (/20/street-ticker/ts26-district, text): 49 matches no claim
+- "Bangor Streethouses · 20 sales" (/20/street-ticker/ts26-district, text): 20 matches no claim
+- "Bankston Closehouses · 23 sales" (/20/street-ticker/ts26-district, text): 23 matches no claim
+- "Belmont Gardenshouses · 58 sales" (/20/street-ticker/ts26-district, text): 58 matches no claim
+- "Birchill Gardenshouses · 31 sales" (/20/street-ticker/ts26-district, text): 31 matches no claim
+- "Bluebell Wayhouses · 21 sales · from 2007" (/20/street-ticker/ts26-district, text): 21 matches no claim
+- "0.6%" (/20/street-ticker/ts26-district, and 2 more pages, text): 0.6% matches no claim
+- "Brafferton Streethouses · 17 sales" (/20/street-ticker/ts26-district, text): 17 matches no claim
+- "Bright Streethouses · 51 sales" (/20/street-ticker/ts26-district, text): 51 matches no claim
+- "Brimston Closehouses · 28 sales" (/20/street-ticker/ts26-district, text): 28 matches no claim
+- "Burn Valley Roadhouses · 24 sales" (/20/street-ticker/ts26-district, text): 24 matches no claim
+- "Chelston Closehouses · 13 sales" (/20/street-ticker/ts26-district, text): 13 matches no claim
+- "Chepstow Walkhouses · 21 sales" (/20/street-ticker/ts26-district, text): 21 matches no claim
+- "Chester Roadhouses · 34 sales" (/20/street-ticker/ts26-district, text): 34 matches no claim
+- "Claremont Drivehouses · 23 sales" (/20/street-ticker/ts26-district, text): 23 matches no claim
+- "Clifton Avenuehouses · 41 sales" (/20/street-ticker/ts26-district, text): 41 matches no claim
+- "Coatham Drivehouses · 13 sales" (/20/street-ticker/ts26-district, text): 13 matches no claim
+- "Cobden Streethouses · 21 sales" (/20/street-ticker/ts26-district, text): 21 matches no claim
+- "Colenso Streethouses · 42 sales" (/20/street-ticker/ts26-district, text): 42 matches no claim
+- "Collingwood Roadhouses · 40 sales" (/20/street-ticker/ts26-district, text): 40 matches no claim
+- "Colwyn Roadhouses · 54 sales" (/20/street-ticker/ts26-district, text): 54 matches no claim
+- "Coniscliffe Roadhouses · 15 sales" (/20/street-ticker/ts26-district, text): 15 matches no claim
+- "Cresswell Drivehouses · 13 sales" (/20/street-ticker/ts26-district, text): 13 matches no claim
+- "Cundall Roadhouses · 52 sales" (/20/street-ticker/ts26-district, text): 52 matches no claim
+- "Dalton Streethouses · 17 sales" (/20/street-ticker/ts26-district, text): 17 matches no claim
+- "Dent Streethouses · 74 sales" (/20/street-ticker/ts26-district, text): 74 matches no claim
+- "Derwent Streethouses · 48 sales" (/20/street-ticker/ts26-district, text): 48 matches no claim
+- "Dunlin Roadhouses · 24 sales" (/20/street-ticker/ts26-district, text): 24 matches no claim
+- "Eamont Gardenshouses · 47 sales" (/20/street-ticker/ts26-district, text): 47 matches no claim
+- "Egerton Roadhouses · 27 sales" (/20/street-ticker/ts26-district, text): 27 matches no claim
+- "Eldon Grovehouses · 18 sales" (/20/street-ticker/ts26-district, text): 18 matches no claim
+- "Ellison Streethouses · 23 sales" (/20/street-ticker/ts26-district, text): 23 matches no claim
+- "Elmwood Roadhouses · 25 sales" (/20/street-ticker/ts26-district, text): 25 matches no claim
+- "Eltringham Roadhouses · 13 sales" (/20/street-ticker/ts26-district, text): 13 matches no claim
+- "Elwick Roadhouses · 85 sales" (/20/street-ticker/ts26-district, text): 85 matches no claim
+- "Everett Streethouses · 86 sales" (/20/street-ticker/ts26-district, text): 86 matches no claim
+- "Falcon Roadhouses · 13 sales · from 2002" (/20/street-ticker/ts26-district, text): 13 matches no claim
+- "Fieldfare Roadhouses · 51 sales" (/20/street-ticker/ts26-district, text): 51 matches no claim
+- "Four Winds Courtflats · 18 sales" (/20/street-ticker/ts26-district, text): 18 matches no claim
+- "Glendale Avenuehouses · 13 sales" (/20/street-ticker/ts26-district, text): 13 matches no claim
+- "Goldfinch Roadhouses · 29 sales" (/20/street-ticker/ts26-district, text): 29 matches no claim
+- "Grantham Avenuehouses · 25 sales" (/20/street-ticker/ts26-district, text): 25 matches no claim
+- "Granville Avenuehouses · 61 sales" (/20/street-ticker/ts26-district, text): 61 matches no claim
+- "Grasmere Streethouses · 29 sales" (/20/street-ticker/ts26-district, text): 29 matches no claim
+- "Greenfinch Closehouses · 41 sales" (/20/street-ticker/ts26-district, text): 41 matches no claim
+- "Grosvenor Streethouses · 17 sales" (/20/street-ticker/ts26-district, text): 17 matches no claim
+- "Hardwick Courthouses · 14 sales" (/20/street-ticker/ts26-district, text): 14 matches no claim
+- "Hart Lanehouses · 67 sales" (/20/street-ticker/ts26-district, text): 67 matches no claim
+- "Hayston Roadhouses · 21 sales" (/20/street-ticker/ts26-district, text): 21 matches no claim
+- "Hillston Closehouses · 14 sales" (/20/street-ticker/ts26-district, text): 14 matches no claim
+- "Hopps Streethouses · 13 sales" (/20/street-ticker/ts26-district, text): 13 matches no claim
+- "Hutton Avenuehouses · 43 sales" (/20/street-ticker/ts26-district, text): 43 matches no claim
+- "Hylton Roadhouses · 34 sales" (/20/street-ticker/ts26-district, text): 34 matches no claim
+- "Jobson Streethouses · 15 sales" (/20/street-ticker/ts26-district, text): 15 matches no claim
+- "Johnson Streethouses · 21 sales" (/20/street-ticker/ts26-district, text): 21 matches no claim
+- "Keswick Streethouses · 44 sales" (/20/street-ticker/ts26-district, text): 44 matches no claim
+- "Kimberley Streethouses · 44 sales" (/20/street-ticker/ts26-district, text): 44 matches no claim
+- "Lansdowne Roadhouses · 44 sales" (/20/street-ticker/ts26-district, text): 44 matches no claim
+- "Lapwing Roadhouses · 14 sales" (/20/street-ticker/ts26-district, text): 14 matches no claim
+- "Leyburn Streethouses · 27 sales" (/20/street-ticker/ts26-district, text): 27 matches no claim
+- "Linden Grovehouses · 28 sales" (/20/street-ticker/ts26-district, text): 28 matches no claim
+- "Manor Roadhouses · 13 sales" (/20/street-ticker/ts26-district, text): 13 matches no claim
+- "Meadowgate Drivehouses · 14 sales · from 2004" (/20/street-ticker/ts26-district, text): 14 matches no claim
+- "Mereston Closehouses · 14 sales" (/20/street-ticker/ts26-district, text): 14 matches no claim
+- "Merlin Wayhouses · 14 sales · from 2006" (/20/street-ticker/ts26-district, text): 14 matches no claim
+- "Millston Closehouses · 31 sales" (/20/street-ticker/ts26-district, text): 31 matches no claim
+- "Milton Roadhouses · 37 sales" (/20/street-ticker/ts26-district, text): 37 matches no claim
+- "Mitchell Streethouses · 15 sales" (/20/street-ticker/ts26-district, text): 15 matches no claim
+- "Mountston Closehouses · 25 sales" (/20/street-ticker/ts26-district, text): 25 matches no claim
+- "Mulgrave Roadhouses · 26 sales" (/20/street-ticker/ts26-district, text): 26 matches no claim
+- "Murray Streethouses · 17 sales" (/20/street-ticker/ts26-district, text): 17 matches no claim
+- "Newlands Avenuehouses · 18 sales" (/20/street-ticker/ts26-district, text): 18 matches no claim
+- "Nightingale Closehouses · 20 sales" (/20/street-ticker/ts26-district, text): 20 matches no claim
+- "Nuthatch Closehouses · 34 sales · from 2002" (/20/street-ticker/ts26-district, text): 34 matches no claim
+- "Osborne Roadhouses · 48 sales" (/20/street-ticker/ts26-district, text): 48 matches no claim
+- "Park Roadhouses · 72 sales" (/20/street-ticker/ts26-district, text): 72 matches no claim
+- "Park Squarehouses · 21 sales" (/20/street-ticker/ts26-district, text): 21 matches no claim
+- "Peakston Closehouses · 28 sales" (/20/street-ticker/ts26-district, text): 28 matches no claim
+- "Percy Streethouses · 37 sales" (/20/street-ticker/ts26-district, text): 37 matches no claim
+- "Portmadoc Walkhouses · 13 sales" (/20/street-ticker/ts26-district, text): 13 matches no claim
+- "Powell Streethouses · 24 sales" (/20/street-ticker/ts26-district, text): 24 matches no claim
+- "Queensberry Avenuehouses · 25 sales" (/20/street-ticker/ts26-district, text): 25 matches no claim
+- "Redstart Closehouses · 18 sales" (/20/street-ticker/ts26-district, text): 18 matches no claim
+- "Relton Wayhouses · 17 sales" (/20/street-ticker/ts26-district, text): 17 matches no claim
+- "Richardson Streethouses · 25 sales" (/20/street-ticker/ts26-district, text): 25 matches no claim
+- "Rillston Closehouses · 17 sales" (/20/street-ticker/ts26-district, text): 17 matches no claim
+- "Rodney Streethouses · 47 sales" (/20/street-ticker/ts26-district, text): 47 matches no claim
+- "Roseberry Roadhouses · 38 sales" (/20/street-ticker/ts26-district, text): 38 matches no claim
+- "Rydal Streethouses · 59 sales" (/20/street-ticker/ts26-district, text): 59 matches no claim
+- "Sandringham Roadhouses · 32 sales" (/20/street-ticker/ts26-district, text): 32 matches no claim
+- "Sheriff Streethouses · 74 sales" (/20/street-ticker/ts26-district, text): 74 matches no claim
+- "South Drivehouses · 13 sales" (/20/street-ticker/ts26-district, text): 13 matches no claim
+- "St Pauls Roadhouses · 13 sales" (/20/street-ticker/ts26-district, and 1 more page, text): 13 matches no claim
+- "Stephen Streethouses · 93 sales" (/20/street-ticker/ts26-district, text): 93 matches no claim
+- "Stileston Closehouses · 26 sales" (/20/street-ticker/ts26-district, text): 26 matches no claim
+- "Straker Streethouses · 23 sales" (/20/street-ticker/ts26-district, text): 23 matches no claim
+- "Suggitt Streethouses · 56 sales" (/20/street-ticker/ts26-district, text): 56 matches no claim
+- "Swallow Closehouses · 27 sales" (/20/street-ticker/ts26-district, text): 27 matches no claim
+- "Tankerville Streethouses · 15 sales" (/20/street-ticker/ts26-district, text): 15 matches no claim
+- "The Grovehouses · 27 sales" (/20/street-ticker/ts26-district, text): 27 matches no claim
+- "Thirlmere Streethouses · 32 sales" (/20/street-ticker/ts26-district, text): 32 matches no claim
+- "Thornhill Gardenshouses · 27 sales" (/20/street-ticker/ts26-district, text): 27 matches no claim
+- "Thornton Streethouses · 29 sales" (/20/street-ticker/ts26-district, text): 29 matches no claim
+- "Throston Grange Lanehouses · 42 sales" (/20/street-ticker/ts26-district, text): 42 matches no claim
+- "Topcliffe Streethouses · 34 sales" (/20/street-ticker/ts26-district, text): 34 matches no claim
+- "Tunstall Avenuehouses · 39 sales" (/20/street-ticker/ts26-district, text): 39 matches no claim
+- "Wansbeck Gardenshouses · 46 sales" (/20/street-ticker/ts26-district, text): 46 matches no claim
+- "Watercress Closehouses · 14 sales · from 2009" (/20/street-ticker/ts26-district, text): 14 matches no claim
+- "Whinchat Closehouses · 14 sales" (/20/street-ticker/ts26-district, text): 14 matches no claim
+- "Wilson Streethouses · 75 sales" (/20/street-ticker/ts26-district, text): 75 matches no claim
+- "Wilton Avenuehouses · 21 sales" (/20/street-ticker/ts26-district, text): 21 matches no claim
+- "Windsor Streethouses · 13 sales" (/20/street-ticker/ts26-district, text): 13 matches no claim
+- "York Roadhouses · 46 sales" (/20/street-ticker/ts26-district, text): 46 matches no claim
+- "Houses in TS3 (Middlesbrough) rose 203% since 1995: Joint last of 2,136 house districts in England and Wales (No. 4 from the bottom on its central estimate)" (/20/street-ticker/ts3-district, text): 203% matches no claim
+- "Houses · 2,670 repeat sales" (/20/street-ticker/ts3-district, text): 2,670 matches no claim
+- "3.7% 80% range 3.5–3.7%" (/20/street-ticker/ts3-district, text): 3.7% matches no claim
+- "Line chart: Houses in TS3 rose 203% since 1995, against Middlesbrough and England and Wales." (/20/street-ticker/ts3-district, aria-label): 203% matches no claim
+- "Houses in TS3 rose 203% since 1995" (/20/street-ticker/ts3-district, text): 203% matches no claim
+- "1.2% 80% range 1.0–1.3%" (/20/street-ticker/ts3-district, text): 1.2% matches no claim
+- "1.2% 80% range 1.0–1.3%" (/20/street-ticker/ts3-district, text): 1.3% matches no claim
+- "Line chart: Houses in TS3 rose 44.5% after inflation since 1995, against Middlesbrough and England and Wales." (/20/street-ticker/ts3-district, aria-label): 44.5% matches no claim
+- "Houses in TS3 rose 44.5% after inflation since 1995" (/20/street-ticker/ts3-district, text): 44.5% matches no claim
+- "Alphonsus Streethouses · 15 sales" (/20/street-ticker/ts3-district, text): 15 matches no claim
+- "Balmoral Roadhouses · 17 sales" (/20/street-ticker/ts3-district, text): 17 matches no claim
+- "Beaumont Roadhouses · 73 sales" (/20/street-ticker/ts3-district, text): 73 matches no claim
+- "Bournemouth Avenuehouses · 37 sales" (/20/street-ticker/ts3-district, text): 37 matches no claim
+- "Bradhope Roadhouses · 20 sales" (/20/street-ticker/ts3-district, text): 20 matches no claim
+- "Bristow Streethouses · 15 sales" (/20/street-ticker/ts3-district, text): 15 matches no claim
+- "Burwell Roadhouses · 17 sales" (/20/street-ticker/ts3-district, text): 17 matches no claim
+- "Cargo Fleet Lanehouses · 29 sales" (/20/street-ticker/ts3-district, text): 29 matches no claim
+- "Carisbrooke Avenuehouses · 29 sales" (/20/street-ticker/ts3-district, text): 29 matches no claim
+- "College Roadhouses · 24 sales" (/20/street-ticker/ts3-district, text): 24 matches no claim
+- "Coltman Streethouses · 42 sales" (/20/street-ticker/ts3-district, text): 42 matches no claim
+- "Coronation Streethouses · 13 sales" (/20/street-ticker/ts3-district, text): 13 matches no claim
+- "Cottingham Drivehouses · 17 sales" (/20/street-ticker/ts3-district, text): 17 matches no claim
+- "Cranfield Avenuehouses · 15 sales" (/20/street-ticker/ts3-district, text): 15 matches no claim
+- "Crossfell Roadhouses · 20 sales" (/20/street-ticker/ts3-district, text): 20 matches no claim
+- "Deacon Streethouses · 13 sales" (/20/street-ticker/ts3-district, text): 13 matches no claim
+- "Eastbourne Gardenshouses · 13 sales" (/20/street-ticker/ts3-district, text): 13 matches no claim
+- "Edward Streethouses · 23 sales" (/20/street-ticker/ts3-district, text): 23 matches no claim
+- "Evesham Roadhouses · 25 sales" (/20/street-ticker/ts3-district, text): 25 matches no claim
+- "Frederick Streethouses · 20 sales" (/20/street-ticker/ts3-district, text): 20 matches no claim
+- "Fulbeck Roadhouses · 20 sales" (/20/street-ticker/ts3-district, text): 20 matches no claim
+- "Glentworth Avenuehouses · 26 sales" (/20/street-ticker/ts3-district, text): 26 matches no claim
+- "Hanson Grovehouses · 18 sales" (/20/street-ticker/ts3-district, text): 18 matches no claim
+- "Henry Streethouses · 24 sales" (/20/street-ticker/ts3-district, text): 24 matches no claim
+- "Herbert Streethouses · 20 sales" (/20/street-ticker/ts3-district, text): 20 matches no claim
+- "Homerton Roadhouses · 17 sales" (/20/street-ticker/ts3-district, text): 17 matches no claim
+- "Hovingham Streethouses · 14 sales" (/20/street-ticker/ts3-district, text): 14 matches no claim
+- "Jubilee Streethouses · 39 sales" (/20/street-ticker/ts3-district, text): 39 matches no claim
+- "Kentmere Roadhouses · 14 sales" (/20/street-ticker/ts3-district, text): 14 matches no claim
+- "Kestrel Avenuehouses · 15 sales" (/20/street-ticker/ts3-district, text): 15 matches no claim
+- "Kindersley Streethouses · 39 sales" (/20/street-ticker/ts3-district, text): 39 matches no claim
+- "Kings Roadhouses · 41 sales" (/20/street-ticker/ts3-district, text): 41 matches no claim
+- "Leamington Grovehouses · 25 sales" (/20/street-ticker/ts3-district, text): 25 matches no claim
+- "Lindisfarne Roadhouses · 20 sales" (/20/street-ticker/ts3-district, text): 20 matches no claim
+- "Marshall Avenuehouses · 15 sales" (/20/street-ticker/ts3-district, text): 15 matches no claim
+- "Mccreton Streethouses · 24 sales" (/20/street-ticker/ts3-district, text): 24 matches no claim
+- "Merlin Roadhouses · 14 sales" (/20/street-ticker/ts3-district, text): 14 matches no claim
+- "Netherfields Crescenthouses · 26 sales" (/20/street-ticker/ts3-district, text): 26 matches no claim
+- "Norcliffe Streethouses · 50 sales" (/20/street-ticker/ts3-district, text): 50 matches no claim
+- "Norfolk Crescenthouses · 17 sales" (/20/street-ticker/ts3-district, text): 17 matches no claim
+- "Overdale Roadhouses · 54 sales" (/20/street-ticker/ts3-district, text): 54 matches no claim
+- "Pallister Avenuehouses · 20 sales" (/20/street-ticker/ts3-district, text): 20 matches no claim
+- "Peaton Streethouses · 33 sales" (/20/street-ticker/ts3-district, text): 33 matches no claim
+- "Premier Roadhouses · 20 sales" (/20/street-ticker/ts3-district, text): 20 matches no claim
+- "Ravendale Roadhouses · 14 sales" (/20/street-ticker/ts3-district, text): 14 matches no claim
+- "Ryedale Streethouses · 13 sales" (/20/street-ticker/ts3-district, text): 13 matches no claim
+- "Sadberge Streethouses · 15 sales" (/20/street-ticker/ts3-district, text): 15 matches no claim
+- "Spencerfield Crescenthouses · 15 sales" (/20/street-ticker/ts3-district, text): 15 matches no claim
+- "Stainton Streethouses · 35 sales" (/20/street-ticker/ts3-district, text): 35 matches no claim
+- "Stapleford Roadhouses · 14 sales" (/20/street-ticker/ts3-district, text): 14 matches no claim
+- "The Linkhouses · 24 sales" (/20/street-ticker/ts3-district, text): 24 matches no claim
+- "Thomas Streethouses · 24 sales" (/20/street-ticker/ts3-district, text): 24 matches no claim
+- "Tomlinson Wayhouses · 14 sales" (/20/street-ticker/ts3-district, text): 14 matches no claim
+- "Wake Streethouses · 20 sales" (/20/street-ticker/ts3-district, text): 20 matches no claim
+- "Westbourne Grovehouses · 15 sales" (/20/street-ticker/ts3-district, text): 15 matches no claim
+- "Windleston Drivehouses · 13 sales" (/20/street-ticker/ts3-district, text): 13 matches no claim
+- "Houses in DN31 (North East Lincolnshire) rose 207% since 1995: No. 5 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/dn31-district, text): 207% matches no claim
+- "Houses · 2,155 repeat sales" (/20/street-ticker/dn31-district, text): 2,155 matches no claim
+- "Line chart: Houses in DN31 rose 207% since 1995, against North East Lincolnshire and England and Wales." (/20/street-ticker/dn31-district, aria-label): 207% matches no claim
+- "Houses in DN31 rose 207% since 1995" (/20/street-ticker/dn31-district, text): 207% matches no claim
+- "Flats · 201 repeat sales" (/20/street-ticker/dn31-district, text): 201 matches no claim
+- "+112%" (/20/street-ticker/dn31-district, text): 112% matches no claim
+- "Line chart: Flats in DN31 rose 112% since 1995, against North East Lincolnshire and England and Wales." (/20/street-ticker/dn31-district, aria-label): 112% matches no claim
+- "Flats in DN31 rose 112% since 1995" (/20/street-ticker/dn31-district, text): 112% matches no claim
+- "+46.4%" (/20/street-ticker/dn31-district, text): 46.4% matches no claim
+- "1.2% 80% range 1.1–1.4%" (/20/street-ticker/dn31-district, text): 1.2% matches no claim
+- "1.2% 80% range 1.1–1.4%" (/20/street-ticker/dn31-district, text): 1.1 matches no claim
+- "1.2% 80% range 1.1–1.4%" (/20/street-ticker/dn31-district, text): 1.4% matches no claim
+- "Line chart: Houses in DN31 rose 46.4% after inflation since 1995, against North East Lincolnshire and England and Wales." (/20/street-ticker/dn31-district, aria-label): 46.4% matches no claim
+- "Houses in DN31 rose 46.4% after inflation since 1995" (/20/street-ticker/dn31-district, text): 46.4% matches no claim
+- "+1.1%" (/20/street-ticker/dn31-district, text): 1.1% matches no claim
+- "0.0%" (/20/street-ticker/dn31-district, text): 0.0% matches no claim
+- "Line chart: Flats in DN31 rose 1.1% after inflation since 1995, against North East Lincolnshire and England and Wales." (/20/street-ticker/dn31-district, aria-label): 1.1% matches no claim
+- "Flats in DN31 rose 1.1% after inflation since 1995" (/20/street-ticker/dn31-district, text): 1.1% matches no claim
+- "None of the 56 street lines here clearly breaks away from DN31: each one’s 80% range of its gap with the district includes zero." (/20/street-ticker/dn31-district, text): 56 matches no claim
+- "The 56 streets in DN31 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against DN31 over the same years" (/20/street-ticker/dn31-district, text): 56 matches no claim
+- "Alexandra Roadhouses · 76 sales" (/20/street-ticker/dn31-district, text): 76 matches no claim
+- "Anderson Streethouses · 24 sales" (/20/street-ticker/dn31-district, text): 24 matches no claim
+- "Armstrong Streethouses · 14 sales" (/20/street-ticker/dn31-district, text): 14 matches no claim
+- "Arthur Streethouses · 44 sales" (/20/street-ticker/dn31-district, text): 44 matches no claim
+- "Boulevard Avenuehouses · 42 sales" (/20/street-ticker/dn31-district, text): 42 matches no claim
+- "Bowers Avenuehouses · 32 sales" (/20/street-ticker/dn31-district, text): 32 matches no claim
+- "Cartergatehouses · 18 sales" (/20/street-ticker/dn31-district, text): 18 matches no claim
+- "Clark Avenuehouses · 35 sales" (/20/street-ticker/dn31-district, text): 35 matches no claim
+- "Cleethorpe Roadhouses · 24 sales" (/20/street-ticker/dn31-district, text): 24 matches no claim
+- "Corporation Roadhouses · 59 sales" (/20/street-ticker/dn31-district, text): 59 matches no claim
+- "Crescent Streethouses · 23 sales" (/20/street-ticker/dn31-district, text): 23 matches no claim
+- "Cromwell Roadhouses · 101 sales" (/20/street-ticker/dn31-district, text): 101 matches no claim
+- "Earl Streethouses · 56 sales" (/20/street-ticker/dn31-district, text): 56 matches no claim
+- "Elsenham Roadhouses · 128 sales" (/20/street-ticker/dn31-district, text): 128 matches no claim
+- "Fildes Streethouses · 24 sales" (/20/street-ticker/dn31-district, text): 24 matches no claim
+- "Frederick Streethouses · 24 sales" (/20/street-ticker/dn31-district, text): 24 matches no claim
+- "Gilbey Roadhouses · 85 sales" (/20/street-ticker/dn31-district, text): 85 matches no claim
+- "Hargrave Streethouses · 18 sales" (/20/street-ticker/dn31-district, text): 18 matches no claim
+- "Haven Avenuehouses · 37 sales" (/20/street-ticker/dn31-district, text): 37 matches no claim
+- "Haven Gardenshouses · 44 sales" (/20/street-ticker/dn31-district, text): 44 matches no claim
+- "Haycroft Streethouses · 87 sales" (/20/street-ticker/dn31-district, text): 87 matches no claim
+- "Henry Streethouses · 42 sales" (/20/street-ticker/dn31-district, text): 42 matches no claim
+- "James Streethouses · 66 sales" (/20/street-ticker/dn31-district, text): 66 matches no claim
+- "Lancaster Avenuehouses · 27 sales" (/20/street-ticker/dn31-district, text): 27 matches no claim
+- "Lime Streethouses · 34 sales" (/20/street-ticker/dn31-district, text): 34 matches no claim
+- "Lincoln Boulevardhouses · 24 sales" (/20/street-ticker/dn31-district, text): 24 matches no claim
+- "Lister Streethouses · 41 sales" (/20/street-ticker/dn31-district, text): 41 matches no claim
+- "Lord Streethouses · 97 sales" (/20/street-ticker/dn31-district, text): 97 matches no claim
+- "Macaulay Streethouses · 94 sales" (/20/street-ticker/dn31-district, text): 94 matches no claim
+- "Newhaven Terracehouses · 47 sales" (/20/street-ticker/dn31-district, text): 47 matches no claim
+- "Princes Avenuehouses · 15 sales" (/20/street-ticker/dn31-district, text): 15 matches no claim
+- "Ravenspurn Wayflats · 23 sales" (/20/street-ticker/dn31-district, text): 23 matches no claim
+- "Richard Streethouses · 24 sales" (/20/street-ticker/dn31-district, text): 24 matches no claim
+- "Salamander Closehouses · 20 sales" (/20/street-ticker/dn31-district, text): 20 matches no claim
+- "St Francis Avenuehouses · 15 sales" (/20/street-ticker/dn31-district, text): 15 matches no claim
+- "St Leonards Avenuehouses · 14 sales" (/20/street-ticker/dn31-district, text): 14 matches no claim
+- "Thorgam Courtflats · 43 sales" (/20/street-ticker/dn31-district, text): 43 matches no claim
+- "Tyler Avenuehouses · 15 sales" (/20/street-ticker/dn31-district, text): 15 matches no claim
+- "Victoria Streetflats · 70 sales" (/20/street-ticker/dn31-district, text): 70 matches no claim
+- "Waterside Drivehouses · 63 sales" (/20/street-ticker/dn31-district, text): 63 matches no claim
+- "Wharton Streethouses · 34 sales" (/20/street-ticker/dn31-district, text): 34 matches no claim
+- "Houses in FY1 (Blackpool) rose 208% since 1995: No. 6 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/fy1-district, text): 208% matches no claim
+- "Houses · 7,510 repeat sales" (/20/street-ticker/fy1-district, text): 7,510 matches no claim
+- "+208%" (/20/street-ticker/fy1-district, text): 208% matches no claim
+- "Line chart: Houses in FY1 rose 208% since 1995, against Blackpool and England and Wales." (/20/street-ticker/fy1-district, aria-label): 208% matches no claim
+- "Houses in FY1 rose 208% since 1995" (/20/street-ticker/fy1-district, text): 208% matches no claim
+- "Flats · 623 repeat sales" (/20/street-ticker/fy1-district, text): 623 matches no claim
+- "+98.2%" (/20/street-ticker/fy1-district, text): 98.2% matches no claim
+- "2.3% 80% range 2.0–2.4%" (/20/street-ticker/fy1-district, and 1 more page, text): 2.3% matches no claim
+- "2.3% 80% range 2.0–2.4%" (/20/street-ticker/fy1-district, and 1 more page, text): 2.4% matches no claim
+- "Line chart: Flats in FY1 rose 98.2% since 1995, against Blackpool and England and Wales." (/20/street-ticker/fy1-district, aria-label): 98.2% matches no claim
+- "Flats in FY1 rose 98.2% since 1995" (/20/street-ticker/fy1-district, text): 98.2% matches no claim
+- "+47.2%" (/20/street-ticker/fy1-district, text): 47.2% matches no claim
+- "1.3% 80% range 1.1–1.3%" (/20/street-ticker/fy1-district, text): 1.3% matches no claim
+- "1.3% 80% range 1.1–1.3%" (/20/street-ticker/fy1-district, text): 1.1 matches no claim
+- "Line chart: Houses in FY1 rose 47.2% after inflation since 1995, against Blackpool and England and Wales." (/20/street-ticker/fy1-district, aria-label): 47.2% matches no claim
+- "Houses in FY1 rose 47.2% after inflation since 1995" (/20/street-ticker/fy1-district, text): 47.2% matches no claim
+- "−5.4%" (/20/street-ticker/fy1-district, text): 5.4% matches no claim
+- "-0.2% 80% range −0.4% to -0.1%" (/20/street-ticker/fy1-district, text): 0.4% matches no claim
+- "Line chart: Flats in FY1 fell 5.4% after inflation since 1995, against Blackpool and England and Wales." (/20/street-ticker/fy1-district, aria-label): 5.4% matches no claim
+- "Flats in FY1 fell 5.4% after inflation since 1995" (/20/street-ticker/fy1-district, text): 5.4% matches no claim
+- "None of the 242 street lines here clearly breaks away from FY1: each one’s 80% range of its gap with the district includes zero." (/20/street-ticker/fy1-district, text): 242 matches no claim
+- "The 228 streets in FY1 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against FY1 over the same years" (/20/street-ticker/fy1-district, text): 228 matches no claim
+- "Adelaide Streethouses · 14 sales" (/20/street-ticker/fy1-district, text): 14 matches no claim
+- "Adelaide Streetflats · 21 sales" (/20/street-ticker/fy1-district, text): 21 matches no claim
+- "Alexandra Roadhouses · 32 sales" (/20/street-ticker/fy1-district, text): 32 matches no claim
+- "Alexandra Roadflats · 17 sales" (/20/street-ticker/fy1-district, text): 17 matches no claim
+- "Amberbanks Grovehouses · 27 sales" (/20/street-ticker/fy1-district, text): 27 matches no claim
+- "Anderson Streethouses · 20 sales" (/20/street-ticker/fy1-district, text): 20 matches no claim
+- "Ansdell Roadhouses · 57 sales" (/20/street-ticker/fy1-district, text): 57 matches no claim
+- "Ashburton Roadhouses · 40 sales" (/20/street-ticker/fy1-district, text): 40 matches no claim
+- "Ashton Roadhouses · 81 sales" (/20/street-ticker/fy1-district, text): 81 matches no claim
+- "Avenham Grovehouses · 14 sales" (/20/street-ticker/fy1-district, text): 14 matches no claim
+- "Bagot Streethouses · 28 sales" (/20/street-ticker/fy1-district, text): 28 matches no claim
+- "Baldwin Grovehouses · 41 sales" (/20/street-ticker/fy1-district, text): 41 matches no claim
+- "Beardshaw Avenuehouses · 32 sales" (/20/street-ticker/fy1-district, text): 32 matches no claim
+- "Bedford Roadhouses · 54 sales" (/20/street-ticker/fy1-district, text): 54 matches no claim
+- "Bela Grovehouses · 35 sales" (/20/street-ticker/fy1-district, text): 35 matches no claim
+- "Belmont Avenuehouses · 47 sales" (/20/street-ticker/fy1-district, text): 47 matches no claim
+- "Beresford Streethouses · 33 sales" (/20/street-ticker/fy1-district, text): 33 matches no claim
+- "Blenheim Avenuehouses · 27 sales" (/20/street-ticker/fy1-district, text): 27 matches no claim
+- "Bloomfield Roadhouses · 92 sales" (/20/street-ticker/fy1-district, text): 92 matches no claim
+- "Boothley Roadhouses · 39 sales" (/20/street-ticker/fy1-district, text): 39 matches no claim
+- "Brecon Closeflats · 23 sales" (/20/street-ticker/fy1-district, text): 23 matches no claim
+- "2.6%" (/20/street-ticker/fy1-district, and 10 more pages, text): 2.6% matches no claim
+- "Buchanan Streethouses · 46 sales" (/20/street-ticker/fy1-district, text): 46 matches no claim
+- "Bute Avenuehouses · 21 sales" (/20/street-ticker/fy1-district, text): 21 matches no claim
+- "Butler Streethouses · 28 sales" (/20/street-ticker/fy1-district, text): 28 matches no claim
+- "Cambray Roadhouses · 33 sales" (/20/street-ticker/fy1-district, text): 33 matches no claim
+- "Cambridge Roadhouses · 26 sales" (/20/street-ticker/fy1-district, text): 26 matches no claim
+- "Carshalton Roadhouses · 17 sales" (/20/street-ticker/fy1-district, text): 17 matches no claim
+- "Caunce Streethouses · 61 sales" (/20/street-ticker/fy1-district, text): 61 matches no claim
+- "Cecil Streethouses · 13 sales" (/20/street-ticker/fy1-district, text): 13 matches no claim
+- "Central Drivehouses · 105 sales" (/20/street-ticker/fy1-district, text): 105 matches no claim
+- "Chadfield Roadhouses · 15 sales" (/20/street-ticker/fy1-district, text): 15 matches no claim
+- "Charles Streethouses · 34 sales" (/20/street-ticker/fy1-district, text): 34 matches no claim
+- "Charnley Roadhouses · 40 sales" (/20/street-ticker/fy1-district, text): 40 matches no claim
+- "Cheltenham Roadhouses · 25 sales" (/20/street-ticker/fy1-district, text): 25 matches no claim
+- "Chesterfield Roadhouses · 28 sales" (/20/street-ticker/fy1-district, text): 28 matches no claim
+- "Chiddlingford Courthouses · 14 sales" (/20/street-ticker/fy1-district, text): 14 matches no claim
+- "Clare Streethouses · 15 sales" (/20/street-ticker/fy1-district, text): 15 matches no claim
+- "Claremont Roadhouses · 43 sales" (/20/street-ticker/fy1-district, text): 43 matches no claim
+- "Clarendon Roadhouses · 15 sales" (/20/street-ticker/fy1-district, text): 15 matches no claim
+- "Clifford Roadhouses · 25 sales" (/20/street-ticker/fy1-district, text): 25 matches no claim
+- "Cocker Streethouses · 54 sales" (/20/street-ticker/fy1-district, text): 54 matches no claim
+- "Coleridge Roadhouses · 15 sales" (/20/street-ticker/fy1-district, text): 15 matches no claim
+- "Crofters Mewsflats · 15 sales" (/20/street-ticker/fy1-district, text): 15 matches no claim
+- "1.4%" (/20/street-ticker/fy1-district, and 8 more pages, text): 1.4% matches no claim
+- "Cromwell Roadhouses · 34 sales" (/20/street-ticker/fy1-district, text): 34 matches no claim
+- "Cross Streethouses · 31 sales" (/20/street-ticker/fy1-district, text): 31 matches no claim
+- "Cumberland Avenuehouses · 35 sales" (/20/street-ticker/fy1-district, text): 35 matches no claim
+- "Cunliffe Roadhouses · 136 sales" (/20/street-ticker/fy1-district, text): 136 matches no claim
+- "Dickson Roadhouses · 31 sales" (/20/street-ticker/fy1-district, text): 31 matches no claim
+- "Dorchester Roadhouses · 26 sales" (/20/street-ticker/fy1-district, text): 26 matches no claim
+- "Duke Streethouses · 13 sales" (/20/street-ticker/fy1-district, text): 13 matches no claim
+- "Dunelt Roadhouses · 61 sales" (/20/street-ticker/fy1-district, text): 61 matches no claim
+- "Egerton Roadhouses · 49 sales" (/20/street-ticker/fy1-district, text): 49 matches no claim
+- "Elizabeth Streethouses · 29 sales" (/20/street-ticker/fy1-district, text): 29 matches no claim
+- "Enfield Roadhouses · 37 sales" (/20/street-ticker/fy1-district, text): 37 matches no claim
+- "Erdington Roadhouses · 46 sales" (/20/street-ticker/fy1-district, text): 46 matches no claim
+- "Fairfield Roadhouses · 32 sales" (/20/street-ticker/fy1-district, text): 32 matches no claim
+- "Falmouth Roadhouses · 23 sales" (/20/street-ticker/fy1-district, text): 23 matches no claim
+- "Fenton Roadhouses · 25 sales" (/20/street-ticker/fy1-district, text): 25 matches no claim
+- "Ferguson Roadhouses · 24 sales" (/20/street-ticker/fy1-district, text): 24 matches no claim
+- "Fielding Roadhouses · 18 sales" (/20/street-ticker/fy1-district, text): 18 matches no claim
+- "Finsbury Avenuehouses · 18 sales" (/20/street-ticker/fy1-district, text): 18 matches no claim
+- "Fir Grovehouses · 37 sales" (/20/street-ticker/fy1-district, text): 37 matches no claim
+- "Freckleton Streethouses · 17 sales" (/20/street-ticker/fy1-district, text): 17 matches no claim
+- "Gainsborough Roadhouses · 31 sales" (/20/street-ticker/fy1-district, text): 31 matches no claim
+- "Gardeners Mewshouses · 14 sales" (/20/street-ticker/fy1-district, text): 14 matches no claim
+- "Geldof Drivehouses · 27 sales" (/20/street-ticker/fy1-district, text): 27 matches no claim
+- "George Streethouses · 54 sales" (/20/street-ticker/fy1-district, text): 54 matches no claim
+- "Glastonbury Avenuehouses · 15 sales" (/20/street-ticker/fy1-district, text): 15 matches no claim
+- "Gloucester Avenuehouses · 38 sales" (/20/street-ticker/fy1-district, text): 38 matches no claim
+- "Gloucester Avenueflats · 17 sales" (/20/street-ticker/fy1-district, text): 17 matches no claim
+- "Gorton Streethouses · 38 sales" (/20/street-ticker/fy1-district, text): 38 matches no claim
+- "Grafton Streethouses · 38 sales" (/20/street-ticker/fy1-district, text): 38 matches no claim
+- "Grantham Roadhouses · 14 sales" (/20/street-ticker/fy1-district, text): 14 matches no claim
+- "Grasmere Roadhouses · 87 sales" (/20/street-ticker/fy1-district, text): 87 matches no claim
+- "Greenwood Avenuehouses · 58 sales" (/20/street-ticker/fy1-district, text): 58 matches no claim
+- "Haig Roadhouses · 42 sales" (/20/street-ticker/fy1-district, text): 42 matches no claim
+- "Hampstead Mewsflats · 32 sales" (/20/street-ticker/fy1-district, text): 32 matches no claim
+- "Handsworth Roadhouses · 57 sales" (/20/street-ticker/fy1-district, text): 57 matches no claim
+- "Harris Avenuehouses · 21 sales" (/20/street-ticker/fy1-district, text): 21 matches no claim
+- "Harrison Streethouses · 24 sales" (/20/street-ticker/fy1-district, text): 24 matches no claim
+- "Hawthorn Roadhouses · 28 sales" (/20/street-ticker/fy1-district, text): 28 matches no claim
+- "High Streethouses · 52 sales" (/20/street-ticker/fy1-district, text): 52 matches no claim
+- "Hodgson Roadhouses · 28 sales" (/20/street-ticker/fy1-district, text): 28 matches no claim
+- "Hornby Roadhouses · 70 sales" (/20/street-ticker/fy1-district, text): 70 matches no claim
+- "Hornby Roadflats · 78 sales" (/20/street-ticker/fy1-district, text): 78 matches no claim
+- "Hudson Roadhouses · 20 sales" (/20/street-ticker/fy1-district, text): 20 matches no claim
+- "Jameson Streethouses · 20 sales" (/20/street-ticker/fy1-district, text): 20 matches no claim
+- "Kent Roadhouses · 24 sales" (/20/street-ticker/fy1-district, text): 24 matches no claim
+- "Keswick Roadhouses · 54 sales" (/20/street-ticker/fy1-district, text): 54 matches no claim
+- "Kingsland Grovehouses · 32 sales" (/20/street-ticker/fy1-district, text): 32 matches no claim
+- "Kirkham Avenuehouses · 26 sales" (/20/street-ticker/fy1-district, text): 26 matches no claim
+- "Lang Streethouses · 14 sales" (/20/street-ticker/fy1-district, text): 14 matches no claim
+- "Laurel Avenuehouses · 15 sales" (/20/street-ticker/fy1-district, text): 15 matches no claim
+- "Leamington Roadhouses · 26 sales" (/20/street-ticker/fy1-district, text): 26 matches no claim
+- "Leckhampton Roadhouses · 17 sales" (/20/street-ticker/fy1-district, text): 17 matches no claim
+- "Leeds Roadhouses · 25 sales" (/20/street-ticker/fy1-district, text): 25 matches no claim
+- "Levens Grovehouses · 15 sales" (/20/street-ticker/fy1-district, text): 15 matches no claim
+- "Lewtas Streethouses · 26 sales" (/20/street-ticker/fy1-district, text): 26 matches no claim
+- "Lichfield Roadhouses · 28 sales" (/20/street-ticker/fy1-district, text): 28 matches no claim
+- "Lincoln Roadhouses · 28 sales" (/20/street-ticker/fy1-district, text): 28 matches no claim
+- "Livingstone Roadhouses · 28 sales" (/20/street-ticker/fy1-district, text): 28 matches no claim
+- "Longton Roadhouses · 24 sales" (/20/street-ticker/fy1-district, text): 24 matches no claim
+- "Lord Streethouses · 47 sales" (/20/street-ticker/fy1-district, text): 47 matches no claim
+- "Lowrey Terracehouses · 13 sales" (/20/street-ticker/fy1-district, text): 13 matches no claim
+- "Lune Grovehouses · 38 sales" (/20/street-ticker/fy1-district, text): 38 matches no claim
+- "Lunedale Avenuehouses · 29 sales" (/20/street-ticker/fy1-district, text): 29 matches no claim
+- "Lytham Roadhouses · 69 sales" (/20/street-ticker/fy1-district, text): 69 matches no claim
+- "Manor Roadhouses · 61 sales" (/20/street-ticker/fy1-district, text): 61 matches no claim
+- "Mayfair Roadhouses · 18 sales" (/20/street-ticker/fy1-district, text): 18 matches no claim
+- "Milbourne Streethouses · 57 sales" (/20/street-ticker/fy1-district, text): 57 matches no claim
+- "Montrose Avenuehouses · 37 sales" (/20/street-ticker/fy1-district, text): 37 matches no claim
+- "Moon Avenuehouses · 15 sales" (/20/street-ticker/fy1-district, text): 15 matches no claim
+- "Northfield Avenuehouses · 29 sales" (/20/street-ticker/fy1-district, text): 29 matches no claim
+- "Orme Streethouses · 34 sales" (/20/street-ticker/fy1-district, text): 34 matches no claim
+- "Ormond Avenuehouses · 42 sales" (/20/street-ticker/fy1-district, text): 42 matches no claim
+- "Palatine Roadhouses · 149 sales" (/20/street-ticker/fy1-district, text): 149 matches no claim
+- "Park Roadhouses · 144 sales" (/20/street-ticker/fy1-district, text): 144 matches no claim
+- "Park Roadflats · 40 sales" (/20/street-ticker/fy1-district, text): 40 matches no claim
+- "Percy Streethouses · 20 sales" (/20/street-ticker/fy1-district, text): 20 matches no claim
+- "Peter Streethouses · 89 sales" (/20/street-ticker/fy1-district, text): 89 matches no claim
+- "Portland Roadhouses · 56 sales" (/20/street-ticker/fy1-district, text): 56 matches no claim
+- "Priory Courtflats · 13 sales" (/20/street-ticker/fy1-district, text): 13 matches no claim
+- "Promenade (Fy1 5dl)houses · 18 sales" (/20/street-ticker/fy1-district, text): 18 matches no claim
+- "Queen Victoria Roadhouses · 34 sales" (/20/street-ticker/fy1-district, text): 34 matches no claim
+- "Reads Avenuehouses · 103 sales" (/20/street-ticker/fy1-district, text): 103 matches no claim
+- "Redcar Roadhouses · 27 sales" (/20/street-ticker/fy1-district, text): 27 matches no claim
+- "Regent Roadhouses · 38 sales" (/20/street-ticker/fy1-district, text): 38 matches no claim
+- "Repton Avenuehouses · 38 sales" (/20/street-ticker/fy1-district, text): 38 matches no claim
+- "Ribble Roadhouses · 40 sales" (/20/street-ticker/fy1-district, text): 40 matches no claim
+- "Richmond Roadhouses · 29 sales" (/20/street-ticker/fy1-district, text): 29 matches no claim
+- "Ripon Roadhouses · 18 sales" (/20/street-ticker/fy1-district, text): 18 matches no claim
+- "Riversleigh Avenuehouses · 13 sales" (/20/street-ticker/fy1-district, text): 13 matches no claim
+- "Rose Avenuehouses · 15 sales" (/20/street-ticker/fy1-district, text): 15 matches no claim
+- "Rydal Avenuehouses · 24 sales" (/20/street-ticker/fy1-district, text): 24 matches no claim
+- "Salisbury Roadhouses · 34 sales" (/20/street-ticker/fy1-district, text): 34 matches no claim
+- "Saville Roadhouses · 68 sales" (/20/street-ticker/fy1-district, text): 68 matches no claim
+- "Seafield Roadhouses · 37 sales" (/20/street-ticker/fy1-district, text): 37 matches no claim
+- "Seymour Roadhouses · 21 sales" (/20/street-ticker/fy1-district, text): 21 matches no claim
+- "Shannon Streethouses · 14 sales" (/20/street-ticker/fy1-district, text): 14 matches no claim
+- "Sharow Grovehouses · 51 sales" (/20/street-ticker/fy1-district, text): 51 matches no claim
+- "Shaw Roadhouses · 33 sales" (/20/street-ticker/fy1-district, text): 33 matches no claim
+- "Shaw Roadflats · 13 sales" (/20/street-ticker/fy1-district, text): 13 matches no claim
+- "Sherbourne Roadhouses · 40 sales" (/20/street-ticker/fy1-district, text): 40 matches no claim
+- "Shetland Roadhouses · 41 sales" (/20/street-ticker/fy1-district, text): 41 matches no claim
+- "Snowdon Closehouses · 13 sales" (/20/street-ticker/fy1-district, text): 13 matches no claim
+- "Snowdon Closeflats · 13 sales" (/20/street-ticker/fy1-district, text): 13 matches no claim
+- "Somerset Courtflats · 13 sales" (/20/street-ticker/fy1-district, text): 13 matches no claim
+- "South King Streethouses · 14 sales" (/20/street-ticker/fy1-district, text): 14 matches no claim
+- "St Albans Roadhouses · 24 sales" (/20/street-ticker/fy1-district, text): 24 matches no claim
+- "St Anthonys Placehouses · 26 sales" (/20/street-ticker/fy1-district, text): 26 matches no claim
+- "St Chads Roadhouses · 68 sales" (/20/street-ticker/fy1-district, text): 68 matches no claim
+- "St Heliers Roadhouses · 93 sales" (/20/street-ticker/fy1-district, text): 93 matches no claim
+- "St Ives Avenuehouses · 20 sales" (/20/street-ticker/fy1-district, text): 20 matches no claim
+- "Sutherland Roadhouses · 21 sales" (/20/street-ticker/fy1-district, text): 21 matches no claim
+- "Sutherland Viewflats · 25 sales" (/20/street-ticker/fy1-district, text): 25 matches no claim
+- "Tyldesley Roadhouses · 32 sales" (/20/street-ticker/fy1-district, text): 32 matches no claim
+- "Vance Roadhouses · 18 sales" (/20/street-ticker/fy1-district, text): 18 matches no claim
+- "Wall Streethouses · 42 sales" (/20/street-ticker/fy1-district, text): 42 matches no claim
+- "Warley Roadhouses · 89 sales" (/20/street-ticker/fy1-district, text): 89 matches no claim
+- "Wellington Roadhouses · 24 sales" (/20/street-ticker/fy1-district, text): 24 matches no claim
+- "Westbourne Avenuehouses · 14 sales" (/20/street-ticker/fy1-district, text): 14 matches no claim
+- "Westfield Roadhouses · 42 sales" (/20/street-ticker/fy1-district, text): 42 matches no claim
+- "Westmorland Avenuehouses · 113 sales" (/20/street-ticker/fy1-district, text): 113 matches no claim
+- "Wood Park Roadhouses · 18 sales" (/20/street-ticker/fy1-district, text): 18 matches no claim
+- "Woodfield Roadhouses · 28 sales" (/20/street-ticker/fy1-district, text): 28 matches no claim
+- "Woolman Roadhouses · 41 sales" (/20/street-ticker/fy1-district, text): 41 matches no claim
+- "Yorkshire Streethouses · 15 sales" (/20/street-ticker/fy1-district, text): 15 matches no claim
+- "Houses in TS24 (Hartlepool) rose 228% since 1995: No. 7 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/ts24-district, text): 228% matches no claim
+- "Houses in TS24 (Hartlepool) rose 228% since 1995: No. 7 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/ts24-district, text): 7 matches no claim
+- "Houses · 2,647 repeat sales" (/20/street-ticker/ts24-district, text): 2,647 matches no claim
+- "+228%" (/20/street-ticker/ts24-district, text): 228% matches no claim
+- "3.9% 80% range 3.7–4.1%" (/20/street-ticker/ts24-district, text): 3.9% matches no claim
+- "3.9% 80% range 3.7–4.1%" (/20/street-ticker/ts24-district, text): 3.7 matches no claim
+- "3.9% 80% range 3.7–4.1%" (/20/street-ticker/ts24-district, text): 4.1% matches no claim
+- "No. 7 from the bottom of 2,136 house districts in England and Wales." (/20/street-ticker/ts24-district, text): 7 matches no claim
+- "Line chart: Houses in TS24 rose 228% since 1995, against Hartlepool and England and Wales." (/20/street-ticker/ts24-district, aria-label): 228% matches no claim
+- "Houses in TS24 rose 228% since 1995" (/20/street-ticker/ts24-district, text): 228% matches no claim
+- "Flats · 248 repeat sales" (/20/street-ticker/ts24-district, text): 248 matches no claim
+- "Line chart: Flats in TS24 rose 127% since 1995, against Hartlepool and England and Wales." (/20/street-ticker/ts24-district, aria-label): 127% matches no claim
+- "Flats in TS24 rose 127% since 1995" (/20/street-ticker/ts24-district, text): 127% matches no claim
+- "+56.5%" (/20/street-ticker/ts24-district, text): 56.5% matches no claim
+- "1.5% 80% range 1.3–1.6%" (/20/street-ticker/ts24-district, and 1 more page, text): 1.5% matches no claim
+- "1.5% 80% range 1.3–1.6%" (/20/street-ticker/ts24-district, and 1 more page, text): 1.3 matches no claim
+- "1.5% 80% range 1.3–1.6%" (/20/street-ticker/ts24-district, and 1 more page, text): 1.6% matches no claim
+- "Line chart: Houses in TS24 rose 56.5% after inflation since 1995, against Hartlepool and England and Wales." (/20/street-ticker/ts24-district, aria-label): 56.5% matches no claim
+- "Houses in TS24 rose 56.5% after inflation since 1995" (/20/street-ticker/ts24-district, text): 56.5% matches no claim
+- "+8.2%" (/20/street-ticker/ts24-district, text): 8.2% matches no claim
+- "Line chart: Flats in TS24 rose 8.2% after inflation since 1995, against Hartlepool and England and Wales." (/20/street-ticker/ts24-district, aria-label): 8.2% matches no claim
+- "Flats in TS24 rose 8.2% after inflation since 1995" (/20/street-ticker/ts24-district, text): 8.2% matches no claim
+- "1 of the 87 street lines here clearly break away from TS24 (the 80% range of the gap excludes zero); the rest move with it." (/20/street-ticker/ts24-district, text): 87 matches no claim
+- "The 83 streets in TS24 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against TS24 over the same years" (/20/street-ticker/ts24-district, text): 83 matches no claim
+- "Annandale Crescenthouses · 23 sales" (/20/street-ticker/ts24-district, text): 23 matches no claim
+- "Beaconsfield Squarehouses · 15 sales" (/20/street-ticker/ts24-district, text): 15 matches no claim
+- "Belk Streethouses · 43 sales" (/20/street-ticker/ts24-district, text): 43 matches no claim
+- "Brecongill Closehouses · 34 sales" (/20/street-ticker/ts24-district, text): 34 matches no claim
+- "Brougham Terracehouses · 15 sales" (/20/street-ticker/ts24-district, text): 15 matches no claim
+- "Brunel Closehouses · 28 sales" (/20/street-ticker/ts24-district, text): 28 matches no claim
+- "Burbank Streethouses · 40 sales" (/20/street-ticker/ts24-district, text): 40 matches no claim
+- "Cameron Roadhouses · 48 sales" (/20/street-ticker/ts24-district, text): 48 matches no claim
+- "Carrick Streethouses · 15 sales" (/20/street-ticker/ts24-district, text): 15 matches no claim
+- "Challoner Roadhouses · 25 sales" (/20/street-ticker/ts24-district, text): 25 matches no claim
+- "Chandlers Closehouses · 27 sales" (/20/street-ticker/ts24-district, text): 27 matches no claim
+- "Chandlers Closeflats · 13 sales" (/20/street-ticker/ts24-district, text): 13 matches no claim
+- "Chatham Roadhouses · 20 sales" (/20/street-ticker/ts24-district, text): 20 matches no claim
+- "Dobson Placehouses · 14 sales" (/20/street-ticker/ts24-district, text): 14 matches no claim
+- "Dorchester Drivehouses · 18 sales" (/20/street-ticker/ts24-district, text): 18 matches no claim
+- "Durham Streethouses · 20 sales" (/20/street-ticker/ts24-district, text): 20 matches no claim
+- "Finchley Roadhouses · 72 sales" (/20/street-ticker/ts24-district, text): 72 matches no claim
+- "Fleet Avenueflats · 26 sales · from 2004" (/20/street-ticker/ts24-district, text): 26 matches no claim
+- "Furness Streethouses · 60 sales" (/20/street-ticker/ts24-district, text): 60 matches no claim
+- "Gatesgarth Closehouses · 24 sales" (/20/street-ticker/ts24-district, text): 24 matches no claim
+- "Gray Streethouses · 47 sales" (/20/street-ticker/ts24-district, text): 47 matches no claim
+- "Helmsley Streethouses · 35 sales" (/20/street-ticker/ts24-district, text): 35 matches no claim
+- "Houghton Streethouses · 13 sales" (/20/street-ticker/ts24-district, text): 13 matches no claim
+- "Hurworth Streethouses · 56 sales" (/20/street-ticker/ts24-district, text): 56 matches no claim
+- "Jacques Courtflats · 14 sales" (/20/street-ticker/ts24-district, text): 14 matches no claim
+- "Jesmond Gardenshouses · 24 sales" (/20/street-ticker/ts24-district, text): 24 matches no claim
+- "John Howe Gardenshouses · 20 sales" (/20/street-ticker/ts24-district, text): 20 matches no claim
+- "Jones Roadhouses · 14 sales" (/20/street-ticker/ts24-district, text): 14 matches no claim
+- "Kilwick Streethouses · 13 sales" (/20/street-ticker/ts24-district, text): 13 matches no claim
+- "King Oswy Drivehouses · 51 sales" (/20/street-ticker/ts24-district, text): 51 matches no claim
+- "Lancaster Roadhouses · 14 sales" (/20/street-ticker/ts24-district, text): 14 matches no claim
+- "Lime Crescenthouses · 14 sales" (/20/street-ticker/ts24-district, text): 14 matches no claim
+- "Lister Streethouses · 14 sales" (/20/street-ticker/ts24-district, text): 14 matches no claim
+- "Mapleton Roadhouses · 29 sales" (/20/street-ticker/ts24-district, text): 29 matches no claim
+- "Milbank Roadhouses · 23 sales" (/20/street-ticker/ts24-district, text): 23 matches no claim
+- "Northgatehouses · 32 sales" (/20/street-ticker/ts24-district, text): 32 matches no claim
+- "Oakley Gardenshouses · 25 sales" (/20/street-ticker/ts24-district, text): 25 matches no claim
+- "Parton Streethouses · 23 sales" (/20/street-ticker/ts24-district, text): 23 matches no claim
+- "Perth Streethouses · 56 sales" (/20/street-ticker/ts24-district, text): 56 matches no claim
+- "Powlett Roadhouses · 18 sales" (/20/street-ticker/ts24-district, text): 18 matches no claim
+- "Quaysideflats · 28 sales" (/20/street-ticker/ts24-district, text): 28 matches no claim
+- "Raby Gardenshouses · 13 sales" (/20/street-ticker/ts24-district, text): 13 matches no claim
+- "Rosthwaite Closehouses · 56 sales" (/20/street-ticker/ts24-district, text): 56 matches no claim
+- "Rosthwaite Closeflats · 14 sales" (/20/street-ticker/ts24-district, text): 14 matches no claim
+- "Sandbanks Drivehouses · 21 sales" (/20/street-ticker/ts24-district, text): 21 matches no claim
+- "St Oswalds Streethouses · 33 sales" (/20/street-ticker/ts24-district, text): 33 matches no claim
+- "Stonethwaite Closehouses · 35 sales" (/20/street-ticker/ts24-district, text): 35 matches no claim
+- "Studland Drivehouses · 14 sales" (/20/street-ticker/ts24-district, text): 14 matches no claim
+- "Telford Closehouses · 38 sales" (/20/street-ticker/ts24-district, text): 38 matches no claim
+- "Tempest Roadhouses · 18 sales" (/20/street-ticker/ts24-district, text): 18 matches no claim
+- "Town Wallhouses · 17 sales" (/20/street-ticker/ts24-district, text): 17 matches no claim
+- "Wasdale Closehouses · 41 sales" (/20/street-ticker/ts24-district, text): 41 matches no claim
+- "West View Roadhouses · 88 sales" (/20/street-ticker/ts24-district, text): 88 matches no claim
+- "Wharton Terracehouses · 40 sales" (/20/street-ticker/ts24-district, text): 40 matches no claim
+- "Whin Meadowshouses · 63 sales · from 2003" (/20/street-ticker/ts24-district, text): 63 matches no claim
+- "Whitburn Streethouses · 21 sales" (/20/street-ticker/ts24-district, text): 21 matches no claim
+- "Whitrout Roadhouses · 14 sales" (/20/street-ticker/ts24-district, text): 14 matches no claim
+- "Winterbottom Avenuehouses · 20 sales" (/20/street-ticker/ts24-district, text): 20 matches no claim
+- "Houses in TS4 (Middlesbrough) rose 229% since 1995: No. 8 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/ts4-district, text): 229% matches no claim
+- "Houses · 1,550 repeat sales" (/20/street-ticker/ts4-district, text): 1,550 matches no claim
+- "+229%" (/20/street-ticker/ts4-district, text): 229% matches no claim
+- "4.0% 80% range 3.8–4.1%" (/20/street-ticker/ts4-district, text): 3.8 matches no claim
+- "4.0% 80% range 3.8–4.1%" (/20/street-ticker/ts4-district, text): 4.1% matches no claim
+- "Line chart: Houses in TS4 rose 229% since 1995, against Middlesbrough and England and Wales." (/20/street-ticker/ts4-district, aria-label): 229% matches no claim
+- "Houses in TS4 rose 229% since 1995" (/20/street-ticker/ts4-district, text): 229% matches no claim
+- "Flats · 41 repeat sales" (/20/street-ticker/ts4-district, text): 41 matches no claim
+- "+107%" (/20/street-ticker/ts4-district, and 1 more page, text): 107% matches no claim
+- "Line chart: Flats in TS4 rose 107% since 1995, against Middlesbrough and England and Wales." (/20/street-ticker/ts4-district, aria-label): 107% matches no claim
+- "Flats in TS4 rose 107% since 1995" (/20/street-ticker/ts4-district, text): 107% matches no claim
+- "+57.0%" (/20/street-ticker/ts4-district, text): 57.0% matches no claim
+- "Line chart: Houses in TS4 rose 57.0% after inflation since 1995, against Middlesbrough and England and Wales." (/20/street-ticker/ts4-district, aria-label): 57.0% matches no claim
+- "Houses in TS4 rose 57.0% after inflation since 1995" (/20/street-ticker/ts4-district, text): 57.0% matches no claim
+- "−1.2%" (/20/street-ticker/ts4-district, text): 1.2% matches no claim
+- "Line chart: Flats in TS4 fell 1.2% after inflation since 1995, against Middlesbrough and England and Wales." (/20/street-ticker/ts4-district, aria-label): 1.2% matches no claim
+- "Flats in TS4 fell 1.2% after inflation since 1995" (/20/street-ticker/ts4-district, text): 1.2% matches no claim
+- "None of the 50 street lines here clearly breaks away from TS4: each one’s 80% range of its gap with the district includes zero." (/20/street-ticker/ts4-district, text): 50 matches no claim
+- "The 50 streets in TS4 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against TS4 over the same years" (/20/street-ticker/ts4-district, text): 50 matches no claim
+- "Angle Streethouses · 56 sales" (/20/street-ticker/ts4-district, text): 56 matches no claim
+- "Askham Closehouses · 25 sales · from 2002" (/20/street-ticker/ts4-district, text): 25 matches no claim
+- "Astonbury Greenhouses · 14 sales" (/20/street-ticker/ts4-district, text): 14 matches no claim
+- "Belle Vue Grovehouses · 17 sales" (/20/street-ticker/ts4-district, text): 17 matches no claim
+- "Bilsdale Roadhouses · 13 sales" (/20/street-ticker/ts4-district, text): 13 matches no claim
+- "Broadwell Roadhouses · 39 sales" (/20/street-ticker/ts4-district, text): 39 matches no claim
+- "Byelands Streethouses · 29 sales" (/20/street-ticker/ts4-district, text): 29 matches no claim
+- "Cavendish Roadhouses · 15 sales" (/20/street-ticker/ts4-district, text): 15 matches no claim
+- "Caversham Roadhouses · 15 sales" (/20/street-ticker/ts4-district, text): 15 matches no claim
+- "Chippenham Roadhouses · 15 sales" (/20/street-ticker/ts4-district, text): 15 matches no claim
+- "Clairville Roadhouses · 13 sales" (/20/street-ticker/ts4-district, text): 13 matches no claim
+- "Coppice Roadhouses · 14 sales" (/20/street-ticker/ts4-district, text): 14 matches no claim
+- "Cromer Streethouses · 15 sales" (/20/street-ticker/ts4-district, text): 15 matches no claim
+- "Darnton Drivehouses · 25 sales" (/20/street-ticker/ts4-district, text): 25 matches no claim
+- "Easterside Roadhouses · 24 sales" (/20/street-ticker/ts4-district, text): 24 matches no claim
+- "Grantham Greenhouses · 15 sales" (/20/street-ticker/ts4-district, text): 15 matches no claim
+- "Grassington Roadhouses · 25 sales" (/20/street-ticker/ts4-district, text): 25 matches no claim
+- "Hadleigh Crescenthouses · 14 sales" (/20/street-ticker/ts4-district, text): 14 matches no claim
+- "Highfield Roadhouses · 24 sales" (/20/street-ticker/ts4-district, text): 24 matches no claim
+- "Hutton Roadhouses · 27 sales" (/20/street-ticker/ts4-district, text): 27 matches no claim
+- "Lambton Roadhouses · 20 sales" (/20/street-ticker/ts4-district, text): 20 matches no claim
+- "Lansdowne Roadhouses · 46 sales" (/20/street-ticker/ts4-district, text): 46 matches no claim
+- "Lothian Roadhouses · 29 sales" (/20/street-ticker/ts4-district, text): 29 matches no claim
+- "Marton Avenuehouses · 14 sales" (/20/street-ticker/ts4-district, text): 14 matches no claim
+- "Marton Road (Ts4 2bf)houses · 46 sales" (/20/street-ticker/ts4-district, text): 46 matches no claim
+- "Nut Lanehouses · 24 sales" (/20/street-ticker/ts4-district, text): 24 matches no claim
+- "Roseberry Roadhouses · 50 sales" (/20/street-ticker/ts4-district, text): 50 matches no claim
+- "Saltwells Roadhouses · 33 sales" (/20/street-ticker/ts4-district, text): 33 matches no claim
+- "Toronto Crescenthouses · 14 sales" (/20/street-ticker/ts4-district, text): 14 matches no claim
+- "Urswick Closehouses · 20 sales · from 2002" (/20/street-ticker/ts4-district, text): 20 matches no claim
+- "Wellesley Roadhouses · 41 sales" (/20/street-ticker/ts4-district, text): 41 matches no claim
+- "Houses in TS8 (Middlesbrough) rose 230% since 1995: No. 9 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/ts8-district, text): 230% matches no claim
+- "Houses · 3,341 repeat sales" (/20/street-ticker/ts8-district, text): 3,341 matches no claim
+- "4.0% 80% range 3.9–4.1%" (/20/street-ticker/ts8-district, and 1 more page, text): 3.9 matches no claim
+- "4.0% 80% range 3.9–4.1%" (/20/street-ticker/ts8-district, and 1 more page, text): 4.1% matches no claim
+- "Line chart: Houses in TS8 rose 230% since 1995, against Middlesbrough and England and Wales." (/20/street-ticker/ts8-district, aria-label): 230% matches no claim
+- "Houses in TS8 rose 230% since 1995" (/20/street-ticker/ts8-district, text): 230% matches no claim
+- "Flats · 110 repeat sales" (/20/street-ticker/ts8-district, text): 110 matches no claim
+- "+146%" (/20/street-ticker/ts8-district, text): 146% matches no claim
+- "Line chart: Flats in TS8 rose 146% since 1995, against Middlesbrough and England and Wales." (/20/street-ticker/ts8-district, aria-label): 146% matches no claim
+- "Flats in TS8 rose 146% since 1995" (/20/street-ticker/ts8-district, text): 146% matches no claim
+- "+57.3%" (/20/street-ticker/ts8-district, text): 57.3% matches no claim
+- "1.5% 80% range 1.4–1.6%" (/20/street-ticker/ts8-district, and 1 more page, text): 1.5% matches no claim
+- "1.5% 80% range 1.4–1.6%" (/20/street-ticker/ts8-district, and 1 more page, text): 1.4 matches no claim
+- "1.5% 80% range 1.4–1.6%" (/20/street-ticker/ts8-district, and 1 more page, text): 1.6% matches no claim
+- "Line chart: Houses in TS8 rose 57.3% after inflation since 1995, against Middlesbrough and England and Wales." (/20/street-ticker/ts8-district, aria-label): 57.3% matches no claim
+- "Houses in TS8 rose 57.3% after inflation since 1995" (/20/street-ticker/ts8-district, text): 57.3% matches no claim
+- "+17.3%" (/20/street-ticker/ts8-district, text): 17.3% matches no claim
+- "Line chart: Flats in TS8 rose 17.3% after inflation since 1995, against Middlesbrough and England and Wales." (/20/street-ticker/ts8-district, aria-label): 17.3% matches no claim
+- "Flats in TS8 rose 17.3% after inflation since 1995" (/20/street-ticker/ts8-district, text): 17.3% matches no claim
+- "None of the 85 street lines here clearly breaks away from TS8: each one’s 80% range of its gap with the district includes zero." (/20/street-ticker/ts8-district, text): 85 matches no claim
+- "The 84 streets in TS8 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against TS8 over the same years" (/20/street-ticker/ts8-district, text): 84 matches no claim
+- "Applegarthhouses · 39 sales" (/20/street-ticker/ts8-district, text): 39 matches no claim
+- "Ash Greenhouses · 62 sales" (/20/street-ticker/ts8-district, text): 62 matches no claim
+- "Ash Hillhouses · 38 sales" (/20/street-ticker/ts8-district, text): 38 matches no claim
+- "Avalon Courthouses · 13 sales" (/20/street-ticker/ts8-district, text): 13 matches no claim
+- "Aviemore Roadhouses · 34 sales" (/20/street-ticker/ts8-district, text): 34 matches no claim
+- "Barberryhouses · 31 sales" (/20/street-ticker/ts8-district, text): 31 matches no claim
+- "Beechfieldhouses · 89 sales" (/20/street-ticker/ts8-district, text): 89 matches no claim
+- "Blackthornhouses · 44 sales" (/20/street-ticker/ts8-district, text): 44 matches no claim
+- "Blairgowriehouses · 42 sales" (/20/street-ticker/ts8-district, text): 42 matches no claim
+- "Bonny Grovehouses · 18 sales" (/20/street-ticker/ts8-district, text): 18 matches no claim
+- "Broadstonehouses · 29 sales" (/20/street-ticker/ts8-district, text): 29 matches no claim
+- "Carlile Hillhouses · 18 sales · from 2002" (/20/street-ticker/ts8-district, text): 18 matches no claim
+- "Cedarwood Gladehouses · 76 sales" (/20/street-ticker/ts8-district, text): 76 matches no claim
+- "Chervilhouses · 15 sales · from 2006" (/20/street-ticker/ts8-district, text): 15 matches no claim
+- "Coate Closehouses · 27 sales" (/20/street-ticker/ts8-district, text): 27 matches no claim
+- "Coulby Manor Farmhouses · 60 sales" (/20/street-ticker/ts8-district, text): 60 matches no claim
+- "Cranberryhouses · 21 sales" (/20/street-ticker/ts8-district, text): 21 matches no claim
+- "Cranbrookhouses · 53 sales" (/20/street-ticker/ts8-district, text): 53 matches no claim
+- "Eagle Parkhouses · 194 sales" (/20/street-ticker/ts8-district, text): 194 matches no claim
+- "Elmwoodhouses · 72 sales" (/20/street-ticker/ts8-district, text): 72 matches no claim
+- "Fairwood Parkhouses · 15 sales" (/20/street-ticker/ts8-district, text): 15 matches no claim
+- "Farthingale Wayhouses · 52 sales" (/20/street-ticker/ts8-district, text): 52 matches no claim
+- "Fox Howehouses · 73 sales" (/20/street-ticker/ts8-district, text): 73 matches no claim
+- "Foxgloveshouses · 13 sales" (/20/street-ticker/ts8-district, text): 13 matches no claim
+- "Harvington Chasehouses · 13 sales · from 2011" (/20/street-ticker/ts8-district, text): 13 matches no claim
+- "Hawkstonehouses · 25 sales" (/20/street-ticker/ts8-district, text): 25 matches no claim
+- "Hazelbankhouses · 20 sales" (/20/street-ticker/ts8-district, text): 20 matches no claim
+- "Hemlington Roadhouses · 18 sales" (/20/street-ticker/ts8-district, text): 18 matches no claim
+- "High Lanehouses · 17 sales" (/20/street-ticker/ts8-district, text): 17 matches no claim
+- "High Riftshouses · 32 sales" (/20/street-ticker/ts8-district, text): 32 matches no claim
+- "Hollowfieldhouses · 87 sales" (/20/street-ticker/ts8-district, text): 87 matches no claim
+- "Kedlestone Parkhouses · 13 sales" (/20/street-ticker/ts8-district, text): 13 matches no claim
+- "Keilder Risehouses · 14 sales" (/20/street-ticker/ts8-district, text): 14 matches no claim
+- "Lingfield Ashhouses · 23 sales" (/20/street-ticker/ts8-district, text): 23 matches no claim
+- "Lynmouth Closehouses · 66 sales" (/20/street-ticker/ts8-district, text): 66 matches no claim
+- "Nairnhead Closehouses · 13 sales" (/20/street-ticker/ts8-district, text): 13 matches no claim
+- "Newhaven Closehouses · 13 sales" (/20/street-ticker/ts8-district, text): 13 matches no claim
+- "Newquay Closehouses · 17 sales" (/20/street-ticker/ts8-district, text): 17 matches no claim
+- "Northleach Drivehouses · 27 sales" (/20/street-ticker/ts8-district, text): 27 matches no claim
+- "Nuneaton Drivehouses · 39 sales" (/20/street-ticker/ts8-district, text): 39 matches no claim
+- "Saxonfieldhouses · 58 sales" (/20/street-ticker/ts8-district, text): 58 matches no claim
+- "Seamer Roadhouses · 13 sales" (/20/street-ticker/ts8-district, text): 13 matches no claim
+- "Shandon Parkhouses · 27 sales" (/20/street-ticker/ts8-district, text): 27 matches no claim
+- "Sidmouth Closehouses · 46 sales" (/20/street-ticker/ts8-district, text): 46 matches no claim
+- "Southdean Drivehouses · 28 sales" (/20/street-ticker/ts8-district, text): 28 matches no claim
+- "Southwoodhouses · 62 sales" (/20/street-ticker/ts8-district, text): 62 matches no claim
+- "Spaunton Closehouses · 32 sales" (/20/street-ticker/ts8-district, text): 32 matches no claim
+- "St Austell Closehouses · 15 sales" (/20/street-ticker/ts8-district, text): 15 matches no claim
+- "Strait Lanehouses · 18 sales" (/20/street-ticker/ts8-district, text): 18 matches no claim
+- "Sudburyhouses · 54 sales" (/20/street-ticker/ts8-district, text): 54 matches no claim
+- "Sunnysidehouses · 40 sales" (/20/street-ticker/ts8-district, text): 40 matches no claim
+- "Sunnysideflats · 18 sales" (/20/street-ticker/ts8-district, text): 18 matches no claim
+- "Swallowfieldshouses · 13 sales" (/20/street-ticker/ts8-district, text): 13 matches no claim
+- "The Bircheshouses · 67 sales" (/20/street-ticker/ts8-district, text): 67 matches no claim
+- "The Holthouses · 28 sales" (/20/street-ticker/ts8-district, text): 28 matches no claim
+- "The Pastureshouses · 92 sales" (/20/street-ticker/ts8-district, text): 92 matches no claim
+- "Thurlestonehouses · 17 sales" (/20/street-ticker/ts8-district, text): 17 matches no claim
+- "Westrayhouses · 40 sales" (/20/street-ticker/ts8-district, text): 40 matches no claim
+- "Weymouth Avenuehouses · 33 sales" (/20/street-ticker/ts8-district, text): 33 matches no claim
+- "Willowbankhouses · 86 sales" (/20/street-ticker/ts8-district, text): 86 matches no claim
+- "Woodleahouses · 46 sales" (/20/street-ticker/ts8-district, text): 46 matches no claim
+- "Woodrushhouses · 78 sales" (/20/street-ticker/ts8-district, text): 78 matches no claim
+- "Woodvalehouses · 31 sales" (/20/street-ticker/ts8-district, text): 31 matches no claim
+- "Houses in SR8 (County Durham) rose 230% since 1995: No. 10 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/sr8-district, text): 230% matches no claim
+- "Houses · 6,070 repeat sales" (/20/street-ticker/sr8-district, text): 6,070 matches no claim
+- "Line chart: Houses in SR8 rose 230% since 1995, against County Durham and England and Wales." (/20/street-ticker/sr8-district, aria-label): 230% matches no claim
+- "Houses in SR8 rose 230% since 1995" (/20/street-ticker/sr8-district, text): 230% matches no claim
+- "Flats · 68 repeat sales" (/20/street-ticker/sr8-district, text): 68 matches no claim
+- "Line chart: Flats in SR8 rose 149% since 1995, against County Durham and England and Wales." (/20/street-ticker/sr8-district, aria-label): 149% matches no claim
+- "Flats in SR8 rose 149% since 1995" (/20/street-ticker/sr8-district, text): 149% matches no claim
+- "+57.7%" (/20/street-ticker/sr8-district, text): 57.7% matches no claim
+- "Line chart: Houses in SR8 rose 57.7% after inflation since 1995, against County Durham and England and Wales." (/20/street-ticker/sr8-district, aria-label): 57.7% matches no claim
+- "Houses in SR8 rose 57.7% after inflation since 1995" (/20/street-ticker/sr8-district, text): 57.7% matches no claim
+- "+18.7%" (/20/street-ticker/sr8-district, text): 18.7% matches no claim
+- "Line chart: Flats in SR8 rose 18.7% after inflation since 1995, against County Durham and England and Wales." (/20/street-ticker/sr8-district, aria-label): 18.7% matches no claim
+- "Flats in SR8 rose 18.7% after inflation since 1995" (/20/street-ticker/sr8-district, text): 18.7% matches no claim
+- "1 of the 213 street lines here clearly break away from SR8 (the 80% range of the gap excludes zero); the rest move with it." (/20/street-ticker/sr8-district, text): 213 matches no claim
+- "The 212 streets in SR8 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against SR8 over the same years" (/20/street-ticker/sr8-district, text): 212 matches no claim
+- "Acre Rigg Roadhouses · 37 sales" (/20/street-ticker/sr8-district, text): 37 matches no claim
+- "Allan Streethouses · 17 sales" (/20/street-ticker/sr8-district, text): 17 matches no claim
+- "Alnwick Streethouses · 13 sales" (/20/street-ticker/sr8-district, text): 13 matches no claim
+- "Angus Terracehouses · 24 sales" (/20/street-ticker/sr8-district, text): 24 matches no claim
+- "Anthony Streethouses · 13 sales" (/20/street-ticker/sr8-district, text): 13 matches no claim
+- "Argent Streethouses · 20 sales" (/20/street-ticker/sr8-district, text): 20 matches no claim
+- "Ascot Streethouses · 23 sales" (/20/street-ticker/sr8-district, text): 23 matches no claim
+- "Ashton Streethouses · 39 sales" (/20/street-ticker/sr8-district, text): 39 matches no claim
+- "Avon Streethouses · 18 sales" (/20/street-ticker/sr8-district, text): 18 matches no claim
+- "Balliol Closehouses · 26 sales" (/20/street-ticker/sr8-district, text): 26 matches no claim
+- "Balmoral Drivehouses · 21 sales · from 2002" (/20/street-ticker/sr8-district, text): 21 matches no claim
+- "Barsloan Grovehouses · 46 sales" (/20/street-ticker/sr8-district, text): 46 matches no claim
+- "Barwick Streethouses · 13 sales" (/20/street-ticker/sr8-district, text): 13 matches no claim
+- "Basingstoke Roadhouses · 26 sales" (/20/street-ticker/sr8-district, text): 26 matches no claim
+- "Belford Streethouses · 14 sales" (/20/street-ticker/sr8-district, text): 14 matches no claim
+- "Berwick Chasehouses · 18 sales" (/20/street-ticker/sr8-district, text): 18 matches no claim
+- "Beverley Wayhouses · 25 sales" (/20/street-ticker/sr8-district, text): 25 matches no claim
+- "Bewley Grovehouses · 48 sales" (/20/street-ticker/sr8-district, text): 48 matches no claim
+- "Blackhills Terracehouses · 18 sales" (/20/street-ticker/sr8-district, text): 18 matches no claim
+- "Blackthorne Avenuehouses · 14 sales" (/20/street-ticker/sr8-district, text): 14 matches no claim
+- "Bolam Streethouses · 13 sales" (/20/street-ticker/sr8-district, text): 13 matches no claim
+- "Boston Streethouses · 23 sales" (/20/street-ticker/sr8-district, text): 23 matches no claim
+- "Bradley Streethouses · 27 sales" (/20/street-ticker/sr8-district, text): 27 matches no claim
+- "Braemar Terracehouses · 15 sales" (/20/street-ticker/sr8-district, text): 15 matches no claim
+- "Brampton Courthouses · 18 sales" (/20/street-ticker/sr8-district, text): 18 matches no claim
+- "Brandlings Wayhouses · 13 sales" (/20/street-ticker/sr8-district, text): 13 matches no claim
+- "Brecon Closehouses · 23 sales" (/20/street-ticker/sr8-district, text): 23 matches no claim
+- "Brougham Courthouses · 159 sales" (/20/street-ticker/sr8-district, text): 159 matches no claim
+- "Burnside Avenuehouses · 20 sales" (/20/street-ticker/sr8-district, text): 20 matches no claim
+- "Byron Streethouses · 21 sales" (/20/street-ticker/sr8-district, text): 21 matches no claim
+- "Bywell Drivehouses · 34 sales" (/20/street-ticker/sr8-district, text): 34 matches no claim
+- "Cambridge Roadhouses · 13 sales" (/20/street-ticker/sr8-district, text): 13 matches no claim
+- "Carlton Terracehouses · 18 sales" (/20/street-ticker/sr8-district, text): 18 matches no claim
+- "Cheviot Placehouses · 17 sales" (/20/street-ticker/sr8-district, text): 17 matches no claim
+- "Christchurch Placehouses · 31 sales" (/20/street-ticker/sr8-district, text): 31 matches no claim
+- "Cleveland Placehouses · 21 sales" (/20/street-ticker/sr8-district, text): 21 matches no claim
+- "Cotsford Lanehouses · 20 sales" (/20/street-ticker/sr8-district, text): 20 matches no claim
+- "Cotsford Park Estatehouses · 59 sales" (/20/street-ticker/sr8-district, text): 59 matches no claim
+- "Cotswold Placehouses · 15 sales" (/20/street-ticker/sr8-district, text): 15 matches no claim
+- "Dean Closehouses · 15 sales" (/20/street-ticker/sr8-district, text): 15 matches no claim
+- "Dinting Closehouses · 15 sales" (/20/street-ticker/sr8-district, text): 15 matches no claim
+- "Donerston Grovehouses · 15 sales · from 2002" (/20/street-ticker/sr8-district, text): 15 matches no claim
+- "Dormand Drivehouses · 13 sales" (/20/street-ticker/sr8-district, text): 13 matches no claim
+- "Dunelm Walkhouses · 21 sales" (/20/street-ticker/sr8-district, text): 21 matches no claim
+- "Durham Avenuehouses · 13 sales" (/20/street-ticker/sr8-district, text): 13 matches no claim
+- "Easington Streethouses · 31 sales" (/20/street-ticker/sr8-district, text): 31 matches no claim
+- "Eastdene Wayhouses · 35 sales" (/20/street-ticker/sr8-district, text): 35 matches no claim
+- "Edendale Terracehouses · 20 sales" (/20/street-ticker/sr8-district, text): 20 matches no claim
+- "Edenhill Roadhouses · 15 sales" (/20/street-ticker/sr8-district, text): 15 matches no claim
+- "Edward Avenuehouses · 28 sales" (/20/street-ticker/sr8-district, text): 28 matches no claim
+- "Egremont Grovehouses · 20 sales" (/20/street-ticker/sr8-district, text): 20 matches no claim
+- "Eighth Streethouses · 44 sales" (/20/street-ticker/sr8-district, text): 44 matches no claim
+- "Eleventh Streethouses · 53 sales" (/20/street-ticker/sr8-district, text): 53 matches no claim
+- "Elm Terracehouses · 13 sales" (/20/street-ticker/sr8-district, text): 13 matches no claim
+- "Elsdon Closehouses · 15 sales" (/20/street-ticker/sr8-district, text): 15 matches no claim
+- "Fairport Terracehouses · 21 sales" (/20/street-ticker/sr8-district, text): 21 matches no claim
+- "Fifth Streethouses · 48 sales" (/20/street-ticker/sr8-district, text): 48 matches no claim
+- "Fulwell Roadhouses · 14 sales" (/20/street-ticker/sr8-district, text): 14 matches no claim
+- "George Avenuehouses · 17 sales" (/20/street-ticker/sr8-district, text): 17 matches no claim
+- "Girton Closehouses · 18 sales" (/20/street-ticker/sr8-district, text): 18 matches no claim
+- "Glebe Terracehouses · 24 sales" (/20/street-ticker/sr8-district, text): 24 matches no claim
+- "Gloucester Placehouses · 21 sales" (/20/street-ticker/sr8-district, text): 21 matches no claim
+- "Granville Roadhouses · 14 sales" (/20/street-ticker/sr8-district, text): 14 matches no claim
+- "Greenside Avenuehouses · 24 sales" (/20/street-ticker/sr8-district, text): 24 matches no claim
+- "Hamilton Streethouses · 27 sales" (/20/street-ticker/sr8-district, text): 27 matches no claim
+- "Handley Streethouses · 13 sales" (/20/street-ticker/sr8-district, text): 13 matches no claim
+- "Hatfield Placehouses · 68 sales" (/20/street-ticker/sr8-district, text): 68 matches no claim
+- "Hazel Crescenthouses · 13 sales" (/20/street-ticker/sr8-district, text): 13 matches no claim
+- "Hilton Drivehouses · 23 sales" (/20/street-ticker/sr8-district, text): 23 matches no claim
+- "Holm Hill Gardenshouses · 14 sales · from 2007" (/20/street-ticker/sr8-district, text): 14 matches no claim
+- "Inchcape Terracehouses · 20 sales" (/20/street-ticker/sr8-district, text): 20 matches no claim
+- "James Streethouses · 35 sales" (/20/street-ticker/sr8-district, text): 35 matches no claim
+- "John Streethouses · 21 sales" (/20/street-ticker/sr8-district, text): 21 matches no claim
+- "Kent Walkhouses · 26 sales" (/20/street-ticker/sr8-district, text): 26 matches no claim
+- "Laburnum Crescenthouses · 13 sales" (/20/street-ticker/sr8-district, text): 13 matches no claim
+- "Lakemorehouses · 70 sales" (/20/street-ticker/sr8-district, text): 70 matches no claim
+- "Lancaster Hillhouses · 24 sales" (/20/street-ticker/sr8-district, text): 24 matches no claim
+- "Linacre Courthouses · 15 sales" (/20/street-ticker/sr8-district, text): 15 matches no claim
+- "Lindisfarnehouses · 59 sales" (/20/street-ticker/sr8-district, text): 59 matches no claim
+- "Lindisfarneflats · 35 sales" (/20/street-ticker/sr8-district, text): 35 matches no claim
+- "−1.2 pts" (/20/street-ticker/sr8-district, and 3 more pages, text): 1.2 pts matches no claim
+- "Lowhills Roadhouses · 20 sales" (/20/street-ticker/sr8-district, text): 20 matches no claim
+- "Morpeth Streethouses · 14 sales" (/20/street-ticker/sr8-district, text): 14 matches no claim
+- "Newcastle Avenuehouses · 28 sales" (/20/street-ticker/sr8-district, text): 28 matches no claim
+- "Noble Streethouses · 49 sales" (/20/street-ticker/sr8-district, text): 49 matches no claim
+- "Oak Roadhouses · 33 sales" (/20/street-ticker/sr8-district, text): 33 matches no claim
+- "Oneill Drivehouses · 31 sales" (/20/street-ticker/sr8-district, text): 31 matches no claim
+- "Osbourne Terracehouses · 13 sales" (/20/street-ticker/sr8-district, text): 13 matches no claim
+- "Paradise Crescenthouses · 14 sales" (/20/street-ticker/sr8-district, text): 14 matches no claim
+- "Park Terracehouses · 24 sales" (/20/street-ticker/sr8-district, text): 24 matches no claim
+- "Pentland Closehouses · 43 sales" (/20/street-ticker/sr8-district, text): 43 matches no claim
+- "Pickard Closehouses · 21 sales" (/20/street-ticker/sr8-district, text): 21 matches no claim
+- "Quantock Placehouses · 15 sales" (/20/street-ticker/sr8-district, text): 15 matches no claim
+- "Raby Avenuehouses · 32 sales" (/20/street-ticker/sr8-district, text): 32 matches no claim
+- "Rosedale Terracehouses · 55 sales" (/20/street-ticker/sr8-district, text): 55 matches no claim
+- "School Streethouses · 25 sales" (/20/street-ticker/sr8-district, text): 25 matches no claim
+- "Sea Viewhouses · 25 sales" (/20/street-ticker/sr8-district, text): 25 matches no claim
+- "Seaside Lane (Easington Colliery)houses · 14 sales" (/20/street-ticker/sr8-district, text): 14 matches no claim
+- "Seventh Streethouses · 101 sales" (/20/street-ticker/sr8-district, text): 101 matches no claim
+- "Shotton Roadhouses · 14 sales" (/20/street-ticker/sr8-district, text): 14 matches no claim
+- "Sixth Streethouses · 40 sales" (/20/street-ticker/sr8-district, text): 40 matches no claim
+- "Skerne Closehouses · 15 sales" (/20/street-ticker/sr8-district, text): 15 matches no claim
+- "South Crescenthouses · 17 sales · from 2002" (/20/street-ticker/sr8-district, text): 17 matches no claim
+- "South Terracehouses · 28 sales" (/20/street-ticker/sr8-district, text): 28 matches no claim
+- "Springfield Terracehouses · 25 sales" (/20/street-ticker/sr8-district, text): 25 matches no claim
+- "St Leonards Closehouses · 27 sales" (/20/street-ticker/sr8-district, text): 27 matches no claim
+- "St Nicholas Terracehouses · 14 sales" (/20/street-ticker/sr8-district, text): 14 matches no claim
+- "Stafford Placehouses · 25 sales" (/20/street-ticker/sr8-district, text): 25 matches no claim
+- "Stainton Wayhouses · 27 sales" (/20/street-ticker/sr8-district, text): 27 matches no claim
+- "Station Roadhouses · 21 sales" (/20/street-ticker/sr8-district, text): 21 matches no claim
+- "Sunderland Avenuehouses · 26 sales" (/20/street-ticker/sr8-district, text): 26 matches no claim
+- "Tenth Streethouses · 33 sales" (/20/street-ticker/sr8-district, text): 33 matches no claim
+- "The Spinneyhouses · 17 sales · from 2002" (/20/street-ticker/sr8-district, text): 17 matches no claim
+- "The Villagehouses · 17 sales" (/20/street-ticker/sr8-district, text): 17 matches no claim
+- "Third Streethouses · 58 sales" (/20/street-ticker/sr8-district, text): 58 matches no claim
+- "Thomas Streethouses · 33 sales" (/20/street-ticker/sr8-district, text): 33 matches no claim
+- "Thorntree Gillhouses · 25 sales" (/20/street-ticker/sr8-district, text): 25 matches no claim
+- "Thorpe Roadhouses · 32 sales" (/20/street-ticker/sr8-district, text): 32 matches no claim
+- "Thorpe Streethouses · 44 sales" (/20/street-ticker/sr8-district, text): 44 matches no claim
+- "Trevelyan Placehouses · 13 sales" (/20/street-ticker/sr8-district, text): 13 matches no claim
+- "Twelfth Streethouses · 56 sales" (/20/street-ticker/sr8-district, text): 56 matches no claim
+- "Warren Streethouses · 33 sales" (/20/street-ticker/sr8-district, text): 33 matches no claim
+- "Warwick Placehouses · 13 sales" (/20/street-ticker/sr8-district, text): 13 matches no claim
+- "Welland Closehouses · 14 sales" (/20/street-ticker/sr8-district, text): 14 matches no claim
+- "West Avenuehouses · 18 sales" (/20/street-ticker/sr8-district, text): 18 matches no claim
+- "Westmorland Risehouses · 31 sales" (/20/street-ticker/sr8-district, text): 31 matches no claim
+- "Willerby Grovehouses · 28 sales" (/20/street-ticker/sr8-district, text): 28 matches no claim
+- "Willow Grovehouses · 14 sales" (/20/street-ticker/sr8-district, text): 14 matches no claim
+- "Wordsworth Roadhouses · 46 sales" (/20/street-ticker/sr8-district, text): 46 matches no claim
+- "Yoden Avenuehouses · 15 sales" (/20/street-ticker/sr8-district, text): 15 matches no claim
+- "Yoden Roadhouses · 35 sales" (/20/street-ticker/sr8-district, text): 35 matches no claim
+- "York Roadhouses · 13 sales" (/20/street-ticker/sr8-district, text): 13 matches no claim
+- "Houses in E2 (Tower Hamlets) rose 1,121% since 1995: No. 11 of 2,136 house districts in England and Wales" (/20/street-ticker/e2-district, text): 1,121% matches no claim
+- "Houses · 706 repeat sales" (/20/street-ticker/e2-district, text): 706 matches no claim
+- "+1,121%" (/20/street-ticker/e2-district, text): 1,121% matches no claim
+- "8.5% 80% range 8.5–8.8%" (/20/street-ticker/e2-district, text): 8.8% matches no claim
+- "Line chart: Houses in E2 rose 1,121% since 1995, against Tower Hamlets and England and Wales." (/20/street-ticker/e2-district, aria-label): 1,121% matches no claim
+- "Houses in E2 rose 1,121% since 1995" (/20/street-ticker/e2-district, text): 1,121% matches no claim
+- "Flats · 4,578 repeat sales" (/20/street-ticker/e2-district, text): 4,578 matches no claim
+- "+966%" (/20/street-ticker/e2-district, text): 966% matches no claim
+- "8.0% 80% range 8.0–8.2%" (/20/street-ticker/e2-district, text): 8.0% matches no claim
+- "8.0% 80% range 8.0–8.2%" (/20/street-ticker/e2-district, text): 8.0 matches no claim
+- "8.0% 80% range 8.0–8.2%" (/20/street-ticker/e2-district, text): 8.2% matches no claim
+- "Line chart: Flats in E2 rose 966% since 1995, against Tower Hamlets and England and Wales." (/20/street-ticker/e2-district, aria-label): 966% matches no claim
+- "Flats in E2 rose 966% since 1995" (/20/street-ticker/e2-district, text): 966% matches no claim
+- "+483%" (/20/street-ticker/e2-district, text): 483% matches no claim
+- "5.9% 80% range 5.9–6.2%" (/20/street-ticker/e2-district, text): 6.2% matches no claim
+- "Line chart: Houses in E2 rose 483% after inflation since 1995, against Tower Hamlets and England and Wales." (/20/street-ticker/e2-district, aria-label): 483% matches no claim
+- "Houses in E2 rose 483% after inflation since 1995" (/20/street-ticker/e2-district, text): 483% matches no claim
+- "+409%" (/20/street-ticker/e2-district, text): 409% matches no claim
+- "5.4% 80% range 5.4–5.6%" (/20/street-ticker/e2-district, text): 5.4% matches no claim
+- "5.4% 80% range 5.4–5.6%" (/20/street-ticker/e2-district, text): 5.4 matches no claim
+- "5.4% 80% range 5.4–5.6%" (/20/street-ticker/e2-district, text): 5.6% matches no claim
+- "Line chart: Flats in E2 rose 409% after inflation since 1995, against Tower Hamlets and England and Wales." (/20/street-ticker/e2-district, aria-label): 409% matches no claim
+- "Flats in E2 rose 409% after inflation since 1995" (/20/street-ticker/e2-district, text): 409% matches no claim
+- "2 of the 140 street lines here clearly break away from E2 (the 80% range of the gap excludes zero); the rest move with it." (/20/street-ticker/e2-district, text): 140 matches no claim
+- "The 130 streets in E2 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against E2 over the same years" (/20/street-ticker/e2-district, text): 130 matches no claim
+- "Basing Placeflats · 29 sales" (/20/street-ticker/e2-district, text): 29 matches no claim
+- "Baxendale Streethouses · 48 sales" (/20/street-ticker/e2-district, text): 48 matches no claim
+- "Bethnal Green Roadflats · 169 sales" (/20/street-ticker/e2-district, text): 169 matches no claim
+- "Bishops Wayflats · 39 sales" (/20/street-ticker/e2-district, text): 39 matches no claim
+- "Bonner Roadflats · 28 sales" (/20/street-ticker/e2-district, text): 28 matches no claim
+- "Boundary Streetflats · 31 sales" (/20/street-ticker/e2-district, text): 31 matches no claim
+- "Brierly Gardensflats · 25 sales" (/20/street-ticker/e2-district, text): 25 matches no claim
+- "Burnham Streetflats · 55 sales" (/20/street-ticker/e2-district, text): 55 matches no claim
+- "Cambridge Heath Roadflats · 52 sales" (/20/street-ticker/e2-district, text): 52 matches no claim
+- "Canrobert Streetflats · 49 sales" (/20/street-ticker/e2-district, text): 49 matches no claim
+- "Chambord Streetflats · 25 sales" (/20/street-ticker/e2-district, text): 25 matches no claim
+- "Cheshire Streetflats · 29 sales" (/20/street-ticker/e2-district, text): 29 matches no claim
+- "Chilton Streetflats · 26 sales" (/20/street-ticker/e2-district, text): 26 matches no claim
+- "Claredale Streetflats · 56 sales · from 2002" (/20/street-ticker/e2-district, text): 56 matches no claim
+- "Columbia Roadflats · 56 sales" (/20/street-ticker/e2-district, text): 56 matches no claim
+- "Corfield Streethouses · 18 sales" (/20/street-ticker/e2-district, text): 18 matches no claim
+- "Corfield Streetflats · 64 sales" (/20/street-ticker/e2-district, text): 64 matches no claim
+- "Cremer Streetflats · 27 sales · from 2002" (/20/street-ticker/e2-district, text): 27 matches no claim
+- "Cyprus Streethouses · 47 sales" (/20/street-ticker/e2-district, text): 47 matches no claim
+- "Darwen Placeflats · 26 sales · from 2002" (/20/street-ticker/e2-district, text): 26 matches no claim
+- "Derbyshire Streethouses · 13 sales" (/20/street-ticker/e2-district, text): 13 matches no claim
+- "Derbyshire Streetflats · 23 sales" (/20/street-ticker/e2-district, text): 23 matches no claim
+- "Digby Streetflats · 44 sales" (/20/street-ticker/e2-district, text): 44 matches no claim
+- "Dunbridge Streetflats · 37 sales" (/20/street-ticker/e2-district, text): 37 matches no claim
+- "Durant Streethouses · 29 sales" (/20/street-ticker/e2-district, text): 29 matches no claim
+- "Ellsworth Streetflats · 31 sales" (/20/street-ticker/e2-district, text): 31 matches no claim
+- "Elwin Streethouses · 15 sales" (/20/street-ticker/e2-district, text): 15 matches no claim
+- "Equity Squareflats · 18 sales" (/20/street-ticker/e2-district, text): 18 matches no claim
+- "Fuller Closeflats · 50 sales" (/20/street-ticker/e2-district, text): 50 matches no claim
+- "Gales Gardensflats · 15 sales" (/20/street-ticker/e2-district, text): 15 matches no claim
+- "Gathorne Streetflats · 32 sales" (/20/street-ticker/e2-district, text): 32 matches no claim
+- "Gawber Streethouses · 18 sales" (/20/street-ticker/e2-district, text): 18 matches no claim
+- "Gloucester Squarehouses · 18 sales" (/20/street-ticker/e2-district, text): 18 matches no claim
+- "Gloucester Squareflats · 17 sales" (/20/street-ticker/e2-district, text): 17 matches no claim
+- "Granby Streetflats · 14 sales" (/20/street-ticker/e2-district, text): 14 matches no claim
+- "Hackney Roadflats · 138 sales" (/20/street-ticker/e2-district, text): 138 matches no claim
+- "Kedleston Walkflats · 14 sales" (/20/street-ticker/e2-district, text): 14 matches no claim
+- "Kent Streetflats · 14 sales" (/20/street-ticker/e2-district, text): 14 matches no claim
+- "Kingsland Roadflats · 48 sales" (/20/street-ticker/e2-district, text): 48 matches no claim
+- "Kirkwall Placeflats · 41 sales" (/20/street-ticker/e2-district, text): 41 matches no claim
+- "Knottisford Streetflats · 17 sales" (/20/street-ticker/e2-district, text): 17 matches no claim
+- "Laburnum Streetflats · 20 sales" (/20/street-ticker/e2-district, text): 20 matches no claim
+- "Lion Millsflats · 106 sales" (/20/street-ticker/e2-district, text): 106 matches no claim
+- "London Terraceflats · 13 sales" (/20/street-ticker/e2-district, text): 13 matches no claim
+- "Mace Streetflats · 78 sales" (/20/street-ticker/e2-district, text): 78 matches no claim
+- "Mansford Streetflats · 47 sales" (/20/street-ticker/e2-district, text): 47 matches no claim
+- "Meath Crescentflats · 37 sales · from 2007" (/20/street-ticker/e2-district, text): 37 matches no claim
+- "Menotti Streetflats · 23 sales" (/20/street-ticker/e2-district, text): 23 matches no claim
+- "Millennium Placeflats · 43 sales" (/20/street-ticker/e2-district, text): 43 matches no claim
+- "Montclare Streetflats · 20 sales" (/20/street-ticker/e2-district, text): 20 matches no claim
+- "Morpeth Streetflats · 32 sales" (/20/street-ticker/e2-district, text): 32 matches no claim
+- "Nursery Laneflats · 18 sales · from 2003" (/20/street-ticker/e2-district, text): 18 matches no claim
+- "Oakley Yardflats · 14 sales" (/20/street-ticker/e2-district, text): 14 matches no claim
+- "Old Ford Roadhouses · 55 sales" (/20/street-ticker/e2-district, text): 55 matches no claim
+- "Old Ford Roadflats · 62 sales" (/20/street-ticker/e2-district, text): 62 matches no claim
+- "Old Market Squareflats · 20 sales" (/20/street-ticker/e2-district, text): 20 matches no claim
+- "Palmers Roadflats · 46 sales · from 2003" (/20/street-ticker/e2-district, text): 46 matches no claim
+- "Pollard Streetflats · 18 sales" (/20/street-ticker/e2-district, text): 18 matches no claim
+- "Pott Streetflats · 20 sales" (/20/street-ticker/e2-district, text): 20 matches no claim
+- "Pritchards Roadflats · 197 sales" (/20/street-ticker/e2-district, text): 197 matches no claim
+- "+0.8 pts" (/20/street-ticker/e2-district, text): 0.8 pts matches no claim
+- "Queensbridge Roadflats · 94 sales" (/20/street-ticker/e2-district, text): 94 matches no claim
+- "Quilter Streethouses · 49 sales" (/20/street-ticker/e2-district, text): 49 matches no claim
+- "Ravenscroft Streetflats · 49 sales" (/20/street-ticker/e2-district, text): 49 matches no claim
+- "Roberta Streetflats · 28 sales" (/20/street-ticker/e2-district, text): 28 matches no claim
+- "Roman Roadflats · 119 sales" (/20/street-ticker/e2-district, text): 119 matches no claim
+- "Russia Laneflats · 34 sales" (/20/street-ticker/e2-district, text): 34 matches no claim
+- "Sceptre Roadflats · 14 sales" (/20/street-ticker/e2-district, text): 14 matches no claim
+- "Sewardstone Roadflats · 58 sales" (/20/street-ticker/e2-district, text): 58 matches no claim
+- "Shipton Streetflats · 13 sales" (/20/street-ticker/e2-district, text): 13 matches no claim
+- "St James S Avenueflats · 15 sales" (/20/street-ticker/e2-district, text): 15 matches no claim
+- "St Matthews Rowflats · 26 sales" (/20/street-ticker/e2-district, text): 26 matches no claim
+- "Sugar Loaf Walkflats · 17 sales" (/20/street-ticker/e2-district, text): 17 matches no claim
+- "Swanfield Streetflats · 32 sales" (/20/street-ticker/e2-district, text): 32 matches no claim
+- "Teesdale Closeflats · 48 sales" (/20/street-ticker/e2-district, text): 48 matches no claim
+- "Teesdale Streetflats · 20 sales" (/20/street-ticker/e2-district, text): 20 matches no claim
+- "Turin Streetflats · 39 sales" (/20/street-ticker/e2-district, text): 39 matches no claim
+- "Twig Folly Closeflats · 34 sales" (/20/street-ticker/e2-district, text): 34 matches no claim
+- "Virginia Roadflats · 15 sales" (/20/street-ticker/e2-district, text): 15 matches no claim
+- "Wadeson Streetflats · 43 sales" (/20/street-ticker/e2-district, text): 43 matches no claim
+- "Warner Placeflats · 28 sales" (/20/street-ticker/e2-district, text): 28 matches no claim
+- "Waterson Streetflats · 14 sales · from 2004" (/20/street-ticker/e2-district, text): 14 matches no claim
+- "Wellington Rowhouses · 66 sales" (/20/street-ticker/e2-district, text): 66 matches no claim
+- "Wellington Rowflats · 24 sales" (/20/street-ticker/e2-district, text): 24 matches no claim
+- "Welwyn Streetflats · 20 sales" (/20/street-ticker/e2-district, text): 20 matches no claim
+- "Weymouth Terraceflats · 108 sales" (/20/street-ticker/e2-district, text): 108 matches no claim
+- "Wharf Placeflats · 93 sales" (/20/street-ticker/e2-district, text): 93 matches no claim
+- "Whiston Roadflats · 74 sales" (/20/street-ticker/e2-district, text): 74 matches no claim
+- "Wilmot Streetflats · 243 sales" (/20/street-ticker/e2-district, text): 243 matches no claim
+- "Wimbolt Streethouses · 18 sales" (/20/street-ticker/e2-district, text): 18 matches no claim
+- "Wood Closeflats · 25 sales" (/20/street-ticker/e2-district, text): 25 matches no claim
+- "Houses in SR2 (Sunderland) rose 261% since 1995: No. 30 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/sr2-district, text): 261% matches no claim
+- "Houses · 4,766 repeat sales" (/20/street-ticker/sr2-district, text): 4,766 matches no claim
+- "+261%" (/20/street-ticker/sr2-district, and 1 more page, text): 261% matches no claim
+- "4.3% 80% range 4.1–4.4%" (/20/street-ticker/sr2-district, text): 4.3% matches no claim
+- "4.3% 80% range 4.1–4.4%" (/20/street-ticker/sr2-district, text): 4.1 matches no claim
+- "4.3% 80% range 4.1–4.4%" (/20/street-ticker/sr2-district, text): 4.4% matches no claim
+- "Line chart: Houses in SR2 rose 261% since 1995, against Sunderland and England and Wales." (/20/street-ticker/sr2-district, aria-label): 261% matches no claim
+- "Houses in SR2 rose 261% since 1995" (/20/street-ticker/sr2-district, text): 261% matches no claim
+- "Flats · 846 repeat sales" (/20/street-ticker/sr2-district, text): 846 matches no claim
+- "+70.0%" (/20/street-ticker/sr2-district, text): 70.0% matches no claim
+- "1.7% 80% range 1.4–2.0%" (/20/street-ticker/sr2-district, text): 1.4 matches no claim
+- "Line chart: Flats in SR2 rose 70.0% since 1995, against Sunderland and England and Wales." (/20/street-ticker/sr2-district, aria-label): 70.0% matches no claim
+- "Flats in SR2 rose 70.0% since 1995" (/20/street-ticker/sr2-district, text): 70.0% matches no claim
+- "+72.6%" (/20/street-ticker/sr2-district, text): 72.6% matches no claim
+- "1.8% 80% range 1.7–1.9%" (/20/street-ticker/sr2-district, and 1 more page, text): 1.8% matches no claim
+- "1.8% 80% range 1.7–1.9%" (/20/street-ticker/sr2-district, and 1 more page, text): 1.9% matches no claim
+- "Line chart: Houses in SR2 rose 72.6% after inflation since 1995, against Sunderland and England and Wales." (/20/street-ticker/sr2-district, aria-label): 72.6% matches no claim
+- "Houses in SR2 rose 72.6% after inflation since 1995" (/20/street-ticker/sr2-district, text): 72.6% matches no claim
+- "−18.8%" (/20/street-ticker/sr2-district, text): 18.8% matches no claim
+- "Line chart: Flats in SR2 fell 18.8% after inflation since 1995, against Sunderland and England and Wales." (/20/street-ticker/sr2-district, aria-label): 18.8% matches no claim
+- "Flats in SR2 fell 18.8% after inflation since 1995" (/20/street-ticker/sr2-district, text): 18.8% matches no claim
+- "5 of the 183 street lines here clearly break away from SR2 (the 80% range of the gap excludes zero); the rest move with it." (/20/street-ticker/sr2-district, text): 183 matches no claim
+- "The 174 streets in SR2 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against SR2 over the same years" (/20/street-ticker/sr2-district, text): 174 matches no claim
+- "Acklam Avenuehouses · 24 sales" (/20/street-ticker/sr2-district, text): 24 matches no claim
+- "Albert Courtflats · 72 sales · from 2002" (/20/street-ticker/sr2-district, text): 72 matches no claim
+- "0.4%" (/20/street-ticker/sr2-district, text): 0.4% matches no claim
+- "Alice Streethouses · 17 sales" (/20/street-ticker/sr2-district, text): 17 matches no claim
+- "Argyle Streethouses · 13 sales" (/20/street-ticker/sr2-district, text): 13 matches no claim
+- "Ashbrooke Rangehouses · 15 sales" (/20/street-ticker/sr2-district, text): 15 matches no claim
+- "Ashmore Streethouses · 25 sales" (/20/street-ticker/sr2-district, text): 25 matches no claim
+- "Ashwood Terracehouses · 21 sales" (/20/street-ticker/sr2-district, text): 21 matches no claim
+- "Askrigg Avenuehouses · 24 sales" (/20/street-ticker/sr2-district, text): 24 matches no claim
+- "Aysgarth Avenuehouses · 17 sales" (/20/street-ticker/sr2-district, text): 17 matches no claim
+- "Azalea Terrace Northhouses · 13 sales" (/20/street-ticker/sr2-district, text): 13 matches no claim
+- "Balmoral Terracehouses · 15 sales" (/20/street-ticker/sr2-district, text): 15 matches no claim
+- "Beechbrookehouses · 32 sales · from 2004" (/20/street-ticker/sr2-district, text): 32 matches no claim
+- "Beechbrookeflats · 27 sales · from 2003" (/20/street-ticker/sr2-district, text): 27 matches no claim
+- "Beecholm Courtflats · 47 sales" (/20/street-ticker/sr2-district, text): 47 matches no claim
+- "Beechwood Streethouses · 23 sales" (/20/street-ticker/sr2-district, text): 23 matches no claim
+- "Beechwood Terracehouses · 21 sales" (/20/street-ticker/sr2-district, text): 21 matches no claim
+- "Bevan Avenuehouses · 24 sales" (/20/street-ticker/sr2-district, text): 24 matches no claim
+- "Blyton Avenuehouses · 20 sales" (/20/street-ticker/sr2-district, text): 20 matches no claim
+- "Bowood Closehouses · 37 sales · from 2007" (/20/street-ticker/sr2-district, text): 37 matches no claim
+- "Bramwell Roadhouses · 20 sales" (/20/street-ticker/sr2-district, text): 20 matches no claim
+- "Cairo Streethouses · 108 sales" (/20/street-ticker/sr2-district, text): 108 matches no claim
+- "Canon Cockin Streethouses · 77 sales" (/20/street-ticker/sr2-district, text): 77 matches no claim
+- "Carnegie Streethouses · 18 sales" (/20/street-ticker/sr2-district, text): 18 matches no claim
+- "Cedars Crescenthouses · 13 sales" (/20/street-ticker/sr2-district, text): 13 matches no claim
+- "Cedarwood Grovehouses · 20 sales" (/20/street-ticker/sr2-district, text): 20 matches no claim
+- "Clementina Closehouses · 15 sales" (/20/street-ticker/sr2-district, text): 15 matches no claim
+- "Corby Gateflats · 25 sales" (/20/street-ticker/sr2-district, text): 25 matches no claim
+- "Cuba Streethouses · 20 sales" (/20/street-ticker/sr2-district, text): 20 matches no claim
+- "Deerness Roadhouses · 31 sales" (/20/street-ticker/sr2-district, text): 31 matches no claim
+- "Dinsdale Cottageshouses · 18 sales" (/20/street-ticker/sr2-district, text): 18 matches no claim
+- "Dinsdale Streethouses · 14 sales" (/20/street-ticker/sr2-district, text): 14 matches no claim
+- "Dunelmhouses · 15 sales" (/20/street-ticker/sr2-district, text): 15 matches no claim
+- "Eden Valehouses · 28 sales" (/20/street-ticker/sr2-district, text): 28 matches no claim
+- "Edgmond Courthouses · 15 sales" (/20/street-ticker/sr2-district, text): 15 matches no claim
+- "Edgmond Courtflats · 25 sales" (/20/street-ticker/sr2-district, text): 25 matches no claim
+- "Egerton Streethouses · 13 sales" (/20/street-ticker/sr2-district, text): 13 matches no claim
+- "Elmwood Streethouses · 18 sales" (/20/street-ticker/sr2-district, text): 18 matches no claim
+- "Esdalehouses · 20 sales" (/20/street-ticker/sr2-district, text): 20 matches no claim
+- "Finchale Closehouses · 27 sales" (/20/street-ticker/sr2-district, text): 27 matches no claim
+- "Fuller Roadhouses · 20 sales" (/20/street-ticker/sr2-district, text): 20 matches no claim
+- "Gray Roadhouses · 44 sales" (/20/street-ticker/sr2-district, text): 44 matches no claim
+- "Gray Roadflats · 48 sales" (/20/street-ticker/sr2-district, text): 48 matches no claim
+- "Greetlands Roadhouses · 15 sales" (/20/street-ticker/sr2-district, text): 15 matches no claim
+- "Grey Terracehouses · 18 sales" (/20/street-ticker/sr2-district, text): 18 matches no claim
+- "Hastings Streethouses · 70 sales" (/20/street-ticker/sr2-district, text): 70 matches no claim
+- "Havelock Terracehouses · 13 sales" (/20/street-ticker/sr2-district, text): 13 matches no claim
+- "Heathfieldhouses · 13 sales" (/20/street-ticker/sr2-district, text): 13 matches no claim
+- "Helvellyn Roadhouses · 13 sales" (/20/street-ticker/sr2-district, text): 13 matches no claim
+- "Hendon Burn Avenuehouses · 26 sales" (/20/street-ticker/sr2-district, text): 26 matches no claim
+- "Highclere Drivehouses · 17 sales · from 2004" (/20/street-ticker/sr2-district, text): 17 matches no claim
+- "Hunter Terracehouses · 46 sales" (/20/street-ticker/sr2-district, text): 46 matches no claim
+- "Hyde Streethouses · 13 sales" (/20/street-ticker/sr2-district, text): 13 matches no claim
+- "Irene Avenuehouses · 17 sales" (/20/street-ticker/sr2-district, text): 17 matches no claim
+- "Ivanhoe Crescenthouses · 23 sales" (/20/street-ticker/sr2-district, text): 23 matches no claim
+- "Joan Avenuehouses · 14 sales" (/20/street-ticker/sr2-district, text): 14 matches no claim
+- "Kitchener Terracehouses · 27 sales" (/20/street-ticker/sr2-district, text): 27 matches no claim
+- "Langhursthouses · 20 sales" (/20/street-ticker/sr2-district, text): 20 matches no claim
+- "Laurel Grovehouses · 25 sales" (/20/street-ticker/sr2-district, text): 25 matches no claim
+- "Leechmere Roadhouses · 70 sales" (/20/street-ticker/sr2-district, text): 70 matches no claim
+- "Lorne Terracehouses · 27 sales" (/20/street-ticker/sr2-district, text): 27 matches no claim
+- "Lyngrovehouses · 26 sales" (/20/street-ticker/sr2-district, text): 26 matches no claim
+- "Lynthorpehouses · 28 sales" (/20/street-ticker/sr2-district, text): 28 matches no claim
+- "Mainsforth Terrace Westhouses · 31 sales" (/20/street-ticker/sr2-district, text): 31 matches no claim
+- "Manila Streethouses · 18 sales" (/20/street-ticker/sr2-district, text): 18 matches no claim
+- "Markham Streethouses · 18 sales" (/20/street-ticker/sr2-district, text): 18 matches no claim
+- "Markington Drivehouses · 17 sales" (/20/street-ticker/sr2-district, text): 17 matches no claim
+- "Myrella Crescenthouses · 29 sales" (/20/street-ticker/sr2-district, text): 29 matches no claim
+- "Napoleon Closehouses · 13 sales · from 2003" (/20/street-ticker/sr2-district, text): 13 matches no claim
+- "Nilverton Avenuehouses · 20 sales" (/20/street-ticker/sr2-district, text): 20 matches no claim
+- "Noble Streethouses · 28 sales" (/20/street-ticker/sr2-district, text): 28 matches no claim
+- "Oswald Terracehouses · 33 sales" (/20/street-ticker/sr2-district, text): 33 matches no claim
+- "Otto Terracehouses · 53 sales" (/20/street-ticker/sr2-district, text): 53 matches no claim
+- "Park Place Easthouses · 13 sales" (/20/street-ticker/sr2-district, text): 13 matches no claim
+- "Park Place Westhouses · 13 sales" (/20/street-ticker/sr2-district, text): 13 matches no claim
+- "Peel Streethouses · 20 sales" (/20/street-ticker/sr2-district, text): 20 matches no claim
+- "Percy Terracehouses · 44 sales" (/20/street-ticker/sr2-district, text): 44 matches no claim
+- "Percy Terrace Southhouses · 14 sales" (/20/street-ticker/sr2-district, text): 14 matches no claim
+- "Polperro Closehouses · 18 sales" (/20/street-ticker/sr2-district, text): 18 matches no claim
+- "Queen Alexandra Roadhouses · 44 sales" (/20/street-ticker/sr2-district, text): 44 matches no claim
+- "Queen Alexandra Roadflats · 15 sales" (/20/street-ticker/sr2-district, text): 15 matches no claim
+- "Regent Terracehouses · 37 sales" (/20/street-ticker/sr2-district, text): 37 matches no claim
+- "Richmondhouses · 21 sales" (/20/street-ticker/sr2-district, text): 21 matches no claim
+- "Ridley Terracehouses · 24 sales" (/20/street-ticker/sr2-district, text): 24 matches no claim
+- "Riversdale Terracehouses · 20 sales" (/20/street-ticker/sr2-district, text): 20 matches no claim
+- "Rosslyn Avenuehouses · 13 sales" (/20/street-ticker/sr2-district, text): 13 matches no claim
+- "Rothburyhouses · 17 sales" (/20/street-ticker/sr2-district, text): 17 matches no claim
+- "Rowlandson Terracehouses · 23 sales" (/20/street-ticker/sr2-district, text): 23 matches no claim
+- "Ryhope Grange Courthouses · 14 sales" (/20/street-ticker/sr2-district, text): 14 matches no claim
+- "Ryhope Roadflats · 15 sales" (/20/street-ticker/sr2-district, text): 15 matches no claim
+- "Sea View Streethouses · 29 sales" (/20/street-ticker/sr2-district, text): 29 matches no claim
+- "Shaftesbury Avenuehouses · 15 sales" (/20/street-ticker/sr2-district, text): 15 matches no claim
+- "Shakespeare Terracehouses · 17 sales" (/20/street-ticker/sr2-district, text): 17 matches no claim
+- "Skipsea Viewhouses · 48 sales" (/20/street-ticker/sr2-district, text): 48 matches no claim
+- "Smith Streethouses · 32 sales" (/20/street-ticker/sr2-district, text): 32 matches no claim
+- "Smith Street Southhouses · 14 sales" (/20/street-ticker/sr2-district, text): 14 matches no claim
+- "St Aidans Avenuehouses · 18 sales" (/20/street-ticker/sr2-district, text): 18 matches no claim
+- "St Bedes Terracehouses · 15 sales" (/20/street-ticker/sr2-district, text): 15 matches no claim
+- "St Leonard Streethouses · 87 sales" (/20/street-ticker/sr2-district, text): 87 matches no claim
+- "St Pauls Terracehouses · 15 sales" (/20/street-ticker/sr2-district, text): 15 matches no claim
+- "Stratford Avenuehouses · 24 sales" (/20/street-ticker/sr2-district, text): 24 matches no claim
+- "Strawberry Courtflats · 31 sales · from 2006" (/20/street-ticker/sr2-district, text): 31 matches no claim
+- "Tarn Drivehouses · 17 sales" (/20/street-ticker/sr2-district, text): 17 matches no claim
+- "The Cloistersflats · 21 sales" (/20/street-ticker/sr2-district, text): 21 matches no claim
+- "The Croftflats · 14 sales · from 2006" (/20/street-ticker/sr2-district, text): 14 matches no claim
+- "The Elmsflats · 17 sales" (/20/street-ticker/sr2-district, text): 17 matches no claim
+- "+1.2 pts" (/20/street-ticker/sr2-district, text): 1.2 pts matches no claim
+- "The Oakshouses · 15 sales" (/20/street-ticker/sr2-district, text): 15 matches no claim
+- "Thomas Streethouses · 51 sales" (/20/street-ticker/sr2-district, text): 51 matches no claim
+- "Thornhill Gardenshouses · 20 sales" (/20/street-ticker/sr2-district, text): 20 matches no claim
+- "Thornhill Gardensflats · 31 sales" (/20/street-ticker/sr2-district, text): 31 matches no claim
+- "Thornhill Parkflats · 14 sales · from 2003" (/20/street-ticker/sr2-district, text): 14 matches no claim
+- "Thornhill Terracehouses · 17 sales" (/20/street-ticker/sr2-district, text): 17 matches no claim
+- "Tower Streethouses · 25 sales" (/20/street-ticker/sr2-district, text): 25 matches no claim
+- "Trevarren Drivehouses · 27 sales" (/20/street-ticker/sr2-district, text): 27 matches no claim
+- "Trevarren Driveflats · 25 sales" (/20/street-ticker/sr2-district, text): 25 matches no claim
+- "Tunstall Parkhouses · 14 sales" (/20/street-ticker/sr2-district, text): 14 matches no claim
+- "Tunstall Roadhouses · 29 sales" (/20/street-ticker/sr2-district, text): 29 matches no claim
+- "Tunstall Valehouses · 44 sales" (/20/street-ticker/sr2-district, text): 44 matches no claim
+- "Valebrooke Avenuehouses · 21 sales" (/20/street-ticker/sr2-district, text): 21 matches no claim
+- "Victoria Avenuehouses · 14 sales" (/20/street-ticker/sr2-district, text): 14 matches no claim
+- "Victoria Courtflats · 42 sales · from 2003" (/20/street-ticker/sr2-district, text): 42 matches no claim
+- "Villette Roadhouses · 15 sales" (/20/street-ticker/sr2-district, text): 15 matches no claim
+- "West Lawnhouses · 14 sales" (/20/street-ticker/sr2-district, text): 14 matches no claim
+- "Westheath Avenuehouses · 29 sales" (/20/street-ticker/sr2-district, text): 29 matches no claim
+- "1.3%" (/20/street-ticker/sr2-district, and 1 more page, text): 1.3% matches no claim
+- "+1.4 pts" (/20/street-ticker/sr2-district, text): 1.4 pts matches no claim
+- "Withernsea Grovehouses · 20 sales" (/20/street-ticker/sr2-district, text): 20 matches no claim
+- "Woodsideflats · 20 sales" (/20/street-ticker/sr2-district, text): 20 matches no claim
+- "+1.3 pts" (/20/street-ticker/sr2-district, text): 1.3 pts matches no claim
+- "Houses in SR5 (Sunderland) rose 298% since 1995: No. 61 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/sr5-district, text): 298% matches no claim
+- "Houses in SR5 (Sunderland) rose 298% since 1995: No. 61 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/sr5-district, text): 61 matches no claim
+- "Houses · 3,467 repeat sales" (/20/street-ticker/sr5-district, text): 3,467 matches no claim
+- "+298%" (/20/street-ticker/sr5-district, text): 298% matches no claim
+- "4.6% 80% range 4.5–4.7%" (/20/street-ticker/sr5-district, text): 4.6% matches no claim
+- "4.6% 80% range 4.5–4.7%" (/20/street-ticker/sr5-district, text): 4.5 matches no claim
+- "4.6% 80% range 4.5–4.7%" (/20/street-ticker/sr5-district, text): 4.7% matches no claim
+- "No. 61 from the bottom of 2,136 house districts in England and Wales." (/20/street-ticker/sr5-district, text): 61 matches no claim
+- "Line chart: Houses in SR5 rose 298% since 1995, against Sunderland and England and Wales." (/20/street-ticker/sr5-district, aria-label): 298% matches no claim
+- "Houses in SR5 rose 298% since 1995" (/20/street-ticker/sr5-district, text): 298% matches no claim
+- "Flats · 312 repeat sales" (/20/street-ticker/sr5-district, text): 312 matches no claim
+- "+91.3%" (/20/street-ticker/sr5-district, text): 91.3% matches no claim
+- "2.1% 80% range 1.8–2.3%" (/20/street-ticker/sr5-district, text): 1.8 matches no claim
+- "2.1% 80% range 1.8–2.3%" (/20/street-ticker/sr5-district, text): 2.3% matches no claim
+- "Line chart: Flats in SR5 rose 91.3% since 1995, against Sunderland and England and Wales." (/20/street-ticker/sr5-district, aria-label): 91.3% matches no claim
+- "Flats in SR5 rose 91.3% since 1995" (/20/street-ticker/sr5-district, text): 91.3% matches no claim
+- "+90.1%" (/20/street-ticker/sr5-district, text): 90.1% matches no claim
+- "2.1% 80% range 2.0–2.2%" (/20/street-ticker/sr5-district, text): 2.2% matches no claim
+- "Line chart: Houses in SR5 rose 90.1% after inflation since 1995, against Sunderland and England and Wales." (/20/street-ticker/sr5-district, aria-label): 90.1% matches no claim
+- "Houses in SR5 rose 90.1% after inflation since 1995" (/20/street-ticker/sr5-district, text): 90.1% matches no claim
+- "−8.6%" (/20/street-ticker/sr5-district, text): 8.6% matches no claim
+- "-0.3% 80% range −0.6% to -0.2%" (/20/street-ticker/sr5-district, text): 0.6% matches no claim
+- "Line chart: Flats in SR5 fell 8.6% after inflation since 1995, against Sunderland and England and Wales." (/20/street-ticker/sr5-district, aria-label): 8.6% matches no claim
+- "Flats in SR5 fell 8.6% after inflation since 1995" (/20/street-ticker/sr5-district, text): 8.6% matches no claim
+- "None of the 127 street lines here clearly breaks away from SR5: each one’s 80% range of its gap with the district includes zero." (/20/street-ticker/sr5-district, text): 127 matches no claim
+- "The 126 streets in SR5 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against SR5 over the same years" (/20/street-ticker/sr5-district, text): 126 matches no claim
+- "Bathgate Avenuehouses · 18 sales" (/20/street-ticker/sr5-district, text): 18 matches no claim
+- "Baxter Roadhouses · 14 sales" (/20/street-ticker/sr5-district, text): 14 matches no claim
+- "Baxter Roadflats · 52 sales" (/20/street-ticker/sr5-district, text): 52 matches no claim
+- "Bayswater Avenuehouses · 14 sales" (/20/street-ticker/sr5-district, text): 14 matches no claim
+- "Benfleet Avenuehouses · 14 sales" (/20/street-ticker/sr5-district, text): 14 matches no claim
+- "Benton Avenuehouses · 21 sales" (/20/street-ticker/sr5-district, text): 21 matches no claim
+- "Bexhill Roadhouses · 14 sales" (/20/street-ticker/sr5-district, text): 14 matches no claim
+- "Blackwood Roadhouses · 14 sales" (/20/street-ticker/sr5-district, text): 14 matches no claim
+- "Bradford Avenuehouses · 17 sales" (/20/street-ticker/sr5-district, text): 17 matches no claim
+- "Bradshaw Streethouses · 15 sales" (/20/street-ticker/sr5-district, text): 15 matches no claim
+- "Brisbane Streethouses · 20 sales" (/20/street-ticker/sr5-district, text): 20 matches no claim
+- "Broadsheath Terracehouses · 55 sales" (/20/street-ticker/sr5-district, text): 55 matches no claim
+- "Calthwaite Closehouses · 18 sales" (/20/street-ticker/sr5-district, text): 18 matches no claim
+- "Campbell Roadhouses · 17 sales" (/20/street-ticker/sr5-district, text): 17 matches no claim
+- "Carley Roadhouses · 21 sales" (/20/street-ticker/sr5-district, text): 21 matches no claim
+- "Cheltenham Roadhouses · 17 sales" (/20/street-ticker/sr5-district, text): 17 matches no claim
+- "Coniston Avenuehouses · 28 sales" (/20/street-ticker/sr5-district, text): 28 matches no claim
+- "Crosthwaite Grovehouses · 48 sales" (/20/street-ticker/sr5-district, text): 48 matches no claim
+- "Darwin Streethouses · 29 sales" (/20/street-ticker/sr5-district, text): 29 matches no claim
+- "Dene Mewsflats · 14 sales" (/20/street-ticker/sr5-district, text): 14 matches no claim
+- "Devonshire Streethouses · 55 sales" (/20/street-ticker/sr5-district, text): 55 matches no claim
+- "East Grangehouses · 14 sales" (/20/street-ticker/sr5-district, text): 14 matches no claim
+- "Edward Burdis Streethouses · 35 sales" (/20/street-ticker/sr5-district, text): 35 matches no claim
+- "Eglinton Streethouses · 69 sales" (/20/street-ticker/sr5-district, text): 69 matches no claim
+- "Eglinton Street Northhouses · 24 sales" (/20/street-ticker/sr5-district, text): 24 matches no claim
+- "Euston Courtflats · 25 sales" (/20/street-ticker/sr5-district, text): 25 matches no claim
+- "Florence Crescenthouses · 20 sales" (/20/street-ticker/sr5-district, text): 20 matches no claim
+- "Freda Streethouses · 17 sales" (/20/street-ticker/sr5-district, text): 17 matches no claim
+- "Grange Park Avenuehouses · 17 sales" (/20/street-ticker/sr5-district, text): 17 matches no claim
+- "Grosvenor Streethouses · 35 sales" (/20/street-ticker/sr5-district, text): 35 matches no claim
+- "Hylton Lanehouses · 15 sales" (/20/street-ticker/sr5-district, text): 15 matches no claim
+- "James Armitage Streethouses · 15 sales" (/20/street-ticker/sr5-district, text): 15 matches no claim
+- "James Streethouses · 18 sales" (/20/street-ticker/sr5-district, text): 18 matches no claim
+- "Jennifer Avenuehouses · 14 sales" (/20/street-ticker/sr5-district, text): 14 matches no claim
+- "Keith Squarehouses · 20 sales" (/20/street-ticker/sr5-district, text): 20 matches no claim
+- "Kildare Squarehouses · 18 sales" (/20/street-ticker/sr5-district, text): 18 matches no claim
+- "King Charles Courtflats · 13 sales" (/20/street-ticker/sr5-district, text): 13 matches no claim
+- "King Henry Courtflats · 53 sales" (/20/street-ticker/sr5-district, text): 53 matches no claim
+- "King James Courtflats · 28 sales" (/20/street-ticker/sr5-district, text): 28 matches no claim
+- "Kirkstone Avenuehouses · 29 sales" (/20/street-ticker/sr5-district, text): 29 matches no claim
+- "Lulsgatehouses · 21 sales" (/20/street-ticker/sr5-district, text): 21 matches no claim
+- "Middleham Courthouses · 35 sales" (/20/street-ticker/sr5-district, text): 35 matches no claim
+- "Nawton Avenuehouses · 13 sales" (/20/street-ticker/sr5-district, text): 13 matches no claim
+- "Netherburn Roadhouses · 21 sales" (/20/street-ticker/sr5-district, text): 21 matches no claim
+- "Newbridge Avenuehouses · 15 sales" (/20/street-ticker/sr5-district, text): 15 matches no claim
+- "Newbury Streethouses · 50 sales" (/20/street-ticker/sr5-district, text): 50 matches no claim
+- "Newcastle Roadhouses · 66 sales" (/20/street-ticker/sr5-district, text): 66 matches no claim
+- "Norton Roadhouses · 15 sales" (/20/street-ticker/sr5-district, text): 15 matches no claim
+- "Oswald Terrace Southhouses · 33 sales" (/20/street-ticker/sr5-district, text): 33 matches no claim
+- "Park Street Southhouses · 29 sales" (/20/street-ticker/sr5-district, text): 29 matches no claim
+- "Plumtree Avenuehouses · 31 sales" (/20/street-ticker/sr5-district, text): 31 matches no claim
+- "Raleigh Roadhouses · 14 sales" (/20/street-ticker/sr5-district, text): 14 matches no claim
+- "Rochdale Roadhouses · 13 sales" (/20/street-ticker/sr5-district, text): 13 matches no claim
+- "Ross Streethouses · 13 sales" (/20/street-ticker/sr5-district, text): 13 matches no claim
+- "Rotherham Roadhouses · 14 sales" (/20/street-ticker/sr5-district, text): 14 matches no claim
+- "Runnymede Roadhouses · 18 sales" (/20/street-ticker/sr5-district, text): 18 matches no claim
+- "Shannon Closehouses · 15 sales" (/20/street-ticker/sr5-district, text): 15 matches no claim
+- "Shincliffe Avenuehouses · 13 sales" (/20/street-ticker/sr5-district, text): 13 matches no claim
+- "Southwick Roadhouses · 21 sales" (/20/street-ticker/sr5-district, text): 21 matches no claim
+- "Stockley Avenuehouses · 13 sales" (/20/street-ticker/sr5-district, text): 13 matches no claim
+- "Thompson Roadhouses · 24 sales" (/20/street-ticker/sr5-district, text): 24 matches no claim
+- "Tollerton Drivehouses · 54 sales" (/20/street-ticker/sr5-district, text): 54 matches no claim
+- "Trinity Streethouses · 20 sales" (/20/street-ticker/sr5-district, text): 20 matches no claim
+- "Warwick Streethouses · 50 sales" (/20/street-ticker/sr5-district, text): 50 matches no claim
+- "Wearmouth Drivehouses · 31 sales" (/20/street-ticker/sr5-district, text): 31 matches no claim
+- "Welwyn Closehouses · 18 sales" (/20/street-ticker/sr5-district, text): 18 matches no claim
+- "Houses in DH3 (County Durham) rose 292% since 1995: No. 54 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/dh3-district, text): 292% matches no claim
+- "Houses in DH3 (County Durham) rose 292% since 1995: No. 54 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/dh3-district, text): 54 matches no claim
+- "Houses · 4,231 repeat sales" (/20/street-ticker/dh3-district, text): 4,231 matches no claim
+- "+292%" (/20/street-ticker/dh3-district, text): 292% matches no claim
+- "4.6% 80% range 4.5–4.6%" (/20/street-ticker/dh3-district, text): 4.6% matches no claim
+- "4.6% 80% range 4.5–4.6%" (/20/street-ticker/dh3-district, text): 4.5 matches no claim
+- "No. 54 from the bottom of 2,136 house districts in England and Wales." (/20/street-ticker/dh3-district, text): 54 matches no claim
+- "Line chart: Houses in DH3 rose 292% since 1995, against County Durham and England and Wales." (/20/street-ticker/dh3-district, aria-label): 292% matches no claim
+- "Houses in DH3 rose 292% since 1995" (/20/street-ticker/dh3-district, text): 292% matches no claim
+- "Flats · 440 repeat sales" (/20/street-ticker/dh3-district, text): 440 matches no claim
+- "+101%" (/20/street-ticker/dh3-district, text): 101% matches no claim
+- "Line chart: Flats in DH3 rose 101% since 1995, against County Durham and England and Wales." (/20/street-ticker/dh3-district, aria-label): 101% matches no claim
+- "Flats in DH3 rose 101% since 1995" (/20/street-ticker/dh3-district, text): 101% matches no claim
+- "+87.3%" (/20/street-ticker/dh3-district, text): 87.3% matches no claim
+- "Line chart: Houses in DH3 rose 87.3% after inflation since 1995, against County Durham and England and Wales." (/20/street-ticker/dh3-district, aria-label): 87.3% matches no claim
+- "Houses in DH3 rose 87.3% after inflation since 1995" (/20/street-ticker/dh3-district, text): 87.3% matches no claim
+- "−3.9%" (/20/street-ticker/dh3-district, text): 3.9% matches no claim
+- "-0.1% 80% range −0.4% to -0.0%" (/20/street-ticker/dh3-district, text): 0.4% matches no claim
+- "Line chart: Flats in DH3 fell 3.9% after inflation since 1995, against County Durham and England and Wales." (/20/street-ticker/dh3-district, aria-label): 3.9% matches no claim
+- "Flats in DH3 fell 3.9% after inflation since 1995" (/20/street-ticker/dh3-district, text): 3.9% matches no claim
+- "3 of the 163 street lines here clearly break away from DH3 (the 80% range of the gap excludes zero); the rest move with it." (/20/street-ticker/dh3-district, text): 163 matches no claim
+- "The 158 streets in DH3 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against DH3 over the same years" (/20/street-ticker/dh3-district, text): 158 matches no claim
+- "Albert Streethouses · 32 sales" (/20/street-ticker/dh3-district, text): 32 matches no claim
+- "Allen Streethouses · 43 sales" (/20/street-ticker/dh3-district, text): 43 matches no claim
+- "Atkinson Roadhouses · 20 sales" (/20/street-ticker/dh3-district, text): 20 matches no claim
+- "Avondale Terracehouses · 32 sales" (/20/street-ticker/dh3-district, text): 32 matches no claim
+- "Baden Streethouses · 46 sales" (/20/street-ticker/dh3-district, text): 46 matches no claim
+- "Bede Courtflats · 33 sales" (/20/street-ticker/dh3-district, text): 33 matches no claim
+- "Bedford Avenuehouses · 13 sales" (/20/street-ticker/dh3-district, text): 13 matches no claim
+- "Benson Streethouses · 17 sales" (/20/street-ticker/dh3-district, text): 17 matches no claim
+- "Blind Lanehouses · 15 sales" (/20/street-ticker/dh3-district, text): 15 matches no claim
+- "Bradman Drivehouses · 20 sales" (/20/street-ticker/dh3-district, text): 20 matches no claim
+- "Brightleahouses · 23 sales" (/20/street-ticker/dh3-district, text): 23 matches no claim
+- "Broadviewshouses · 17 sales" (/20/street-ticker/dh3-district, text): 17 matches no claim
+- "Broadwood Viewhouses · 13 sales" (/20/street-ticker/dh3-district, text): 13 matches no claim
+- "Colebrookehouses · 13 sales" (/20/street-ticker/dh3-district, text): 13 matches no claim
+- "Cooperative Streethouses · 38 sales" (/20/street-ticker/dh3-district, text): 38 matches no claim
+- "Coronation Streethouses · 14 sales" (/20/street-ticker/dh3-district, text): 14 matches no claim
+- "Coverleyhouses · 24 sales" (/20/street-ticker/dh3-district, text): 24 matches no claim
+- "Danelawhouses · 20 sales" (/20/street-ticker/dh3-district, text): 20 matches no claim
+- "Dene Courthouses · 15 sales" (/20/street-ticker/dh3-district, text): 15 matches no claim
+- "Dunveganhouses · 15 sales" (/20/street-ticker/dh3-district, text): 15 matches no claim
+- "Durham Placehouses · 33 sales" (/20/street-ticker/dh3-district, text): 33 matches no claim
+- "Elm Crescenthouses · 13 sales · from 2014" (/20/street-ticker/dh3-district, text): 13 matches no claim
+- "Eskdalehouses · 14 sales" (/20/street-ticker/dh3-district, text): 14 matches no claim
+- "Fellsidehouses · 21 sales" (/20/street-ticker/dh3-district, text): 21 matches no claim
+- "George Streethouses · 32 sales" (/20/street-ticker/dh3-district, text): 32 matches no claim
+- "Gladstone Terracehouses · 14 sales" (/20/street-ticker/dh3-district, and 1 more page, text): 14 matches no claim
+- "Glamis Villashouses · 35 sales" (/20/street-ticker/dh3-district, text): 35 matches no claim
+- "Glenlucehouses · 32 sales" (/20/street-ticker/dh3-district, text): 32 matches no claim
+- "Grosmonthouses · 14 sales" (/20/street-ticker/dh3-district, text): 14 matches no claim
+- "Hadrian Avenuehouses · 15 sales" (/20/street-ticker/dh3-district, text): 15 matches no claim
+- "Hartland Drivehouses · 34 sales" (/20/street-ticker/dh3-district, text): 34 matches no claim
+- "Hartsidehouses · 13 sales" (/20/street-ticker/dh3-district, text): 13 matches no claim
+- "Hedworth Streethouses · 20 sales" (/20/street-ticker/dh3-district, text): 20 matches no claim
+- "Hermitage Parkhouses · 17 sales" (/20/street-ticker/dh3-district, text): 17 matches no claim
+- "Highfieldhouses · 15 sales" (/20/street-ticker/dh3-district, text): 15 matches no claim
+- "Highfield Risehouses · 65 sales" (/20/street-ticker/dh3-district, text): 65 matches no claim
+- "Holmlands Parkhouses · 17 sales" (/20/street-ticker/dh3-district, text): 17 matches no claim
+- "Jolliffe Streethouses · 13 sales" (/20/street-ticker/dh3-district, text): 13 matches no claim
+- "King Streethouses · 61 sales" (/20/street-ticker/dh3-district, text): 61 matches no claim
+- "Kingsmerehouses · 26 sales" (/20/street-ticker/dh3-district, text): 26 matches no claim
+- "Lambton Streethouses · 42 sales" (/20/street-ticker/dh3-district, text): 42 matches no claim
+- "Lancaster Terracehouses · 61 sales" (/20/street-ticker/dh3-district, text): 61 matches no claim
+- "Langdalehouses · 17 sales" (/20/street-ticker/dh3-district, text): 17 matches no claim
+- "Leafield Closehouses · 15 sales · from 2005" (/20/street-ticker/dh3-district, text): 15 matches no claim
+- "Leander Avenuehouses · 23 sales" (/20/street-ticker/dh3-district, text): 23 matches no claim
+- "Lincoln Walkflats · 42 sales" (/20/street-ticker/dh3-district, text): 42 matches no claim
+- "Longdean Parkhouses · 25 sales" (/20/street-ticker/dh3-district, text): 25 matches no claim
+- "Lumley Terracehouses · 17 sales" (/20/street-ticker/dh3-district, text): 17 matches no claim
+- "Lyndhurst Avenuehouses · 26 sales" (/20/street-ticker/dh3-district, text): 26 matches no claim
+- "Malone Gardenshouses · 21 sales" (/20/street-ticker/dh3-district, text): 21 matches no claim
+- "Medwayhouses · 17 sales" (/20/street-ticker/dh3-district, text): 17 matches no claim
+- "Melville Streethouses · 34 sales" (/20/street-ticker/dh3-district, text): 34 matches no claim
+- "Mitchell Streethouses · 35 sales" (/20/street-ticker/dh3-district, text): 35 matches no claim
+- "Mitchell Streetflats · 14 sales" (/20/street-ticker/dh3-district, text): 14 matches no claim
+- "+1.9 pts" (/20/street-ticker/dh3-district, text): 1.9 pts matches no claim
+- "Mount Roadhouses · 29 sales" (/20/street-ticker/dh3-district, text): 29 matches no claim
+- "Nenthead Closehouses · 38 sales" (/20/street-ticker/dh3-district, text): 38 matches no claim
+- "New South Terracehouses · 13 sales" (/20/street-ticker/dh3-district, text): 13 matches no claim
+- "Newcastle Roadflats · 66 sales · from 2007" (/20/street-ticker/dh3-district, text): 66 matches no claim
+- "−2.7 pts" (/20/street-ticker/dh3-district, text): 2.7 pts matches no claim
+- "North Lodgehouses · 13 sales" (/20/street-ticker/dh3-district, text): 13 matches no claim
+- "North Roadhouses · 14 sales" (/20/street-ticker/dh3-district, text): 14 matches no claim
+- "Northlandshouses · 13 sales" (/20/street-ticker/dh3-district, text): 13 matches no claim
+- "Oakdale Terracehouses · 23 sales" (/20/street-ticker/dh3-district, text): 23 matches no claim
+- "Osborne Roadhouses · 13 sales" (/20/street-ticker/dh3-district, text): 13 matches no claim
+- "Park Road Northhouses · 31 sales" (/20/street-ticker/dh3-district, text): 31 matches no claim
+- "Park Road Southhouses · 17 sales" (/20/street-ticker/dh3-district, text): 17 matches no claim
+- "Pelaw Bankhouses · 14 sales" (/20/street-ticker/dh3-district, text): 14 matches no claim
+- "Pelaw Grange Courthouses · 18 sales" (/20/street-ticker/dh3-district, text): 18 matches no claim
+- "Picktree Lodgehouses · 54 sales" (/20/street-ticker/dh3-district, text): 54 matches no claim
+- "Pine Street (Chester le Street)houses · 38 sales" (/20/street-ticker/dh3-district, text): 38 matches no claim
+- "Poplar Streethouses · 39 sales" (/20/street-ticker/dh3-district, text): 39 matches no claim
+- "Prospect Streethouses · 15 sales" (/20/street-ticker/dh3-district, text): 15 matches no claim
+- "Queen Streethouses · 51 sales" (/20/street-ticker/dh3-district, text): 51 matches no claim
+- "Red Rose Terracehouses · 17 sales" (/20/street-ticker/dh3-district, text): 17 matches no claim
+- "Relton Terracehouses · 14 sales" (/20/street-ticker/dh3-district, text): 14 matches no claim
+- "Riding Hillhouses · 47 sales" (/20/street-ticker/dh3-district, text): 47 matches no claim
+- "Ripon Streethouses · 35 sales" (/20/street-ticker/dh3-district, text): 35 matches no claim
+- "Robertson Courtflats · 23 sales · from 2004" (/20/street-ticker/dh3-district, text): 23 matches no claim
+- "Runnymedehouses · 25 sales" (/20/street-ticker/dh3-district, text): 25 matches no claim
+- "Sandray Closehouses · 17 sales" (/20/street-ticker/dh3-district, text): 17 matches no claim
+- "Stainmore Drivehouses · 35 sales" (/20/street-ticker/dh3-district, text): 35 matches no claim
+- "Station Lanehouses · 14 sales" (/20/street-ticker/dh3-district, text): 14 matches no claim
+- "Tamerton Drivehouses · 35 sales" (/20/street-ticker/dh3-district, text): 35 matches no claim
+- "Tantallonhouses · 29 sales" (/20/street-ticker/dh3-district, text): 29 matches no claim
+- "The Anchoragehouses · 15 sales" (/20/street-ticker/dh3-district, text): 15 matches no claim
+- "The Anchorageflats · 20 sales" (/20/street-ticker/dh3-district, text): 20 matches no claim
+- "The Hollyshouses · 20 sales" (/20/street-ticker/dh3-district, text): 20 matches no claim
+- "Tuart Streethouses · 15 sales" (/20/street-ticker/dh3-district, text): 15 matches no claim
+- "Union Courtflats · 52 sales" (/20/street-ticker/dh3-district, text): 52 matches no claim
+- "1.2%" (/20/street-ticker/dh3-district, and 1 more page, text): 1.2% matches no claim
+- "−1.1 pts" (/20/street-ticker/dh3-district, and 2 more pages, text): 1.1 pts matches no claim
+- "Victor Streethouses · 33 sales" (/20/street-ticker/dh3-district, text): 33 matches no claim
+- "Wark Streethouses · 39 sales" (/20/street-ticker/dh3-district, text): 39 matches no claim
+- "Weldon Terracehouses · 14 sales" (/20/street-ticker/dh3-district, text): 14 matches no claim
+- "Wilfred Street (Birtley)houses · 13 sales" (/20/street-ticker/dh3-district, text): 13 matches no claim
+- "Wilfred Street (Chester le Street)houses · 14 sales" (/20/street-ticker/dh3-district, text): 14 matches no claim
+- "Windsor Roadhouses · 17 sales" (/20/street-ticker/dh3-district, text): 17 matches no claim
+- "York Terracehouses · 14 sales" (/20/street-ticker/dh3-district, text): 14 matches no claim
+- "Houses in DL3 (Darlington) rose 278% since 1995: No. 46 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/dl3-district, text): 278% matches no claim
+- "Houses in DL3 (Darlington) rose 278% since 1995: No. 46 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/dl3-district, text): 46 matches no claim
+- "Houses · 10,497 repeat sales" (/20/street-ticker/dl3-district, text): 10,497 matches no claim
+- "+278%" (/20/street-ticker/dl3-district, text): 278% matches no claim
+- "4.4% 80% range 4.4–4.5%" (/20/street-ticker/dl3-district, text): 4.4% matches no claim
+- "4.4% 80% range 4.4–4.5%" (/20/street-ticker/dl3-district, text): 4.4 matches no claim
+- "4.4% 80% range 4.4–4.5%" (/20/street-ticker/dl3-district, text): 4.5% matches no claim
+- "No. 46 from the bottom of 2,136 house districts in England and Wales." (/20/street-ticker/dl3-district, text): 46 matches no claim
+- "Line chart: Houses in DL3 rose 278% since 1995, against Darlington and England and Wales." (/20/street-ticker/dl3-district, aria-label): 278% matches no claim
+- "Houses in DL3 rose 278% since 1995" (/20/street-ticker/dl3-district, text): 278% matches no claim
+- "Flats · 806 repeat sales" (/20/street-ticker/dl3-district, text): 806 matches no claim
+- "+103%" (/20/street-ticker/dl3-district, text): 103% matches no claim
+- "2.3% 80% range 2.2–2.4%" (/20/street-ticker/dl3-district, text): 2.3% matches no claim
+- "2.3% 80% range 2.2–2.4%" (/20/street-ticker/dl3-district, text): 2.2 matches no claim
+- "2.3% 80% range 2.2–2.4%" (/20/street-ticker/dl3-district, text): 2.4% matches no claim
+- "Line chart: Flats in DL3 rose 103% since 1995, against Darlington and England and Wales." (/20/street-ticker/dl3-district, aria-label): 103% matches no claim
+- "Flats in DL3 rose 103% since 1995" (/20/street-ticker/dl3-district, text): 103% matches no claim
+- "+80.7%" (/20/street-ticker/dl3-district, text): 80.7% matches no claim
+- "1.9% 80% range 1.9–2.0%" (/20/street-ticker/dl3-district, text): 1.9% matches no claim
+- "1.9% 80% range 1.9–2.0%" (/20/street-ticker/dl3-district, text): 1.9 matches no claim
+- "Line chart: Houses in DL3 rose 80.7% after inflation since 1995, against Darlington and England and Wales." (/20/street-ticker/dl3-district, aria-label): 80.7% matches no claim
+- "Houses in DL3 rose 80.7% after inflation since 1995" (/20/street-ticker/dl3-district, text): 80.7% matches no claim
+- "−3.1%" (/20/street-ticker/dl3-district, text): 3.1% matches no claim
+- "-0.1% 80% range −0.2% to 0.0%" (/20/street-ticker/dl3-district, text): 0.0% matches no claim
+- "Line chart: Flats in DL3 fell 3.1% after inflation since 1995, against Darlington and England and Wales." (/20/street-ticker/dl3-district, aria-label): 3.1% matches no claim
+- "Flats in DL3 fell 3.1% after inflation since 1995" (/20/street-ticker/dl3-district, text): 3.1% matches no claim
+- "3 of the 313 street lines here clearly break away from DL3 (the 80% range of the gap excludes zero); the rest move with it." (/20/street-ticker/dl3-district, text): 313 matches no claim
+- "The 306 streets in DL3 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against DL3 over the same years" (/20/street-ticker/dl3-district, text): 306 matches no claim
+- "Abbey Roadhouses · 24 sales" (/20/street-ticker/dl3-district, text): 24 matches no claim
+- "Abbotsfield Wayhouses · 57 sales" (/20/street-ticker/dl3-district, text): 57 matches no claim
+- "Abercorn Courthouses · 27 sales" (/20/street-ticker/dl3-district, text): 27 matches no claim
+- "Acacia Streethouses · 77 sales" (/20/street-ticker/dl3-district, text): 77 matches no claim
+- "Ainsley Grovehouses · 21 sales" (/20/street-ticker/dl3-district, text): 21 matches no claim
+- "Aldgrove Wayhouses · 43 sales" (/20/street-ticker/dl3-district, text): 43 matches no claim
+- "Alverton Drivehouses · 25 sales" (/20/street-ticker/dl3-district, text): 25 matches no claim
+- "Alwyn Roadhouses · 54 sales" (/20/street-ticker/dl3-district, text): 54 matches no claim
+- "Amiens Closehouses · 62 sales" (/20/street-ticker/dl3-district, text): 62 matches no claim
+- "Banklands Roadhouses · 14 sales" (/20/street-ticker/dl3-district, text): 14 matches no claim
+- "Barnes Roadhouses · 60 sales" (/20/street-ticker/dl3-district, text): 60 matches no claim
+- "Barningham Streethouses · 77 sales" (/20/street-ticker/dl3-district, text): 77 matches no claim
+- "Barrett Roadhouses · 20 sales" (/20/street-ticker/dl3-district, text): 20 matches no claim
+- "Barron Streethouses · 33 sales" (/20/street-ticker/dl3-district, text): 33 matches no claim
+- "Bartlett Streethouses · 60 sales" (/20/street-ticker/dl3-district, text): 60 matches no claim
+- "Bates Avenuehouses · 57 sales" (/20/street-ticker/dl3-district, text): 57 matches no claim
+- "Baydale Roadhouses · 37 sales" (/20/street-ticker/dl3-district, text): 37 matches no claim
+- "Beaconsfield Streethouses · 105 sales" (/20/street-ticker/dl3-district, text): 105 matches no claim
+- "Bedburn Drivehouses · 17 sales" (/20/street-ticker/dl3-district, text): 17 matches no claim
+- "Bellburn Lanehouses · 56 sales" (/20/street-ticker/dl3-district, text): 56 matches no claim
+- "Blackwellhouses · 25 sales" (/20/street-ticker/dl3-district, text): 25 matches no claim
+- "Bloomfield Roadhouses · 28 sales" (/20/street-ticker/dl3-district, text): 28 matches no claim
+- "Bluebell Closehouses · 13 sales · from 2003" (/20/street-ticker/dl3-district, text): 13 matches no claim
+- "Bowen Roadhouses · 37 sales" (/20/street-ticker/dl3-district, text): 37 matches no claim
+- "Bowman Streethouses · 55 sales" (/20/street-ticker/dl3-district, text): 55 matches no claim
+- "Bracken Roadhouses · 24 sales" (/20/street-ticker/dl3-district, text): 24 matches no claim
+- "Branksome Terracehouses · 27 sales" (/20/street-ticker/dl3-district, text): 27 matches no claim
+- "Brawton Grovehouses · 40 sales" (/20/street-ticker/dl3-district, text): 40 matches no claim
+- "Brinkburn Avenuehouses · 73 sales" (/20/street-ticker/dl3-district, text): 73 matches no claim
+- "Brinkburn Drivehouses · 75 sales" (/20/street-ticker/dl3-district, text): 75 matches no claim
+- "Brinkburn Roadhouses · 72 sales" (/20/street-ticker/dl3-district, text): 72 matches no claim
+- "Brook Terracehouses · 31 sales" (/20/street-ticker/dl3-district, text): 31 matches no claim
+- "Brougham Streethouses · 94 sales" (/20/street-ticker/dl3-district, text): 94 matches no claim
+- "Burleigh Placehouses · 13 sales" (/20/street-ticker/dl3-district, text): 13 matches no claim
+- "Caedmon Crescenthouses · 13 sales" (/20/street-ticker/dl3-district, text): 13 matches no claim
+- "Camborne Drivehouses · 14 sales · from 2003" (/20/street-ticker/dl3-district, text): 14 matches no claim
+- "Cardinal Gardenshouses · 20 sales" (/20/street-ticker/dl3-district, text): 20 matches no claim
+- "Carlbury Crescenthouses · 18 sales" (/20/street-ticker/dl3-district, text): 18 matches no claim
+- "Carleton Drivehouses · 17 sales" (/20/street-ticker/dl3-district, text): 17 matches no claim
+- "Carleton Grovehouses · 17 sales" (/20/street-ticker/dl3-district, text): 17 matches no claim
+- "Carmel Road Northhouses · 38 sales" (/20/street-ticker/dl3-district, text): 38 matches no claim
+- "Carmel Road Southhouses · 42 sales" (/20/street-ticker/dl3-district, text): 42 matches no claim
+- "Cartmell Terracehouses · 59 sales" (/20/street-ticker/dl3-district, text): 59 matches no claim
+- "Cedar Roadhouses · 25 sales" (/20/street-ticker/dl3-district, text): 25 matches no claim
+- "Chandos Streethouses · 81 sales" (/20/street-ticker/dl3-district, text): 81 matches no claim
+- "Charnwood Drivehouses · 13 sales · from 2002" (/20/street-ticker/dl3-district, text): 13 matches no claim
+- "Chelmsford Streethouses · 28 sales" (/20/street-ticker/dl3-district, text): 28 matches no claim
+- "China Streethouses · 24 sales" (/20/street-ticker/dl3-district, text): 24 matches no claim
+- "Clare Avenuehouses · 18 sales" (/20/street-ticker/dl3-district, text): 18 matches no claim
+- "Cleveland Avenuehouses · 37 sales" (/20/street-ticker/dl3-district, text): 37 matches no claim
+- "Cleveland Terracehouses · 32 sales" (/20/street-ticker/dl3-district, text): 32 matches no claim
+- "Clowbeck Courthouses · 33 sales" (/20/street-ticker/dl3-district, text): 33 matches no claim
+- "Cockerton Greenhouses · 27 sales" (/20/street-ticker/dl3-district, text): 27 matches no claim
+- "Columbia Streethouses · 41 sales" (/20/street-ticker/dl3-district, text): 41 matches no claim
+- "Coniscliffe Roadhouses · 181 sales" (/20/street-ticker/dl3-district, text): 181 matches no claim
+- "Coniscliffe Roadflats · 20 sales" (/20/street-ticker/dl3-district, text): 20 matches no claim
+- "Coniston Streethouses · 62 sales" (/20/street-ticker/dl3-district, text): 62 matches no claim
+- "Conyers Avenuehouses · 28 sales" (/20/street-ticker/dl3-district, text): 28 matches no claim
+- "Coronation Streethouses · 25 sales" (/20/street-ticker/dl3-district, text): 25 matches no claim
+- "Corporation Roadhouses · 54 sales" (/20/street-ticker/dl3-district, text): 54 matches no claim
+- "Craig Streethouses · 186 sales" (/20/street-ticker/dl3-district, text): 186 matches no claim
+- "Crosby Streethouses · 46 sales" (/20/street-ticker/dl3-district, text): 46 matches no claim
+- "Crossfield Roadhouses · 31 sales" (/20/street-ticker/dl3-district, text): 31 matches no claim
+- "Cumberland Streethouses · 108 sales" (/20/street-ticker/dl3-district, text): 108 matches no claim
+- "Darrowby Drivehouses · 60 sales" (/20/street-ticker/dl3-district, text): 60 matches no claim
+- "Dene Grovehouses · 14 sales" (/20/street-ticker/dl3-district, text): 14 matches no claim
+- "Deneside Roadhouses · 44 sales" (/20/street-ticker/dl3-district, text): 44 matches no claim
+- "Denmark Streethouses · 17 sales" (/20/street-ticker/dl3-district, text): 17 matches no claim
+- "Dodds Streethouses · 13 sales" (/20/street-ticker/dl3-district, text): 13 matches no claim
+- "Drury Streethouses · 13 sales" (/20/street-ticker/dl3-district, text): 13 matches no claim
+- "Dublin Streethouses · 17 sales" (/20/street-ticker/dl3-district, text): 17 matches no claim
+- "Duxford Grovehouses · 34 sales · from 2002" (/20/street-ticker/dl3-district, text): 34 matches no claim
+- "Easson Roadhouses · 42 sales" (/20/street-ticker/dl3-district, text): 42 matches no claim
+- "East Raby Streethouses · 14 sales" (/20/street-ticker/dl3-district, text): 14 matches no claim
+- "Edgecombe Drivehouses · 42 sales" (/20/street-ticker/dl3-district, text): 42 matches no claim
+- "Eggleston Viewhouses · 35 sales" (/20/street-ticker/dl3-district, text): 35 matches no claim
+- "Elmfield Terracehouses · 25 sales" (/20/street-ticker/dl3-district, text): 25 matches no claim
+- "Elton Paradehouses · 37 sales" (/20/street-ticker/dl3-district, text): 37 matches no claim
+- "Elton Roadhouses · 34 sales" (/20/street-ticker/dl3-district, text): 34 matches no claim
+- "Eskdale Streethouses · 24 sales" (/20/street-ticker/dl3-district, text): 24 matches no claim
+- "Fairfield Streethouses · 21 sales" (/20/street-ticker/dl3-district, text): 21 matches no claim
+- "Fairweather Courtflats · 62 sales · from 2007" (/20/street-ticker/dl3-district, text): 62 matches no claim
+- "−2.9 pts" (/20/street-ticker/dl3-district, text): 2.9 pts matches no claim
+- "Farrer Streethouses · 13 sales" (/20/street-ticker/dl3-district, text): 13 matches no claim
+- "Faversham Parkhouses · 46 sales" (/20/street-ticker/dl3-district, text): 46 matches no claim
+- "Fife Roadhouses · 33 sales" (/20/street-ticker/dl3-district, text): 33 matches no claim
+- "Flora Avenuehouses · 25 sales" (/20/street-ticker/dl3-district, text): 25 matches no claim
+- "Fountains Viewhouses · 15 sales" (/20/street-ticker/dl3-district, text): 15 matches no claim
+- "Freville Grovehouses · 18 sales" (/20/street-ticker/dl3-district, text): 18 matches no claim
+- "Fulford Placehouses · 23 sales" (/20/street-ticker/dl3-district, text): 23 matches no claim
+- "Fulthorpe Avenuehouses · 50 sales" (/20/street-ticker/dl3-district, text): 50 matches no claim
+- "Garden Placehouses · 14 sales · from 2002" (/20/street-ticker/dl3-district, text): 14 matches no claim
+- "Garthorne Avenuehouses · 15 sales" (/20/street-ticker/dl3-district, text): 15 matches no claim
+- "Gilderdale Closehouses · 28 sales" (/20/street-ticker/dl3-district, text): 28 matches no claim
+- "Glaisdale Courthouses · 17 sales · from 2014" (/20/street-ticker/dl3-district, text): 17 matches no claim
+- "Glenfield Roadhouses · 13 sales" (/20/street-ticker/dl3-district, text): 13 matches no claim
+- "Greenbank Roadhouses · 120 sales" (/20/street-ticker/dl3-district, text): 120 matches no claim
+- "Greenbank Roadflats · 18 sales" (/20/street-ticker/dl3-district, text): 18 matches no claim
+- "Greenmount Roadhouses · 26 sales" (/20/street-ticker/dl3-district, text): 26 matches no claim
+- "Greensfield Closehouses · 51 sales" (/20/street-ticker/dl3-district, text): 51 matches no claim
+- "Greystones Driveflats · 26 sales · from 2003" (/20/street-ticker/dl3-district, text): 26 matches no claim
+- "Hall View Grovehouses · 13 sales" (/20/street-ticker/dl3-district, text): 13 matches no claim
+- "Hamsterley Streethouses · 69 sales" (/20/street-ticker/dl3-district, text): 69 matches no claim
+- "Harcourt Streethouses · 20 sales" (/20/street-ticker/dl3-district, text): 20 matches no claim
+- "Harrison Terracehouses · 62 sales" (/20/street-ticker/dl3-district, text): 62 matches no claim
+- "Hartford Roadhouses · 13 sales" (/20/street-ticker/dl3-district, text): 13 matches no claim
+- "Hartington Wayhouses · 20 sales" (/20/street-ticker/dl3-district, text): 20 matches no claim
+- "Hawkesbury Mewsflats · 49 sales" (/20/street-ticker/dl3-district, text): 49 matches no claim
+- "Hazel Avenuehouses · 48 sales" (/20/street-ticker/dl3-district, text): 48 matches no claim
+- "Hendren Closehouses · 15 sales" (/20/street-ticker/dl3-district, text): 15 matches no claim
+- "Hensfield Grovehouses · 25 sales" (/20/street-ticker/dl3-district, text): 25 matches no claim
+- "Highbury Roadhouses · 24 sales" (/20/street-ticker/dl3-district, text): 24 matches no claim
+- "Highfield Roadhouses · 38 sales" (/20/street-ticker/dl3-district, text): 38 matches no claim
+- "Hillside Roadhouses · 18 sales" (/20/street-ticker/dl3-district, text): 18 matches no claim
+- "Hollyhurst Roadhouses · 55 sales" (/20/street-ticker/dl3-district, text): 55 matches no claim
+- "Holmlands Roadhouses · 39 sales" (/20/street-ticker/dl3-district, text): 39 matches no claim
+- "Honeywood Gardenshouses · 28 sales" (/20/street-ticker/dl3-district, text): 28 matches no claim
+- "Hummersknott Avenuehouses · 60 sales" (/20/street-ticker/dl3-district, text): 60 matches no claim
+- "Jedburgh Drivehouses · 24 sales" (/20/street-ticker/dl3-district, text): 24 matches no claim
+- "Ketton Avenuehouses · 18 sales" (/20/street-ticker/dl3-district, text): 18 matches no claim
+- "Kingston Streethouses · 26 sales" (/20/street-ticker/dl3-district, text): 26 matches no claim
+- "Kitchener Streethouses · 76 sales" (/20/street-ticker/dl3-district, text): 76 matches no claim
+- "Kitching Grovehouses · 18 sales" (/20/street-ticker/dl3-district, text): 18 matches no claim
+- "+1.1 pts" (/20/street-ticker/dl3-district, text): 1.1 pts matches no claim
+- "Lady Kathryn Grovehouses · 15 sales" (/20/street-ticker/dl3-district, text): 15 matches no claim
+- "Langholm Crescenthouses · 61 sales" (/20/street-ticker/dl3-district, text): 61 matches no claim
+- "Lansdowne Streethouses · 101 sales" (/20/street-ticker/dl3-district, text): 101 matches no claim
+- "Leith Roadhouses · 13 sales" (/20/street-ticker/dl3-district, text): 13 matches no claim
+- "Limehurst Roadhouses · 13 sales" (/20/street-ticker/dl3-district, text): 13 matches no claim
+- "Linden Avenuehouses · 27 sales" (/20/street-ticker/dl3-district, text): 27 matches no claim
+- "Longfield Roadhouses · 97 sales" (/20/street-ticker/dl3-district, text): 97 matches no claim
+- "Lowson Streethouses · 70 sales" (/20/street-ticker/dl3-district, text): 70 matches no claim
+- "Lunedale Roadhouses · 55 sales" (/20/street-ticker/dl3-district, text): 55 matches no claim
+- "Major Streethouses · 34 sales" (/20/street-ticker/dl3-district, text): 34 matches no claim
+- "Malvern Crescenthouses · 21 sales" (/20/street-ticker/dl3-district, text): 21 matches no claim
+- "Marazion Drivehouses · 15 sales" (/20/street-ticker/dl3-district, text): 15 matches no claim
+- "Marina Roadhouses · 42 sales" (/20/street-ticker/dl3-district, text): 42 matches no claim
+- "Marshall Streethouses · 60 sales" (/20/street-ticker/dl3-district, text): 60 matches no claim
+- "Marske Grovehouses · 26 sales" (/20/street-ticker/dl3-district, text): 26 matches no claim
+- "Marwood Crescenthouses · 31 sales" (/20/street-ticker/dl3-district, text): 31 matches no claim
+- "Mayfieldflats · 18 sales" (/20/street-ticker/dl3-district, text): 18 matches no claim
+- "Meadowfield Roadhouses · 27 sales" (/20/street-ticker/dl3-district, text): 27 matches no claim
+- "Mewburn Courthouses · 14 sales" (/20/street-ticker/dl3-district, text): 14 matches no claim
+- "Milbank Roadhouses · 39 sales" (/20/street-ticker/dl3-district, text): 39 matches no claim
+- "Mildred Streethouses · 32 sales" (/20/street-ticker/dl3-district, text): 32 matches no claim
+- "Mowden Terracehouses · 33 sales" (/20/street-ticker/dl3-district, text): 33 matches no claim
+- "Napier Streethouses · 24 sales" (/20/street-ticker/dl3-district, text): 24 matches no claim
+- "Neville Roadhouses · 52 sales" (/20/street-ticker/dl3-district, text): 52 matches no claim
+- "Newfoundland Streethouses · 31 sales" (/20/street-ticker/dl3-district, text): 31 matches no claim
+- "Newlands Roadhouses · 34 sales" (/20/street-ticker/dl3-district, text): 34 matches no claim
+- "Newton Lanehouses · 26 sales" (/20/street-ticker/dl3-district, text): 26 matches no claim
+- "Nickstream Lanehouses · 23 sales" (/20/street-ticker/dl3-district, text): 23 matches no claim
+- "North Lodge Terracehouses · 26 sales" (/20/street-ticker/dl3-district, text): 26 matches no claim
+- "North Risehouses · 15 sales" (/20/street-ticker/dl3-district, text): 15 matches no claim
+- "Oakdene Avenuehouses · 28 sales" (/20/street-ticker/dl3-district, text): 28 matches no claim
+- "Oakhurst Roadhouses · 17 sales" (/20/street-ticker/dl3-district, text): 17 matches no claim
+- "Oaklands Terracehouses · 29 sales" (/20/street-ticker/dl3-district, text): 29 matches no claim
+- "Olympic Streethouses · 67 sales" (/20/street-ticker/dl3-district, text): 67 matches no claim
+- "Orchard Roadhouses · 77 sales" (/20/street-ticker/dl3-district, text): 77 matches no claim
+- "Osborne Closehouses · 27 sales" (/20/street-ticker/dl3-district, text): 27 matches no claim
+- "Peabody Streethouses · 26 sales" (/20/street-ticker/dl3-district, text): 26 matches no claim
+- "Pennine Closehouses · 13 sales" (/20/street-ticker/dl3-district, text): 13 matches no claim
+- "Pierremont Crescentflats · 14 sales" (/20/street-ticker/dl3-district, text): 14 matches no claim
+- "Pierremont Gardenshouses · 23 sales" (/20/street-ticker/dl3-district, text): 23 matches no claim
+- "Pierremont Roadhouses · 58 sales" (/20/street-ticker/dl3-district, text): 58 matches no claim
+- "Prior Streethouses · 26 sales" (/20/street-ticker/dl3-district, text): 26 matches no claim
+- "Raby Streethouses · 17 sales" (/20/street-ticker/dl3-district, text): 17 matches no claim
+- "Ravensdale Roadhouses · 64 sales" (/20/street-ticker/dl3-district, text): 64 matches no claim
+- "Ravensdale Walkhouses · 14 sales" (/20/street-ticker/dl3-district, text): 14 matches no claim
+- "Redruth Drivehouses · 17 sales · from 2002" (/20/street-ticker/dl3-district, text): 17 matches no claim
+- "Reid Streethouses · 44 sales" (/20/street-ticker/dl3-district, text): 44 matches no claim
+- "Rosebay Courtflats · 23 sales" (/20/street-ticker/dl3-district, text): 23 matches no claim
+- "Rosebery Streethouses · 35 sales" (/20/street-ticker/dl3-district, text): 35 matches no claim
+- "Ruby Streethouses · 21 sales" (/20/street-ticker/dl3-district, text): 21 matches no claim
+- "Salisbury Terracehouses · 70 sales" (/20/street-ticker/dl3-district, text): 70 matches no claim
+- "Salutation Roadhouses · 72 sales" (/20/street-ticker/dl3-district, text): 72 matches no claim
+- "Sandriggshouses · 65 sales" (/20/street-ticker/dl3-district, text): 65 matches no claim
+- "Sedgwick Streethouses · 17 sales" (/20/street-ticker/dl3-district, text): 17 matches no claim
+- "Selbourne Terracehouses · 17 sales" (/20/street-ticker/dl3-district, text): 17 matches no claim
+- "Skeldale Grovehouses · 23 sales" (/20/street-ticker/dl3-district, text): 23 matches no claim
+- "Southend Avenuehouses · 42 sales" (/20/street-ticker/dl3-district, text): 42 matches no claim
+- "St Cuthberts Placeflats · 32 sales" (/20/street-ticker/dl3-district, text): 32 matches no claim
+- "Staindrop Crescenthouses · 37 sales" (/20/street-ticker/dl3-district, text): 37 matches no claim
+- "Staindrop Roadhouses · 24 sales" (/20/street-ticker/dl3-district, text): 24 matches no claim
+- "Stanhope Road Northhouses · 34 sales" (/20/street-ticker/dl3-district, text): 34 matches no claim
+- "Stanhope Road Southhouses · 24 sales" (/20/street-ticker/dl3-district, text): 24 matches no claim
+- "Stooperdale Avenuehouses · 56 sales" (/20/street-ticker/dl3-district, text): 56 matches no claim
+- "Surtees Streethouses · 52 sales" (/20/street-ticker/dl3-district, text): 52 matches no claim
+- "Sutcliffe Courthouses · 20 sales" (/20/street-ticker/dl3-district, text): 20 matches no claim
+- "Swaledale Avenuehouses · 52 sales" (/20/street-ticker/dl3-district, text): 52 matches no claim
+- "Swinburne Roadhouses · 56 sales" (/20/street-ticker/dl3-district, text): 56 matches no claim
+- "The Woodlandsflats · 14 sales · from 2002" (/20/street-ticker/dl3-district, text): 14 matches no claim
+- "Thompson Street Westhouses · 94 sales" (/20/street-ticker/dl3-district, text): 94 matches no claim
+- "Thornton Streethouses · 56 sales" (/20/street-ticker/dl3-district, text): 56 matches no claim
+- "Tintagel Courthouses · 14 sales · from 2002" (/20/street-ticker/dl3-district, text): 14 matches no claim
+- "Tower Roadhouses · 27 sales" (/20/street-ticker/dl3-district, text): 27 matches no claim
+- "Trafalgar Terracehouses · 62 sales" (/20/street-ticker/dl3-district, text): 62 matches no claim
+- "Uplands Roadhouses · 18 sales" (/20/street-ticker/dl3-district, text): 18 matches no claim
+- "Uplands Roadflats · 20 sales" (/20/street-ticker/dl3-district, text): 20 matches no claim
+- "Vancouver Streethouses · 58 sales" (/20/street-ticker/dl3-district, text): 58 matches no claim
+- "Vaughan Streethouses · 21 sales" (/20/street-ticker/dl3-district, text): 21 matches no claim
+- "Vine Streethouses · 102 sales" (/20/street-ticker/dl3-district, text): 102 matches no claim
+- "Wales Streethouses · 24 sales" (/20/street-ticker/dl3-district, text): 24 matches no claim
+- "Walworth Crescenthouses · 13 sales" (/20/street-ticker/dl3-district, text): 13 matches no claim
+- "Washbrook Drivehouses · 27 sales" (/20/street-ticker/dl3-district, text): 27 matches no claim
+- "Wentworth Wayhouses · 13 sales" (/20/street-ticker/dl3-district, text): 13 matches no claim
+- "West Auckland Roadhouses · 67 sales" (/20/street-ticker/dl3-district, text): 67 matches no claim
+- "West Crescenthouses · 48 sales" (/20/street-ticker/dl3-district, text): 48 matches no claim
+- "West Powlett Streethouses · 15 sales" (/20/street-ticker/dl3-district, text): 15 matches no claim
+- "Westcliffe Courtflats · 31 sales" (/20/street-ticker/dl3-district, text): 31 matches no claim
+- "Westerdale Courthouses · 17 sales" (/20/street-ticker/dl3-district, text): 17 matches no claim
+- "Westerhope Courthouses · 41 sales" (/20/street-ticker/dl3-district, text): 41 matches no claim
+- "Westfield Drivehouses · 14 sales" (/20/street-ticker/dl3-district, text): 14 matches no claim
+- "Westgate Crescenthouses · 56 sales" (/20/street-ticker/dl3-district, text): 56 matches no claim
+- "Westgate Roadhouses · 20 sales" (/20/street-ticker/dl3-district, text): 20 matches no claim
+- "Westlands Roadhouses · 14 sales" (/20/street-ticker/dl3-district, text): 14 matches no claim
+- "Westmoreland Streethouses · 54 sales" (/20/street-ticker/dl3-district, text): 54 matches no claim
+- "Westpark Drivehouses · 32 sales" (/20/street-ticker/dl3-district, text): 32 matches no claim
+- "Whitby Wayhouses · 35 sales" (/20/street-ticker/dl3-district, text): 35 matches no claim
+- "Willow Roadhouses · 82 sales" (/20/street-ticker/dl3-district, text): 82 matches no claim
+- "Willow Road Easthouses · 18 sales" (/20/street-ticker/dl3-district, text): 18 matches no claim
+- "Wilson Streethouses · 70 sales" (/20/street-ticker/dl3-district, text): 70 matches no claim
+- "Witbank Roadhouses · 27 sales" (/20/street-ticker/dl3-district, text): 27 matches no claim
+- "Witton Crescenthouses · 20 sales" (/20/street-ticker/dl3-district, text): 20 matches no claim
+- "Woodcrest Roadhouses · 52 sales" (/20/street-ticker/dl3-district, text): 52 matches no claim
+- "Woodland Roadhouses · 42 sales" (/20/street-ticker/dl3-district, text): 42 matches no claim
+- "Woodland Roadflats · 84 sales" (/20/street-ticker/dl3-district, text): 84 matches no claim
+- "Woodland Terracehouses · 60 sales" (/20/street-ticker/dl3-district, text): 60 matches no claim
+- "Woodvale Roadhouses · 14 sales" (/20/street-ticker/dl3-district, text): 14 matches no claim
+- "Yiewsley Drivehouses · 14 sales" (/20/street-ticker/dl3-district, text): 14 matches no claim
+- "Zetland Streethouses · 82 sales" (/20/street-ticker/dl3-district, text): 82 matches no claim
+- "Houses in NE37 (Sunderland) rose 273% since 1995: No. 42 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/ne37-district, text): 273% matches no claim
+- "Houses in NE37 (Sunderland) rose 273% since 1995: No. 42 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/ne37-district, text): 42 matches no claim
+- "Houses · 2,392 repeat sales" (/20/street-ticker/ne37-district, text): 2,392 matches no claim
+- "+273%" (/20/street-ticker/ne37-district, text): 273% matches no claim
+- "4.4% 80% range 4.2–4.5%" (/20/street-ticker/ne37-district, text): 4.4% matches no claim
+- "4.4% 80% range 4.2–4.5%" (/20/street-ticker/ne37-district, text): 4.2 matches no claim
+- "4.4% 80% range 4.2–4.5%" (/20/street-ticker/ne37-district, text): 4.5% matches no claim
+- "No. 42 from the bottom of 2,136 house districts in England and Wales." (/20/street-ticker/ne37-district, text): 42 matches no claim
+- "Line chart: Houses in NE37 rose 273% since 1995, against Sunderland and England and Wales." (/20/street-ticker/ne37-district, aria-label): 273% matches no claim
+- "Houses in NE37 rose 273% since 1995" (/20/street-ticker/ne37-district, text): 273% matches no claim
+- "Flats · 797 repeat sales" (/20/street-ticker/ne37-district, text): 797 matches no claim
+- "2.4% 80% range 2.0–2.5%" (/20/street-ticker/ne37-district, text): 2.4% matches no claim
+- "2.4% 80% range 2.0–2.5%" (/20/street-ticker/ne37-district, text): 2.5% matches no claim
+- "Line chart: Flats in NE37 rose 107% since 1995, against Sunderland and England and Wales." (/20/street-ticker/ne37-district, aria-label): 107% matches no claim
+- "Flats in NE37 rose 107% since 1995" (/20/street-ticker/ne37-district, text): 107% matches no claim
+- "+78.2%" (/20/street-ticker/ne37-district, text): 78.2% matches no claim
+- "1.9% 80% range 1.8–2.0%" (/20/street-ticker/ne37-district, text): 1.9% matches no claim
+- "1.9% 80% range 1.8–2.0%" (/20/street-ticker/ne37-district, text): 1.8 matches no claim
+- "Line chart: Houses in NE37 rose 78.2% after inflation since 1995, against Sunderland and England and Wales." (/20/street-ticker/ne37-district, aria-label): 78.2% matches no claim
+- "Houses in NE37 rose 78.2% after inflation since 1995" (/20/street-ticker/ne37-district, text): 78.2% matches no claim
+- "−1.4%" (/20/street-ticker/ne37-district, text): 1.4% matches no claim
+- "-0.0% 80% range −0.4% to 0.1%" (/20/street-ticker/ne37-district, text): 0.4% matches no claim
+- "Line chart: Flats in NE37 fell 1.4% after inflation since 1995, against Sunderland and England and Wales." (/20/street-ticker/ne37-district, aria-label): 1.4% matches no claim
+- "Flats in NE37 fell 1.4% after inflation since 1995" (/20/street-ticker/ne37-district, text): 1.4% matches no claim
+- "3 of the 92 street lines here clearly break away from NE37 (the 80% range of the gap excludes zero); the rest move with it." (/20/street-ticker/ne37-district, text): 92 matches no claim
+- "The 87 streets in NE37 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against NE37 over the same years" (/20/street-ticker/ne37-district, text): 87 matches no claim
+- "Baugh Closehouses · 31 sales" (/20/street-ticker/ne37-district, text): 31 matches no claim
+- "Bink Mosshouses · 27 sales" (/20/street-ticker/ne37-district, text): 27 matches no claim
+- "Blackheath Closehouses · 15 sales" (/20/street-ticker/ne37-district, text): 15 matches no claim
+- "Brackenwayflats · 29 sales" (/20/street-ticker/ne37-district, text): 29 matches no claim
+- "Brackleyhouses · 42 sales" (/20/street-ticker/ne37-district, text): 42 matches no claim
+- "Burnwayflats · 34 sales" (/20/street-ticker/ne37-district, text): 34 matches no claim
+- "Cherwellhouses · 33 sales" (/20/street-ticker/ne37-district, text): 33 matches no claim
+- "Coach Road Estatehouses · 129 sales" (/20/street-ticker/ne37-district, text): 129 matches no claim
+- "Collingwood Courtflats · 145 sales" (/20/street-ticker/ne37-district, text): 145 matches no claim
+- "Cornwallishouses · 13 sales" (/20/street-ticker/ne37-district, text): 13 matches no claim
+- "Coverdale Avenuehouses · 15 sales" (/20/street-ticker/ne37-district, text): 15 matches no claim
+- "Doddfell Closehouses · 33 sales" (/20/street-ticker/ne37-district, text): 33 matches no claim
+- "Doncrest Roadhouses · 17 sales" (/20/street-ticker/ne37-district, text): 17 matches no claim
+- "Donvale Roadhouses · 120 sales" (/20/street-ticker/ne37-district, text): 120 matches no claim
+- "Drumaldraceflats · 37 sales" (/20/street-ticker/ne37-district, text): 37 matches no claim
+- "Ennerdalehouses · 24 sales" (/20/street-ticker/ne37-district, text): 24 matches no claim
+- "Essex Drivehouses · 20 sales" (/20/street-ticker/ne37-district, text): 20 matches no claim
+- "Grizedalehouses · 23 sales" (/20/street-ticker/ne37-district, text): 23 matches no claim
+- "Helmdonhouses · 53 sales" (/20/street-ticker/ne37-district, text): 53 matches no claim
+- "Kenilworth Courtflats · 129 sales" (/20/street-ticker/ne37-district, text): 129 matches no claim
+- "Laurens Courthouses · 13 sales" (/20/street-ticker/ne37-district, text): 13 matches no claim
+- "Lingmellhouses · 24 sales" (/20/street-ticker/ne37-district, text): 24 matches no claim
+- "Lingmellflats · 21 sales" (/20/street-ticker/ne37-district, text): 21 matches no claim
+- "Manor Parkhouses · 13 sales" (/20/street-ticker/ne37-district, text): 13 matches no claim
+- "Manor View Easthouses · 13 sales" (/20/street-ticker/ne37-district, text): 13 matches no claim
+- "Mardaleflats · 17 sales" (/20/street-ticker/ne37-district, text): 17 matches no claim
+- "Marwell Drivehouses · 76 sales" (/20/street-ticker/ne37-district, text): 76 matches no claim
+- "Montereyhouses · 23 sales" (/20/street-ticker/ne37-district, text): 23 matches no claim
+- "Neville Courtflats · 90 sales" (/20/street-ticker/ne37-district, text): 90 matches no claim
+- "Oxford Avenuehouses · 13 sales" (/20/street-ticker/ne37-district, text): 13 matches no claim
+- "Penyghent Wayhouses · 20 sales" (/20/street-ticker/ne37-district, text): 20 matches no claim
+- "Pheasantmoorhouses · 21 sales" (/20/street-ticker/ne37-district, text): 21 matches no claim
+- "Porthcawl Drivehouses · 33 sales" (/20/street-ticker/ne37-district, text): 33 matches no claim
+- "Portmarnockhouses · 18 sales" (/20/street-ticker/ne37-district, text): 18 matches no claim
+- "Prestwick Closehouses · 15 sales" (/20/street-ticker/ne37-district, text): 15 matches no claim
+- "Ravenstonehouses · 15 sales" (/20/street-ticker/ne37-district, text): 15 matches no claim
+- "Saddlebackhouses · 18 sales" (/20/street-ticker/ne37-district, text): 18 matches no claim
+- "Shalstonehouses · 24 sales" (/20/street-ticker/ne37-district, text): 24 matches no claim
+- "Spout Lanehouses · 18 sales" (/20/street-ticker/ne37-district, text): 18 matches no claim
+- "St Andrews Avenuehouses · 18 sales" (/20/street-ticker/ne37-district, text): 18 matches no claim
+- "Stonycrofthouses · 21 sales" (/20/street-ticker/ne37-district, text): 21 matches no claim
+- "Stridingedgehouses · 18 sales" (/20/street-ticker/ne37-district, text): 18 matches no claim
+- "Swirral Edgehouses · 38 sales" (/20/street-ticker/ne37-district, text): 38 matches no claim
+- "The Farthingshouses · 14 sales" (/20/street-ticker/ne37-district, text): 14 matches no claim
+- "+5.7 pts" (/20/street-ticker/ne37-district, text): 5.7 pts matches no claim
+- "Watcombe Closehouses · 38 sales" (/20/street-ticker/ne37-district, text): 38 matches no claim
+- "Waterloo Walkflats · 73 sales" (/20/street-ticker/ne37-district, text): 73 matches no claim
+- "Wellbank Roadhouses · 13 sales" (/20/street-ticker/ne37-district, text): 13 matches no claim
+- "Wellburn Roadhouses · 24 sales" (/20/street-ticker/ne37-district, text): 24 matches no claim
+- "Wellington Courtflats · 23 sales" (/20/street-ticker/ne37-district, text): 23 matches no claim
+- "Wellington Walkflats · 28 sales" (/20/street-ticker/ne37-district, text): 28 matches no claim
+- "Westernmoorhouses · 32 sales" (/20/street-ticker/ne37-district, text): 32 matches no claim
+- "Whernside Closehouses · 57 sales" (/20/street-ticker/ne37-district, text): 57 matches no claim
+- "Woodland Terracehouses · 13 sales" (/20/street-ticker/ne37-district, text): 13 matches no claim
+- "Houses in SR3 (Sunderland) rose 299% since 1995: No. 66 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/sr3-district, text): 299% matches no claim
+- "Houses in SR3 (Sunderland) rose 299% since 1995: No. 66 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/sr3-district, text): 66 matches no claim
+- "Houses · 4,352 repeat sales" (/20/street-ticker/sr3-district, text): 4,352 matches no claim
+- "+299%" (/20/street-ticker/sr3-district, text): 299% matches no claim
+- "4.6% 80% range 4.6–4.7%" (/20/street-ticker/sr3-district, text): 4.6% matches no claim
+- "4.6% 80% range 4.6–4.7%" (/20/street-ticker/sr3-district, text): 4.6 matches no claim
+- "4.6% 80% range 4.6–4.7%" (/20/street-ticker/sr3-district, text): 4.7% matches no claim
+- "No. 66 from the bottom of 2,136 house districts in England and Wales." (/20/street-ticker/sr3-district, text): 66 matches no claim
+- "Line chart: Houses in SR3 rose 299% since 1995, against Sunderland and England and Wales." (/20/street-ticker/sr3-district, aria-label): 299% matches no claim
+- "Houses in SR3 rose 299% since 1995" (/20/street-ticker/sr3-district, text): 299% matches no claim
+- "Flats · 476 repeat sales" (/20/street-ticker/sr3-district, text): 476 matches no claim
+- "+108%" (/20/street-ticker/sr3-district, text): 108% matches no claim
+- "2.4% 80% range 2.2–2.7%" (/20/street-ticker/sr3-district, text): 2.4% matches no claim
+- "2.4% 80% range 2.2–2.7%" (/20/street-ticker/sr3-district, text): 2.2 matches no claim
+- "2.4% 80% range 2.2–2.7%" (/20/street-ticker/sr3-district, text): 2.7% matches no claim
+- "No. 7 from the bottom of 1,229 flat districts in England and Wales." (/20/street-ticker/sr3-district, text): 7 matches no claim
+- "Line chart: Flats in SR3 rose 108% since 1995, against Sunderland and England and Wales." (/20/street-ticker/sr3-district, aria-label): 108% matches no claim
+- "Flats in SR3 rose 108% since 1995" (/20/street-ticker/sr3-district, text): 108% matches no claim
+- "+90.7%" (/20/street-ticker/sr3-district, text): 90.7% matches no claim
+- "2.1% 80% range 2.1–2.2%" (/20/street-ticker/sr3-district, text): 2.2% matches no claim
+- "Line chart: Houses in SR3 rose 90.7% after inflation since 1995, against Sunderland and England and Wales." (/20/street-ticker/sr3-district, aria-label): 90.7% matches no claim
+- "Houses in SR3 rose 90.7% after inflation since 1995" (/20/street-ticker/sr3-district, text): 90.7% matches no claim
+- "−0.6%" (/20/street-ticker/sr3-district, text): 0.6% matches no claim
+- "Line chart: Flats in SR3 fell 0.6% after inflation since 1995, against Sunderland and England and Wales." (/20/street-ticker/sr3-district, aria-label): 0.6% matches no claim
+- "Flats in SR3 fell 0.6% after inflation since 1995" (/20/street-ticker/sr3-district, text): 0.6% matches no claim
+- "None of the 169 street lines here clearly breaks away from SR3: each one’s 80% range of its gap with the district includes zero." (/20/street-ticker/sr3-district, text): 169 matches no claim
+- "The 168 streets in SR3 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against SR3 over the same years" (/20/street-ticker/sr3-district, text): 168 matches no claim
+- "Abercorn Roadhouses · 27 sales" (/20/street-ticker/sr3-district, text): 27 matches no claim
+- "Ainthorpe Closehouses · 41 sales" (/20/street-ticker/sr3-district, text): 41 matches no claim
+- "Aline Streethouses · 17 sales" (/20/street-ticker/sr3-district, text): 17 matches no claim
+- "Allendale Roadhouses · 39 sales" (/20/street-ticker/sr3-district, text): 39 matches no claim
+- "Arbroath Roadhouses · 15 sales" (/20/street-ticker/sr3-district, text): 15 matches no claim
+- "Arundel Roadhouses · 35 sales" (/20/street-ticker/sr3-district, text): 35 matches no claim
+- "Ashdown Roadhouses · 13 sales" (/20/street-ticker/sr3-district, text): 13 matches no claim
+- "Ashford Roadflats · 20 sales" (/20/street-ticker/sr3-district, text): 20 matches no claim
+- "Athol Grovehouses · 17 sales" (/20/street-ticker/sr3-district, text): 17 matches no claim
+- "Atlantis Roadhouses · 14 sales" (/20/street-ticker/sr3-district, text): 14 matches no claim
+- "Avonmouth Roadhouses · 32 sales" (/20/street-ticker/sr3-district, text): 32 matches no claim
+- "Aylesbury Drivehouses · 20 sales" (/20/street-ticker/sr3-district, text): 20 matches no claim
+- "Badger Closehouses · 17 sales" (/20/street-ticker/sr3-district, text): 17 matches no claim
+- "Bainbridge Holme Roadhouses · 14 sales" (/20/street-ticker/sr3-district, text): 14 matches no claim
+- "Beckwith Roadhouses · 18 sales" (/20/street-ticker/sr3-district, text): 18 matches no claim
+- "Bedford Placehouses · 14 sales" (/20/street-ticker/sr3-district, text): 14 matches no claim
+- "Bishops Wayhouses · 50 sales" (/20/street-ticker/sr3-district, text): 50 matches no claim
+- "Bowlynn Closehouses · 54 sales" (/20/street-ticker/sr3-district, text): 54 matches no claim
+- "Cambridge Roadhouses · 35 sales" (/20/street-ticker/sr3-district, text): 35 matches no claim
+- "Canonsfield Closehouses · 27 sales" (/20/street-ticker/sr3-district, text): 27 matches no claim
+- "Carlton Crescenthouses · 25 sales" (/20/street-ticker/sr3-district, text): 25 matches no claim
+- "Castle Greenflats · 50 sales" (/20/street-ticker/sr3-district, text): 50 matches no claim
+- "Castlereagh Streethouses · 41 sales" (/20/street-ticker/sr3-district, text): 41 matches no claim
+- "Charter Drivehouses · 21 sales" (/20/street-ticker/sr3-district, text): 21 matches no claim
+- "Craigwell Drivehouses · 28 sales" (/20/street-ticker/sr3-district, text): 28 matches no claim
+- "Crosslea Avenuehouses · 34 sales" (/20/street-ticker/sr3-district, text): 34 matches no claim
+- "Crosswayshouses · 13 sales" (/20/street-ticker/sr3-district, text): 13 matches no claim
+- "Durham Road (East Herrington)houses · 29 sales" (/20/street-ticker/sr3-district, text): 29 matches no claim
+- "Edward Streethouses · 29 sales" (/20/street-ticker/sr3-district, text): 29 matches no claim
+- "Fairmile Drivehouses · 13 sales" (/20/street-ticker/sr3-district, text): 13 matches no claim
+- "Friarsfield Closehouses · 13 sales" (/20/street-ticker/sr3-district, text): 13 matches no claim
+- "Fylingdale Drivehouses · 14 sales" (/20/street-ticker/sr3-district, text): 14 matches no claim
+- "Gayhurst Crescenthouses · 21 sales" (/20/street-ticker/sr3-district, text): 21 matches no claim
+- "Goathland Drivehouses · 26 sales" (/20/street-ticker/sr3-district, text): 26 matches no claim
+- "Goldlynn Drivehouses · 15 sales" (/20/street-ticker/sr3-district, text): 15 matches no claim
+- "Grindon Lanehouses · 20 sales" (/20/street-ticker/sr3-district, text): 20 matches no claim
+- "Hall Farm Roadhouses · 13 sales" (/20/street-ticker/sr3-district, text): 13 matches no claim
+- "Highside Drivehouses · 17 sales" (/20/street-ticker/sr3-district, text): 17 matches no claim
+- "Hill Streethouses · 21 sales" (/20/street-ticker/sr3-district, text): 21 matches no claim
+- "Hillcresthouses · 14 sales" (/20/street-ticker/sr3-district, text): 14 matches no claim
+- "Hipsburn Drivehouses · 23 sales" (/20/street-ticker/sr3-district, text): 23 matches no claim
+- "Humbledon Parkhouses · 17 sales" (/20/street-ticker/sr3-district, text): 17 matches no claim
+- "Knightsbridgehouses · 43 sales" (/20/street-ticker/sr3-district, text): 43 matches no claim
+- "Langley Roadhouses · 15 sales" (/20/street-ticker/sr3-district, text): 15 matches no claim
+- "Launceston Drivehouses · 17 sales" (/20/street-ticker/sr3-district, text): 17 matches no claim
+- "Londonderry Streethouses · 27 sales" (/20/street-ticker/sr3-district, text): 27 matches no claim
+- "Lord Streethouses · 28 sales" (/20/street-ticker/sr3-district, text): 28 matches no claim
+- "Manston Closeflats · 29 sales" (/20/street-ticker/sr3-district, text): 29 matches no claim
+- "Marbury Closeflats · 18 sales" (/20/street-ticker/sr3-district, text): 18 matches no claim
+- "Maree Closeflats · 17 sales" (/20/street-ticker/sr3-district, text): 17 matches no claim
+- "Margate Streethouses · 18 sales" (/20/street-ticker/sr3-district, text): 18 matches no claim
+- "Marlesford Closeflats · 15 sales" (/20/street-ticker/sr3-district, text): 15 matches no claim
+- "Meadow Viewhouses · 17 sales" (/20/street-ticker/sr3-district, text): 17 matches no claim
+- "Milrig Closeflats · 14 sales" (/20/street-ticker/sr3-district, text): 14 matches no claim
+- "Morval Closeflats · 20 sales" (/20/street-ticker/sr3-district, text): 20 matches no claim
+- "Newlands Avenuehouses · 17 sales" (/20/street-ticker/sr3-district, text): 17 matches no claim
+- "Oakfield Closehouses · 13 sales" (/20/street-ticker/sr3-district, text): 13 matches no claim
+- "Oxford Closehouses · 14 sales" (/20/street-ticker/sr3-district, text): 14 matches no claim
+- "Padonhillflats · 15 sales" (/20/street-ticker/sr3-district, text): 15 matches no claim
+- "Park Leahouses · 23 sales" (/20/street-ticker/sr3-district, text): 23 matches no claim
+- "Perrycroftshouses · 17 sales" (/20/street-ticker/sr3-district, text): 17 matches no claim
+- "Perth Roadhouses · 18 sales" (/20/street-ticker/sr3-district, text): 18 matches no claim
+- "Piccadillyhouses · 18 sales" (/20/street-ticker/sr3-district, text): 18 matches no claim
+- "Portland Roadhouses · 13 sales" (/20/street-ticker/sr3-district, text): 13 matches no claim
+- "Premier Roadhouses · 17 sales" (/20/street-ticker/sr3-district, text): 17 matches no claim
+- "Purley Roadhouses · 13 sales" (/20/street-ticker/sr3-district, text): 13 matches no claim
+- "Queen Alexandra Roadhouses · 29 sales" (/20/street-ticker/sr3-district, text): 29 matches no claim
+- "Regency Drivehouses · 24 sales" (/20/street-ticker/sr3-district, text): 24 matches no claim
+- "Robert Streethouses · 31 sales" (/20/street-ticker/sr3-district, text): 31 matches no claim
+- "Runswick Closehouses · 14 sales" (/20/street-ticker/sr3-district, text): 14 matches no claim
+- "Sandringham Crescenthouses · 13 sales" (/20/street-ticker/sr3-district, text): 13 matches no claim
+- "Scarborough Roadhouses · 25 sales" (/20/street-ticker/sr3-district, text): 25 matches no claim
+- "Scruton Avenuehouses · 13 sales" (/20/street-ticker/sr3-district, text): 13 matches no claim
+- "Seaforth Roadhouses · 13 sales" (/20/street-ticker/sr3-district, text): 13 matches no claim
+- "Shalcombe Closehouses · 21 sales" (/20/street-ticker/sr3-district, text): 21 matches no claim
+- "Shrewsbury Crescenthouses · 27 sales" (/20/street-ticker/sr3-district, text): 27 matches no claim
+- "Silksworth Terracehouses · 15 sales" (/20/street-ticker/sr3-district, text): 15 matches no claim
+- "Simonside Roadhouses · 13 sales" (/20/street-ticker/sr3-district, text): 13 matches no claim
+- "Ski Viewhouses · 25 sales" (/20/street-ticker/sr3-district, text): 25 matches no claim
+- "Somerset Cottageshouses · 31 sales" (/20/street-ticker/sr3-district, text): 31 matches no claim
+- "St Christophers Roadhouses · 17 sales" (/20/street-ticker/sr3-district, text): 17 matches no claim
+- "St Nicholas Avenuehouses · 13 sales" (/20/street-ticker/sr3-district, text): 13 matches no claim
+- "Summerhillhouses · 20 sales" (/20/street-ticker/sr3-district, text): 20 matches no claim
+- "Sunningdale Roadhouses · 15 sales" (/20/street-ticker/sr3-district, text): 15 matches no claim
+- "Sunnybrowhouses · 73 sales" (/20/street-ticker/sr3-district, text): 73 matches no claim
+- "Symington Gardenshouses · 18 sales" (/20/street-ticker/sr3-district, text): 18 matches no claim
+- "Tadcaster Roadhouses · 28 sales" (/20/street-ticker/sr3-district, text): 28 matches no claim
+- "The Strandhouses · 54 sales" (/20/street-ticker/sr3-district, text): 54 matches no claim
+- "The Strandflats · 26 sales" (/20/street-ticker/sr3-district, text): 26 matches no claim
+- "Treecone Closehouses · 13 sales" (/20/street-ticker/sr3-district, text): 13 matches no claim
+- "Tudor Grovehouses · 28 sales" (/20/street-ticker/sr3-district, text): 28 matches no claim
+- "Tunstall Terracehouses · 23 sales" (/20/street-ticker/sr3-district, text): 23 matches no claim
+- "Vicarage Closehouses · 27 sales" (/20/street-ticker/sr3-district, text): 27 matches no claim
+- "Vicarage Roadhouses · 15 sales" (/20/street-ticker/sr3-district, text): 15 matches no claim
+- "West Parkhouses · 13 sales" (/20/street-ticker/sr3-district, text): 13 matches no claim
+- "Wynyard Streethouses · 18 sales" (/20/street-ticker/sr3-district, text): 18 matches no claim
+- "Yardley Closehouses · 15 sales" (/20/street-ticker/sr3-district, text): 15 matches no claim
+- "York Streethouses · 15 sales" (/20/street-ticker/sr3-district, text): 15 matches no claim
+- "Houses in PR2 (Preston) rose 308% since 1995: No. 77 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/pr2-district, text): 308% matches no claim
+- "Houses in PR2 (Preston) rose 308% since 1995: No. 77 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/pr2-district, text): 77 matches no claim
+- "Houses · 14,363 repeat sales" (/20/street-ticker/pr2-district, text): 14,363 matches no claim
+- "+308%" (/20/street-ticker/pr2-district, text): 308% matches no claim
+- "4.7% 80% range 4.6–4.8%" (/20/street-ticker/pr2-district, text): 4.7% matches no claim
+- "4.7% 80% range 4.6–4.8%" (/20/street-ticker/pr2-district, text): 4.6 matches no claim
+- "4.7% 80% range 4.6–4.8%" (/20/street-ticker/pr2-district, text): 4.8% matches no claim
+- "No. 77 from the bottom of 2,136 house districts in England and Wales." (/20/street-ticker/pr2-district, text): 77 matches no claim
+- "Line chart: Houses in PR2 rose 308% since 1995, against Preston and England and Wales." (/20/street-ticker/pr2-district, aria-label): 308% matches no claim
+- "Houses in PR2 rose 308% since 1995" (/20/street-ticker/pr2-district, text): 308% matches no claim
+- "Flats · 1,471 repeat sales" (/20/street-ticker/pr2-district, text): 1,471 matches no claim
+- "2.5% 80% range 2.2–2.6%" (/20/street-ticker/pr2-district, text): 2.5% matches no claim
+- "2.5% 80% range 2.2–2.6%" (/20/street-ticker/pr2-district, text): 2.2 matches no claim
+- "2.5% 80% range 2.2–2.6%" (/20/street-ticker/pr2-district, text): 2.6% matches no claim
+- "Line chart: Flats in PR2 rose 111% since 1995, against Preston and England and Wales." (/20/street-ticker/pr2-district, aria-label): 111% matches no claim
+- "Flats in PR2 rose 111% since 1995" (/20/street-ticker/pr2-district, text): 111% matches no claim
+- "+95.0%" (/20/street-ticker/pr2-district, text): 95.0% matches no claim
+- "2.2% 80% range 2.2–2.3%" (/20/street-ticker/pr2-district, text): 2.2% matches no claim
+- "2.2% 80% range 2.2–2.3%" (/20/street-ticker/pr2-district, text): 2.2 matches no claim
+- "2.2% 80% range 2.2–2.3%" (/20/street-ticker/pr2-district, text): 2.3% matches no claim
+- "Line chart: Houses in PR2 rose 95.0% after inflation since 1995, against Preston and England and Wales." (/20/street-ticker/pr2-district, aria-label): 95.0% matches no claim
+- "Houses in PR2 rose 95.0% after inflation since 1995" (/20/street-ticker/pr2-district, text): 95.0% matches no claim
+- "+0.6%" (/20/street-ticker/pr2-district, text): 0.6% matches no claim
+- "0.0% 80% range −0.2% to 0.1%" (/20/street-ticker/pr2-district, text): 0.0% matches no claim
+- "Line chart: Flats in PR2 rose 0.6% after inflation since 1995, against Preston and England and Wales." (/20/street-ticker/pr2-district, aria-label): 0.6% matches no claim
+- "Flats in PR2 rose 0.6% after inflation since 1995" (/20/street-ticker/pr2-district, text): 0.6% matches no claim
+- "2 of the 469 street lines here clearly break away from PR2 (the 80% range of the gap excludes zero); the rest move with it." (/20/street-ticker/pr2-district, text): 469 matches no claim
+- "The 451 streets in PR2 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against PR2 over the same years" (/20/street-ticker/pr2-district, text): 451 matches no claim
+- "Abbey Streethouses · 26 sales" (/20/street-ticker/pr2-district, text): 26 matches no claim
+- "Abingdon Drivehouses · 25 sales" (/20/street-ticker/pr2-district, text): 25 matches no claim
+- "Ainsdale Drivehouses · 23 sales" (/20/street-ticker/pr2-district, text): 23 matches no claim
+- "Ainslie Roadhouses · 46 sales" (/20/street-ticker/pr2-district, text): 46 matches no claim
+- "Aldwych Drivehouses · 35 sales" (/20/street-ticker/pr2-district, text): 35 matches no claim
+- "Alert Streethouses · 33 sales" (/20/street-ticker/pr2-district, text): 33 matches no claim
+- "Alexander Placehouses · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Alexander Placeflats · 17 sales" (/20/street-ticker/pr2-district, text): 17 matches no claim
+- "Ansdell Grovehouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Armstrong Streethouses · 31 sales" (/20/street-ticker/pr2-district, text): 31 matches no claim
+- "Arnott Roadhouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Ash Coppicehouses · 41 sales" (/20/street-ticker/pr2-district, text): 41 matches no claim
+- "Ash Meadowhouses · 49 sales" (/20/street-ticker/pr2-district, text): 49 matches no claim
+- "Ashdown Mewshouses · 23 sales" (/20/street-ticker/pr2-district, text): 23 matches no claim
+- "Ashfieldhouses · 21 sales" (/20/street-ticker/pr2-district, text): 21 matches no claim
+- "Ashford Roadhouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Ashness Closehouses · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Ashton Bank Wayhouses · 14 sales · from 2014" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Ashton Closehouses · 17 sales" (/20/street-ticker/pr2-district, text): 17 matches no claim
+- "Athelstan Foldhouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Aubigny Drivehouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Aysgarth Avenuehouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Balcarres Roadhouses · 67 sales" (/20/street-ticker/pr2-district, text): 67 matches no claim
+- "Balfour Roadhouses · 47 sales" (/20/street-ticker/pr2-district, text): 47 matches no claim
+- "Bank Placehouses · 24 sales" (/20/street-ticker/pr2-district, text): 24 matches no claim
+- "Barnacre Closehouses · 99 sales" (/20/street-ticker/pr2-district, text): 99 matches no claim
+- "Barnsfoldhouses · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "Barry Avenuehouses · 32 sales" (/20/street-ticker/pr2-district, text): 32 matches no claim
+- "Beachley Roadhouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Beechwood Avenuehouses · 23 sales" (/20/street-ticker/pr2-district, text): 23 matches no claim
+- "Belmont Roadhouses · 13 sales · from 2003" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Beverley Closehouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Bexhill Roadhouses · 25 sales" (/20/street-ticker/pr2-district, text): 25 matches no claim
+- "Birkdale Drivehouses · 32 sales" (/20/street-ticker/pr2-district, text): 32 matches no claim
+- "Blackpool Road (Ashton on Ribble)houses · 219 sales" (/20/street-ticker/pr2-district, text): 219 matches no claim
+- "Blackpool Road (Ribbleton)houses · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Blundell Roadhouses · 51 sales" (/20/street-ticker/pr2-district, text): 51 matches no claim
+- "Bowlingfieldhouses · 21 sales" (/20/street-ticker/pr2-district, text): 21 matches no claim
+- "Boys Lanehouses · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Boys Laneflats · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "Brackenbury Roadhouses · 17 sales" (/20/street-ticker/pr2-district, text): 17 matches no claim
+- "Briar Grovehouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Bridge Roadhouses · 50 sales" (/20/street-ticker/pr2-district, text): 50 matches no claim
+- "Broadwood Drivehouses · 64 sales" (/20/street-ticker/pr2-district, text): 64 matches no claim
+- "Brook Streethouses · 39 sales" (/20/street-ticker/pr2-district, text): 39 matches no claim
+- "Brook Street Northhouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Brookfield Drivehouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Brookhouse Streethouses · 28 sales" (/20/street-ticker/pr2-district, text): 28 matches no claim
+- "Brooklands Avenuehouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Brookside Roadhouses · 28 sales" (/20/street-ticker/pr2-district, text): 28 matches no claim
+- "Broughton Tower Wayhouses · 66 sales" (/20/street-ticker/pr2-district, text): 66 matches no claim
+- "Bucklands Avenuehouses · 59 sales" (/20/street-ticker/pr2-district, text): 59 matches no claim
+- "Bulmer Streethouses · 20 sales" (/20/street-ticker/pr2-district, text): 20 matches no claim
+- "Burrington Closehouses · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Cadley Causewayhouses · 44 sales" (/20/street-ticker/pr2-district, text): 44 matches no claim
+- "Cadley Drivehouses · 20 sales" (/20/street-ticker/pr2-district, text): 20 matches no claim
+- "Cantsfield Avenuehouses · 21 sales" (/20/street-ticker/pr2-district, text): 21 matches no claim
+- "Carbis Avenuehouses · 13 sales · from 2007" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Cedar Avenuehouses · 23 sales" (/20/street-ticker/pr2-district, text): 23 matches no claim
+- "Chapman Roadhouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Chapman Roadflats · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Charlesway Courtflats · 34 sales" (/20/street-ticker/pr2-district, text): 34 matches no claim
+- "Cheriton Fieldhouses · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "Clanfieldhouses · 25 sales" (/20/street-ticker/pr2-district, text): 25 matches no claim
+- "Cleveland Avenuehouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Clifton Avenuehouses · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Clovelly Avenuehouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Clyde Streethouses · 41 sales" (/20/street-ticker/pr2-district, text): 41 matches no claim
+- "Colenso Roadhouses · 28 sales" (/20/street-ticker/pr2-district, text): 28 matches no claim
+- "Compton Greenhouses · 25 sales" (/20/street-ticker/pr2-district, text): 25 matches no claim
+- "Conder Roadhouses · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "Coniston Roadhouses · 61 sales" (/20/street-ticker/pr2-district, text): 61 matches no claim
+- "Conway Drivehouses · 49 sales" (/20/street-ticker/pr2-district, text): 49 matches no claim
+- "Cottam Avenuehouses · 17 sales" (/20/street-ticker/pr2-district, text): 17 matches no claim
+- "Croftgatehouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Cromer Placeflats · 28 sales" (/20/street-ticker/pr2-district, text): 28 matches no claim
+- "Cromwell Roadhouses · 42 sales" (/20/street-ticker/pr2-district, text): 42 matches no claim
+- "Dart Streethouses · 28 sales" (/20/street-ticker/pr2-district, text): 28 matches no claim
+- "De Lacy Streethouses · 124 sales" (/20/street-ticker/pr2-district, text): 124 matches no claim
+- "Deborah Avenuehouses · 42 sales" (/20/street-ticker/pr2-district, text): 42 matches no claim
+- "Douglas Lanehouses · 27 sales · from 2006" (/20/street-ticker/pr2-district, text): 27 matches no claim
+- "Dovedale Closehouses · 72 sales" (/20/street-ticker/pr2-district, text): 72 matches no claim
+- "Drakes Crofthouses · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "Dukes Meadowhouses · 31 sales" (/20/street-ticker/pr2-district, text): 31 matches no claim
+- "Dunoon Closehouses · 52 sales" (/20/street-ticker/pr2-district, text): 52 matches no claim
+- "Eastbourne Closehouses · 43 sales" (/20/street-ticker/pr2-district, text): 43 matches no claim
+- "Ecroyd Roadhouses · 52 sales" (/20/street-ticker/pr2-district, text): 52 matches no claim
+- "Edenwayhouses · 20 sales" (/20/street-ticker/pr2-district, text): 20 matches no claim
+- "Egerton Roadhouses · 21 sales" (/20/street-ticker/pr2-district, text): 21 matches no claim
+- "Eldon Streethouses · 39 sales" (/20/street-ticker/pr2-district, text): 39 matches no claim
+- "Elm Avenuehouses · 28 sales" (/20/street-ticker/pr2-district, text): 28 matches no claim
+- "Endeavour Closehouses · 25 sales" (/20/street-ticker/pr2-district, text): 25 matches no claim
+- "Fairfield Drivehouses · 31 sales" (/20/street-ticker/pr2-district, text): 31 matches no claim
+- "Fairfield Roadhouses · 17 sales" (/20/street-ticker/pr2-district, text): 17 matches no claim
+- "Fairwayshouses · 27 sales" (/20/street-ticker/pr2-district, text): 27 matches no claim
+- "Finney Park Drivehouses · 49 sales · from 2003" (/20/street-ticker/pr2-district, text): 49 matches no claim
+- "Flett Streethouses · 29 sales" (/20/street-ticker/pr2-district, text): 29 matches no claim
+- "Foregatehouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Freshfieldshouses · 31 sales" (/20/street-ticker/pr2-district, text): 31 matches no claim
+- "Fulwood Hall Lanehouses · 20 sales" (/20/street-ticker/pr2-district, text): 20 matches no claim
+- "Fulwood Heightshouses · 54 sales" (/20/street-ticker/pr2-district, text): 54 matches no claim
+- "Fulwood Rowhouses · 21 sales" (/20/street-ticker/pr2-district, text): 21 matches no claim
+- "Garden Walkhouses · 43 sales" (/20/street-ticker/pr2-district, text): 43 matches no claim
+- "Garsdale Roadhouses · 24 sales" (/20/street-ticker/pr2-district, text): 24 matches no claim
+- "Garstang Roadhouses · 69 sales" (/20/street-ticker/pr2-district, text): 69 matches no claim
+- "Garstone Crofthouses · 34 sales" (/20/street-ticker/pr2-district, text): 34 matches no claim
+- "Gatesgarth Avenuehouses · 17 sales" (/20/street-ticker/pr2-district, text): 17 matches no claim
+- "Gathurst Roadhouses · 21 sales" (/20/street-ticker/pr2-district, text): 21 matches no claim
+- "Gleneagles Drivehouses · 51 sales" (/20/street-ticker/pr2-district, text): 51 matches no claim
+- "Glenview Closehouses · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "Golf Viewhouses · 25 sales" (/20/street-ticker/pr2-district, text): 25 matches no claim
+- "Golf Viewflats · 64 sales" (/20/street-ticker/pr2-district, text): 64 matches no claim
+- "Goodwood Avenuehouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Grange Avenueflats · 90 sales" (/20/street-ticker/pr2-district, text): 90 matches no claim
+- "−2.2 pts" (/20/street-ticker/pr2-district, text): 2.2 pts matches no claim
+- "Green Drivehouses · 25 sales" (/20/street-ticker/pr2-district, text): 25 matches no claim
+- "Greendale Mewshouses · 33 sales" (/20/street-ticker/pr2-district, text): 33 matches no claim
+- "Greenfield Wayhouses · 50 sales" (/20/street-ticker/pr2-district, text): 50 matches no claim
+- "Greenfield Wayflats · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "Greystock Avenuehouses · 25 sales" (/20/street-ticker/pr2-district, text): 25 matches no claim
+- "Grizedale Crescenthouses · 20 sales" (/20/street-ticker/pr2-district, text): 20 matches no claim
+- "Haighton Courthouses · 31 sales" (/20/street-ticker/pr2-district, text): 31 matches no claim
+- "Haighton Courtflats · 34 sales" (/20/street-ticker/pr2-district, text): 34 matches no claim
+- "Haighton Drivehouses · 38 sales" (/20/street-ticker/pr2-district, text): 38 matches no claim
+- "Hall Streethouses · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Hampton Streethouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Hanbury Streethouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Hanover Courtflats · 43 sales" (/20/street-ticker/pr2-district, text): 43 matches no claim
+- "Hardcastle Roadhouses · 24 sales" (/20/street-ticker/pr2-district, text): 24 matches no claim
+- "Harland Streethouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Harrison Roadhouses · 38 sales" (/20/street-ticker/pr2-district, text): 38 matches no claim
+- "Hawkhurst Avenuehouses · 44 sales" (/20/street-ticker/pr2-district, text): 44 matches no claim
+- "Hawthorn Crescenthouses · 21 sales" (/20/street-ticker/pr2-district, text): 21 matches no claim
+- "Hazel Coppicehouses · 29 sales" (/20/street-ticker/pr2-district, text): 29 matches no claim
+- "Heathfield Drivehouses · 35 sales" (/20/street-ticker/pr2-district, text): 35 matches no claim
+- "Hellifieldhouses · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Hesketh Streethouses · 41 sales" (/20/street-ticker/pr2-district, text): 41 matches no claim
+- "Higher Bank Roadhouses · 38 sales" (/20/street-ticker/pr2-district, text): 38 matches no claim
+- "Highgate Avenuehouses · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "Hillcrest Avenuehouses · 28 sales" (/20/street-ticker/pr2-district, text): 28 matches no claim
+- "Holland Roadhouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Hollins Grovehouses · 25 sales" (/20/street-ticker/pr2-district, text): 25 matches no claim
+- "Howarth Roadhouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Inkerman Streethouses · 137 sales" (/20/street-ticker/pr2-district, text): 137 matches no claim
+- "Janice Drivehouses · 24 sales" (/20/street-ticker/pr2-district, text): 24 matches no claim
+- "Jeffrey Hill Closehouses · 32 sales" (/20/street-ticker/pr2-district, text): 32 matches no claim
+- "Kilworth Heighthouses · 31 sales" (/20/street-ticker/pr2-district, text): 31 matches no claim
+- "Kimberley Roadhouses · 17 sales" (/20/street-ticker/pr2-district, text): 17 matches no claim
+- "Lady Well Drivehouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Ladybank Avenuehouses · 13 sales · from 2009" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Ladysmith Roadhouses · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Lambert Roadhouses · 24 sales" (/20/street-ticker/pr2-district, text): 24 matches no claim
+- "Langfield Closehouses · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "Langport Closehouses · 23 sales" (/20/street-ticker/pr2-district, text): 23 matches no claim
+- "Lansdown Hillhouses · 49 sales" (/20/street-ticker/pr2-district, text): 49 matches no claim
+- "Larches Lanehouses · 23 sales" (/20/street-ticker/pr2-district, text): 23 matches no claim
+- "Larchgatehouses · 17 sales" (/20/street-ticker/pr2-district, text): 17 matches no claim
+- "Larchwoodhouses · 21 sales" (/20/street-ticker/pr2-district, text): 21 matches no claim
+- "Lawrence Streethouses · 31 sales" (/20/street-ticker/pr2-district, text): 31 matches no claim
+- "Layton Roadhouses · 41 sales" (/20/street-ticker/pr2-district, text): 41 matches no claim
+- "Lea Roadhouses · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Leadalehouses · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "Leesands Closehouses · 54 sales" (/20/street-ticker/pr2-district, text): 54 matches no claim
+- "Levensgarth Avenuehouses · 48 sales" (/20/street-ticker/pr2-district, text): 48 matches no claim
+- "Lightfoot Lanehouses · 20 sales" (/20/street-ticker/pr2-district, text): 20 matches no claim
+- "Lindale Avenuehouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Links Gatehouses · 20 sales" (/20/street-ticker/pr2-district, text): 20 matches no claim
+- "Longfieldhouses · 72 sales" (/20/street-ticker/pr2-district, text): 72 matches no claim
+- "Longley Closehouses · 52 sales" (/20/street-ticker/pr2-district, text): 52 matches no claim
+- "Longridge Road (Grimsargh)houses · 25 sales" (/20/street-ticker/pr2-district, text): 25 matches no claim
+- "Longridge Road (Ribbleton)houses · 35 sales" (/20/street-ticker/pr2-district, text): 35 matches no claim
+- "Lorraine Avenuehouses · 20 sales" (/20/street-ticker/pr2-district, text): 20 matches no claim
+- "Lower Bank Roadhouses · 23 sales" (/20/street-ticker/pr2-district, text): 23 matches no claim
+- "Lowther Streethouses · 21 sales" (/20/street-ticker/pr2-district, text): 21 matches no claim
+- "Lulworth Avenuehouses · 111 sales" (/20/street-ticker/pr2-district, text): 111 matches no claim
+- "Lyndhurst Drivehouses · 20 sales" (/20/street-ticker/pr2-district, text): 20 matches no claim
+- "Lytham Roadhouses · 117 sales" (/20/street-ticker/pr2-district, text): 117 matches no claim
+- "Mafeking Roadhouses · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "Manor Courthouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Manor Parkflats · 66 sales" (/20/street-ticker/pr2-district, text): 66 matches no claim
+- "Marina Drivehouses · 17 sales" (/20/street-ticker/pr2-district, text): 17 matches no claim
+- "Maritime Wayhouses · 47 sales" (/20/street-ticker/pr2-district, text): 47 matches no claim
+- "Martinfieldhouses · 23 sales" (/20/street-ticker/pr2-district, text): 23 matches no claim
+- "Masonwoodhouses · 69 sales" (/20/street-ticker/pr2-district, text): 69 matches no claim
+- "Masonwoodflats · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Mayfield Avenuehouses · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Mayfield Roadhouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Melrose Avenuehouses · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "Mersey Streethouses · 46 sales" (/20/street-ticker/pr2-district, text): 46 matches no claim
+- "Miller Fieldhouses · 28 sales" (/20/street-ticker/pr2-district, text): 28 matches no claim
+- "Miller Roadhouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Moorcroft Crescenthouses · 17 sales" (/20/street-ticker/pr2-district, text): 17 matches no claim
+- "Moorland Crescenthouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Mountbatten Closeflats · 72 sales · from 2002" (/20/street-ticker/pr2-district, text): 72 matches no claim
+- "Muirfield Closehouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Mulgrave Avenuehouses · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Murdock Avenuehouses · 65 sales" (/20/street-ticker/pr2-district, text): 65 matches no claim
+- "Nares Streethouses · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "Navigation Wayflats · 91 sales" (/20/street-ticker/pr2-district, text): 91 matches no claim
+- "New Rough Heyhouses · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Nook Gladehouses · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "Norris Streethouses · 50 sales" (/20/street-ticker/pr2-district, text): 50 matches no claim
+- "Oakengatehouses · 21 sales" (/20/street-ticker/pr2-district, text): 21 matches no claim
+- "Oaktree Avenuehouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Oaktree Closehouses · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "Oakwood Drivehouses · 21 sales" (/20/street-ticker/pr2-district, text): 21 matches no claim
+- "Oakworth Avenuehouses · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Ord Roadhouses · 34 sales" (/20/street-ticker/pr2-district, text): 34 matches no claim
+- "Oswald Roadhouses · 31 sales" (/20/street-ticker/pr2-district, text): 31 matches no claim
+- "Otters Closehouses · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Park Closehouses · 13 sales · from 2005" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Parklands Drivehouses · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "Parksidehouses · 87 sales" (/20/street-ticker/pr2-district, text): 87 matches no claim
+- "Parkthorn Roadhouses · 17 sales" (/20/street-ticker/pr2-district, text): 17 matches no claim
+- "Peachtree Closehouses · 23 sales" (/20/street-ticker/pr2-district, text): 23 matches no claim
+- "Peacock Hill Closehouses · 24 sales" (/20/street-ticker/pr2-district, text): 24 matches no claim
+- "Plungington Roadhouses · 47 sales" (/20/street-ticker/pr2-district, text): 47 matches no claim
+- "Poole Roadflats · 27 sales" (/20/street-ticker/pr2-district, text): 27 matches no claim
+- "Pope Lanehouses · 24 sales" (/20/street-ticker/pr2-district, text): 24 matches no claim
+- "Poulton Streethouses · 52 sales" (/20/street-ticker/pr2-district, text): 52 matches no claim
+- "Powis Roadhouses · 48 sales" (/20/street-ticker/pr2-district, text): 48 matches no claim
+- "Preston Roadhouses · 74 sales" (/20/street-ticker/pr2-district, text): 74 matches no claim
+- "Princes Reachflats · 103 sales" (/20/street-ticker/pr2-district, text): 103 matches no claim
+- "Priory Streethouses · 31 sales" (/20/street-ticker/pr2-district, text): 31 matches no claim
+- "Queens Drivehouses · 17 sales" (/20/street-ticker/pr2-district, text): 17 matches no claim
+- "Queens Roadhouses · 52 sales" (/20/street-ticker/pr2-district, text): 52 matches no claim
+- "Queenswayhouses · 27 sales" (/20/street-ticker/pr2-district, text): 27 matches no claim
+- "Raglan Streethouses · 23 sales" (/20/street-ticker/pr2-district, text): 23 matches no claim
+- "Raleigh Roadhouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Redsands Drivehouses · 42 sales" (/20/street-ticker/pr2-district, text): 42 matches no claim
+- "Regent Courtflats · 32 sales" (/20/street-ticker/pr2-district, text): 32 matches no claim
+- "Regent Drivehouses · 43 sales" (/20/street-ticker/pr2-district, text): 43 matches no claim
+- "Ribblesdale Drivehouses · 35 sales" (/20/street-ticker/pr2-district, text): 35 matches no claim
+- "Ribbleton Avenuehouses · 50 sales" (/20/street-ticker/pr2-district, text): 50 matches no claim
+- "Ribbleton Hall Drivehouses · 28 sales" (/20/street-ticker/pr2-district, text): 28 matches no claim
+- "Ridley Roadhouses · 26 sales" (/20/street-ticker/pr2-district, text): 26 matches no claim
+- "Robinson Streethouses · 43 sales" (/20/street-ticker/pr2-district, text): 43 matches no claim
+- "Rose Leahouses · 29 sales" (/20/street-ticker/pr2-district, text): 29 matches no claim
+- "Rossall Drivehouses · 17 sales" (/20/street-ticker/pr2-district, text): 17 matches no claim
+- "Rossall Streethouses · 33 sales" (/20/street-ticker/pr2-district, text): 33 matches no claim
+- "Royal Drivehouses · 32 sales · from 2005" (/20/street-ticker/pr2-district, text): 32 matches no claim
+- "Rundle Roadhouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Ryelands Crescenthouses · 31 sales" (/20/street-ticker/pr2-district, text): 31 matches no claim
+- "Salisbury Avenuehouses · 17 sales · from 2005" (/20/street-ticker/pr2-district, text): 17 matches no claim
+- "Sandsdale Avenuehouses · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Sandwick Closehouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Savick Avenuehouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Savick Roadhouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Savick Wayhouses · 113 sales" (/20/street-ticker/pr2-district, text): 113 matches no claim
+- "Scholars Greenhouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Scotts Woodhouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Sedberg Streethouses · 17 sales" (/20/street-ticker/pr2-district, text): 17 matches no claim
+- "Sharoe Green Lanehouses · 62 sales" (/20/street-ticker/pr2-district, text): 62 matches no claim
+- "Sharoe Green Laneflats · 82 sales" (/20/street-ticker/pr2-district, text): 82 matches no claim
+- "Sharoe Mount Avenuehouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Shelley Mewshouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Shelley Roadhouses · 159 sales" (/20/street-ticker/pr2-district, text): 159 matches no claim
+- "Shire Bank Crescenthouses · 23 sales" (/20/street-ticker/pr2-district, text): 23 matches no claim
+- "Silverdale Drivehouses · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Singleton Closehouses · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Sion Closehouses · 23 sales" (/20/street-ticker/pr2-district, text): 23 matches no claim
+- "South Drivehouses · 27 sales" (/20/street-ticker/pr2-district, text): 27 matches no claim
+- "Southey Closehouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Squires Woodhouses · 68 sales" (/20/street-ticker/pr2-district, text): 68 matches no claim
+- "St Andrews Avenuehouses · 27 sales" (/20/street-ticker/pr2-district, text): 27 matches no claim
+- "St Clares Avenuehouses · 50 sales" (/20/street-ticker/pr2-district, text): 50 matches no claim
+- "St Davids Gardensflats · 90 sales" (/20/street-ticker/pr2-district, text): 90 matches no claim
+- "St Francis Closehouses · 34 sales" (/20/street-ticker/pr2-district, text): 34 matches no claim
+- "Staining Avenuehouses · 26 sales" (/20/street-ticker/pr2-district, text): 26 matches no claim
+- "Steeple Viewhouses · 20 sales" (/20/street-ticker/pr2-district, text): 20 matches no claim
+- "Stocks Roadhouses · 127 sales" (/20/street-ticker/pr2-district, text): 127 matches no claim
+- "Sulby Drivehouses · 21 sales" (/20/street-ticker/pr2-district, text): 21 matches no claim
+- "Summer Trees Avenuehouses · 29 sales" (/20/street-ticker/pr2-district, text): 29 matches no claim
+- "Sycamore Closehouses · 21 sales" (/20/street-ticker/pr2-district, text): 21 matches no claim
+- "Sylvancrofthouses · 32 sales" (/20/street-ticker/pr2-district, text): 32 matches no claim
+- "Symonds Roadhouses · 28 sales" (/20/street-ticker/pr2-district, text): 28 matches no claim
+- "Tag Lanehouses · 73 sales" (/20/street-ticker/pr2-district, text): 73 matches no claim
+- "Tag Laneflats · 20 sales" (/20/street-ticker/pr2-district, text): 20 matches no claim
+- "Tanglewoodhouses · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "Teil Greenhouses · 101 sales" (/20/street-ticker/pr2-district, text): 101 matches no claim
+- "The Avenue (Ingol)houses · 52 sales" (/20/street-ticker/pr2-district, text): 52 matches no claim
+- "The Blossomshouses · 21 sales" (/20/street-ticker/pr2-district, text): 21 matches no claim
+- "The Brambleshouses · 17 sales" (/20/street-ticker/pr2-district, text): 17 matches no claim
+- "The Campionshouses · 35 sales" (/20/street-ticker/pr2-district, text): 35 matches no claim
+- "The Fernshouses · 23 sales" (/20/street-ticker/pr2-district, text): 23 matches no claim
+- "The Greenhouses · 38 sales" (/20/street-ticker/pr2-district, text): 38 matches no claim
+- "The Howgillshouses · 47 sales" (/20/street-ticker/pr2-district, text): 47 matches no claim
+- "The Mallhouses · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "The Pastureshouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "The Pennineshouses · 29 sales" (/20/street-ticker/pr2-district, text): 29 matches no claim
+- "The Ploughlandshouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "The Turnpikehouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "The Warrenhouses · 27 sales" (/20/street-ticker/pr2-district, text): 27 matches no claim
+- "Thistlecrofthouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Threefieldshouses · 25 sales" (/20/street-ticker/pr2-district, text): 25 matches no claim
+- "Threefieldsflats · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Tinniswoodhouses · 17 sales" (/20/street-ticker/pr2-district, text): 17 matches no claim
+- "Tinniswoodflats · 18 sales" (/20/street-ticker/pr2-district, text): 18 matches no claim
+- "Tomlinson Roadhouses · 21 sales" (/20/street-ticker/pr2-district, text): 21 matches no claim
+- "Tower Greenhouses · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "Tulketh Browhouses · 69 sales" (/20/street-ticker/pr2-district, text): 69 matches no claim
+- "Tulketh Crescenthouses · 37 sales" (/20/street-ticker/pr2-district, text): 37 matches no claim
+- "Tulketh Roadhouses · 50 sales" (/20/street-ticker/pr2-district, text): 50 matches no claim
+- "Turnfieldhouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Ullswater Roadhouses · 28 sales" (/20/street-ticker/pr2-district, text): 28 matches no claim
+- "Victoria Paradehouses · 20 sales" (/20/street-ticker/pr2-district, text): 20 matches no claim
+- "Victoria Park Avenuehouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Victoria Quayhouses · 33 sales" (/20/street-ticker/pr2-district, text): 33 matches no claim
+- "Victoria Roadhouses · 78 sales" (/20/street-ticker/pr2-district, text): 78 matches no claim
+- "Village Drivehouses · 53 sales" (/20/street-ticker/pr2-district, text): 53 matches no claim
+- "Waingatehouses · 14 sales" (/20/street-ticker/pr2-district, text): 14 matches no claim
+- "Waterford Closehouses · 20 sales" (/20/street-ticker/pr2-district, text): 20 matches no claim
+- "Waterloo Terracehouses · 106 sales" (/20/street-ticker/pr2-district, text): 106 matches no claim
+- "Watling Street Roadhouses · 140 sales" (/20/street-ticker/pr2-district, text): 140 matches no claim
+- "Wellington Roadhouses · 53 sales" (/20/street-ticker/pr2-district, text): 53 matches no claim
+- "West Park Avenuehouses · 56 sales" (/20/street-ticker/pr2-district, text): 56 matches no claim
+- "Westfield Drivehouses · 34 sales" (/20/street-ticker/pr2-district, text): 34 matches no claim
+- "Whinsands Closehouses · 61 sales" (/20/street-ticker/pr2-district, text): 61 matches no claim
+- "Whitby Avenuehouses · 77 sales" (/20/street-ticker/pr2-district, text): 77 matches no claim
+- "White Meadowhouses · 31 sales" (/20/street-ticker/pr2-district, text): 31 matches no claim
+- "Whitmore Drivehouses · 15 sales" (/20/street-ticker/pr2-district, text): 15 matches no claim
+- "Windermere Roadhouses · 46 sales" (/20/street-ticker/pr2-district, text): 46 matches no claim
+- "Woodlands Avenuehouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Woodplumpton Roadhouses · 64 sales" (/20/street-ticker/pr2-district, text): 64 matches no claim
+- "Yew Tree Avenuehouses · 13 sales" (/20/street-ticker/pr2-district, text): 13 matches no claim
+- "Houses in FY3 (Blackpool) rose 261% since 1995: No. 29 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/fy3-district, text): 261% matches no claim
+- "Houses in FY3 (Blackpool) rose 261% since 1995: No. 29 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/fy3-district, text): 29 matches no claim
+- "Houses · 6,729 repeat sales" (/20/street-ticker/fy3-district, text): 6,729 matches no claim
+- "4.3% 80% range 4.2–4.4%" (/20/street-ticker/fy3-district, text): 4.3% matches no claim
+- "4.3% 80% range 4.2–4.4%" (/20/street-ticker/fy3-district, text): 4.2 matches no claim
+- "4.3% 80% range 4.2–4.4%" (/20/street-ticker/fy3-district, text): 4.4% matches no claim
+- "No. 29 from the bottom of 2,136 house districts in England and Wales." (/20/street-ticker/fy3-district, text): 29 matches no claim
+- "Line chart: Houses in FY3 rose 261% since 1995, against Blackpool and England and Wales." (/20/street-ticker/fy3-district, aria-label): 261% matches no claim
+- "Houses in FY3 rose 261% since 1995" (/20/street-ticker/fy3-district, text): 261% matches no claim
+- "Flats · 554 repeat sales" (/20/street-ticker/fy3-district, text): 554 matches no claim
+- "+117%" (/20/street-ticker/fy3-district, text): 117% matches no claim
+- "2.6% 80% range 2.3–2.7%" (/20/street-ticker/fy3-district, text): 2.6% matches no claim
+- "2.6% 80% range 2.3–2.7%" (/20/street-ticker/fy3-district, text): 2.3 matches no claim
+- "2.6% 80% range 2.3–2.7%" (/20/street-ticker/fy3-district, text): 2.7% matches no claim
+- "Line chart: Flats in FY3 rose 117% since 1995, against Blackpool and England and Wales." (/20/street-ticker/fy3-district, aria-label): 117% matches no claim
+- "Flats in FY3 rose 117% since 1995" (/20/street-ticker/fy3-district, text): 117% matches no claim
+- "+72.2%" (/20/street-ticker/fy3-district, text): 72.2% matches no claim
+- "Line chart: Houses in FY3 rose 72.2% after inflation since 1995, against Blackpool and England and Wales." (/20/street-ticker/fy3-district, aria-label): 72.2% matches no claim
+- "Houses in FY3 rose 72.2% after inflation since 1995" (/20/street-ticker/fy3-district, text): 72.2% matches no claim
+- "+3.8%" (/20/street-ticker/fy3-district, text): 3.8% matches no claim
+- "Line chart: Flats in FY3 rose 3.8% after inflation since 1995, against Blackpool and England and Wales." (/20/street-ticker/fy3-district, aria-label): 3.8% matches no claim
+- "Flats in FY3 rose 3.8% after inflation since 1995" (/20/street-ticker/fy3-district, text): 3.8% matches no claim
+- "1 of the 222 street lines here clearly break away from FY3 (the 80% range of the gap excludes zero); the rest move with it." (/20/street-ticker/fy3-district, text): 222 matches no claim
+- "The 213 streets in FY3 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against FY3 over the same years" (/20/street-ticker/fy3-district, text): 213 matches no claim
+- "Abbotsford Roadhouses · 72 sales" (/20/street-ticker/fy3-district, text): 72 matches no claim
+- "Airedale Avenuehouses · 32 sales" (/20/street-ticker/fy3-district, text): 32 matches no claim
+- "Aldwych Avenuehouses · 21 sales" (/20/street-ticker/fy3-district, text): 21 matches no claim
+- "Ascot Roadhouses · 28 sales" (/20/street-ticker/fy3-district, text): 28 matches no claim
+- "Avenue Roadhouses · 29 sales" (/20/street-ticker/fy3-district, text): 29 matches no claim
+- "Bardsway Avenuehouses · 46 sales" (/20/street-ticker/fy3-district, text): 46 matches no claim
+- "Barmouth Avenuehouses · 25 sales" (/20/street-ticker/fy3-district, text): 25 matches no claim
+- "Bathurst Avenuehouses · 27 sales" (/20/street-ticker/fy3-district, text): 27 matches no claim
+- "Beckway Avenuehouses · 14 sales" (/20/street-ticker/fy3-district, text): 14 matches no claim
+- "Beechfield Avenuehouses · 20 sales" (/20/street-ticker/fy3-district, text): 20 matches no claim
+- "Bideford Avenuehouses · 26 sales" (/20/street-ticker/fy3-district, text): 26 matches no claim
+- "Bishopsgateflats · 15 sales" (/20/street-ticker/fy3-district, text): 15 matches no claim
+- "Bispham Roadhouses · 24 sales" (/20/street-ticker/fy3-district, text): 24 matches no claim
+- "Blairway Avenuehouses · 28 sales" (/20/street-ticker/fy3-district, text): 28 matches no claim
+- "Bleasdale Avenuehouses · 32 sales" (/20/street-ticker/fy3-district, text): 32 matches no claim
+- "Breck Roadhouses · 28 sales" (/20/street-ticker/fy3-district, text): 28 matches no claim
+- "Briercliffe Avenuehouses · 34 sales" (/20/street-ticker/fy3-district, text): 34 matches no claim
+- "Brierley Avenuehouses · 28 sales" (/20/street-ticker/fy3-district, text): 28 matches no claim
+- "Brooklyn Avenuehouses · 13 sales" (/20/street-ticker/fy3-district, text): 13 matches no claim
+- "Bryan Roadhouses · 50 sales" (/20/street-ticker/fy3-district, text): 50 matches no claim
+- "Burwood Drivehouses · 27 sales" (/20/street-ticker/fy3-district, text): 27 matches no claim
+- "Camborne Courthouses · 21 sales" (/20/street-ticker/fy3-district, text): 21 matches no claim
+- "Cameron Avenuehouses · 15 sales" (/20/street-ticker/fy3-district, text): 15 matches no claim
+- "Canterbury Avenuehouses · 27 sales" (/20/street-ticker/fy3-district, text): 27 matches no claim
+- "Carleton Avenuehouses · 37 sales" (/20/street-ticker/fy3-district, text): 37 matches no claim
+- "Caunce Streethouses · 25 sales" (/20/street-ticker/fy3-district, text): 25 matches no claim
+- "Chaffinch Courthouses · 13 sales" (/20/street-ticker/fy3-district, text): 13 matches no claim
+- "Chain Lanehouses · 28 sales" (/20/street-ticker/fy3-district, text): 28 matches no claim
+- "Charnwood Avenuehouses · 14 sales" (/20/street-ticker/fy3-district, text): 14 matches no claim
+- "Colchester Roadhouses · 14 sales" (/20/street-ticker/fy3-district, text): 14 matches no claim
+- "Collingwood Avenuehouses · 43 sales" (/20/street-ticker/fy3-district, text): 43 matches no claim
+- "Conway Avenuehouses · 13 sales" (/20/street-ticker/fy3-district, text): 13 matches no claim
+- "Cornwall Placehouses · 18 sales" (/20/street-ticker/fy3-district, text): 18 matches no claim
+- "Coveway Avenuehouses · 17 sales" (/20/street-ticker/fy3-district, text): 17 matches no claim
+- "Crestwayhouses · 28 sales" (/20/street-ticker/fy3-district, text): 28 matches no claim
+- "Dalkeith Avenuehouses · 33 sales" (/20/street-ticker/fy3-district, text): 33 matches no claim
+- "Dalkeith Avenueflats · 62 sales" (/20/street-ticker/fy3-district, text): 62 matches no claim
+- "Delaware Roadhouses · 14 sales" (/20/street-ticker/fy3-district, text): 14 matches no claim
+- "Deneway Avenuehouses · 21 sales" (/20/street-ticker/fy3-district, text): 21 matches no claim
+- "Devonshire Roadhouses · 65 sales" (/20/street-ticker/fy3-district, text): 65 matches no claim
+- "Dingle Avenuehouses · 13 sales" (/20/street-ticker/fy3-district, text): 13 matches no claim
+- "Dinmore Avenuehouses · 43 sales" (/20/street-ticker/fy3-district, text): 43 matches no claim
+- "Doncaster Roadhouses · 28 sales" (/20/street-ticker/fy3-district, text): 28 matches no claim
+- "Douglas Avenuehouses · 14 sales" (/20/street-ticker/fy3-district, text): 14 matches no claim
+- "Draycot Avenuehouses · 15 sales" (/20/street-ticker/fy3-district, text): 15 matches no claim
+- "Drummond Avenuehouses · 83 sales" (/20/street-ticker/fy3-district, text): 83 matches no claim
+- "Dryburgh Avenuehouses · 27 sales" (/20/street-ticker/fy3-district, text): 27 matches no claim
+- "Dutton Roadflats · 13 sales" (/20/street-ticker/fy3-district, text): 13 matches no claim
+- "Eddleston Closehouses · 18 sales" (/20/street-ticker/fy3-district, text): 18 matches no claim
+- "Elizabeth Closehouses · 13 sales" (/20/street-ticker/fy3-district, text): 13 matches no claim
+- "Elkfield Drivehouses · 23 sales" (/20/street-ticker/fy3-district, text): 23 matches no claim
+- "Elm Avenuehouses · 13 sales" (/20/street-ticker/fy3-district, text): 13 matches no claim
+- "Elterwater Placehouses · 21 sales" (/20/street-ticker/fy3-district, text): 21 matches no claim
+- "Fordway Avenuehouses · 68 sales" (/20/street-ticker/fy3-district, text): 68 matches no claim
+- "Forest Gatehouses · 40 sales" (/20/street-ticker/fy3-district, text): 40 matches no claim
+- "Forest Gateflats · 57 sales" (/20/street-ticker/fy3-district, text): 57 matches no claim
+- "Foxdale Avenuehouses · 21 sales" (/20/street-ticker/fy3-district, text): 21 matches no claim
+- "Fredora Avenuehouses · 44 sales" (/20/street-ticker/fy3-district, text): 44 matches no claim
+- "Furness Avenuehouses · 17 sales" (/20/street-ticker/fy3-district, text): 17 matches no claim
+- "Garrick Grovehouses · 17 sales" (/20/street-ticker/fy3-district, text): 17 matches no claim
+- "Garstang Road Westhouses · 18 sales" (/20/street-ticker/fy3-district, text): 18 matches no claim
+- "Gisburn Grovehouses · 25 sales" (/20/street-ticker/fy3-district, text): 25 matches no claim
+- "Glen Streethouses · 17 sales" (/20/street-ticker/fy3-district, text): 17 matches no claim
+- "Godwin Avenuehouses · 13 sales" (/20/street-ticker/fy3-district, text): 13 matches no claim
+- "Goldsboro Avenuehouses · 14 sales" (/20/street-ticker/fy3-district, text): 14 matches no claim
+- "Gorse Roadhouses · 43 sales" (/20/street-ticker/fy3-district, text): 43 matches no claim
+- "Grange Roadhouses · 52 sales" (/20/street-ticker/fy3-district, text): 52 matches no claim
+- "Greenbriar Closehouses · 23 sales" (/20/street-ticker/fy3-district, text): 23 matches no claim
+- "Greenbriar Closeflats · 14 sales" (/20/street-ticker/fy3-district, text): 14 matches no claim
+- "Greenfinch Courthouses · 18 sales" (/20/street-ticker/fy3-district, text): 18 matches no claim
+- "Greenfinch Courtflats · 76 sales" (/20/street-ticker/fy3-district, text): 76 matches no claim
+- "Grenfell Avenuehouses · 62 sales" (/20/street-ticker/fy3-district, text): 62 matches no claim
+- "Halifax Streethouses · 31 sales" (/20/street-ticker/fy3-district, text): 31 matches no claim
+- "Heathway Avenuehouses · 43 sales" (/20/street-ticker/fy3-district, text): 43 matches no claim
+- "Hereford Avenuehouses · 14 sales" (/20/street-ticker/fy3-district, text): 14 matches no claim
+- "Highbury Avenuehouses · 15 sales" (/20/street-ticker/fy3-district, text): 15 matches no claim
+- "Ingleway Avenuehouses · 60 sales" (/20/street-ticker/fy3-district, text): 60 matches no claim
+- "Jackson Streethouses · 35 sales" (/20/street-ticker/fy3-district, text): 35 matches no claim
+- "Kendal Avenuehouses · 32 sales" (/20/street-ticker/fy3-district, text): 32 matches no claim
+- "Kensington Roadhouses · 29 sales" (/20/street-ticker/fy3-district, text): 29 matches no claim
+- "Kenwyn Avenuehouses · 17 sales" (/20/street-ticker/fy3-district, text): 17 matches no claim
+- "Kingscote Drivehouses · 43 sales" (/20/street-ticker/fy3-district, text): 43 matches no claim
+- "Knaresboro Avenuehouses · 24 sales" (/20/street-ticker/fy3-district, text): 24 matches no claim
+- "Knowsley Avenuehouses · 23 sales" (/20/street-ticker/fy3-district, text): 23 matches no claim
+- "Laburnum Streethouses · 31 sales" (/20/street-ticker/fy3-district, text): 31 matches no claim
+- "Lakewayhouses · 56 sales" (/20/street-ticker/fy3-district, text): 56 matches no claim
+- "Larbreck Avenuehouses · 54 sales" (/20/street-ticker/fy3-district, text): 54 matches no claim
+- "Lawson Roadhouses · 13 sales" (/20/street-ticker/fy3-district, text): 13 matches no claim
+- "Layton Roadhouses · 106 sales" (/20/street-ticker/fy3-district, text): 106 matches no claim
+- "Leaford Avenuehouses · 18 sales" (/20/street-ticker/fy3-district, text): 18 matches no claim
+- "Ledbury Roadhouses · 37 sales" (/20/street-ticker/fy3-district, text): 37 matches no claim
+- "Leyfield Closehouses · 15 sales" (/20/street-ticker/fy3-district, text): 15 matches no claim
+- "Lightbown Avenuehouses · 39 sales" (/20/street-ticker/fy3-district, text): 39 matches no claim
+- "Lindsay Avenuehouses · 33 sales" (/20/street-ticker/fy3-district, text): 33 matches no claim
+- "Lodge Courthouses · 25 sales" (/20/street-ticker/fy3-district, text): 25 matches no claim
+- "Lomond Avenuehouses · 28 sales" (/20/street-ticker/fy3-district, text): 28 matches no claim
+- "London Roadhouses · 28 sales" (/20/street-ticker/fy3-district, text): 28 matches no claim
+- "Lulworth Avenuehouses · 32 sales" (/20/street-ticker/fy3-district, text): 32 matches no claim
+- "Lynwood Avenuehouses · 31 sales" (/20/street-ticker/fy3-district, text): 31 matches no claim
+- "Manchester Roadhouses · 51 sales" (/20/street-ticker/fy3-district, text): 51 matches no claim
+- "Marlborough Roadhouses · 13 sales" (/20/street-ticker/fy3-district, text): 13 matches no claim
+- "Melrose Avenuehouses · 31 sales" (/20/street-ticker/fy3-district, text): 31 matches no claim
+- "Mere Roadhouses · 27 sales" (/20/street-ticker/fy3-district, text): 27 matches no claim
+- "Nethway Avenuehouses · 15 sales" (/20/street-ticker/fy3-district, text): 15 matches no claim
+- "Newcastle Avenuehouses · 65 sales" (/20/street-ticker/fy3-district, text): 65 matches no claim
+- "Newton Drivehouses · 90 sales" (/20/street-ticker/fy3-district, text): 90 matches no claim
+- "Newton Driveflats · 17 sales" (/20/street-ticker/fy3-district, text): 17 matches no claim
+- "Newton Placehouses · 18 sales" (/20/street-ticker/fy3-district, text): 18 matches no claim
+- "Norfolk Roadhouses · 33 sales" (/20/street-ticker/fy3-district, text): 33 matches no claim
+- "Normoss Avenuehouses · 17 sales" (/20/street-ticker/fy3-district, text): 17 matches no claim
+- "Normoss Roadhouses · 53 sales" (/20/street-ticker/fy3-district, text): 53 matches no claim
+- "North Avenuehouses · 14 sales" (/20/street-ticker/fy3-district, text): 14 matches no claim
+- "North Park Drivehouses · 38 sales" (/20/street-ticker/fy3-district, text): 38 matches no claim
+- "Norwood Avenuehouses · 14 sales" (/20/street-ticker/fy3-district, text): 14 matches no claim
+- "Olive Grovehouses · 13 sales" (/20/street-ticker/fy3-district, text): 13 matches no claim
+- "Onslow Roadhouses · 83 sales" (/20/street-ticker/fy3-district, text): 83 matches no claim
+- "Oregon Avenuehouses · 34 sales" (/20/street-ticker/fy3-district, text): 34 matches no claim
+- "Patterdale Avenuehouses · 27 sales" (/20/street-ticker/fy3-district, text): 27 matches no claim
+- "Poulton Old Roadhouses · 56 sales" (/20/street-ticker/fy3-district, text): 56 matches no claim
+- "Preston New Roadhouses · 41 sales" (/20/street-ticker/fy3-district, text): 41 matches no claim
+- "Preston Old Roadhouses · 140 sales" (/20/street-ticker/fy3-district, text): 140 matches no claim
+- "Quernmore Avenuehouses · 35 sales" (/20/street-ticker/fy3-district, text): 35 matches no claim
+- "Ramsey Avenuehouses · 31 sales" (/20/street-ticker/fy3-district, text): 31 matches no claim
+- "Rathlyn Avenuehouses · 37 sales" (/20/street-ticker/fy3-district, text): 37 matches no claim
+- "Ravens Closehouses · 18 sales" (/20/street-ticker/fy3-district, text): 18 matches no claim
+- "Ridgwood Avenuehouses · 17 sales" (/20/street-ticker/fy3-district, text): 17 matches no claim
+- "Riverswayhouses · 14 sales" (/20/street-ticker/fy3-district, text): 14 matches no claim
+- "Royal Avenuehouses · 21 sales" (/20/street-ticker/fy3-district, text): 21 matches no claim
+- "Sandpiper Closehouses · 26 sales" (/20/street-ticker/fy3-district, text): 26 matches no claim
+- "Scorton Avenuehouses · 14 sales" (/20/street-ticker/fy3-district, text): 14 matches no claim
+- "Shaftesbury Avenuehouses · 35 sales" (/20/street-ticker/fy3-district, text): 35 matches no claim
+- "Sherwood Avenuehouses · 40 sales" (/20/street-ticker/fy3-district, text): 40 matches no claim
+- "Skelwith Roadhouses · 29 sales" (/20/street-ticker/fy3-district, text): 29 matches no claim
+- "South Park Drivehouses · 28 sales" (/20/street-ticker/fy3-district, text): 28 matches no claim
+- "Southbourne Roadhouses · 31 sales" (/20/street-ticker/fy3-district, text): 31 matches no claim
+- "St Leonards Roadhouses · 54 sales" (/20/street-ticker/fy3-district, text): 54 matches no claim
+- "St Mary Closehouses · 15 sales" (/20/street-ticker/fy3-district, text): 15 matches no claim
+- "St Walburgas Roadhouses · 18 sales" (/20/street-ticker/fy3-district, text): 18 matches no claim
+- "Staining Risehouses · 26 sales" (/20/street-ticker/fy3-district, text): 26 matches no claim
+- "Staining Roadhouses · 53 sales" (/20/street-ticker/fy3-district, text): 53 matches no claim
+- "Summerville Avenuehouses · 24 sales" (/20/street-ticker/fy3-district, text): 24 matches no claim
+- "Talbot Roadhouses · 27 sales" (/20/street-ticker/fy3-district, text): 27 matches no claim
+- "Talbot Roadflats · 15 sales" (/20/street-ticker/fy3-district, text): 15 matches no claim
+- "Teal Courthouses · 17 sales" (/20/street-ticker/fy3-district, text): 17 matches no claim
+- "Torquay Avenuehouses · 17 sales" (/20/street-ticker/fy3-district, text): 17 matches no claim
+- "Torsway Avenuehouses · 44 sales" (/20/street-ticker/fy3-district, text): 44 matches no claim
+- "West Park Drivehouses · 47 sales" (/20/street-ticker/fy3-district, text): 47 matches no claim
+- "Westcliffe Drivehouses · 28 sales" (/20/street-ticker/fy3-district, text): 28 matches no claim
+- "Westfield Avenuehouses · 17 sales" (/20/street-ticker/fy3-district, text): 17 matches no claim
+- "Westwood Avenuehouses · 31 sales" (/20/street-ticker/fy3-district, text): 31 matches no claim
+- "Weymouth Roadhouses · 28 sales" (/20/street-ticker/fy3-district, text): 28 matches no claim
+- "Whinney Heys Roadhouses · 13 sales" (/20/street-ticker/fy3-district, text): 13 matches no claim
+- "Whitegate Driveflats · 104 sales" (/20/street-ticker/fy3-district, text): 104 matches no claim
+- "Whittaker Avenuehouses · 41 sales" (/20/street-ticker/fy3-district, text): 41 matches no claim
+- "Wilford Streethouses · 24 sales" (/20/street-ticker/fy3-district, text): 24 matches no claim
+- "Woodland Grovehouses · 31 sales" (/20/street-ticker/fy3-district, text): 31 matches no claim
+- "Worcester Roadhouses · 73 sales" (/20/street-ticker/fy3-district, text): 73 matches no claim
+- "Houses in FY6 (Wyre) rose 328% since 1995: No. 114 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/fy6-district, text): 328% matches no claim
+- "Houses in FY6 (Wyre) rose 328% since 1995: No. 114 from the bottom of 2,136 house districts in England and Wales" (/20/street-ticker/fy6-district, text): 114 matches no claim
+- "Houses · 6,213 repeat sales" (/20/street-ticker/fy6-district, text): 6,213 matches no claim
+- "+328%" (/20/street-ticker/fy6-district, text): 328% matches no claim
+- "4.9% 80% range 4.8–4.9%" (/20/street-ticker/fy6-district, text): 4.9% matches no claim
+- "4.9% 80% range 4.8–4.9%" (/20/street-ticker/fy6-district, text): 4.8 matches no claim
+- "No. 114 from the bottom of 2,136 house districts in England and Wales." (/20/street-ticker/fy6-district, text): 114 matches no claim
+- "Line chart: Houses in FY6 rose 328% since 1995, against Wyre and England and Wales." (/20/street-ticker/fy6-district, aria-label): 328% matches no claim
+- "Houses in FY6 rose 328% since 1995" (/20/street-ticker/fy6-district, text): 328% matches no claim
+- "Flats · 668 repeat sales" (/20/street-ticker/fy6-district, text): 668 matches no claim
+- "+123%" (/20/street-ticker/fy6-district, text): 123% matches no claim
+- "2.6% 80% range 2.4–2.8%" (/20/street-ticker/fy6-district, text): 2.6% matches no claim
+- "2.6% 80% range 2.4–2.8%" (/20/street-ticker/fy6-district, text): 2.4 matches no claim
+- "Line chart: Flats in FY6 rose 123% since 1995, against Wyre and England and Wales." (/20/street-ticker/fy6-district, aria-label): 123% matches no claim
+- "Flats in FY6 rose 123% since 1995" (/20/street-ticker/fy6-district, text): 123% matches no claim
+- "+104%" (/20/street-ticker/fy6-district, text): 104% matches no claim
+- "2.4% 80% range 2.3–2.4%" (/20/street-ticker/fy6-district, text): 2.4% matches no claim
+- "2.4% 80% range 2.3–2.4%" (/20/street-ticker/fy6-district, text): 2.3 matches no claim
+- "Line chart: Houses in FY6 rose 104% after inflation since 1995, against Wyre and England and Wales." (/20/street-ticker/fy6-district, aria-label): 104% matches no claim
+- "Houses in FY6 rose 104% after inflation since 1995" (/20/street-ticker/fy6-district, text): 104% matches no claim
+- "+6.5%" (/20/street-ticker/fy6-district, text): 6.5% matches no claim
+- "0.2% 80% range −0.0% to 0.4%" (/20/street-ticker/fy6-district, text): 0.0% matches no claim
+- "0.2% 80% range −0.0% to 0.4%" (/20/street-ticker/fy6-district, text): 0.4% matches no claim
+- "Line chart: Flats in FY6 rose 6.5% after inflation since 1995, against Wyre and England and Wales." (/20/street-ticker/fy6-district, aria-label): 6.5% matches no claim
+- "Flats in FY6 rose 6.5% after inflation since 1995" (/20/street-ticker/fy6-district, text): 6.5% matches no claim
+- "2 of the 222 street lines here clearly break away from FY6 (the 80% range of the gap excludes zero); the rest move with it." (/20/street-ticker/fy6-district, text): 222 matches no claim
+- "The 216 streets in FY6 with a price line, A to Z: yearly change since 1995 (or since the street’s first repeat sale, if after 2001), and against FY6 over the same years" (/20/street-ticker/fy6-district, text): 216 matches no claim
+- "Airedale Courtflats · 23 sales" (/20/street-ticker/fy6-district, text): 23 matches no claim
+- "Ambleside Avenuehouses · 20 sales" (/20/street-ticker/fy6-district, text): 20 matches no claim
+- "Argyle Roadhouses · 31 sales" (/20/street-ticker/fy6-district, text): 31 matches no claim
+- "Argyle Roadflats · 34 sales" (/20/street-ticker/fy6-district, text): 34 matches no claim
+- "Arthurs Lanehouses · 18 sales" (/20/street-ticker/fy6-district, text): 18 matches no claim
+- "Arundel Drivehouses · 76 sales" (/20/street-ticker/fy6-district, text): 76 matches no claim
+- "Ashley Courtflats · 17 sales" (/20/street-ticker/fy6-district, text): 17 matches no claim
+- "Ashton Avenuehouses · 24 sales" (/20/street-ticker/fy6-district, text): 24 matches no claim
+- "Barton Avenuehouses · 20 sales" (/20/street-ticker/fy6-district, text): 20 matches no claim
+- "Beach Roadhouses · 29 sales" (/20/street-ticker/fy6-district, text): 29 matches no claim
+- "Beaumont Gardenshouses · 14 sales" (/20/street-ticker/fy6-district, text): 14 matches no claim
+- "Beckdean Avenuehouses · 24 sales" (/20/street-ticker/fy6-district, text): 24 matches no claim
+- "Beechfield Avenuehouses · 29 sales" (/20/street-ticker/fy6-district, text): 29 matches no claim
+- "Belgrave Roadhouses · 21 sales" (/20/street-ticker/fy6-district, text): 21 matches no claim
+- "Beverley Avenuehouses · 32 sales" (/20/street-ticker/fy6-district, text): 32 matches no claim
+- "Birchwood Drivehouses · 23 sales" (/20/street-ticker/fy6-district, text): 23 matches no claim
+- "Bispham Roadhouses · 56 sales" (/20/street-ticker/fy6-district, text): 56 matches no claim
+- "Blackpool Old Roadhouses · 89 sales" (/20/street-ticker/fy6-district, text): 89 matches no claim
+- "Blackpool Roadhouses · 86 sales" (/20/street-ticker/fy6-district, text): 86 matches no claim
+- "Bleasdale Avenuehouses · 17 sales" (/20/street-ticker/fy6-district, text): 17 matches no claim
+- "Bolton Avenuehouses · 21 sales" (/20/street-ticker/fy6-district, text): 21 matches no claim
+- "Bramley Gardenshouses · 14 sales" (/20/street-ticker/fy6-district, text): 14 matches no claim
+- "Breck Closehouses · 15 sales" (/20/street-ticker/fy6-district, text): 15 matches no claim
+- "Breck Roadhouses · 38 sales" (/20/street-ticker/fy6-district, text): 38 matches no claim
+- "Breck Roadflats · 18 sales" (/20/street-ticker/fy6-district, text): 18 matches no claim
+- "Briarfield Roadhouses · 18 sales" (/20/street-ticker/fy6-district, text): 18 matches no claim
+- "Broadfield Avenuehouses · 26 sales" (/20/street-ticker/fy6-district, text): 26 matches no claim
+- "Broadpool Lanehouses · 13 sales" (/20/street-ticker/fy6-district, text): 13 matches no claim
+- "Brockholes Crescenthouses · 14 sales" (/20/street-ticker/fy6-district, text): 14 matches no claim
+- "Brompton Roadhouses · 27 sales" (/20/street-ticker/fy6-district, text): 27 matches no claim
+- "Buttermere Drivehouses · 13 sales" (/20/street-ticker/fy6-district, text): 13 matches no claim
+- "Carr Lanehouses · 24 sales" (/20/street-ticker/fy6-district, text): 24 matches no claim
+- "Cedar Avenue (Preesall)houses · 18 sales" (/20/street-ticker/fy6-district, text): 18 matches no claim
+- "Chapel Streetflats · 54 sales" (/20/street-ticker/fy6-district, text): 54 matches no claim
+- "Chester Avenuehouses · 43 sales" (/20/street-ticker/fy6-district, text): 43 matches no claim
+- "Church Lanehouses · 15 sales" (/20/street-ticker/fy6-district, text): 15 matches no claim
+- "Clarence Avenuehouses · 17 sales" (/20/street-ticker/fy6-district, text): 17 matches no claim
+- "Compley Avenuehouses · 37 sales" (/20/street-ticker/fy6-district, text): 37 matches no claim
+- "Compton Closehouses · 21 sales" (/20/street-ticker/fy6-district, text): 21 matches no claim
+- "Coniston Avenue (Knott End on Sea)houses · 84 sales" (/20/street-ticker/fy6-district, text): 84 matches no claim
+- "Curzon Roadhouses · 48 sales" (/20/street-ticker/fy6-district, text): 48 matches no claim
+- "Derby Roadhouses · 21 sales" (/20/street-ticker/fy6-district, text): 21 matches no claim
+- "Derwent Closehouses · 21 sales" (/20/street-ticker/fy6-district, text): 21 matches no claim
+- "Dodgeons Closehouses · 25 sales" (/20/street-ticker/fy6-district, text): 25 matches no claim
+- "Douglas Avenuehouses · 23 sales" (/20/street-ticker/fy6-district, text): 23 matches no claim
+- "Dover Gardenshouses · 15 sales" (/20/street-ticker/fy6-district, text): 15 matches no claim
+- "Elm Avenuehouses · 23 sales" (/20/street-ticker/fy6-district, text): 23 matches no claim
+- "Eskdale Grovehouses · 14 sales" (/20/street-ticker/fy6-district, text): 14 matches no claim
+- "Fairmont Drivehouses · 17 sales" (/20/street-ticker/fy6-district, text): 17 matches no claim
+- "Falcon Drivehouses · 39 sales" (/20/street-ticker/fy6-district, text): 39 matches no claim
+- "First Avenuehouses · 15 sales" (/20/street-ticker/fy6-district, text): 15 matches no claim
+- "Fordstone Avenuehouses · 31 sales" (/20/street-ticker/fy6-district, text): 31 matches no claim
+- "Fylde Courtflats · 24 sales" (/20/street-ticker/fy6-district, text): 24 matches no claim
+- "Garstang Road Easthouses · 64 sales" (/20/street-ticker/fy6-district, text): 64 matches no claim
+- "Garstang Road Westhouses · 48 sales" (/20/street-ticker/fy6-district, text): 48 matches no claim
+- "Grasmere Roadhouses · 47 sales" (/20/street-ticker/fy6-district, text): 47 matches no claim
+- "Green Meadow Lanehouses · 21 sales" (/20/street-ticker/fy6-district, text): 21 matches no claim
+- "Greenheys Avenuehouses · 20 sales" (/20/street-ticker/fy6-district, text): 20 matches no claim
+- "Grosvenor Closeflats · 74 sales" (/20/street-ticker/fy6-district, text): 74 matches no claim
+- "Guildford Wayhouses · 18 sales" (/20/street-ticker/fy6-district, text): 18 matches no claim
+- "Hardhorn Roadhouses · 97 sales" (/20/street-ticker/fy6-district, text): 97 matches no claim
+- "Hardhorn Wayhouses · 14 sales" (/20/street-ticker/fy6-district, text): 14 matches no claim
+- "Harewood Closehouses · 34 sales" (/20/street-ticker/fy6-district, text): 34 matches no claim
+- "Hawkshead Roadhouses · 25 sales" (/20/street-ticker/fy6-district, text): 25 matches no claim
+- "Hawthorne Grovehouses · 35 sales" (/20/street-ticker/fy6-district, text): 35 matches no claim
+- "Hayfield Avenuehouses · 52 sales" (/20/street-ticker/fy6-district, text): 52 matches no claim
+- "Heaton Closehouses · 21 sales" (/20/street-ticker/fy6-district, text): 21 matches no claim
+- "Highcross Roadhouses · 74 sales" (/20/street-ticker/fy6-district, text): 74 matches no claim
+- "Hillside Avenuehouses · 20 sales" (/20/street-ticker/fy6-district, text): 20 matches no claim
+- "Hillside Drivehouses · 17 sales" (/20/street-ticker/fy6-district, text): 17 matches no claim
+- "Hodder Wayhouses · 24 sales" (/20/street-ticker/fy6-district, text): 24 matches no claim
+- "Holts Lanehouses · 42 sales" (/20/street-ticker/fy6-district, text): 42 matches no claim
+- "Ingol Gardenshouses · 13 sales" (/20/street-ticker/fy6-district, text): 13 matches no claim
+- "Kevin Avenuehouses · 13 sales" (/20/street-ticker/fy6-district, text): 13 matches no claim
+- "Kingfisher Drivehouses · 20 sales" (/20/street-ticker/fy6-district, text): 20 matches no claim
+- "Kingfisher Mewsflats · 32 sales" (/20/street-ticker/fy6-district, text): 32 matches no claim
+- "Knaresborough Closehouses · 20 sales" (/20/street-ticker/fy6-district, text): 20 matches no claim
+- "Lancaster Roadhouses · 51 sales" (/20/street-ticker/fy6-district, text): 51 matches no claim
+- "Lawnswood Avenuehouses · 28 sales" (/20/street-ticker/fy6-district, text): 28 matches no claim
+- "Levens Drivehouses · 23 sales" (/20/street-ticker/fy6-district, text): 23 matches no claim
+- "Lindsay Avenuehouses · 29 sales" (/20/street-ticker/fy6-district, text): 29 matches no claim
+- "Links Roadhouses · 69 sales" (/20/street-ticker/fy6-district, text): 69 matches no claim
+- "Longfield Avenuehouses · 29 sales" (/20/street-ticker/fy6-district, text): 29 matches no claim
+- "Longfield Placehouses · 26 sales" (/20/street-ticker/fy6-district, text): 26 matches no claim
+- "Longhouse Lanehouses · 27 sales" (/20/street-ticker/fy6-district, text): 27 matches no claim
+- "Lower Greenhouses · 18 sales" (/20/street-ticker/fy6-district, text): 18 matches no claim
+- "Lowick Drivehouses · 13 sales" (/20/street-ticker/fy6-district, text): 13 matches no claim
+- "Lune Viewhouses · 18 sales" (/20/street-ticker/fy6-district, text): 18 matches no claim
+- "Lynwood Drivehouses · 48 sales" (/20/street-ticker/fy6-district, text): 48 matches no claim
+- "Mains Lanehouses · 52 sales" (/20/street-ticker/fy6-district, text): 52 matches no claim
+- "Maldern Avenuehouses · 23 sales" (/20/street-ticker/fy6-district, text): 23 matches no claim
+- "Malvern Avenuehouses · 15 sales" (/20/street-ticker/fy6-district, text): 15 matches no claim
+- "Market Streethouses · 21 sales" (/20/street-ticker/fy6-district, text): 21 matches no claim
+- "Maycroft Avenuehouses · 20 sales" (/20/street-ticker/fy6-district, text): 20 matches no claim
+- "Mill Hey Avenuehouses · 14 sales" (/20/street-ticker/fy6-district, text): 14 matches no claim
+- "Mill Lanehouses · 14 sales" (/20/street-ticker/fy6-district, text): 14 matches no claim
+- "Moorfield Avenuehouses · 26 sales" (/20/street-ticker/fy6-district, text): 26 matches no claim
+- "Moorland Avenuehouses · 18 sales" (/20/street-ticker/fy6-district, text): 18 matches no claim
+- "Moorland Roadhouses · 29 sales" (/20/street-ticker/fy6-district, text): 29 matches no claim
+- "Moorland Roadflats · 29 sales" (/20/street-ticker/fy6-district, text): 29 matches no claim
+- "Moorwayhouses · 26 sales" (/20/street-ticker/fy6-district, text): 26 matches no claim
+- "Mossbourne Roadhouses · 25 sales" (/20/street-ticker/fy6-district, text): 25 matches no claim
+- "Myrtle Avenuehouses · 17 sales" (/20/street-ticker/fy6-district, text): 17 matches no claim
+- "Nightingale Drivehouses · 47 sales" (/20/street-ticker/fy6-district, text): 47 matches no claim
+- "Park Lanehouses · 107 sales" (/20/street-ticker/fy6-district, text): 107 matches no claim
+- "Park Roadhouses · 18 sales" (/20/street-ticker/fy6-district, text): 18 matches no claim
+- "Parkswayhouses · 47 sales" (/20/street-ticker/fy6-district, text): 47 matches no claim
+- "Pennine Wayhouses · 25 sales" (/20/street-ticker/fy6-district, text): 25 matches no claim
+- "Pilling Lanehouses · 90 sales" (/20/street-ticker/fy6-district, text): 90 matches no claim
+- "Quail Holme Roadhouses · 55 sales" (/20/street-ticker/fy6-district, text): 55 matches no claim
+- "Raybourne Avenuehouses · 18 sales" (/20/street-ticker/fy6-district, text): 18 matches no claim
+- "Rington Avenuehouses · 15 sales" (/20/street-ticker/fy6-district, text): 15 matches no claim
+- "Riverswayhouses · 20 sales" (/20/street-ticker/fy6-district, text): 20 matches no claim
+- "Rosemount Avenuehouses · 27 sales" (/20/street-ticker/fy6-district, text): 27 matches no claim
+- "Rosslyn Avenuehouses · 40 sales" (/20/street-ticker/fy6-district, text): 40 matches no claim
+- "Roylen Avenuehouses · 31 sales" (/20/street-ticker/fy6-district, text): 31 matches no claim
+- "Royston Roadhouses · 20 sales" (/20/street-ticker/fy6-district, text): 20 matches no claim
+- "Rutland Avenuehouses · 34 sales" (/20/street-ticker/fy6-district, text): 34 matches no claim
+- "Rydal Roadhouses · 43 sales" (/20/street-ticker/fy6-district, text): 43 matches no claim
+- "Salisbury Avenuehouses · 13 sales" (/20/street-ticker/fy6-district, text): 13 matches no claim
+- "Sandicroft Avenuehouses · 32 sales" (/20/street-ticker/fy6-district, text): 32 matches no claim
+- "Sandy Lane (Hambleton)houses · 15 sales" (/20/street-ticker/fy6-district, text): 15 matches no claim
+- "Sandy Lane (Preesall)houses · 53 sales" (/20/street-ticker/fy6-district, text): 53 matches no claim
+- "Sefton Avenuehouses · 47 sales" (/20/street-ticker/fy6-district, text): 47 matches no claim
+- "Sheringham Wayhouses · 54 sales" (/20/street-ticker/fy6-district, text): 54 matches no claim
+- "Skipton Avenuehouses · 17 sales" (/20/street-ticker/fy6-district, text): 17 matches no claim
+- "Stanley Avenuehouses · 17 sales" (/20/street-ticker/fy6-district, text): 17 matches no claim
+- "Station Roadhouses · 50 sales" (/20/street-ticker/fy6-district, text): 50 matches no claim
+- "Stocks Courtflats · 31 sales" (/20/street-ticker/fy6-district, text): 31 matches no claim
+- "Taywood Closehouses · 14 sales" (/20/street-ticker/fy6-district, text): 14 matches no claim
+- "The Conifersflats · 26 sales" (/20/street-ticker/fy6-district, text): 26 matches no claim
+- "The Crescenthouses · 35 sales" (/20/street-ticker/fy6-district, text): 35 matches no claim
+- "The Esplanadeflats · 33 sales" (/20/street-ticker/fy6-district, text): 33 matches no claim
+- "The Lapwingshouses · 20 sales" (/20/street-ticker/fy6-district, text): 20 matches no claim
+- "The Rowanshouses · 69 sales" (/20/street-ticker/fy6-district, text): 69 matches no claim
+- "Thirlmere Closehouses · 24 sales" (/20/street-ticker/fy6-district, text): 24 matches no claim
+- "Thornhill Avenuehouses · 13 sales" (/20/street-ticker/fy6-district, text): 13 matches no claim
+- "Tithebarn Streethouses · 35 sales" (/20/street-ticker/fy6-district, text): 35 matches no claim
+- "Tudor Closehouses · 14 sales" (/20/street-ticker/fy6-district, text): 14 matches no claim
+- "Victoria Roadhouses · 25 sales" (/20/street-ticker/fy6-district, text): 25 matches no claim
+- "Wembley Avenuehouses · 13 sales" (/20/street-ticker/fy6-district, text): 13 matches no claim
+- "Westbourne Courtflats · 13 sales" (/20/street-ticker/fy6-district, text): 13 matches no claim
+- "Westbourne Roadhouses · 34 sales" (/20/street-ticker/fy6-district, text): 34 matches no claim
+- "Westwood Avenuehouses · 41 sales" (/20/street-ticker/fy6-district, text): 41 matches no claim
+- "Wharfedale Courtflats · 26 sales" (/20/street-ticker/fy6-district, text): 26 matches no claim
+- "Willow Drivehouses · 13 sales" (/20/street-ticker/fy6-district, text): 13 matches no claim
+- "Winchester Drivehouses · 33 sales" (/20/street-ticker/fy6-district, text): 33 matches no claim
+- "Windsor Courtflats · 54 sales" (/20/street-ticker/fy6-district, text): 54 matches no claim
+- "Woodland Drivehouses · 24 sales" (/20/street-ticker/fy6-district, text): 24 matches no claim
+- "Wyreside Drivehouses · 17 sales" (/20/street-ticker/fy6-district, text): 17 matches no claim
+- "Wyvern Wayhouses · 25 sales" (/20/street-ticker/fy6-district, text): 25 matches no claim
+
+## Reused claims
+
+- None: every claim was verified in this run
+
+## Reviewer notes
+
+Advisory: numbers the reviewer flagged and its other remarks. The scan above decides what is unclaimed.
+
+- Shell access (Bash) was denied in this session, so I could not download any source file or run Python. Only web fetching was available. That was enough for the ONS CPI series but not for the Price Paid file (about 5 GB) or the UK HPI full file. As a result most claims are CANNOT VERIFY, and they need a rerun with shell access.
+- Where I could not reach the source, I checked the arithmetic inside the claims. It is consistent throughout: the pair-filter chain, the annualised rates from the stated ratios, the typical-house values, the regional totals, and the shares in moves-with-district, breakaway-counts and neighbour-separation.
+- hpi-spot-checks: the derivation's own figures give a median gap of 0.20 points a year when annualised over 30 years. Check the year count used in summary.json (ours_annualised_pct and hpi_annualised_pct). Dividing by 29 instead of 30 gives 0.21.
+- Chart spot-check: the CPI end value of 209 in PAGE.txt matches ONS D7BT (209.4).

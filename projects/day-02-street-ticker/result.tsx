@@ -136,7 +136,11 @@ function Group({ r, s, real, first }: { r: StreetResult; s: StreetSeries; real: 
   const values = def(s.index)
   const firstOwn = Number(s.sales[0].slice(0, 4))
   return (
-    <section className="st-group" aria-label={`${word} on ${name}${real ? ", real terms" : ""}`}>
+    <section
+      className="st-group"
+      data-k-row={`${name}, ${word.toLowerCase()}${real ? ", after inflation" : ""}`}
+      aria-label={`${word} on ${name}${real ? ", real terms" : ""}`}
+    >
       <h3 className="st-group-h">
         {word} <span className="st-muted">· {int(s.pairs)} repeat sales</span>
       </h3>
@@ -255,7 +259,7 @@ function StreetView({ r, real }: { r: StreetResult; real: boolean }) {
 export function StreetResultView({ result: r }: { result: StreetResult }) {
   const h = streetHeadline(r)
   return (
-    <article className="st-result" aria-label={`Result for ${streetName(r)}, ${r.file.district}`}>
+    <article className="st-result" data-k-data="" aria-label={`Result for ${streetName(r)}, ${r.file.district}`}>
       <p className="st-place">
         {streetName(r)}, <a href={`${BASE}/${districtKey(r.file.district)}`}>{r.file.district}</a> ·{" "}
         {fixApos(r.street.place)}
@@ -288,7 +292,11 @@ function DistrictGroup({ file, g, real, first }: { file: DistrictFile; g: Group;
   const la = `${file.la.name} (${lower})`
   const title = `${word} in ${d} ${dr.total >= 0 ? "rose" : "fell"} ${pct(Math.abs(dr.total))}${real ? " after inflation" : ""} since ${file.periods[0]}`
   return (
-    <section className="st-group" aria-label={`${word} in ${d}${real ? ", real terms" : ""}`}>
+    <section
+      className="st-group"
+      data-k-row={`${d}, ${word.toLowerCase()}${real ? ", after inflation" : ""}`}
+      aria-label={`${word} in ${d}${real ? ", real terms" : ""}`}
+    >
       <h3 className="st-group-h">
         {word} <span className="st-muted">· {int(file.district_pairs[g])} repeat sales</span>
       </h3>
@@ -406,7 +414,7 @@ export function DistrictResultView({ result: r }: { result: DistrictResult }) {
       if (returns(file, s).vsDistrict?.clear) n.clear++
     }
   return (
-    <article className="st-result" aria-label={`Postcode district ${file.district}`}>
+    <article className="st-result" data-k-data="" aria-label={`Postcode district ${file.district}`}>
       <p className="st-place">
         Postcode district {file.district} · {file.la.name}
       </p>

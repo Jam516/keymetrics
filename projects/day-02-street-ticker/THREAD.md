@@ -35,7 +35,7 @@ Is the ranking just cheap sales or redevelopment? Dropping pairs bought at under
 
 ## 6/7
 
-Where one district holds most of a local authority’s sales, the official UK House Price Index agrees with ours to a median 0.21 points a year.
+Where one district holds most of a local authority’s sales, the official UK House Price Index agrees with ours to a median 0.20 points a year.
 
 Consumer prices rose 109.4% over the same years. Price changes only: no rent or costs. Data: HM Land Registry, ONS.
 
