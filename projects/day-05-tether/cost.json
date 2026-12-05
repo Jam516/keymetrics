@@ -193,6 +193,12 @@
       "lever": "outside-judge",
       "change": "FAIL (re-run after restyle and new cards): 1 design must-fix, x-axis ticks of the Latin America chart overlap from 481 to ~570 px (the 375 px fix hid Dec 24 only under 480 px); numbers 31/31 (0 verified, 31 reused), copy PASS, LCP 1,147 ms",
       "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "PASS (re-run): x-tick overlap fixed with the same three ticks at every width; card alt opens with the headline; numbers 31/31 (0 verified, 31 reused), design PASS, copy PASS, LCP 1,126 ms",
+      "date": "2026-12-05"
     }
   ],
   "overrides": [],
