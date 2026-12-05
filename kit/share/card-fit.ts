@@ -11,6 +11,8 @@ export const MONO_FACE = "Geist Mono"
 /** kit/kit.css's tokens as sRGB hex (Satori reads no CSS variables). Keep in step. */
 export const ink = {
   paper: "#ffffff",
+  /** --k-panel, oklch(98.5% 0 0) */
+  panel: "#fafafa",
   ink: "#1f2328",
   ink2: "#4b5563",
   muted: "#6b7280",

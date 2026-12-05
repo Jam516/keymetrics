@@ -20,6 +20,7 @@ projects/day-NN-<slug>/
                  sources[], methods, claims[], card, tools[] (kit/project/types.ts)
   story.tsx      the page body: TSX composing kit components (no MDX)
   lookup.ts      template "lookup" only: the LookupData module named in project.json lookup.data
+  card.tsx       the social cards' visual, drawn from data/public (kit/project/story.ts CardModule)
   PLAN.md        Story, Finding I hope is true, Data, Format (Kofi writes it; /aim rewrites it)
   cost.json      started, minutes, tokens, usd, ambition[], overrides[], runs[]
   AIM.md CREW.md JUDGE.md FACTCHECK.md THREAD.md   written by the pipeline

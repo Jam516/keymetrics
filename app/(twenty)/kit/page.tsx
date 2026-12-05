@@ -140,7 +140,9 @@ function Specimen({ day }: { day: number }) {
         </ChartFrame>
       </article>
       <aside className="d-side">
-        <p className="d-label">Social card, 1200×630</p>
+        {/* Story cards are the kit's frame around the project's own visual (/kit/share);
+            a lookup's result pages keep this number card. */}
+        <p className="d-label">Lookup result card, 1200×630</p>
         <SocialCard
           day={day}
           before="A one-bed in Kensington & Chelsea costs"

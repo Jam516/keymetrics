@@ -31,10 +31,11 @@ import {
  * kit/fonts/og/OFL.txt). They are read from disk with fs when the PNGs are
  * prerendered at build time, so no network is needed.
  *
- * Interim (2026-12-05): the pages took the keymetrics.world look and the
- * skins are gone; the cards keep this layout, in the site's blue and with
- * the quiet "Day N of 20" mark, until they are redesigned around each
- * story's own data (phase 2 of that change), in the site's faces.
+ * Since 2026-12-05 a story's cards are the kit's frame around the project's
+ * own visual (kit/share/card-frame.tsx, kit/project/card-image.tsx). This
+ * number card (sentence, big number, bars, source) is what a lookup's result
+ * pages still use (/20/<slug>/<key>/card) and the /kit demos of them, in the
+ * site's blue with the "Day N of 20" mark.
  */
 
 const files = [

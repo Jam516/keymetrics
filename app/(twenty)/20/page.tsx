@@ -9,6 +9,9 @@ import "./hub.css"
 const DESCRIPTION =
   "One data story a day for 20 days: a chart, a finding and the sources behind it, by Kofi Kufuor."
 
+const HUB_CARD_ALT =
+  "The 20 days as twenty tiles, each published story's own picture in its day's tile, the rest still empty."
+
 export const metadata: Metadata = {
   title: "20 Days, 20 Data Stories · keymetrics.world",
   description: DESCRIPTION,
@@ -19,8 +22,13 @@ export const metadata: Metadata = {
     title: "20 Days, 20 Data Stories",
     description: DESCRIPTION,
     siteName: "keymetrics.world",
+    images: [{ url: "/20/card", width: 1200, height: 630, alt: HUB_CARD_ALT }],
   },
-  twitter: { card: "summary", creator: "@0xKofi" },
+  twitter: {
+    card: "summary_large_image",
+    creator: "@0xKofi",
+    images: [{ url: "/20/card", alt: HUB_CARD_ALT }],
+  },
 }
 
 /** lucide's arrow-right, as the site's cards draw it (components/card-shell.tsx). */

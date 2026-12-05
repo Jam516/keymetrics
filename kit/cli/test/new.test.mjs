@@ -51,6 +51,7 @@ describe("pnpm new", () => {
         "PLAN.md",
         "analysis/README.md",
         "build.py",
+        "card.tsx",
         "cost.json",
         "data/public/.gitkeep",
         "fetch.py",
@@ -108,6 +109,9 @@ describe("pnpm new", () => {
       assert.match(read(`${dir}/fetch.py`), /data" \/ "raw"/)
       assert.match(read(`${dir}/build.py`), new RegExp(`BUDGET_BYTES = ${DATA_BUDGETS[template]}\\b`))
       assert.doesNotMatch(read(`${dir}/build.py`), /\{\{\w+\}\}/)
+      // a working default card visual, so no card ships blank
+      assert.match(read(`${dir}/card.tsx`), /DefaultCardVisual/)
+      assert.doesNotMatch(read(`${dir}/card.tsx`), /\{\{\w+\}\}/)
       // build.py says when to use project.json appendix, and prints each data/public file's size.
       assert.match(read(`${dir}/build.py`), /"appendix"/)
       assert.match(read(`${dir}/build.py`), /for f in files:\s+print\(f"build\.py: +\{f\.relative_to\(PUBLIC\)/)

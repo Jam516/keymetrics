@@ -75,6 +75,25 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
   index bases, overclaiming words, link cues, 375 px) in
   `.claude/skills/build-day/SKILL.md` section 5 before its first `pnpm check`.
 
+## Social cards
+
+- One frame for every card (`kit/share/card-frame.tsx`): "Day N of 20" and
+  the globe + keymetrics.world at the top, the story's title in Fraunces
+  light at the bottom, nothing else in words. Sizes: 1200×630 (og:image),
+  1600×900 (X hero), 1080×1350 (4:5 portrait), and the hub's card at
+  `/20/card` with every story's visual in its day's tile. Text is sized to
+  read where the card is seen (X shows it ~500 px wide).
+- The visual between is the project's: `projects/<dir>/card.tsx`, a
+  Satori-drawn element (contract: `CardModule` in `kit/project/story.ts`),
+  made from the project's own `data/public` files. Art, not a chart: no
+  axes, few or no labels, the one highlight in `ink.accent` and the rest
+  `ink.grey`; any number it shows is already a claim. `card.alt` says what
+  the image shows. `pnpm new` scaffolds a card.tsx that returns the kit's
+  default (`card.bars` as columns, else `card.big`), so nothing ships blank.
+- Fonts for Satori are static cuts of the pages' faces in `kit/fonts/og/`
+  (`make-static.py`). Lookup result cards keep the number card
+  (`kit/share/og.tsx`).
+
 ## Files and ownership
 
 - Components live in `kit/<area>/` (for example `kit/charts/line.tsx`). Each

@@ -65,7 +65,7 @@ If the finding needs a component the kit lacks, stop and tell Kofi; don't hand-r
 - `lookup`: `lookup.ts` default-exports `LookupData`; `story.tsx` default-exports the short story under the context chart (copy `projects/day-00-rent-finder/`).
 - `scrolly`, `live`, `map-story`: `story.tsx` default-exports the body, rendered inside `StoryShell` (which already prints the headline, so pass `headingLevel={2}` to `LiveDashboard`).
 - Compute every number in `story.tsx` from `data/public/` rows; never type a figure into copy.
-- `project.json`: `title` states the finding with its number; `hook` one line; `methods` in plain words; `claims[]` for every number on the page, card and thread (headline, chart titles, body, card); `card` for the social images; `tools[]`.
+- `project.json`: `title` states the finding with its number; `hook` one line; `methods` in plain words; `claims[]` for every number on the page, card and thread (headline, chart titles, body, card); `card` (alt, plus the fields the default visual and the thread use) and `card.tsx`, the social images' visual drawn from `data/public` (kit/project/story.ts `CardModule`); `tools[]`.
 - Voice: clear, conversational, specific, no hype. Caveats at the point of the claim.
 
 ## 5. Pre-judge self-check

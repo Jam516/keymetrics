@@ -182,6 +182,7 @@ export function scaffold(spec, root = ROOT) {
   files["PLAN.md"] = tmpl("common/PLAN.md.tmpl")
   files["fetch.py"] = tmpl("common/fetch.py.tmpl")
   files["build.py"] = tmpl("common/build.py.tmpl")
+  files["card.tsx"] = tmpl("common/card.tsx.tmpl")
   files["analysis/README.md"] = fill(ANALYSIS_README, vars)
   files["data/public/.gitkeep"] = ""
   for (const [f, body] of Object.entries(DATA_FILES[spec.template])) files[`data/public/${f}`] = body

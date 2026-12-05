@@ -1,13 +1,13 @@
 import type { Metadata } from "next"
 
-import { cardFormats, type CardFormat } from "@/kit/share/og"
+import { frameSizes as cardFormats, type FrameFormat as CardFormat } from "@/kit/share/card-frame"
 import { getProjects, projectHref } from "@/kit/project/load"
 
 import "./share-docs.css"
 
 export const metadata: Metadata = {
   title: "Share cards · Kit · 20 Days, 20 Data Stories",
-  description: "Each project's social card at its three sizes: 1200×630, 1600×900 and 1080×1350.",
+  description: "The hub's card and each project's social card at three sizes: 1200×630, 1600×900 and 1080×1350.",
   robots: { index: false },
 }
 
@@ -18,25 +18,31 @@ const sizes: { format: CardFormat; path: string; use: string }[] = [
 ]
 
 /**
- * /kit/share: every visible project's share card at all three sizes, from
- * its PNG routes /20/<slug>/card[/hero|/portrait] (saved by pnpm assets).
- * One look for every day: the cards differ only in their CardSpec.
+ * /kit/share: the hub's card (/20/card) and every visible project's share
+ * card at all three sizes, from the PNG routes /20/<slug>/card[/hero|/portrait]
+ * (saved by pnpm assets). One frame for every card (kit/share/card-frame.tsx):
+ * the title, "Day N of 20" and keymetrics.world around the project's own
+ * visual (its card.tsx; kit/project/story.ts CardModule).
  */
 export default function SharePage() {
-  const projects = getProjects()
+  const cards = [
+    { key: "hub", title: "The hub (/20)", href: "/20" },
+    ...getProjects().map((p) => ({ key: p.slug, title: `Day ${p.day}: ${p.title}`, href: projectHref(p) })),
+  ]
   return (
     <main className="k-sharedocs">
       <h1>Share cards</h1>
       <p className="k-sharedocs-lede">
-        One CardSpec (project.json <code>card</code>) drawn three ways, each laid out for its aspect.
-        Projects serve them at <code>/20/&lt;slug&gt;/card</code>, <code>/card/hero</code> and{" "}
-        <code>/card/portrait</code>; <code>pnpm assets</code> saves them to <code>assets/</code>.
+        One frame for every card: the story&rsquo;s title, &ldquo;Day N of 20&rdquo; and keymetrics.world
+        around a visual the project draws from its own data (<code>card.tsx</code>; without one, the
+        kit&rsquo;s default from <code>card.bars</code>). Projects serve them at{" "}
+        <code>/20/&lt;slug&gt;/card</code>, <code>/card/hero</code> and <code>/card/portrait</code>;{" "}
+        <code>pnpm assets</code> saves them to <code>assets/</code>. The hub&rsquo;s card puts every
+        story&rsquo;s visual in its day&rsquo;s tile.
       </p>
-      {projects.map((p) => (
-        <section key={p.slug} className="k-sharedocs-day">
-          <h2>
-            Day {p.day}: {p.title}
-          </h2>
+      {cards.map((p) => (
+        <section key={p.key} className="k-sharedocs-day">
+          <h2>{p.title}</h2>
           <div className="k-sharedocs-row">
             {sizes.map(({ format, path, use }) => {
               const { width, height } = cardFormats[format]
@@ -44,11 +50,11 @@ export default function SharePage() {
                 <figure key={format} className={`k-sharedocs-fig k-sharedocs-${format}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- prerendered PNG routes, shown at their own size */}
                   <img
-                    src={`${projectHref(p)}/card${path}`}
+                    src={`${p.href}/card${path}`}
                     width={width}
                     height={height}
                     loading="lazy"
-                    alt={`Day ${p.day} share card, ${width}×${height}`}
+                    alt={`${p.title}: share card, ${width}×${height}`}
                   />
                   <figcaption>
                     {width}×{height} · {use}

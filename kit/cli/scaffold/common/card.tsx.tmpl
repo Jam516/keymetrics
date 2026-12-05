@@ -1,0 +1,20 @@
+import type { CardVisualProps } from "@/kit/project/story"
+import { DefaultCardVisual } from "@/kit/share/card-visual"
+
+/*
+ * The visual of Day {{DAY}}'s social cards (/20/{{SLUG}}/card, /card/hero,
+ * /card/portrait and its tile on the hub's card). The kit's frame adds the
+ * title, "Day {{DAY}} of 20" and keymetrics.world; this fills the rest.
+ *
+ * For now it is the kit's default: project.json card.bars as columns (the
+ * `hi` one in the accent), or card.big set large. Replace it with art drawn
+ * from this project's own data/public files: no axes, few or no labels, the
+ * one highlight in ink.accent and the rest ink.grey, and no number that is
+ * not already a claim. The contract (Satori: flexbox and inline SVG, sizes,
+ * colours) is CardModule in kit/project/story.ts; Days 2 and 5 are examples
+ * (projects/day-02-street-ticker/card.tsx, projects/day-05-tether/card.tsx).
+ * Look at it with pnpm dev at /20/{{SLUG}}/card, then update card.alt.
+ */
+export default function Card(props: CardVisualProps) {
+  return <DefaultCardVisual {...props} />
+}

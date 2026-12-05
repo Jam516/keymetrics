@@ -6,7 +6,7 @@
  *    server). Every link must answer 200 after redirects. Pages under
  *    /20 and /kit are crawled recursively; other internal pages (the
  *    portfolio) are only checked, not crawled.
- * 2. Every visible project page (/20/<slug>) and the sampled lookup result
+ * 2. The hub (/20), every visible project page (/20/<slug>) and the sampled lookup result
  *    pages have og:title, og:description, og:image, og:image:alt,
  *    twitter:card=summary_large_image and twitter:image, and each og:image
  *    answers 200 image/png at exactly 1200×630.
@@ -109,6 +109,7 @@ test("internal links from /20 and /kit all return 200", async ({ request }) => {
 })
 
 const ogPages = [
+  "/20",
   ...projects()
     .filter((p) => p.visible)
     .map((p) => `/20/${p.slug}`),
@@ -144,10 +145,11 @@ const CARD_SIZES = [
   ["/card/hero", { width: 1600, height: 900 }],
   ["/card/portrait", { width: 1080, height: 1350 }],
 ]
-for (const p of projects().filter((p) => p.visible)) {
-  test(`card sizes /20/${p.slug}`, async ({ request }) => {
+// The hub's card (/20/card) at the same three sizes, then every visible project's.
+for (const base of ["/20", ...projects().filter((p) => p.visible).map((p) => `/20/${p.slug}`)]) {
+  test(`card sizes ${base}`, async ({ request }) => {
     for (const [suffix, want] of CARD_SIZES) {
-      const path = `/20/${p.slug}${suffix}`
+      const path = `${base}${suffix}`
       const img = await request.get(path)
       expect(img.status(), `${path} status`).toBe(200)
       expect(img.headers()["content-type"], `${path} content-type`).toContain("image/png")
