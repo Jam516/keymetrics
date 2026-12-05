@@ -29,13 +29,13 @@
       "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
     },
     "worst-house-district": {
-      "fingerprint": "b66eeaee97b9bf12",
+      "fingerprint": "9bad187605f6fe30",
       "status": "PASS",
-      "value_found": "TS1 houses: 4,275 pairs; 3.48%/yr unshrunk (2.85×); 3.44%/yr (3.32–3.54), 2.82× in the chain; last of 2,136 in the chain; DL4 and TS3 are both joint last",
-      "how": "Same fits as best-house-district. In the chain, TS1 has the lowest central estimate and its joint-last set (DN31, FY1, DL4, TS3, TS1) contains DL4 and TS3. Unshrunk, TS3 comes out marginally lower than TS1.",
+      "value_found": "TS1 houses: 3.48% a year, 2.85x the 1995 price on my unshrunk fit (2.8x at 3.45%, inside the stated 3.3–3.5% range), 4,275 pairs (claim 4,274)",
+      "how": "pp-complete.csv (file of 27 Nov 2026). Kept category A, types D/S/T/F, sales to April 2026, in postcode areas TS/DL/SE/RM/FY/BN. Keyed each home on normalised PAON+SAON+street+postcode and paired consecutive sales. Dropped type changes, tenure changes and holds under 183 days. Dropped outliers more than 5 x 1.4826 x MAD from the median of the district x group x year1 x year2 cell, or of the area cell when the district cell had under 20 pairs. Dropped new-build first sales and pairs with 3 or more new builds in the same postcode between the two sales. Fitted a three-stage Case-Shiller index on annual periods (1995 to 2026, with 2026 = Jan–Apr) to the TS1 house pairs. Annualised change = exp(L2026 - L1995)^(1/30.6667) - 1. My fit is not shrunk, so the figures are approximate. 'Joint last with DL4, TS3' is consistent with my fits: DL4 3.49% (1,843 pairs), TS3 3.35% (2,672 pairs). I did not recompute the bootstrap ranges.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
+      "tree": "deb88de0201a0dcc790150766d630f854f41fa3e"
     },
     "house-district-gap": {
       "fingerprint": "9ba4c8559b944d4b",
@@ -253,50 +253,50 @@
       "model": "claude-opus-5-5",
       "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
     },
-    "sample-7f11d3a436": {
-      "fingerprint": "59de80e2a11bafc5",
+    "sample-8c44e659c6": {
+      "fingerprint": "f0639b0010a7aaea",
       "status": "PASS",
-      "value_found": "29 repeat sales (houses); street 8.76%/yr vs E17 houses 8.77%/yr; gap -0.00 pts/yr, 80% gap range -0.07 to +0.06 pts, so in line",
-      "how": "pp-complete.csv (Nov 2026 file, 5.56 GB). Kept category A, types D/S/T/F, sales before May 2026. Keyed homes on normalised PAON+SAON+street+postcode, paired consecutive sales, then dropped type or tenure changes, holds under 183 days, 5x1.4826xMAD outliers by district x group x y1 x y2 cell (postcode area if under 20), new-build first sales, and pairs with 3 or more new-build sales in the postcode between the two dates. E17 houses: 10,693 pairs. MARKHOUSE ROAD houses: 31 pairs, 29 after dropping q<0.3, where q = p1 / exp(median log p1 of E17 houses pairs with the same first-sale year). District CS 3-stage annual fit gives 8.77%/yr. Street residuals on 4 knot periods, CS weights, prior variance E12000007|houses from appendix/street_model.json (last iteration), noise multipliers omitted: gamma near 0, street 8.76%/yr, rounds to 8.8%.",
+      "value_found": "Revelon Road SE4 houses: 41 repeat sales (row says 40), 8.90% a year, gap with SE4 +0.01 pts (80% -0.23 to +0.25) = in line",
+      "how": "Area pairs as above. District SE4 houses: 2,621 pairs, 8.89% a year. Street pairs: street = REVELON ROAD within SE4, houses, after dropping pairs with first price under 0.3 x the median first price of the district's same-year pairs (none dropped). Street fit as in appendix/street_model.json: residuals against my SE4 index, four knot periods, Case-Shiller weights, the London|houses prior variances and q_bin_ratio noise iterations, Sigma scaled by band_scale^2. Gives 8.90% a year, within 1 point of 8.8%. The gap interval includes zero, so 'in line' agrees. The count is 41 against the row's 40 (2.5%, just outside the 2% tolerance). My rebuild differs from the author's counts by 0–2 pairs elsewhere too (TS1 +1, TS3 +2, FY1 +2, RM1 and DL4 exact), so a one-pair difference here does not show an error. See notes.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "d2ee9da2b80a5a5097999b192bec933a0b9f4cea"
+      "tree": "deb88de0201a0dcc790150766d630f854f41fa3e"
     },
-    "sample-28d87441c4": {
-      "fingerprint": "34d4248af451a8ff",
+    "sample-85b3f5f76a": {
+      "fingerprint": "f65230b240aab746",
       "status": "PASS",
-      "value_found": "201 repeat sales (flats; 81 first sold before 2002, 67 resold since 2016, so not ranked: under 300); unshrunk district fit 2.83x nominal = +35% real, 0.99%/yr real; North East Lincolnshire flats 2.77x = +32% real, 0.91%/yr",
-      "how": "Same pairs, DN31 flats: 201 exactly. CS 3-stage annual fit. CPI D7BT Jan-Apr 2026 mean 140.675 / 1995 mean 67.183 = 2.094. Unshrunk real yearly change is 0.99% against the page's 0.0%, which is just inside the 1-point tolerance. The 2026 period rests on only 2 DN31 pairs: the unshrunk index jumps from 197 (2025) to 283 (2026). The page's shrunk 212 sits beside the 2025 level, which is consistent with the year-to-year penalty damping that jump. The 300/30/30 thresholds match project methods.",
+      "value_found": "RM1 flats: 1,819 repeat sales, 5.27% a year (inside 5.13–5.38%)",
+      "how": "Area pairs as above. Case-Shiller fit of the RM1 flat pairs; annualised change as above. Count matches exactly. I did not check the rank (#3) or the joint-last label because I did not compute the whole board.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "d2ee9da2b80a5a5097999b192bec933a0b9f4cea"
+      "tree": "deb88de0201a0dcc790150766d630f854f41fa3e"
     },
-    "sample-242d1a38b5": {
-      "fingerprint": "d2c05258cc5aa6c6",
+    "sample-82b411edbd": {
+      "fingerprint": "557c0088434ce59a",
       "status": "PASS",
-      "value_found": "SE22 flats: 4,399 repeat sales; 7.99%/yr (bootstrap 10th-90th percentile 7.81-8.15%); 10.55x unshrunk",
-      "how": "Same pairs, SE22 flats: 4,399 vs 4,401 (within 2%; SE22 houses = 3,939, matching the page's houses board row of 3,938, so this row is the flats board). CS 3-stage annual fit, annualised (I2026/I1995)^(1/30.6667)-1 = 7.99%, inside 7.82-8.04%. 10.3x = 7.90%/yr, also inside. Bootstrap: 100 reps of district-only pairs. Rank #9 not checked (needs the whole board).",
+      "value_found": "FY1 flats: 625 repeat sales (row 623, 0.3% off), 2.33% a year (inside 2.023–2.380%), 2.03x since 1995 (2.0x)",
+      "how": "Area pairs as above. Case-Shiller fit of the FY1 flat pairs; multiple = exp(L2026 - L1995). I did not check the rank (#3).",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "d2ee9da2b80a5a5097999b192bec933a0b9f4cea"
+      "tree": "deb88de0201a0dcc790150766d630f854f41fa3e"
     },
-    "sample-ce2c6e2891": {
-      "fingerprint": "95e6a8739b309e53",
+    "sample-70af64c3f9": {
+      "fingerprint": "3ea4e1d835bd1bd8",
       "status": "PASS",
-      "value_found": "BD16 flats: 689 repeat sales; 2.49%/yr (bootstrap 2.15-2.82%); 2.13x",
-      "how": "Same pairs, BD16 flats: 689 exactly (houses 5,229, so this is the flats board). CS 3-stage annual fit gives 2.49%/yr, inside 2.39-2.84%. Bradford flats LA fit: 2.53%/yr. Rank and 'joint last' not checked (needs the whole board).",
+      "value_found": "Cornwall Street TS25 houses: street 2.45% a year, TS25 houses 4.14%, gap -1.69 pts (80% -2.70 to -0.68)",
+      "how": "TS25 house pairs: 5,763, Case-Shiller fit. Cornwall Street within TS25: 125 house pairs, 110 after the q >= 0.3 low-price rule. Street fit with the North East|houses prior, the noise iterations and band_scale^2 from appendix/street_model.json. All four figures (2.4%, 4.1%, -1.7, -2.7 to -0.7) match at the precision shown.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "d2ee9da2b80a5a5097999b192bec933a0b9f4cea"
+      "tree": "deb88de0201a0dcc790150766d630f854f41fa3e"
     },
-    "sample-c7e6421e47": {
-      "fingerprint": "cb1a396e6686c3e4",
+    "sample-837d2cb2fe": {
+      "fingerprint": "bc5c90496592395b",
       "status": "PASS",
-      "value_found": "DL4 houses: 2.86x since 1995 (3.49%/yr), 1,842 pairs",
-      "how": "Same pairs, DL4 houses: 1,842. CS 3-stage annual fit, exp(log index 2026 - 1995) = 2.863, rounds to 2.9x. Bootstrap 3.23-3.78%/yr. The County Durham LA fit is higher (3.60x), so shrinkage would pull DL4 up slightly; 2.9x is still consistent.",
+      "value_found": "The Strand BN2 flats: 595 repeat sales, +249% since 1995, 4.16% a year (inside 3.8–4.6%), gap with BN2 -2.46 pts (80% -2.86 to -2.06), gap with Brighton and Hove -2.76 pts, E&W flats 5.51% a year, pairs span 30 Jun 1995 to 28 Apr 2026",
+      "how": "BN2 flat pairs: 10,363, 6.63% a year. The Strand within BN2, flats: 595 pairs (none dropped by the q rule); street fit with the South East|flats prior from the appendix. Brighton and Hove flats: Case-Shiller fit on all BN pairs whose Price Paid district field is BRIGHTON AND HOVE (37,988 pairs), 6.92% a year, so the street is -2.76 pts behind (inside -3.1 to -2.3). E&W flats: every category A flat sale nationwide, same pipeline, 1,971,200 pairs, 5.51% a year. +249% against +254% is consistent: 4.2% a year compounds to about +254%. I did not check the rank 'No. 70 of 1,229' (whole board not computed); the 1,229 is the districts-ranked figure that passed earlier.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "d2ee9da2b80a5a5097999b192bec933a0b9f4cea"
+      "tree": "deb88de0201a0dcc790150766d630f854f41fa3e"
     }
   }
 }
