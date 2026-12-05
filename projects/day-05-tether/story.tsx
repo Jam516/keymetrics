@@ -173,11 +173,12 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
 
   // Ticks on each December quarter-end, labelled "Dec ’24" (not "’25") so the
   // March 2025 jump reads in 2025, then the last quarter-end in place of the
-  // December just before it; under 480px odd years are hidden.
+  // December just before it; under 480px odd years are hidden, and so is any
+  // tick within two years of the last one, which would run into its label.
   const xTicks = [
-    ...yearTicks(q.map((r) => r.date), { minor: (y) => y % 2 === 1 }).filter(
-      (t) => t.index < q.length - 4
-    ),
+    ...yearTicks(q.map((r) => r.date), { minor: (y) => y % 2 === 1 })
+      .filter((t) => t.index < q.length - 4)
+      .map((t) => (q.length - 1 - t.index <= 8 ? { ...t, minor: true } : t)),
     {
       index: q.length - 1,
       label: monthShort(lastQ.date),
