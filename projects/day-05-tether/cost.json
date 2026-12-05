@@ -175,6 +175,12 @@
       "lever": "outside-judge",
       "change": "FAIL: Numbers PASS (31/31, all reused from 6d8964d, $0), Design FAIL (race label truncates Cayman Islands at 375 px), Copy FAIL (2 overclaims: Bahamas pattern from two quarters; $132.4bn attributed to Tether), Performance/a11y PASS",
       "date": "2026-12-04"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: design must-fix (BVI dashed line contrast in chart 3), copy must-fix (race note says Tether's bills are taken out of the BVI line; only the rise above May 2024 is); numbers PASS (1 verified, 30 reused), performance PASS",
+      "date": "2026-12-05"
     }
   ],
   "overrides": [],

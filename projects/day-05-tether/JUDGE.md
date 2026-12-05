@@ -1,7 +1,7 @@
 ---
 verdict: FAIL
-tree: 722a51980f22f113d42e2ff71d42301729611fa2
-date: 2026-12-04
+tree: 3ae25f61c2b16c4f8b542350985591e8ce687d2d
+date: 2026-12-05
 ---
 
 # JUDGE: Ranked against every country’s US Treasury bills, Tether’s $122.8 billion is second only to the Cayman Islands
@@ -10,18 +10,17 @@ date: 2026-12-04
 | --- | --- | --- |
 | AIM.md present | PASS | |
 | CREW.md present | PASS | |
-| Numbers | PASS | 31 of 31 claims PASS, 0 unclaimed (FACTCHECK.md verdict: PASS, tree 722a5198 = this tree; reused). 0 verified this run and 31 reused from 6d8964d, where every claim PASSed and every fingerprint is unchanged. The rendered-page scan found no unclaimed number. Cost: $0. |
-| Design | FAIL | 1 must-fix, 7 should-fix (screens at 375 and 1440 px from dev server :3116 at eee1aa5, plus hero, portrait and the live page) |
-| Copy | FAIL | 2 overclaims (must-fix), 5 should-fix |
-| Performance / a11y | PASS | /20/tether: LCP 1,063 / 1,064 / 1,063 ms vs 1,200 ms; Lighthouse performance 1.0, accessibility 1.0, best practices 1.0, SEO 1.0 (all 3 runs); JS 152.5 KB of 210 KB; axe 27/27; links and OG: no broken link from /20/tether. Built in a temporary worktree at eee1aa5. Not this project: `pnpm ci:links` failed on 213 404s from /20/street-ticker to /20/street-ticker/<district> pages, and `pnpm ci:lighthouse` failed on /20/street-ticker LCP (1,215 ms). Both are Day 2's committed state. |
+| Numbers | PASS | 31 of 31 claims PASS, 0 unclaimed (FACTCHECK.md verdict: PASS, tree 3ae25f61 = this tree): 1 verified this run, 30 reused. Cost $2.79 (plus $2.60 for the interrupted run of 2026-12-04, verdict ERROR). |
+| Design | FAIL | 1 must-fix, 8 should-fix (screens at 375 and 1440 px from pnpm dev at 3ae0018, hero, portrait, live page) |
+| Copy | FAIL | 1 must-fix (factual error in a chart note), 5 should-fix; headline, hook, caveats and overclaims PASS |
+| Performance / a11y | PASS | /20/tether: LCP 1,060 / 1,066 / 1,060 ms vs 1,200 ms; Lighthouse performance 0.99-1.0, accessibility, best practices, SEO 1.0; JS 152.8 KB of 210 KB; axe 30/30; links: 0 broken, OG and card sizes pass for /20/tether. Not this project: ci:lighthouse fails on /20/street-ticker LCP (1,216 ms), and ci:links stopped at its 2,000-page cap on street-ticker's lookup links (0 broken). |
 
 ## Failures to fix
 
-- **Design, rubric 4 (legibility: text hidden):** at 375 px the bar race cuts the rank-1 label to "Cayman Islan…", so the one country still ahead of Tether isn't named in full. Fix: widen the label column, let the label wrap, or use "Cayman Is." with the full name in the row's accessible text.
-- **Copy, rubric 2 (overclaim), story.tsx ~line 378 and methods:** "In 2021 and 2022, the Bahamas line moved with Tether's bills" makes a two-year pattern out of two quarters. Claim `bahamas-tracks-tether-2021-22` covers only Q4 2021 and Q3 2022. Fix: "In two quarters of 2021 and 2022, the Bahamas line moved with Tether's bills…", and the same in methods.
-- **Copy, rubric 2 (overclaim / unsupported attribution), story.tsx ~lines 288–291:** the page calls $132.4bn "Tether's own headline figure" and quotes "direct and indirect". But claim `tether-headline-2026q3` adds bills and overnight repo itself rather than quoting a Tether figure for September 2026, and Tether's 1 May 2026 release ($141.1bn) also counts term repo. Fix: cite a Tether Q3 2026 statement of $132.4bn, or reword ("Add the overnight reverse repos … and the figure is $132.4 billion") and change the claim text to match.
+- **Design, rubric 4 (contrast):** chart 3's dashed British Virgin Islands line is drawn in `--k-grey`, about 1.6:1 on paper, under the 3:1 for graphics a reader must see; the text relies on its June 2024 jump and its drop in March 2025. Fix: draw it in `--k-muted` (4.6:1) at 1.5 px, keeping the dash.
+- **Copy, rubric 1 (factual error), story.tsx line 196 (bar race note):** "Tether's bills appear to sit in the British Virgin Islands line, so they are taken out of it there" says all of Tether's bills were removed, but the method removes only the line's rise above its May 2024 level, capped at Tether's bills (about $49.5bn in June 2024, not $80.9bn). Fix: "…so the line's rise above its May 2024 level (at most Tether's bills) is taken out of it there".
 
-Should-fix items (not required to pass). Design: the "Tether" label on the hero and portrait is the same grey as the other countries (make it ink and bold); Circle's darker grey bar in the race competes with Tether's; the line chart's "Tether moves to El Salvador" leader crosses both grey lines at 375 px and the marker sits on March, not January 2025; the "$18.5bn gap" label nearly touches Tether's peak; the dumbbell's "Passed / not yet" header is ambiguous ("Tether passed in"); the standfirst runs 13 lines at 375 px; the portrait leaves dead space right of "2nd"; the skeleton's back and byline links are 16–19 px tall (a kit-level issue). Copy: tweet 1 says "held" (use "reported holding") and lacks the note that a country's line sums every holder there; "largely stand for funds and custodians" has no claim or source; the El Salvador annotation's date; "Japan made the last step, not Tether" reads as a quip.
+Should-fix items (not required to pass). Design: the bracket says "$18.5bn gap" while its end labels ($122.8bn, $104.4bn) give $18.4bn; "Tether moves to El Salvador" marks the March 2025 jump, not the January move; the dumbbell's dashed "Tether, Sep 2026" rule runs into value labels (no digit hidden); the "Jun 2021 / Sep 2026" key sits between the Cayman and Tether rows; chart 3's x ticks "Dec '24" and "Sep '26" crowd at 375 px; check the race under reduced motion; the back link is 17 px tall; the cards say "every country's T-bills" without the one-company caveat. Copy: tweet 1 lacks the "each a sum of many holders" caveat; "largely stand for funds and custodians" has no claim or source; tweet 5 needs tweet 4 for context; tweet 4 wording ("held from", "unnamed Latin American holders"); tweet 6 is near 280 characters.
 
 ## Cannot verify
 - None.
