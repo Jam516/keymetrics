@@ -243,6 +243,12 @@
       "lever": "outside-judge",
       "change": "FAIL: numbers 33/33, design PASS (links underlined, kit too), perf PASS (LCP 1,063 ms); copy 1 must-fix: street finding scoped to streets with enough sales, claim covers streets measured since 1995",
       "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: numbers 33/33, perf PASS (LCP 1,061 ms); scope fix cleared; design 2 must-fix (same-years rate on late-start rows, \"in line\" wording), copy 2 must-fix (tweet 1 top/bottom not joint, \"Three checks on the ends\"), all pre-existing",
+      "date": "2026-12-05"
     }
   ],
   "overrides": [],
