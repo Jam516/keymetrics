@@ -442,7 +442,7 @@ export default function Story({ project, resultKey }: StoryProps) {
       </p>
       <p>
         Pairs whose first sale was a new build are left out: new homes sell at a premium, which would
-        understate growth. Keeping them would put all houses at{" "}
+        understate growth. Keeping them, and the pairs that span a rebuild in their postcode, would put all houses at{" "}
         {pct(nb.houses.with_newbuild_and_redevelopment_pairs_growth_1995_to_last_pct / 100, 1)} since 1995
         instead of {pct(nb.houses.excluded_growth_1995_to_last_pct / 100, 1)}. Our local-authority indices track
         the official UK House Price Index with a correlation of {recon.all_2005_2025.pearson_r.toFixed(2)} across{" "}
