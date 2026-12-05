@@ -133,7 +133,17 @@ function Group({ r, s, real, first }: { r: StreetResult; s: StreetSeries; real: 
   const ret = returns(file, s, real)
   const word = groupWord(s.group)
   const lower = word.toLowerCase()
-  const def = (v: (number | null)[] | null | undefined) => (real ? deflateSeries(v) : (v ?? []))
+  // A line that starts after 1995 (s.start > 0): every series is cut to the street's first year and
+  // rebased to it = 100, so the end labels match the ticker ("Index 196 (2007 = 100)"); the street's
+  // band uses the street's own base. Lines from 1995 keep the file's 1995 = 100.
+  const a = s.start
+  const rb = a > 0
+  const baseYear = rb ? file.periods[a] : file.base
+  const raw = (v: (number | null)[] | null | undefined) => (real ? deflateSeries(v) : (v ?? []))
+  const def = (v: (number | null)[] | null | undefined, base = raw(v)[a]) =>
+    rb ? raw(v).slice(a).map((x) => (x == null || !base ? null : (100 * x) / base)) : raw(v)
+  const streetBase = raw(s.index)[a]
+  const xs = rb ? file.periods.slice(a) : file.periods
   const series: LineSeries[] = [
     { name: `England and Wales (${lower})`, label: "E&W", values: def(file.national_index[s.group]), dashed: true },
     { name: `${file.la.name} (${lower})`, label: short(file.la.name, "Borough"), values: def(file.la_index[s.group]) },
@@ -143,8 +153,8 @@ function Group({ r, s, real, first }: { r: StreetResult; s: StreetSeries; real: 
   const vs = versus(ret.vsDistrict, d)
   const title = `${word} on ${name} ${ret.total >= 0 ? "rose" : "fell"} ${pct(Math.abs(ret.total))}${real ? " after inflation" : ""} since ${ret.from}${vs ? `, ${vs}` : ""}`
   const lastSale = s.sales[1]
-  const lastIdx = file.periods.indexOf(lastSale.slice(0, 4))
-  const followed = lastIdx >= 0 && lastIdx < file.periods.length - 2
+  const lastIdx = xs.indexOf(lastSale.slice(0, 4))
+  const followed = lastIdx >= 0 && lastIdx < xs.length - 2
   const rank = districtRank(d, s.group)
   const values = def(s.index)
   const firstOwn = Number(s.sales[0].slice(0, 4))
@@ -213,17 +223,17 @@ function Group({ r, s, real, first }: { r: StreetResult; s: StreetSeries; real: 
       <ChartFrame
         day={first ? project.day : undefined}
         title={title}
-        subtitle={`Repeat-sales price index, ${lower}, ${file.base} = 100${real ? " in 1995 prices (CPI)" : ""}, ${ret.from} to ${monthLong(CUTOFF)}, from ${int(s.pairs)} repeat sales. ${s.start > 0 ? `The street’s line starts in ${ret.from}, placed on ${d}’s ${file.base} = 100 scale. ` : ""}Shaded: the street’s 80% range`}
+        subtitle={`Repeat-sales price index, ${lower}, ${baseYear} = 100${real ? ` in ${baseYear} prices (CPI)` : ""}, ${ret.from} to ${monthLong(CUTOFF)}, from ${int(s.pairs)} repeat sales. ${rb ? `Every line starts at 100 in ${baseYear}, the street’s first year. ` : ""}Shaded: the street’s 80% range`}
         source={real ? SOURCE_REAL : SOURCE}
-        alt={`Line chart: ${title}. ${d} ${pctYear(ret.district ?? NaN)} a year, ${file.la.name} ${pctYear(ret.la ?? NaN)}, England and Wales ${pctYear(ret.national)}, against the street’s ${pctYear(ret.annualised)}${real ? ", all after inflation" : ""}.`}
+        alt={`Line chart, ${baseYear} = 100: ${title}. Street index ${int(values[values.length - 1] ?? NaN)}. ${d} ${pctYear(ret.district ?? NaN)} a year, ${file.la.name} ${pctYear(ret.la ?? NaN)}, England and Wales ${pctYear(ret.national)}, against the street’s ${pctYear(ret.annualised)}${real ? ", all after inflation" : ""}.`}
       >
         <LineChart
           series={series}
           highlight={name}
           compare={`${d} (${lower})`}
-          band={{ series: name, lo: def(s.lo), hi: def(s.hi), label: "80% range" }}
-          x={file.periods}
-          xTicks={yearTicks(file.periods)}
+          band={{ series: name, lo: def(s.lo, streetBase), hi: def(s.hi, streetBase), label: "80% range" }}
+          x={xs}
+          xTicks={yearTicks(xs)}
           format={int}
           endWidth={96}
           annotation={
@@ -237,7 +247,7 @@ function Group({ r, s, real, first }: { r: StreetResult; s: StreetSeries; real: 
                 }
               : undefined
           }
-          caption={`${word}: index values by year, ${file.base} = 100${real ? " in 1995 prices" : ""}`}
+          caption={`${word}: index values by year, ${baseYear} = 100${real ? ` in ${baseYear} prices` : ""}`}
         />
       </ChartFrame>
     </section>
