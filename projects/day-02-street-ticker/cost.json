@@ -207,6 +207,12 @@
       "lever": "depth",
       "change": "District board: Case-Shiller district index ranked on 1995-2026 annualised change with 80% pairs-bootstrap intervals (200 refits of the whole E&W -> LA -> district chain), a minimum-pairs rule, joint ranks, low-price and redevelopment robustness refits, UK HPI spot checks; streets that clearly break away from their district counted and listed",
       "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: numbers 28/33 (5 street-model claims CANNOT VERIFY; 5/5 sampled rows PASS); design 4 must-fix (end-label order, =1 ranks, -0.0 bounds, 'moved with' overclaim); copy 3 must-fix; performance PASS (LCP 1,062 ms)",
+      "date": "2026-12-05"
     }
   ],
   "overrides": [],
