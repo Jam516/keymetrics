@@ -5,10 +5,10 @@ pass: 31
 fail: 0
 cannot_verify: 0
 unclaimed: 0
-verified: 1
-reused: 30
+verified: 0
+reused: 31
 verdict: PASS
-tree: 3ae25f61c2b16c4f8b542350985591e8ce687d2d
+tree: 4ffb884e381dbb2d10756ff51584d3e71b791307
 ---
 # Fact-check: Ranked against every country’s US Treasury bills, Tether’s $122.8 billion is second only to the Cayman Islands
 
@@ -29,7 +29,7 @@ tree: 3ae25f61c2b16c4f8b542350985591e8ce687d2d
 | circle-first-itemised | Circle: no itemised figure before Q3 2022 | PASS | 2022 | The Jun 2022 Grant Thornton report has 3 pages, and its p.3 assertion (Caesar-shifted text) gives only USDC in circulation and the fair value of assets, with no Treasury line. Jul 2022 p.4: TOTAL U.S. TREASURY SECURITIES OWNED 42,373,557,970. Sep 2022: 38,266,665,983. The first itemised figure falls in Q3 2022. | reused (2026-12-04, commit 6d8964d) |
 | race-period | Short-term US Treasury holdings (bills), US$ billion, every country in TIC Table 3 against Tether’s directly held T-bills, quarter-ends, Q2 2021 to Q3 2026 | PASS | 22 | slt_table3 runs from 2020-01 to 2026-09. Quarter-ends from 2021-06 to 2026-09: 3 + 16 + 3 = 22 frames. The subtitle period 'Q2 2021 to Q3 2026' matches. | reused (2026-12-04, commit 6d8964d) |
 | combined-rank-bills | Tether and Circle together, $150.0 billion, would also be 2nd among holders of short-term Treasuries in September 2026. | PASS | 2 | 122,840 + 27,119 = 149,959m ($150.0bn), which falls between Cayman 225,492 and Ireland 105,915 → 2nd. | reused (2026-12-04, commit 6d8964d) |
-| tether-headline-2026q3 | Tether's release of 30 October 2026 puts its direct and indirect holdings of US Treasury bills at $132.4 billion at 30 September 2026; in its reserves report, that is its bills plus overnight reverse repos. | PASS | US$132.4 billion | I downloaded sources[9], the Tether press release (tether.io/news/tether-generates-1-5-billion-in-q3-net-operating-profit-as-reserve-buffer-doubles-to-almost-8-billion/), as dl/pr.html. Its paragraph on reserves at quarter-end reads: 'Total reserve assets at quarter-end were $191.5 billion ... Direct and indirect holdings of U.S. Treasury bills total $132.4 billion.' The claim gives 132.4, so it matches exactly. The release also names 'U.S. Treasury bills and reverse repurchase agreements' as the main source of income, which fits the sentence's description that the figure is bills plus overnight reverse repos. | this run |
+| tether-headline-2026q3 | Tether's release of 30 October 2026 puts its direct and indirect holdings of US Treasury bills at $132.4 billion at 30 September 2026; in its reserves report, that is its bills plus overnight reverse repos. | PASS | US$132.4 billion | I downloaded sources[9], the Tether press release (tether.io/news/tether-generates-1-5-billion-in-q3-net-operating-profit-as-reserve-buffer-doubles-to-almost-8-billion/), as dl/pr.html. Its paragraph on reserves at quarter-end reads: 'Total reserve assets at quarter-end were $191.5 billion ... Direct and indirect holdings of U.S. Treasury bills total $132.4 billion.' The claim gives 132.4, so it matches exactly. The release also names 'U.S. Treasury bills and reverse repurchase agreements' as the main source of income, which fits the sentence's description that the figure is bills plus overnight reverse repos. | reused (2026-12-05, claude-opus-5-5) |
 | cayman-ireland-bills-2026-09 | In September 2026 the Cayman Islands held $225.5 billion of short-term Treasuries and Ireland $105.9 billion. | PASS | 225.492 | TIC 2026-09 for_st_treas_pos: Cayman 225,492 → $225.5bn; Ireland 105,915 → $105.9bn. | reused (2026-12-04, commit 6d8964d) |
 | tether-rank-bills-2021q2 | In June 2021, at its first figure, Tether would have ranked 14th among holders of short-term Treasuries: 13 countries held more. | PASS | 14 | TIC 2021-06 for_st_treas_pos: 13 countries above 15,280. The list matches the derivation exactly (Ireland 130,042 … Canada 17,754). Next below is Mexico 13,437 → 14th. | reused (2026-12-04, commit 6d8964d) |
 | tether-passed-countries | Of the 13 countries ahead of Tether in June 2021, it had passed 12 by September 2026; only the Cayman Islands is still ahead. | PASS | 12 | Of the 13 countries, only Cayman (225,492) is above 122,840 at 2026-09. The 2026-09 values of the other 12 all match the derivation (Ireland 105,915 … France 21,421). | reused (2026-12-04, commit 6d8964d) |
@@ -55,10 +55,10 @@ Found by the deterministic scan of the rendered page, the card text and THREAD.m
 ## Reused claims
 
 - 30 from 2026-12-04, commit 6d8964d, fingerprint unchanged: tether-tbills-2026q3, tether-tbills-2021q2, tether-growth, tether-rank-bills, tether-rank-total, bvi-drop-2025-03, latam-rise-2025-03, latam-unlisted-rise-2025-03, latam-unlisted-2026-09, latam-unlisted-share-2026-09, bvi-jump-2024-06, circle-treasuries-2026-09, circle-first-itemised, race-period, combined-rank-bills, cayman-ireland-bills-2026-09, tether-rank-bills-2021q2, tether-passed-countries, latam-unlisted-share-range, bvi-share-2024, latam-unlisted-gap-2026-09, tether-rank-history, japan-bills-2026, tether-reserves-2026q3, tether-relocation-2025-01, tether-assurance-type, shl-elsalvador-2025-06, shl-bvi-2024-06, bahamas-tracks-tether-2021-22, tether-self-rank-2026-03
+- 1 from 2026-12-05, claude-opus-5-5, fingerprint unchanged: tether-headline-2026q3
 
 ## Reviewer notes
 
 Advisory: numbers the reviewer flagged and its other remarks. The scan above decides what is unclaimed.
 
-- I did not check the split given in the derivation (T-bills 122,839,738,995 + overnight reverse repos 9,518,706,336 = 132,358,445,331; my own arithmetic on those two numbers gives 132,358,445,331, which rounds to 132.4bn). The Q3 2026 ISAE 3000R reserves report could not be found: tether.to/en/transparency returned no PDF link through WebFetch, and data/public/stablecoin_tbills.json is not in this folder. The second half of the sentence ('in its reserves report, that is its bills plus overnight reverse repos') therefore rests on the author's reading of that report.
-- The title says Tether holds $122.8 billion in T-bills, while this claim gives $132.4 billion. Both are consistent if 122.8 is the bills line alone (122,839,738,995) and 132.4 adds overnight reverse repos. Readers will see both numbers, so the page should say plainly which one is ranked against countries.
+- None
