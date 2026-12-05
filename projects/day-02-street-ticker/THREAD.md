@@ -7,7 +7,7 @@
 ## 1/6
 <!-- attach: assets/interaction.mp4 (or assets/hero.png); alt text in assets/alt.txt -->
 
-Since 1995, house prices rose 16.2 times in Hackney’s E5 and 2.8 times in Middlesbrough’s TS1: the top and bottom of 2,136 postcode districts in England and Wales, each ranked with an error bar.
+Since 1995, house prices rose 16.2 times in Hackney’s E5 and 2.8 times in Middlesbrough’s TS1: the joint top and joint bottom of 2,136 postcode districts in England and Wales, each ranked with an error bar.
 
 All before inflation: consumer prices rose 2.1 times.
 

@@ -76,8 +76,12 @@ function Toggle() {
   )
 }
 
-/** "+1.9 pts a year (80% range 0.6 to 3.2)" or "In line (80% range −0.4 to 0.6)". */
-function ExcessValue({ x }: { x: Excess }) {
+/** "+1.9 pts a year (80% range 0.6 to 3.2)" or "No clear gap (80% range −0.4 to 0.6)". */
+function ExcessValue({ x, base }: { x: Excess; base?: string }) {
+  // For a street whose line starts after 1995 the gap is against the area over the street's own
+  // span (build.py: excess = street annualised − area annualised over periods[start]..end), so that
+  // rate is printed with it.
+  const b = base ? <span className="st-muted st-small">{base}</span> : null
   const r = (
     <span className="st-muted st-small">
       80% range {x.lo < 0 ? "−" : ""}
@@ -89,10 +93,12 @@ function ExcessValue({ x }: { x: Excess }) {
     <>
       <DeltaBadge value={x.value * 100} suffix=" pts" period="a year" />
       {r}
+      {b}
     </>
   ) : (
     <>
-      In line {r}
+      No clear gap {r}
+      {b}
     </>
   )
 }
@@ -137,6 +143,10 @@ function Group({ r, s, real, first }: { r: StreetResult; s: StreetSeries; real: 
   const rank = districtRank(d, s.group)
   const values = def(s.index)
   const firstOwn = Number(s.sales[0].slice(0, 4))
+  const end = file.periods[file.periods.length - 1]
+  const late = ret.from !== file.periods[0]
+  const over = (place: string, v: number | undefined) =>
+    late && v !== undefined ? `${place} over ${ret.from}–${end}: ${pctYear(v)} a year` : undefined
   return (
     <section
       className="st-group"
@@ -164,7 +174,7 @@ function Group({ r, s, real, first }: { r: StreetResult; s: StreetSeries; real: 
           <div>
             <dt>Against {d}</dt>
             <dd>
-              <ExcessValue x={ret.vsDistrict} />
+              <ExcessValue x={ret.vsDistrict} base={over(d, ret.district)} />
             </dd>
           </div>
         ) : null}
@@ -172,7 +182,7 @@ function Group({ r, s, real, first }: { r: StreetResult; s: StreetSeries; real: 
           <div>
             <dt>Against {la}</dt>
             <dd>
-              <ExcessValue x={ret.vsLa} />
+              <ExcessValue x={ret.vsLa} base={over(la, ret.la)} />
             </dd>
           </div>
         ) : null}
@@ -372,6 +382,7 @@ function DistrictGroup({ file, g, real, first }: { file: DistrictFile; g: Group;
 }
 
 function StreetTable({ file }: { file: DistrictFile }) {
+  const end = file.periods[file.periods.length - 1]
   const rows = [...file.streets].sort((a, b) => (a.street + (a.disambig ?? "")).localeCompare(b.street + (b.disambig ?? "")))
   if (!rows.length) return <p className="st-note">No street in {file.district} has 10 repeat sales of the same kind of home.</p>
   return (
@@ -403,12 +414,17 @@ function StreetTable({ file }: { file: DistrictFile }) {
                 <td>
                   <a href={`${BASE}/${st.key}`}>{streetName({ street: st })}</a>
                   <span className="st-sub">
-                    {lower(g)} · {int(s.pairs)} sales{ret.from !== file.periods[0] ? ` · from ${ret.from}` : ""}
+                    {lower(g)} · {int(s.pairs)} sales
+                    {ret.from !== file.periods[0] && ret.district !== undefined
+                      ? ` · from ${ret.from} · ${file.district} over ${ret.from}–${end}: ${pctYear(ret.district)}`
+                      : ret.from !== file.periods[0]
+                        ? ` · from ${ret.from}`
+                        : ""}
                   </span>
                 </td>
                 <td className="st-n">{pctYear(ret.annualised)}</td>
                 <td className="st-n">
-                  {!x ? "–" : x.clear ? `${x.value > 0 ? "+" : "−"}${Math.abs(x.value * 100).toFixed(1)} pts` : "in line"}
+                  {!x ? "–" : x.clear ? `${x.value > 0 ? "+" : "−"}${Math.abs(x.value * 100).toFixed(1)} pts` : "no clear gap"}
                 </td>
               </tr>
             )

@@ -109,7 +109,7 @@ const isJoint = (e: DEntry, shared: number) => e.joint_rank === 1 && (e.rank !==
 
 // Regional boards (`compact`) show REGION_ROWS rows, with the same columns as the national
 // boards: 40 rows of 10 sat in the landing page's HTML and its RSC payload and kept its LCP
-// over 1,200 ms on the throttled mobile profile. "Since 1995" is hidden under 480 px (.st-wide).
+// over 1,200 ms on the throttled mobile profile. "Since 1995" stays at 375 px (header on two lines).
 // Their captions (each region's counts) are data like their rows (data-k-data); the national
 // boards' captions are scanned (data-k-text).
 const REGION_ROWS = 3
@@ -449,7 +449,7 @@ export default function Story({ project, resultKey }: StoryProps) {
         them first sold before 2002 and {s.district_board.min_pairs.late} resold since 2016.
       </p>
       <p>
-        Three checks on the ends of the board. Dropping sales at under 0.3 times the local median price (a very
+        Two checks on the ends of the board, and one on the index itself. Dropping sales at under 0.3 times the local median price (a very
         low first price can inflate the later rise) keeps{" "}
         {rob.houses.without_low_price_pairs.top10_kept} of the top 10 and{" "}
         {rob.houses.without_low_price_pairs.bottom10_kept} of the bottom 10 house districts. Dropping every pair

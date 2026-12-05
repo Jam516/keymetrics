@@ -229,6 +229,15 @@
   .st-table .st-wide {
     display: none;
   }
+  /* District boards keep "Since 1995" (their 4th column) at 375 px: with its header on two
+     lines the five columns fit 335 px without horizontal scroll. The street boards still drop
+     their 3rd. */
+  .st-table .st-wide:nth-child(4) {
+    display: table-cell;
+  }
+  .st-table th.st-wide:nth-child(4) {
+    white-space: normal;
+  }
 }
 
 /* Landing: a static tape of the best and worst streets */

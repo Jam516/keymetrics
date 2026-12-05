@@ -311,12 +311,13 @@ export function boardDecimals(
 }
 
 /**
- * "in line with E5" when the 80% interval of the excess includes zero;
+ * "no clear gap with E5" when the 80% interval of the excess includes zero (no clear evidence of a
+ * difference, not an identical path);
  * otherwise "2.0 points a year ahead of E5" / "… behind E5".
  */
 export function versus(x: Excess | undefined, place: string) {
   if (!x) return undefined
-  if (!x.clear) return `in line with ${place}`
+  if (!x.clear) return `no clear gap with ${place}`
   return `${pts(x.value)} points a year ${x.value > 0 ? "ahead of" : "behind"} ${place}`
 }
 

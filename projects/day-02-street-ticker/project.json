@@ -257,7 +257,7 @@
     },
     {
       "id": "page-figures",
-      "text": "Each street page shows the street's change to January-April 2026 from 1995 (if its own first sale is before 2002) or from its first-sale year, the annualised change with its 80% range, its gap a year to its postcode district and local authority over the same years with the gap's 80% range ('in line' when that range includes zero), its district's national rank, and England and Wales over the same years; each district page shows the district's change since 1995, annualised with its 80% range and rank, and every street in it. Nominal or deflated by CPI.",
+      "text": "Each street page shows the street's change to January-April 2026 from 1995 (if its own first sale is before 2002) or from its first-sale year, the annualised change with its 80% range, its gap a year to its postcode district and local authority over the same years with the gap's 80% range ('no clear gap' when that range includes zero; for a street whose line starts after 1995, the district's annualised change over the same years is shown beside it), its district's national rank, and England and Wales over the same years; each district page shows the district's change since 1995, annualised with its 80% range and rank, and every street in it. Nominal or deflated by CPI.",
       "value": 80,
       "unit": "% range",
       "derivation": "From the district file (R2 v4): street index = cumulative sum of stored deltas; total, annualised, 80% interval and excess (with interval) as stored by build.py over the page span; rank and district interval as in districts-ranked; real = every series divided by calendar-year mean CPI D7BT (annualised x (CPI start / CPI end) ^ (1 / years)).",
