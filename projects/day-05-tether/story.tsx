@@ -171,14 +171,14 @@ export function chartStory({ project }: StoryProps): ChartStoryParts {
   const ticShort = "US Treasury, TIC Table 3 (short-term holdings)"
   const tetherShort = "Tether quarterly reserves reports"
 
-  // Ticks on each December quarter-end, labelled "Dec ’24" (not "’25") so the
-  // March 2025 jump reads in 2025, then the last quarter-end in place of the
-  // December just before it; under 480px odd years are hidden, and so is any
-  // tick within two years of the last one, which would run into its label.
+  // Ticks on every other December quarter-end (Dec 2021, Dec 2023), then the
+  // last quarter-end, the same at every width: the end-label gutter leaves a
+  // narrow plot, so yearly ticks, or any tick within two years of the last,
+  // ran into each other between 375 and 570px (Day 5's judge).
   const xTicks = [
-    ...yearTicks(q.map((r) => r.date), { minor: (y) => y % 2 === 1 })
-      .filter((t) => t.index < q.length - 4)
-      .map((t) => (q.length - 1 - t.index <= 8 ? { ...t, minor: true } : t)),
+    ...yearTicks(q.map((r) => r.date), { minor: () => false }).filter(
+      (t) => Number(q[t.index].date.slice(0, 4)) % 2 === 1 && q.length - 1 - t.index > 8
+    ),
     {
       index: q.length - 1,
       label: monthShort(lastQ.date),
