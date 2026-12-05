@@ -219,3 +219,18 @@
     break-inside: avoid;
   }
 }
+
+/* Links in step text need more than colour (WCAG 1.4.1): preflight resets text-decoration. */
+.k-scrolly-card a,
+.k-scrolly-inline a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--k-muted);
+  text-underline-offset: 3px;
+}
+.k-scrolly-card a:hover,
+.k-scrolly-inline a:hover,
+.k-scrolly-card a:focus-visible,
+.k-scrolly-inline a:focus-visible {
+  text-decoration-color: currentColor;
+}

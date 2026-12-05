@@ -60,3 +60,22 @@
   max-width: var(--k-measure);
   margin-top: var(--k-5);
 }
+
+/* Links in the story text need more than colour (WCAG 1.4.1): preflight resets text-decoration. */
+.k-cs-finding a,
+.k-cs-body a,
+.k-cs-caveat a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--k-muted);
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--k-dur) var(--k-ease);
+}
+.k-cs-finding a:hover,
+.k-cs-body a:hover,
+.k-cs-caveat a:hover,
+.k-cs-finding a:focus-visible,
+.k-cs-body a:focus-visible,
+.k-cs-caveat a:focus-visible {
+  text-decoration-color: currentColor;
+}
