@@ -253,50 +253,50 @@
       "model": "claude-opus-5-5",
       "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
     },
-    "sample-1264698ae0": {
-      "fingerprint": "559b8fac83288b1d",
+    "sample-b8254a16f2": {
+      "fingerprint": "ce73ef6f0420e239",
       "status": "PASS",
-      "value_found": "Newton Drive, FY3, houses: 90 repeat sales; 4.5% a year (4.492%); gap with FY3 +0.10 pts, 80% range −0.97 to +1.18, so in line",
-      "how": "pp-complete.csv (Last-Modified 27 Nov 2026). I kept category A sales of types D/S/T/F up to April 2026 and keyed each home on normalised PAON+SAON+street+postcode. Consecutive sales became pairs. I dropped type changes, tenure changes and holds under 183 days, then trimmed outliers more than 5×1.4826×MAD from the cell median (district×group×y1×y2, falling back to the postcode area when a cell has under 20 pairs). I also dropped pairs whose first sale was a new build, and pairs with 3 or more new-build sales in the same postcode between the two sales. To test this pipeline I ran it on TQ6, one of the appendix's sampled districts. It reproduced the appendix chain pair counts exactly (houses 2092, flats 653), and every TQ6 street I tried came out to 6 decimals (e.g. ABOVE TOWN houses 0.065864). FY3 houses: 6,728 pairs (the page says 6,729). My unshrunk Case-Shiller 3-stage annual index gives 4.39% a year. Newton Drive: 90 pairs, none removed by the q<0.3 low-price rule, across 17 FY3 8xx postcodes. I fitted the street with the appendix model: 4 knot periods, the final full_sample prior variances for E12000002|houses, q_bin_ratio, nu0=10, and band_scale 3.409. Result: 4.49% a year against the page's 4.4%. The page shows no range for this row, so the 1-point tolerance applies. The excess interval contains zero, which agrees with 'in line'.",
+      "value_found": "Queensbridge Road, E2 flats: 94 repeat sales; 8.15% a year; gap with E2 +0.06 pts, 80% range −0.51 to +0.62, so in line",
+      "how": "pp-complete.csv (downloaded 2026-12-05). Pairs built with the pairs-total rules: category A, D/S/T/F, to April 2026, home keyed on normalised PAON+SAON+street+postcode, consecutive sales, holds of 183 days or more, no type or tenure change, the 5×1.4826×MAD trim by district×group×y1×y2 cell (postcode-area fallback under 20), no new-build first sales, fewer than 3 new-build sales in the postcode between the two sales. E2 has 4,578 flat pairs, giving a standalone Case-Shiller three-stage annual index of 8.10% a year. Queensbridge Road has 94 pairs, none under the q<0.3 rule, so the count matches exactly. I refit the street with the appendix street model (knots 1995/2002/2008/2016, region E12000007 flats prior variances, 2 noise iterations, band_scale 1.84): 8.15% a year, 8.1% at the precision shown. The gap range includes zero, which agrees with 'in line'.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "1ef2405b07c2d3bec6663b4c432788980688e4eb"
+      "tree": "4acd058917e4582a1ce640263b9e9c7ffc1a3a90"
     },
-    "sample-e0d3ba0126": {
-      "fingerprint": "b8ecc37856d3a036",
+    "sample-b819332e6e": {
+      "fingerprint": "dd89ac6e96b9c751",
       "status": "PASS",
-      "value_found": "PR2 houses: 14,371 repeat sales; 4.72% a year; multiple 4.12× (+312%)",
-      "how": "Same pairs pipeline. PR2, D/S/T: 14,371 pairs, 0.06% off 14,363, well inside the 2% tolerance; 5,493 first sold before 2002 and 5,949 resold from 2016, so the district is eligible for ranking. Unshrunk Case-Shiller 3-stage on annual periods 1995–2026 (last period Jan–Apr): log index for the last period 1.4155, giving a multiple of 4.118. Annualised over 30.667 years that is 4.72%, inside the published 80% range of 4.6–4.8%. The multiple, +312% against +308%, agrees within the approximation the shrunk chain allows. I did not check the rank (No. 77 of 2,136), because that needs the whole national board.",
+      "value_found": "Kearsley Close, NE25 flats: street 1.40% a year; NE25 flats 3.46% a year; gap −2.06 pts, 80% range −3.45 to −0.65 (trails)",
+      "how": "Same pairs. This row is on the flat-street 'furthest behind' board. NE25 has 1,213 flat pairs; its standalone Case-Shiller index is 3.46% a year, 0.44 pt from 3.9%. Kearsley Close (all in NE25 0BL) has 117 pairs, 76 after the q≥0.3 low-price rule. The appendix street model (E12000001 flats, band_scale 1.84) gives 1.40% a year, 0.2 pt from 1.6%, and a gap of −2.06 pts (−3.45 to −0.65). The published −2.3 lies inside my range. My range excludes zero on the negative side, which agrees with 'behind'. All differences are within 1 pt and come from the district shrinkage (chain), which I did not refit.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "1ef2405b07c2d3bec6663b4c432788980688e4eb"
+      "tree": "4acd058917e4582a1ce640263b9e9c7ffc1a3a90"
     },
-    "sample-9b7ca254b2": {
-      "fingerprint": "12f540bf44f12d60",
+    "sample-1a39b1e4c8": {
+      "fingerprint": "177f082f15332528",
       "status": "PASS",
-      "value_found": "NP44 flats: 370 repeat sales; shrunk-chain approximation about 4.1–4.4× and 4.7–4.9% a year (unshrunk 5.68%, 5.45×)",
-      "how": "Same pairs pipeline. NP44, type F: 370 pairs (368 of them in Torfaen), against 369 published. Without shrinkage the Case-Shiller index gives 5.68% a year and 5.45×. That figure rests on the Jan–Apr 2026 period, which has only 2 resales: the log index jumps from 1.404 in 2025 to 1.695. In the published chain that increment would be pulled toward the Torfaen and E&W increments. Taking the 2025 level (exp 1.404 = 4.07×) plus a small Torfaen-like increment gives about 4.1–4.4×, or 4.7–4.9% a year. That sits inside the published 80% range of 4.58–5.03% and agrees with 4.2×. The match is approximate because I could not refit the full E&W→LA→district empirical-Bayes chain. I did not check the rank (2, joint first).",
+      "value_found": "GU19 houses: 1,613 repeat sales; 5.41% a year (my bootstrap 80%: 5.25–5.58%); 5.04× since 1995",
+      "how": "Same pairs. GU19 has D/S/T 1,613 pairs, an exact match, with 747 first sold before 2002 and 564 resold from 2016, so it is eligible for ranking. On a standalone Case-Shiller annual index, (I_2026/I_1995)^(1/30.6667)−1 = 5.41%, inside the published 5.35–5.55%. Multiple: 5.04×. The published 5.5% implies 5.17× (shown as 5.2×), and the published range implies 4.94–5.24×, so 5.2× is consistent. The joint-last rank was not checked because that needs the whole board.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "1ef2405b07c2d3bec6663b4c432788980688e4eb"
+      "tree": "4acd058917e4582a1ce640263b9e9c7ffc1a3a90"
     },
-    "sample-e796f2b603": {
-      "fingerprint": "437548c92542be34",
+    "sample-95db2a48f6": {
+      "fingerprint": "9ad547ef2bcf6d38",
       "status": "PASS",
-      "value_found": "Anchorage Mews, TS17, houses: street 3.06% a year; TS17 4.30%; gap −1.24 pts, 80% range −2.39 to −0.07",
-      "how": "Same pairs pipeline. TS17 houses: 7,672 pairs; unshrunk Case-Shiller gives 4.30% a year against 4.2% published, within 1 point. Anchorage Mews: 42 pairs, all in postcode TS17 6BG, none removed by the low-price rule. I fitted the street with the appendix model (E12000001|houses priors, band_scale 3.409), taking the district's last-period variance from 100 bootstrap refits. The street comes out at 3.06% against 3.0%. The gap of −1.24 pts falls inside the published −2.4 to −0.1, and my own interval of −2.39 to −0.07 almost reproduces it. The interval excludes zero on the negative side, which agrees with the street trailing its district.",
+      "value_found": "SE4 flats: 3,367 repeat sales; nominal 7.99% a year (10.56×); after inflation 5.42% a year, +405%",
+      "how": "Same pairs. SE4 F pairs = 3,367, against 3,366 claimed (0.03% off, within 2%). Standalone Case-Shiller index: nominal 7.99% a year, inside the board's 7.79–8.01% for SE4 flats. I deflated by ONS D7BT: the January–April 2026 mean of 140.675 divided by the 1995 figure of 67.2 gives 2.093. That makes the real multiple 10.56/2.093 = 5.05, or +405%, and the real rate 5.42% a year. Deflating the published nominal range gives 5.23–5.44% real, so 5.42% is inside it and within 1 pt of 5.3%. The +385% vs +405% gap is the chain shrinkage of the multiple (10.2× vs 10.56×). Rank 10 of 1,229 not checked (needs the whole board); 1,229 is covered by the already-passed districts-ranked claim.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "1ef2405b07c2d3bec6663b4c432788980688e4eb"
+      "tree": "4acd058917e4582a1ce640263b9e9c7ffc1a3a90"
     },
-    "sample-6cafc0d8c4": {
-      "fingerprint": "6541acf71024062b",
+    "sample-4fca23caa9": {
+      "fingerprint": "afa01170cf274302",
       "status": "PASS",
-      "value_found": "SE15 houses: 15.31x unshrunk (9.31%/yr) against the row's 15.6x (9.4%/yr)",
-      "how": "SE15 houses after the pairs-total filters: 3,570 pairs (board shows 3,571), 3,555 of them in Southwark. Case-Shiller index for Jan-Apr 2026 is 1,531, which is 9.31%/yr. That is within 1 point a year of 15.6x (9.4%/yr) and inside the board's 80% range of 9.26-9.48%.",
+      "value_found": "E5 houses: 15.89× (9.44% a year; my bootstrap 80%: 9.18–9.67%)",
+      "how": "Same pairs. E5 has D/S/T 1,590 pairs. Standalone Case-Shiller annual index: I_2026/I_1995 = 15.89×, which is 9.44% a year. The published 16.2× implies 9.51% a year, 0.07 pt away and inside my bootstrap range. The difference is consistent with the E&W→LA→district shrinkage, which I did not refit.",
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
-      "tree": "59da3f3dffa3b6be9bf9495be10089cb8f6a8f4f"
+      "tree": "4acd058917e4582a1ce640263b9e9c7ffc1a3a90"
     }
   }
 }
