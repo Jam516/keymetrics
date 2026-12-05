@@ -231,6 +231,12 @@
       "lever": "outside-judge",
       "change": "FAIL: numbers 33/33, design 0 must-fix, perf PASS (LCP 1,063 ms with the regional Since 1995 column back); copy 1 must-fix: methods sentence credits the 453.7% sensitivity to new-build first sales alone",
       "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: numbers 33/33, copy PASS after the new-build sentence fix, perf PASS (LCP 1,061 ms); design 1 must-fix: table and tape links have no visual cue (text-decoration none)",
+      "date": "2026-12-05"
     }
   ],
   "overrides": [],
