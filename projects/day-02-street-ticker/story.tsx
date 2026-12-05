@@ -82,7 +82,21 @@ function DistrictCell({ e }: { e: DEntry }) {
 /** "1", or "=1" for a district the data cannot separate from first (or last) place. */
 const rankCell = (e: DEntry) => (e.joint_rank === 1 && e.rank !== 1 ? "=1" : String(e.rank))
 
-function DistrictBoard({ title, rows, caption }: { title: string; rows: DEntry[]; caption: string }) {
+// Regional boards (`compact`) leave out the "Since 1995" multiple and show REGION_ROWS rows:
+// 40 of them sit in the landing page's HTML and its RSC payload, which kept its LCP over
+// 1,200 ms on the throttled mobile profile. The column is hidden at 375 px anyway.
+const REGION_ROWS = 3
+function DistrictBoard({
+  title,
+  rows,
+  caption,
+  compact = false,
+}: {
+  title: string
+  rows: DEntry[]
+  caption: string
+  compact?: boolean
+}) {
   return (
     <div className="st-board">
       <h3>{title}</h3>
@@ -97,9 +111,11 @@ function DistrictBoard({ title, rows, caption }: { title: string; rows: DEntry[]
             <th scope="col" className="st-n">
               A year
             </th>
-            <th scope="col" className="st-n st-wide">
-              Since {D.span[0]}
-            </th>
+            {compact ? null : (
+              <th scope="col" className="st-n st-wide">
+                Since {D.span[0]}
+              </th>
+            )}
             <th scope="col" className="st-n">
               Sales
             </th>
@@ -116,7 +132,7 @@ function DistrictBoard({ title, rows, caption }: { title: string; rows: DEntry[]
                 {pctYear(e.annualised)}
                 <span className="st-sub">{range(e.lo, e.hi)}</span>
               </td>
-              <td className="st-n st-wide">{times(e.total_return)}</td>
+              {compact ? null : <td className="st-n st-wide">{times(e.total_return)}</td>}
               <td className="st-n">{int(e.pairs)}</td>
             </tr>
           ))}
@@ -126,9 +142,9 @@ function DistrictBoard({ title, rows, caption }: { title: string; rows: DEntry[]
   )
 }
 
-function boardCaption(b: Board, g: Group, side: "best" | "worst", where: string) {
+function boardCaption(b: Board, g: Group, side: "best" | "worst", where: string, rows = b[side].length) {
   const n = side === "best" ? b.joint_first : b.joint_last
-  return `The ${b[side].length} ${noun(g)} districts with the ${side === "best" ? "highest" : "lowest"} yearly change of ${int(b.eligible)} ranked in ${where}, ${D.span[0]} to ${monthLong(s.cutoff_month)}. Under each figure, its 80% range. =1: its range overlaps the ${side === "best" ? "leader’s" : "last place’s"} (${int(n)} districts in all)`
+  return `The ${Math.min(rows, b[side].length)} ${noun(g)} districts with the ${side === "best" ? "highest" : "lowest"} yearly change of ${int(b.eligible)} ranked in ${where}, ${D.span[0]} to ${monthLong(s.cutoff_month)}. Under each figure, its 80% range. =1: its range overlaps the ${side === "best" ? "leader’s" : "last place’s"} (${int(n)} districts in all)`
 }
 
 function StreetCell({ e }: { e: SEntry }) {
@@ -309,13 +325,15 @@ export default function Story({ project, resultKey }: StoryProps) {
               <div key={g}>
                 <DistrictBoard
                   title={`${word(g)}: best in ${region}`}
-                  rows={r.best}
-                  caption={boardCaption(r, g, "best", region)}
+                  rows={r.best.slice(0, REGION_ROWS)}
+                  caption={boardCaption(r, g, "best", region, REGION_ROWS)}
+                  compact
                 />
                 <DistrictBoard
                   title={`${word(g)}: worst in ${region}`}
-                  rows={r.worst}
-                  caption={boardCaption(r, g, "worst", region)}
+                  rows={r.worst.slice(0, REGION_ROWS)}
+                  caption={boardCaption(r, g, "worst", region, REGION_ROWS)}
+                  compact
                 />
               </div>
             ) : null
