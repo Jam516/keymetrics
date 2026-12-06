@@ -5,12 +5,12 @@ pass: 20
 fail: 0
 cannot_verify: 0
 unclaimed: 0
-verified: 1
-reused: 19
+verified: 0
+reused: 20
 verdict: PASS
-tree: 99a4f032a3f8f6fca07fb83eb85b66c69a5897eb
+tree: db3243d39d6d838bf54f9025efcc774341f4e579
 ---
-# Fact-check: Ranked against every country’s US Treasury bills, Tether’s $122.8 billion is second only to the Cayman Islands
+# Fact-check: Tether Sovereignty
 
 | id | claim | status | value found | how it was re-derived | checked |
 | --- | --- | --- | --- | --- | --- |
@@ -22,7 +22,7 @@ tree: 99a4f032a3f8f6fca07fb83eb85b66c69a5897eb
 | latam-unlisted-rise-2025-03 | Short-term Treasuries held in Latin American countries TIC does not list separately, which include El Salvador, rose from $1.7 billion in February 2025 to $85.5 billion in March 2025. | PASS | 85.539 | Total Latin America minus the 12 listed countries: 2025-02 1,705m ($1.7bn), 2025-03 85,539m ($85.5bn). fctry-nov2022 lists EL SALVADOR 31089 in the Latin America block, and it is not one of the 12 listed countries. | reused (2026-12-04, commit 6d8964d) |
 | circle-treasuries-2026-09 | Circle's USDC reserves held $27.1 billion of Treasuries directly at 30 September 2026. | PASS | 27.12 | Circle Sep 2026 examination report: p.4 Circle Reserve Fund TOTAL U.S. TREASURY SECURITIES 25,361,578,416, plus p.5 Other reserve assets 1,757,678,272, = 27,119,256,688 → $27.1bn. Repo (36,654,000,000) is excluded. I did not check the N-MFP3 cross-check (25,361,578,415) because it is not a reader-facing number. | reused (2026-12-04, commit 6d8964d) |
 | circle-first-itemised | Circle: no itemised figure before Q3 2022 | PASS | 2022 | The Jun 2022 Grant Thornton report has 3 pages, and its p.3 assertion (Caesar-shifted text) gives only USDC in circulation and the fair value of assets, with no Treasury line. Jul 2022 p.4: TOTAL U.S. TREASURY SECURITIES OWNED 42,373,557,970. Sep 2022: 38,266,665,983. The first itemised figure falls in Q3 2022. | reused (2026-12-04, commit 6d8964d) |
-| race-period | US Treasury bills held, US$ billion: every country in the US Treasury’s figures against Tether’s own reports, quarter-ends, Q2 2021 to Q3 2026 | PASS | 22 quarter-ends (Q2 2021 to Q3 2026) | Downloaded slt_table3.txt from ticdata.treasury.gov. The date column runs 2020-01 to 2026-09 (81 months), so Sep 2026 is the latest month. I filtered dates to the months 03/06/09/12 between 2021-06 and 2026-09 inclusive and got 22: 2021-06, 2021-09, 2021-12, then 4 each for 2022 to 2025, then 2026-03, 2026-06, 2026-09. The subtitle in PAGE.txt, 'quarter-ends, Q2 2021 to Q3 2026', describes this period correctly, and the slider endpoints read 'Q2 2021' and 'Q3 2026'. | this run |
+| race-period | US Treasury bills held, US$ billion: every country in the US Treasury’s figures against Tether’s own reports, quarter-ends, Q2 2021 to Q3 2026 | PASS | 22 quarter-ends (Q2 2021 to Q3 2026) | Downloaded slt_table3.txt from ticdata.treasury.gov. The date column runs 2020-01 to 2026-09 (81 months), so Sep 2026 is the latest month. I filtered dates to the months 03/06/09/12 between 2021-06 and 2026-09 inclusive and got 22: 2021-06, 2021-09, 2021-12, then 4 each for 2022 to 2025, then 2026-03, 2026-06, 2026-09. The subtitle in PAGE.txt, 'quarter-ends, Q2 2021 to Q3 2026', describes this period correctly, and the slider endpoints read 'Q2 2021' and 'Q3 2026'. | reused (2026-12-06, claude-opus-5-5) |
 | tether-headline-2026q3 | Tether's release of 30 October 2026 puts its direct and indirect holdings of US Treasury bills at $132.4 billion at 30 September 2026; in its reserves report, that is its bills plus overnight reverse repos. | PASS | US$132.4 billion | I downloaded sources[9], the Tether press release (tether.io/news/tether-generates-1-5-billion-in-q3-net-operating-profit-as-reserve-buffer-doubles-to-almost-8-billion/), as dl/pr.html. Its paragraph on reserves at quarter-end reads: 'Total reserve assets at quarter-end were $191.5 billion ... Direct and indirect holdings of U.S. Treasury bills total $132.4 billion.' The claim gives 132.4, so it matches exactly. The release also names 'U.S. Treasury bills and reverse repurchase agreements' as the main source of income, which fits the sentence's description that the figure is bills plus overnight reverse repos. | reused (2026-12-05, claude-opus-5-5) |
 | cayman-ireland-bills-2026-09 | In September 2026 the Cayman Islands held $225.5 billion of short-term Treasuries and Ireland $105.9 billion. | PASS | 225.492 | TIC 2026-09 for_st_treas_pos: Cayman 225,492 → $225.5bn; Ireland 105,915 → $105.9bn. | reused (2026-12-04, commit 6d8964d) |
 | tether-rank-bills-2021q2 | In June 2021, at its first figure, Tether would have ranked 14th among holders of short-term Treasuries: 13 countries held more. | PASS | 14 | TIC 2021-06 for_st_treas_pos: 13 countries above 15,280. The list matches the derivation exactly (Ireland 130,042 … Canada 17,754). Next below is Mexico 13,437 → 14th. | reused (2026-12-04, commit 6d8964d) |
@@ -44,10 +44,11 @@ Found by the deterministic scan of the rendered page, the card text and THREAD.m
 ## Reused claims
 
 - 18 from 2026-12-04, commit 6d8964d, fingerprint unchanged: tether-tbills-2026q3, tether-tbills-2021q2, tether-rank-bills, tether-rank-total, bvi-drop-2025-03, latam-unlisted-rise-2025-03, circle-treasuries-2026-09, circle-first-itemised, cayman-ireland-bills-2026-09, tether-rank-bills-2021q2, tether-passed-countries, latam-unlisted-share-range, tether-rank-history, japan-bills-2026, tether-reserves-2026q3, tether-relocation-2025-01, tether-assurance-type, shl-elsalvador-2025-06
+- 1 from 2026-12-06, claude-opus-5-5, fingerprint unchanged: race-period
 - 1 from 2026-12-05, claude-opus-5-5, fingerprint unchanged: tether-headline-2026q3
 
 ## Reviewer notes
 
 Advisory: numbers the reviewer flagged and its other remarks. The scan above decides what is unclaimed.
 
-- Spot-check of the Q3 2026 race frame in PAGE.txt against the 2026-09 for_st_treas_pos values in slt_table3.txt: every country checked matches to $0.1bn. Cayman Islands 225,492 → $225.5bn; Ireland 105,915 → $105.9bn; United Kingdom 105,567 → $105.6bn; Luxembourg 87,333 → $87.3bn; Canada 37,427 → $37.4bn; Japan 32,373 → $32.4bn; British Virgin Islands 29,273 → $29.3bn; China, Mainland 25,223 → $25.2bn; Thailand 18,617 → $18.6bn; Bahamas 18,021 → $18.0bn.
+- None
