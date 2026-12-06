@@ -381,7 +381,7 @@ function StreetTable({ file }: { file: DistrictFile }) {
     <table className="st-table">
       <caption>
         The {int(rows.length)} streets in {file.district} with a price line, A to Z: the yearly rise since{" "}
-        {file.periods[0]} (or since the street’s first repeat sale, if later), and its gap with {file.district} over
+        {file.periods[0]} (or since the street’s first repeat sale, if that was after 2001), and its gap with {file.district} over
         the same years
       </caption>
       <thead>

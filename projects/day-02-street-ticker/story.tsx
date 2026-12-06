@@ -141,8 +141,8 @@ export function methodology({ project }: StoryProps): MethodologyParts {
           Shiller’s method), pulled toward its local authority’s where it has few sales.
         </p>
         <p>
-          A district is ranked once it has {int(s.district_board.min_pairs.pairs)} repeat sales of that kind of
-          home: {int(hh.houses.eligible)} districts for houses, {int(hh.flats.eligible)} for flats. Its 80% range
+          A district is ranked once it has at least {int(s.district_board.min_pairs.pairs)} repeat sales of that kind of home, with
+          at least {s.district_board.min_pairs.early} first sold before 2002 and {s.district_board.min_pairs.late} resold since 2016: {int(hh.houses.eligible)} districts for houses, {int(hh.flats.eligible)} for flats. Its 80% range
           comes from refitting everything {s.district_board.bootstrap_reps} times on resampled pairs (a bootstrap).
           Districts whose range reaches the leader’s are joint first; joint last likewise.
         </p>
