@@ -273,6 +273,12 @@
       "lever": "outside-judge",
       "change": "Re-run after the one-thing redesign and trims: FAIL, 2 must-fix (dialog ranking rule omits the 30/30 conditions; street table caption 'if later' wrong for 1996-2001 first sales); 17/17 claims (7 verified, 10 reused)",
       "date": "2026-12-06"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "Re-run after the two must-fixes: PASS, both FIXED, 0 new must-fix; 17/17 claims (5 verified, 12 reused)",
+      "date": "2026-12-06"
     }
   ],
   "overrides": [],
