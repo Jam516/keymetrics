@@ -109,50 +109,50 @@
       "model": "claude-opus-5-5",
       "tree": "885c3e75febdacfbc6b96e6dfa271e69c5911552"
     },
-    "sample-350760c020": {
-      "fingerprint": "54d8708a61e41f78",
+    "sample-9c1fa77e66": {
+      "fingerprint": "43138cc25c1ec326",
       "status": "PASS",
-      "value_found": "14 sales; 3.42% a year; excess vs DL4 -0.26 pts (80% -2.03 to +1.53), no clear gap",
-      "how": "DL4 houses on WESLEY CRESCENT (one postcode, DL4 1NQ): 14 pairs, none dropped by the q<0.3 rule. Street fit as in appendix street_model.json: knots 1995/2002/2008/2016, prior variances for E12000001|houses, 2 noise iterations, band_scale 3.409. It sits on my DL4 chain index (3.68% a year).",
+      "value_found": "Brookhouse Street, PR2, houses: 28 repeat sales (28 after the q<0.3 rule, all in PR2 2AN, so no 1 km split); about 4.7% a year; street-minus-district gap +0.02 pp a year (80% bootstrap -0.65 to +0.85 pp, includes zero, so no clear gap)",
+      "how": "pp-complete.csv (27 Nov 2026 file), category A, types D/S/T/F, sales to April 2026. Home key = normalised PAON|SAON|street|postcode. Consecutive sales paired, then dropped: type changes, tenure changes, holds under 183 days, pairs more than 5x1.4826xMAD from the median of their district x group x y1 x y2 cell (postcode area when the cell has under 20 pairs), new-build first sales, and pairs with 3 or more new-build sales in the postcode between the two sales. PR2 houses: 14,371 pairs, Case-Shiller three-stage fit on annual periods 1995 to 2026 (Jan-Apr), 4.72% a year. Street = district + pooled residual excess (sum of residuals / sum of hold years) = 4.74%, within 1 point of the 4.4% shown.",
       "checked": "2026-12-06",
       "model": "claude-opus-5-5",
-      "tree": "783437898147108911461f8fd93c09d9f394cde6"
+      "tree": "57b7af034aad69f55b9f12d2a3c54f599c8f6e80"
     },
-    "sample-de62457f98": {
-      "fingerprint": "78a537f32ad6f479",
+    "sample-3e58818c15": {
+      "fingerprint": "6c052714890f4d7c",
       "status": "PASS",
-      "value_found": "6,727 repeat sales; +69.1% after inflation; 1.73% a year real; my chain rank 24th from bottom of 2,136",
-      "how": "FY3 house pairs: 6,727 (page 6,729, within 2%). Chain index multiple 3.542, about 4.21% a year nominal. D7BT CPI: Jan-Apr 2026 mean 140.675 / 1995 mean 67.183 = 2.0939. Real multiple 1.691, so +69.1% and 1.73% a year, inside the page's 1.7-1.9% range. A plain Case-Shiller fit gives +78.5% and 1.91%; the page's 72.2% lies between my two fits. The rank (page 29, mine 24) is close but depends on the shrinkage details.",
+      "value_found": "E2 flats: 4,578 repeat sales (exact match); real multiple 5.20 (+420%); real annual change 5.52% (inside 5.4–5.6%)",
+      "how": "Same pair pipeline as above, E2 group F: 4,578 pairs. Raw Case-Shiller index Jan-Apr 2026 / 1995 = 10.882. CPI D7BT: mean of Jan-Apr 2026 = 140.675, mean of 1995 = 67.183, ratio 2.0939. Real multiple = 10.882 / 2.0939 = 5.197, giving 5.197^(1/30.6667) - 1 = 5.52% a year. The 5.4–5.6% range implies a multiple of about +402% to +432%, so +420% sits inside it. My own 200-draw bootstrap gives a real range of 5.37–5.70%. The rank (No. 6) was not checked because I did not compute the whole board.",
       "checked": "2026-12-06",
       "model": "claude-opus-5-5",
-      "tree": "783437898147108911461f8fd93c09d9f394cde6"
+      "tree": "57b7af034aad69f55b9f12d2a3c54f599c8f6e80"
     },
-    "sample-7d2cfcd6ae": {
-      "fingerprint": "8bb65fafdf0bfdb1",
+    "sample-abb7c39fd1": {
+      "fingerprint": "dc1823ccf6096f4b",
       "status": "PASS",
-      "value_found": "DH3 flats 2.30% a year, 2.01x since 1995; my chain rank 6th from bottom",
-      "how": "DH3 flat pairs: 444, main LA County Durham. Chain fit gives 2.30% (plain Case-Shiller 2.41%), both inside 2.03-2.42%. Multiple 2.01x (plain 2.08x), matching 2.0x. The page ranks it 4th; my approximate board puts NE37 and FY1 within 0.2 pt of it, so this place is not decisive either way.",
+      "value_found": "SE22 houses: 3,939 pairs (the page shows 3,938); raw annual 9.07% (own bootstrap 80% range 8.86–9.24%), multiple 14.31; 2025 index 1,488 (published 1,502)",
+      "how": "Same pair pipeline, SE22 group H, raw Case-Shiller fit with no empirical-Bayes chain. The 1995–2025 index tracks the published line closely (2025: 1,488 against 1,502). The gap comes from the thin Jan-Apr 2026 period: the raw index falls 3.8% from 2025 to 2026 (1,488 to 1,431), against -0.9% for Southwark. Shrinking that year's deviation toward the borough gives roughly the published 1,490 (14.9×, 9.2%). The raw 9.066% is 0.014 pp below the 9.08% lower bound, but my own bootstrap range overlaps the published value and range, and 'joint first' is consistent (9.36 is at or above the leader's lower bound of 9.353). The rank (#5) was not checked.",
       "checked": "2026-12-06",
       "model": "claude-opus-5-5",
-      "tree": "783437898147108911461f8fd93c09d9f394cde6"
+      "tree": "57b7af034aad69f55b9f12d2a3c54f599c8f6e80"
     },
-    "sample-6ec99c3d1e": {
-      "fingerprint": "35b2d03956b3f01d",
+    "sample-a83eaec0b5": {
+      "fingerprint": "d0ee905294bd7403",
       "status": "PASS",
-      "value_found": "16 sales; 3.76% a year; excess vs FY1 0.00 pts (80% -1.84 to +1.87), no clear gap",
-      "how": "FY1 houses on HOLLY ROAD (one postcode, FY1 2SF): 16 pairs, none dropped by the q rule. Street fit uses the appendix settings (E12000002|houses priors) on my FY1 chain index (3.76% a year).",
+      "value_found": "Tresham Walk, E9, flats: 10 repeat sales (all in E9 6EN, none dropped by the q<0.3 rule); about 7.9% a year; gap -0.41 pp a year (80% bootstrap -1.33 to +0.45 pp, includes zero, so no clear gap)",
+      "how": "Same pair pipeline, E9 group F: 2,933 pairs, raw Case-Shiller 8.32% a year. The street's 10 pairs have first sales from 1997 (before 2002) and resales up to 2021. Street = district + pooled residual excess = 7.88%, within 1 point of the 8.2% shown.",
       "checked": "2026-12-06",
       "model": "claude-opus-5-5",
-      "tree": "783437898147108911461f8fd93c09d9f394cde6"
+      "tree": "57b7af034aad69f55b9f12d2a3c54f599c8f6e80"
     },
-    "sample-348e123120": {
-      "fingerprint": "d2b87826f793915f",
+    "sample-0b0b8af7e5": {
+      "fingerprint": "97447b287fd05c19",
       "status": "PASS",
-      "value_found": "191 sales (Mar 1995-Apr 2026); +35.1%; 0.99% a year; vs NE3 -2.52 pts (80% -3.16 to -1.88); vs Newcastle -3.21 pts; E&W flats 5.50% a year; NE3 flats my rank 92 of 1,229",
-      "how": "NE3 flats on HIGH STREET (NE3 1HH and 1LL, about 0.2 km apart, so one cluster): 198 raw pairs, 7 dropped by q<0.3, leaving 191. First sale 1995-03-24, last resale 2026-04-28. Street fit uses the appendix settings (E12000001|flats priors, band_scale 1.841). 0.99% is inside the 0.5-1.8% range. The NE3 gap and its range match -2.6 (-3.2 to -1.9). The Newcastle gap -3.21 is inside -3.8 to -2.5. The E&W flats Case-Shiller fit gives 5.50% a year. The +35.1% vs the page's +39.8% follows from 0.99% vs 1.1% a year. The rank (page 120, mine 92) depends on the shrinkage details.",
+      "value_found": "SE4 houses: 2,624 pairs (the page shows 2,621, a 0.1% difference); real multiple 6.51 (+551%); real annual change 6.30% (inside 6.2–6.4%)",
+      "how": "Same pair pipeline, SE4 group H. Raw Case-Shiller multiple 13.637 nominal (published 13.18), divided by the CPI ratio 2.0939 = 6.513, giving 6.30% a year. The 6.2–6.4% range implies about +530% to +570%, so +551% sits inside it. My own bootstrap gives a real range of 6.14–6.48%. The rank (No. 7) was not checked.",
       "checked": "2026-12-06",
       "model": "claude-opus-5-5",
-      "tree": "783437898147108911461f8fd93c09d9f394cde6"
+      "tree": "57b7af034aad69f55b9f12d2a3c54f599c8f6e80"
     }
   }
 }
