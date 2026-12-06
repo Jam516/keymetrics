@@ -109,50 +109,50 @@
       "model": "claude-opus-5-5",
       "tree": "885c3e75febdacfbc6b96e6dfa271e69c5911552"
     },
-    "sample-9c1fa77e66": {
-      "fingerprint": "43138cc25c1ec326",
+    "sample-46a6c8ce0c": {
+      "fingerprint": "41a61ee53f244b9b",
       "status": "PASS",
-      "value_found": "Brookhouse Street, PR2, houses: 28 repeat sales (28 after the q<0.3 rule, all in PR2 2AN, so no 1 km split); about 4.7% a year; street-minus-district gap +0.02 pp a year (80% bootstrap -0.65 to +0.85 pp, includes zero, so no clear gap)",
-      "how": "pp-complete.csv (27 Nov 2026 file), category A, types D/S/T/F, sales to April 2026. Home key = normalised PAON|SAON|street|postcode. Consecutive sales paired, then dropped: type changes, tenure changes, holds under 183 days, pairs more than 5x1.4826xMAD from the median of their district x group x y1 x y2 cell (postcode area when the cell has under 20 pairs), new-build first sales, and pairs with 3 or more new-build sales in the postcode between the two sales. PR2 houses: 14,371 pairs, Case-Shiller three-stage fit on annual periods 1995 to 2026 (Jan-Apr), 4.72% a year. Street = district + pooled residual excess (sum of residuals / sum of hold years) = 4.74%, within 1 point of the 4.4% shown.",
+      "value_found": "24 repeat sales (flats, Nunhead Grove, SE15); CS fit 8.82% a year (page 8.1%, within 1 pt); street-minus-SE15 gap +0.68 pts (page: no clear gap)",
+      "how": "pp-complete.csv (downloaded 2026-12-06). Kept category A, types D/S/T/F, sales to 2026-04-30. Home key = normalised PAON|SAON|street|postcode; paired consecutive sales. Dropped type and tenure changes, holds under 183 days, and 5×1.4826×MAD outliers by district×group×y1×y2 cell (postcode-area fallback when the cell has under 20 pairs). Dropped new-build first sales and pairs with 3 or more new-build sales in the postcode strictly between the two dates. SE15 flats: 4,687 pairs. Street NUNHEAD GROVE: 24 pairs, none with q<0.3 (q = first price / district first-year median), postcodes SE15 3LS/3LX/3LY. Three-stage Case-Shiller on annual periods 1995–2026, using ln ratio and residual² regressed on years held. Annualised = mult^(1/30.6667)-1.",
       "checked": "2026-12-06",
       "model": "claude-opus-5-5",
-      "tree": "57b7af034aad69f55b9f12d2a3c54f599c8f6e80"
+      "tree": "d007e4931bd25e6d2f96ceb85f3d3dd4ade269e0"
     },
-    "sample-3e58818c15": {
-      "fingerprint": "6c052714890f4d7c",
+    "sample-443d3b0612": {
+      "fingerprint": "e87671cd828be671",
       "status": "PASS",
-      "value_found": "E2 flats: 4,578 repeat sales (exact match); real multiple 5.20 (+420%); real annual change 5.52% (inside 5.4–5.6%)",
-      "how": "Same pair pipeline as above, E2 group F: 4,578 pairs. Raw Case-Shiller index Jan-Apr 2026 / 1995 = 10.882. CPI D7BT: mean of Jan-Apr 2026 = 140.675, mean of 1995 = 67.183, ratio 2.0939. Real multiple = 10.882 / 2.0939 = 5.197, giving 5.197^(1/30.6667) - 1 = 5.52% a year. The 5.4–5.6% range implies a multiple of about +402% to +432%, so +420% sits inside it. My own 200-draw bootstrap gives a real range of 5.37–5.70%. The rank (No. 6) was not checked because I did not compute the whole board.",
+      "value_found": "191 repeat sales, Mar 1995 to Apr 2026 (exact match); real annualised −0.97% (inside −1.9% to −0.7%); real total −25.8% (page −33.2%, from the shrunk index); gap with NE3 −1.81 pts real (page −2.5; sign agrees, behind)",
+      "how": "Same pairs. NE3 flats: 2,870 pairs. Street HIGH STREET in NE3: 198 pairs, 191 after dropping q<0.3; postcodes NE3 1HH and NE3 1LL; first sale 1995-03-24, last 2026-04-28. Street CS multiple 1.553 nominal. Real = ×CPI1995 / CPI Jan–Apr 2026 (D7BT 67.183 / 140.675) = 0.742. Real annualised = 0.742^(1/30.6667)-1. Unshrunk NE3 flats CS: 3.30% nominal, 0.84% real. The gap is street minus district. Not recomputed: the rank (120 of 1,229) and E&W flats 3.0% real, which need the full national board and fit, and the Newcastle LA gap.",
       "checked": "2026-12-06",
       "model": "claude-opus-5-5",
-      "tree": "57b7af034aad69f55b9f12d2a3c54f599c8f6e80"
+      "tree": "d007e4931bd25e6d2f96ceb85f3d3dd4ade269e0"
     },
-    "sample-abb7c39fd1": {
-      "fingerprint": "dc1823ccf6096f4b",
+    "sample-be05dc4dcb": {
+      "fingerprint": "cd041469085f644a",
       "status": "PASS",
-      "value_found": "SE22 houses: 3,939 pairs (the page shows 3,938); raw annual 9.07% (own bootstrap 80% range 8.86–9.24%), multiple 14.31; 2025 index 1,488 (published 1,502)",
-      "how": "Same pair pipeline, SE22 group H, raw Case-Shiller fit with no empirical-Bayes chain. The 1995–2025 index tracks the published line closely (2025: 1,488 against 1,502). The gap comes from the thin Jan-Apr 2026 period: the raw index falls 3.8% from 2025 to 2026 (1,488 to 1,431), against -0.9% for Southwark. Shrinking that year's deviation toward the borough gives roughly the published 1,490 (14.9×, 9.2%). The raw 9.066% is 0.014 pp below the 9.08% lower bound, but my own bootstrap range overlaps the published value and range, and 'joint first' is consistent (9.36 is at or above the leader's lower bound of 9.353). The rank (#5) was not checked.",
+      "value_found": "SE22 houses: annualised 9.12% (inside 9.08–9.36%); multiple 14.54× (page 14.9×, approximate, from the shrunk index); 3,939 pairs; 1,500 first sold before 2002, 1,449 resold since 2016 (meets the ranking thresholds)",
+      "how": "Same pairs, SE22 houses (D/S/T). Unshrunk three-stage CS fit 1995 → 2026 (Jan–Apr) gives mult 14.541; (14.541)^(1/30.6667)-1 = 9.12%. Rank #5 and joint-first status not checked: that needs the whole board with bootstrap bounds.",
       "checked": "2026-12-06",
       "model": "claude-opus-5-5",
-      "tree": "57b7af034aad69f55b9f12d2a3c54f599c8f6e80"
+      "tree": "d007e4931bd25e6d2f96ceb85f3d3dd4ade269e0"
     },
-    "sample-a83eaec0b5": {
-      "fingerprint": "d0ee905294bd7403",
+    "sample-ad96f232ef": {
+      "fingerprint": "7895c336402cca24",
       "status": "PASS",
-      "value_found": "Tresham Walk, E9, flats: 10 repeat sales (all in E9 6EN, none dropped by the q<0.3 rule); about 7.9% a year; gap -0.41 pp a year (80% bootstrap -1.33 to +0.45 pp, includes zero, so no clear gap)",
-      "how": "Same pair pipeline, E9 group F: 2,933 pairs, raw Case-Shiller 8.32% a year. The street's 10 pairs have first sales from 1997 (before 2002) and resales up to 2021. Street = district + pooled residual excess = 7.88%, within 1 point of the 8.2% shown.",
+      "value_found": "33 repeat sales (houses, Canterbury Road, E10); CS fit 9.02% a year (page 8.6%, within 1 pt); gap with E10 +0.35 pts (page: no clear gap)",
+      "how": "Same pairs. E10 houses: 2,811 pairs. Street CANTERBURY ROAD: 33 pairs, none with q<0.3; postcodes E10 6EE/6EF/6EH; 1995-04-03 to 2026-02-06. CS annual fit, mult 14.125, annualised over 30.6667 years.",
       "checked": "2026-12-06",
       "model": "claude-opus-5-5",
-      "tree": "57b7af034aad69f55b9f12d2a3c54f599c8f6e80"
+      "tree": "d007e4931bd25e6d2f96ceb85f3d3dd4ade269e0"
     },
-    "sample-0b0b8af7e5": {
-      "fingerprint": "97447b287fd05c19",
+    "sample-818f121167": {
+      "fingerprint": "3e41c7c569d862b1",
       "status": "PASS",
-      "value_found": "SE4 houses: 2,624 pairs (the page shows 2,621, a 0.1% difference); real multiple 6.51 (+551%); real annual change 6.30% (inside 6.2–6.4%)",
-      "how": "Same pair pipeline, SE4 group H. Raw Case-Shiller multiple 13.637 nominal (published 13.18), divided by the CPI ratio 2.0939 = 6.513, giving 6.30% a year. The 6.2–6.4% range implies about +530% to +570%, so +551% sits inside it. My own bootstrap gives a real range of 6.14–6.48%. The rank (No. 7) was not checked.",
+      "value_found": "85 repeat sales, Mar 1998 to Dec 2025 (exact match); since 1995 +54.7% (page +60.7%, approximate); annualised 1.43% (inside 0.6–2.5%); gap with SK9 −2.53 pts (inside −3.3 to −1.5)",
+      "how": "Same pairs. SK9 flats: 2,097 pairs, CS 3.96% a year. Street CHURCH STREET: 85 pairs, none with q<0.3, all in postcode SK9 1AW; 1998-03-23 to 2025-12-11. Line = SK9 district index 1995→1998 × street CS 1998→2026 (Jan–Apr), annualised over 30.6667 years. Not recomputed: the Cheshire East gap, the rank (226 of 1,229) and the E&W flats 5.5%.",
       "checked": "2026-12-06",
       "model": "claude-opus-5-5",
-      "tree": "57b7af034aad69f55b9f12d2a3c54f599c8f6e80"
+      "tree": "d007e4931bd25e6d2f96ceb85f3d3dd4ade269e0"
     }
   }
 }
