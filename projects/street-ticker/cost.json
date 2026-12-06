@@ -279,6 +279,12 @@
       "lever": "outside-judge",
       "change": "Re-run after the two must-fixes: PASS, both FIXED, 0 new must-fix; 17/17 claims (5 verified, 12 reused)",
       "date": "2026-12-06"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "Re-run after the 0xTrends reframe (short title, finding in the hook, back row, cards): PASS, 0 must-fix (design and copy should-fixes recorded), 17/17 claims (5 verified, 12 reused), LCP 941 ms",
+      "date": "2026-12-06"
     }
   ],
   "overrides": [],
