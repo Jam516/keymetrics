@@ -205,6 +205,12 @@
       "lever": "outside-judge",
       "change": "Re-run after the one-thing redesign: PASS, 0 must-fix (design and copy should-fixes recorded), 20/20 claims (1 verified, 19 reused), LCP 1,099 ms",
       "date": "2026-12-06"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "Re-run after the 0xTrends reframe (short title, back row, cards): PASS, 0 must-fix (design and copy should-fixes recorded), 20/20 claims (0 verified, 20 reused), LCP 1,060 ms",
+      "date": "2026-12-06"
     }
   ],
   "overrides": [],
