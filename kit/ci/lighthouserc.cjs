@@ -34,7 +34,7 @@ function projectSlugs() {
   return readdirSync(dir, { withFileTypes: true })
     .filter((d) => d.isDirectory() && existsSync(join(dir, d.name, "project.json")))
     .map((d) => JSON.parse(readFileSync(join(dir, d.name, "project.json"), "utf8")).slug)
-    .filter((slug) => existsSync(join(ROOT, ".next", "server", "app", "20", `${slug}.html`)))
+    .filter((slug) => existsSync(join(ROOT, ".next", "server", "app", "trends", `${slug}.html`)))
     .sort()
 }
 

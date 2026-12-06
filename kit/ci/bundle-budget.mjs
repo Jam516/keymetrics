@@ -154,11 +154,11 @@ const projects = existsSync(projectsDir)
       .map((d) => readJson(join(projectsDir, d.name, "project.json")))
   : []
 for (const p of projects) {
-  const html = join(NEXT, "server", "app", "20", `${p.slug}.html`)
+  const html = join(NEXT, "server", "app", "trends", `${p.slug}.html`)
   // Hidden drafts (VERCEL_ENV=production) aren't prerendered: still measured from the route.
   add(`/trends/${p.slug}`, "/trends/[slug]", p.template, html, p.template === "map-story")
   if (p.template === "lookup") {
-    const dir = join(NEXT, "server", "app", "20", p.slug)
+    const dir = join(NEXT, "server", "app", "trends", p.slug)
     const first = existsSync(dir) ? readdirSync(dir).find((f) => f.endsWith(".html")) : undefined
     // No key prerendered (remote data renders every key on demand, or a
     // draft with no rows yet): webpack manifests carry no entryJSFiles, so

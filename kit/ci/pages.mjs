@@ -47,7 +47,7 @@ export function projects() {
         template: p.template,
         status: p.status,
         title: p.title,
-        visible: existsSync(join(PRERENDERED, "20", `${p.slug}.html`)),
+        visible: existsSync(join(PRERENDERED, "trends", `${p.slug}.html`)),
       }
     })
     .sort((a, b) => a.dir.localeCompare(b.dir))
