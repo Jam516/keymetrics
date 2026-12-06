@@ -95,28 +95,12 @@
       "sourceIndex": 0
     },
     {
-      "id": "ew-houses-flats",
-      "text": "Houses in England and Wales rose 479.0% (5.8 times) and flats 416.3% from 1995 to January-April 2026.",
-      "value": 479,
-      "unit": "%",
-      "derivation": "Case-Shiller three-stage weighted repeat-sales index on the pairs in pairs-total, houses (D/S/T) and flats (F) fitted separately, annual periods (year of each sale), 1995 = 100; stage 2 regresses squared stage-1 residuals on years held; (index for 2026, i.e. January-April sales, / 100 - 1) x 100.",
-      "sourceIndex": 0
-    },
-    {
       "id": "cpi-change",
       "text": "Consumer prices rose 109.4% (2.1 times) over the same period.",
       "value": 109.4,
       "unit": "%",
       "derivation": "ONS D7BT monthly CPI index: (mean of January-April 2026 / mean of the 12 months of 1995 - 1) x 100.",
       "sourceIndex": 1
-    },
-    {
-      "id": "streets-indexed",
-      "text": "322,319 street price lines (275,899 for houses, 46,420 for flats) on 298,585 streets with at least 10 repeat sales.",
-      "value": 322319,
-      "unit": "street series",
-      "derivation": "From the pairs in pairs-total on a named street, minus those whose first price is under 0.3 times the median first price of all pairs in the same postcode district x group (houses D/S/T, flats F) x first-sale year (median of log prices; 28,496 pairs, kept in the district, LA and E&W indices): street = normalised street name within a postcode district, split into separate streets where its postcodes (ONSPD Nov 2026 coordinates) are more than 1 km apart (single linkage); group flats (F) and houses (D/S/T); count street-group combinations with 10 or more pairs.",
-      "sourceIndex": 0
     },
     {
       "id": "moves-with-district",
@@ -135,52 +119,12 @@
       "sourceIndex": 0
     },
     {
-      "id": "robustness",
-      "text": "Refitting without pairs whose first price was under 0.3 times the local median keeps 10 of the top 10 and 9 of the bottom 10 house districts; dropping every pair with any new home sold in its postcode between the two sales keeps 10 and 10.",
-      "value": 10,
-      "unit": "districts",
-      "derivation": "Refit the E&W -> LA -> district chain (districts-ranked) on (a) pairs with first price >= 0.3 x the median first price of their district x group x first-sale year, (b) pairs with no category A new-build sale in their full postcode strictly between the two sales; rank the same ranked districts; count overlap with the published top and bottom 10. First and last stay E5 and TS1 in both.",
-      "sourceIndex": 0
-    },
-    {
-      "id": "band-calibration",
-      "text": "Street bands were widened until, on sales held back from the fit, they held the street's estimate 79% of the time for houses and 80% for flats (checked on a seeded random sample of districts; national coverage summed from per-district counts).",
-      "value": 79,
-      "unit": "% coverage",
-      "derivation": "Files: the Price Paid complete file (source 0), ONSPD (source 2, postcode lat/long), appendix/street_model.json (SM, every setting of the street model and the national quantities its fit estimated, written by the build from the code) and appendix/street_model_districts.json (SD, per-district counts). Steps: (1) pairs per SM.pairs.rules and SM.pairs.then_dropped, numbered in SM.pairs.order; (2) street series per SM.streets (street name within a district, postcodes chained within 1 km, >= 10 pairs after the low-price rule q < 0.3, q per SM.streets.low_price_rule) and 'measured since 1995' per SM.streets.measured_since_1995 (incl. the rebuilt rule); (3) fit every series of a district per SM.fit: residual r against the district log index and Case-Shiller weight from cs_a/cs_b in that district's SM.sample.districts[].district_chain_inputs, piecewise-linear design X over SM.fit.knots, ridge prior per region x group from SM.fit.full_sample (iteration 0, then 2 robust iterations, each with its own q_bin_ratio and prior_variance, phi with nu0 = 10), then Sigma x band_scale^2 (SM.fit.band_scale); (4) outputs per SM.outputs. The street model is checked by refitting a seeded sample of districts, not the whole country: SM.sample.districts (numpy default_rng(20).choice of 5 of the 2,257 districts with a street measured since 1995: E13, EX1, LN1, TQ6, TR14) holds, per district, the chain inputs and every street's expected annualised change, 80% range, excess over the district with its 80% range and verdict (6 dp) and the district's counts. The district index itself is the chain of the district claims (district-boards). Split-half per SM.calibration: u = numpy default_rng(seed).random(N) over the N = SM.calibration.street_pairs_N street pairs in pair order (a district's street pairs are the contiguous slice street_pairs_in_national_sequence.first .. +count); half A = u < 0.5; fit half A with SM.calibration.check_seed_half_a_fit (seed 11), cA and vA from it; unshrunk WLS on half B with sandwich variance vB; covered when |cB - cA| < 1.2816 sqrt(k^2 vA + vB), k = SM.fit.band_scale (3.4093 houses, 1.8415 flats, chosen by bisection for 80% on seed 7); streets per SM.calibration.streets (>= 25 half-B pairs). Compare per sampled district: calibration_check_seed (streets, covered and each street's d, vA, vB, nB). National: sums over SD.districts of calibration_covered / calibration_streets = 25,162 / 31,901 = 78.9% houses, 6,850 / 8,604 = 79.6% flats (SM.calibration.national).",
-      "sourceIndex": 0
-    },
-    {
-      "id": "newbuild-sensitivity",
-      "text": "Keeping new-build first sales and rebuild-spanning pairs would put houses at 453.7% since 1995 instead of 479.0%.",
-      "value": 453.7,
-      "unit": "%",
-      "derivation": "Refit the England and Wales houses index on the pairs before the new-build and redevelopment exclusions (1,038,275 + 164,558 more house pairs); index 2026 / 100 - 1.",
-      "sourceIndex": 0
-    },
-    {
-      "id": "hpi-reconciliation",
-      "text": "Our local-authority indices and the UK House Price Index agree with a correlation of 0.93 across 317 local authorities (growth 2005-2025).",
-      "value": 0.93,
-      "unit": "correlation",
-      "derivation": "For each local authority in both (317), our all-types repeat-sales index (fitted as a deviation from E&W) growth from the 2005 mean to the 2025 mean vs UK HPI 'Index' annual means for its AreaCode; Pearson correlation across LAs. Ours is higher by a median 1.06 points (82.16% vs 80.92%). Flats vs FlatIndex: r = 0.9, ours lower by a median 7.94 points.",
-      "sourceIndex": 3
-    },
-    {
       "id": "flats-caveat",
       "text": "Flat indices are less validated: across 317 local authorities ours rose a median 35.8% from 2005 to 2025 against 44.9% in the UK HPI flats index.",
       "value": -7.94,
       "unit": "pp",
-      "derivation": "As hpi-reconciliation, flats: our LA flats index (deviation from E&W flats) growth 2005 mean to 2025 mean vs UK HPI FlatIndex annual means; medians across LAs.",
+      "derivation": "For each local authority in both our data and the UK House Price Index (317), our flats repeat-sales index (fitted as a deviation from the England and Wales flats index) growth from its 2005 annual mean to its 2025 annual mean, against the UK HPI FlatIndex annual means for the same AreaCode; medians across the 317 authorities: 35.8% ours against 44.9% for the UK HPI (ours lower by a median 7.94 points).",
       "sourceIndex": 3
-    },
-    {
-      "id": "holdout-errors",
-      "text": "Median error predicting 2025-26 resale prices: street index 9.4%, district index 9.5%, England and Wales index 11.2% (checked on a seeded random sample of districts).",
-      "value": 9.4,
-      "unit": "%",
-      "derivation": "Files: the Price Paid complete file (source 0), ONSPD (source 2, postcode lat/long), appendix/street_model.json (SM, every setting of the street model and the national quantities its fit estimated, written by the build from the code) and appendix/street_model_districts.json (SD, per-district counts). Steps: (1) pairs per SM.pairs.rules and SM.pairs.then_dropped, numbered in SM.pairs.order; (2) street series per SM.streets (street name within a district, postcodes chained within 1 km, >= 10 pairs after the low-price rule q < 0.3, q per SM.streets.low_price_rule) and 'measured since 1995' per SM.streets.measured_since_1995 (incl. the rebuilt rule); (3) fit every series of a district per SM.fit: residual r against the district log index and Case-Shiller weight from cs_a/cs_b in that district's SM.sample.districts[].district_chain_inputs, piecewise-linear design X over SM.fit.knots, ridge prior per region x group from SM.fit.full_sample (iteration 0, then 2 robust iterations, each with its own q_bin_ratio and prior_variance, phi with nu0 = 10), then Sigma x band_scale^2 (SM.fit.band_scale); (4) outputs per SM.outputs. The street model is checked by refitting a seeded sample of districts, not the whole country: SM.sample.districts (numpy default_rng(20).choice of 5 of the 2,257 districts with a street measured since 1995: E13, EX1, LN1, TQ6, TR14) holds, per district, the chain inputs and every street's expected annualised change, 80% range, excess over the district with its 80% range and verdict (6 dp) and the district's counts. The district index itself is the chain of the district claims (district-boards). Holdout per SM.holdout.rule: refit on pairs resold before 2025 with SM.holdout.train_fit and the district's holdout_district_chain_inputs; predict each 2025-26 resale on a street with a training series from the first price plus the index change from the first sale's year to 2024 plus the full-sample E&W change from 2024 to the resale year (SM.holdout.ew_full_sample_log_index); median |log error| x 100 for the street, district and E&W (SM.holdout.ew_train_log_index) indices. Compare per sampled district: SM.sample.districts[].holdout (test pairs, three medians). National (445,602 test pairs, SM.holdout.national.street_subset): street 9.39, district 9.52, E&W 11.20; the national medians are not a sum of district figures, so they are checked through the sample.",
-      "sourceIndex": 0
     },
     {
       "id": "page-figures",

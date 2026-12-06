@@ -456,7 +456,15 @@ export function DistrictResultView({ result: r }: { result: DistrictResult }) {
           ))}
         </div>
       ))}
-      <h3 className="st-group-h st-streets-h">Streets in {file.district}</h3>
+      {/* The A to Z streets fold away (closed by default), so the page leads with the
+          district's own figures; still server-rendered inside data-k-data, so the
+          fact-check samples its rows. */}
+      <details className="st-streets">
+        <summary>
+          <h3 className="st-streets-h">
+            Streets in {file.district} ({int(file.streets.length)})
+          </h3>
+        </summary>
       {n.all ? (
         <p className="st-note">
           {n.clear === 0
@@ -465,6 +473,7 @@ export function DistrictResultView({ result: r }: { result: DistrictResult }) {
         </p>
       ) : null}
       <StreetTable file={file} />
+      </details>
     </article>
   )
 }
