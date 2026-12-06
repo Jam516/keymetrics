@@ -37,15 +37,6 @@
       "model": "claude-opus-5-5",
       "tree": "deb88de0201a0dcc790150766d630f854f41fa3e"
     },
-    "house-district-gap": {
-      "fingerprint": "9ba4c8559b944d4b",
-      "status": "PASS",
-      "value_found": "Published ends give 9.513 − 3.455 = 6.06 pp. Re-derived gap: 5.96 pp (E5 − TS1, unshrunk), 5.98 pp (chain best − worst). Re-derived joint counts: first 4 (unshrunk) or 3 (chain); last 11 (unshrunk) or 5 (chain)",
-      "how": "Annualised values from 16.2278× and 2.8338× over 30.6667 years, compared with my fits. The gap matches within the approximation; the ends' 80% ranges allow 5.7–6.4. The '=1' marks on the boards are consistent with 4 joint first and 3 joint last. My approximate bootstraps do not reproduce exactly 4 and 3 because the widths of the ranges depend on the author's exact EB chain.",
-      "checked": "2026-12-05",
-      "model": "claude-opus-5-5",
-      "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
-    },
     "flat-districts": {
       "fingerprint": "fd22208fda8d30a7",
       "status": "PASS",
@@ -65,40 +56,13 @@
       "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
     },
     "district-boards": {
-      "fingerprint": "12e74aeb929da21c",
+      "fingerprint": "1c730da4c7d435da",
       "status": "PASS",
-      "value_found": "10 districts per national list (houses best, houses worst, flats best, flats worst); rows spot-checked against my refit",
-      "how": "PAGE.txt national boards (lines 230-460): each lists ranks 1-10 with A year plus its 80% range, Since 1995 multiple and Sales; regional boards show 3 per region with the same columns. Joint flags follow the stated rule from the displayed ranges. Highest lower bound is E5's 9.353%: E8 (upper 9.67), SE15 (9.48) and SE22 (9.36) reach it and E9 (9.350) does not, so 4 share first. Lowest upper bound is TS1's 3.55%: DL4 (lower 3.38) and TS3 (3.46) reach it and TS26 (3.57) does not, so 3 share last. Spot rows rebuilt from pp-complete.csv (category A, D/S/T/F, to Apr 2026; pairs built as in pairs-total gave 11,136,348 against the claimed 11,137,107) with a three-stage Case-Shiller fit on annual periods (unshrunk): E5 houses 1,589 pairs (board 1,590), 9.48%/yr, inside 9.353-9.706; TS1 4,275 pairs (board 4,274), 3.48%/yr, inside 3.29-3.55; multiple = (1+r)^30.6667 is consistent on every row checked. I did not rerun the full chain or the 200 bootstraps, so ranks and the exact range bounds were not recomputed.",
-      "checked": "2026-12-05",
+      "value_found": "5 districts per table; 2,136 house and 1,229 flat districts ranked",
+      "how": "Price Paid complete file (pp-complete.csv, 29.66M rows). Pairs built per pairs-total gave 11,136,659 pairs (author: 11,137,107). I refitted the chain: Case-Shiller 3-stage for E&W, then each ONSPD LA as a deviation from E&W, then each district as a deviation from its majority LA, with year-to-year deviations shrunk by a Paule-Mandel between-unit variance per year. Ranking rule (>=300 pairs, >=30 first sold before 2002, >=30 resold 2016+) gives exactly 2,136 house and 1,229 flat districts. Houses top 5 is the same set: E8 9.42%, E5 9.34%, SE15 9.28%, E9 9.23%, SE22 9.01%; multiples 15.2-15.8x against 14.9-16.2x on the page. Houses bottom: TS1 3.45% (last, as on the page), TS3 3.62%, TS26 3.63%, DL4 3.68%, then FY1 3.76% and DN31 3.78% (a near-tie for 5th). Flats top 5 match in order: E8 8.5%, E5 8.4%, E9 8.3%, E10 8.2%, SE15 8.1%. Flats bottom: SR2 1.83% (last), FY1 2.12%, SR5 2.13%, NE37 2.15%, DL3 2.24%, DH3 2.30%. Most of my point estimates fall inside the page's 80% ranges; E5, SE22 and DL4 are about 0.02-0.07 pt outside. I did not rerun the 200-refit bootstrap.",
+      "checked": "2026-12-06",
       "model": "claude-opus-5-5",
-      "tree": "59da3f3dffa3b6be9bf9495be10089cb8f6a8f4f"
-    },
-    "chart-indices": {
-      "fingerprint": "79a723248a0c9019",
-      "status": "PASS",
-      "value_found": "E&W houses 579.1; CPI 209.39; TS1 285 unshrunk / 282 chain; E5 1,589 unshrunk (inside the published band 1,552–1,713) / 1,544 chain",
-      "how": "E&W houses: Case-Shiller on all 9,149,257 house pairs. CPI: Jan–Apr 2026 mean D7BT ÷ 1995 mean × 100. District indices as above.",
-      "checked": "2026-12-05",
-      "model": "claude-opus-5-5",
-      "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
-    },
-    "ew-return": {
-      "fingerprint": "0da118966294ccc5",
-      "status": "PASS",
-      "value_found": "467.6% (index 567.60)",
-      "how": "E&W 3-stage repeat-sales index on all 11,136,346 kept pairs, January–April 2026 against 1995. This is 0.1 points above the claim, which is within the effect of my 761-pair difference from the author's pair set.",
-      "checked": "2026-12-05",
-      "model": "claude-opus-5-5",
-      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
-    },
-    "ew-houses-flats": {
-      "fingerprint": "85419623b9a801ed",
-      "status": "PASS",
-      "value_found": "Houses 479.07% (5.79×); flats 416.56%",
-      "how": "Separate E&W repeat-sales fits for houses and flats. Houses match. Flats are 0.26 points above 416.3%, which I treat as reproduction noise from the slightly different pair set.",
-      "checked": "2026-12-05",
-      "model": "claude-opus-5-5",
-      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
+      "tree": "783437898147108911461f8fd93c09d9f394cde6"
     },
     "cpi-change": {
       "fingerprint": "f7fa5477be5ed3f8",
@@ -108,33 +72,6 @@
       "checked": "2026-12-05",
       "model": "claude-opus-5-5",
       "tree": "5fbb01078c35d0f9d2a00c1253bcc320dfe20a97"
-    },
-    "ew-annualised": {
-      "fingerprint": "45e65632dd0a4e4f",
-      "status": "PASS",
-      "value_found": "5.83% all, 5.89% houses, 5.50% flats",
-      "how": "(I2026/I1995)^(1/30.667) − 1, using the E&W fits above.",
-      "checked": "2026-12-05",
-      "model": "claude-opus-5-5",
-      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
-    },
-    "streets-indexed": {
-      "fingerprint": "bcc3374c94dd5c56",
-      "status": "PASS",
-      "value_found": "322,312 street lines (275,899 houses, exact; 46,413 flats) on 298,588 streets",
-      "how": "Street = street name within postcode district, split into clusters at 1 km by single linkage on ONSPD postcode coordinates. A line needs at least 10 kept pairs after dropping low-price pairs. Houses match exactly; the other figures are within 0.02%, consistent with the pair-set difference.",
-      "checked": "2026-12-05",
-      "model": "claude-opus-5-5",
-      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
-    },
-    "street-low-price-pairs": {
-      "fingerprint": "02195445447456ba",
-      "status": "PASS",
-      "value_found": "28,544 (+0.17%); 28,959 including pairs with no street name",
-      "how": "q = first price ÷ exp(median log first price) within district × group × first-sale year, over all final pairs. Counted pairs with q < 0.3 and a non-empty street.",
-      "checked": "2026-12-05",
-      "model": "claude-opus-5-5",
-      "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
     },
     "moves-with-district": {
       "fingerprint": "42d92350f993ed9e",
@@ -154,95 +91,14 @@
       "model": "claude-opus-5-5",
       "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
     },
-    "breakaway-tables": {
-      "fingerprint": "450a158367fec9d4",
-      "status": "PASS",
-      "value_found": "PAGE shows houses ahead 3 (all there are), houses behind 10 of 19, flats ahead 10 of 384, flats behind 10 of 1,427, each with street and district annualised values and the gap's 80% range. Spot row Raeburn Ave CH62: 67 pairs, street 6.76% (unshrunk CS) / 7.58% (piecewise), CH62 5.62–5.69%, gap +1.1 to +2.0 (published 7.0% vs 5.6%, +1.3, range 0.1–2.6)",
-      "how": "Checked the table layout and captions in PAGE.txt and recomputed the Raeburn row from its pairs against the CH62 fits. Whether these are the streets with the largest gaps depends on the street model and cannot be checked.",
-      "checked": "2026-12-05",
-      "model": "claude-opus-5-5",
-      "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
-    },
-    "neighbour-separation": {
-      "fingerprint": "8319ee2f8bb59e33",
-      "status": "PASS",
-      "value_found": "1,370,794 + 50,772 = 1,421,566 pairs; 0 + 2,129 separated = 0.150%",
-      "how": "Appendix national neighbour counts plus per-district sums. Sample refits give the same neighbour pairs in E13 (528/100), EX1 (752/30) and TQ6 (209/49); TR14 is 812 vs 814 and LN1 1,164 vs 1,161; 0 separated in all five",
-      "checked": "2026-12-05",
-      "model": "claude-opus-5-5",
-      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
-    },
-    "robustness": {
-      "fingerprint": "5d8740d4a6987a7a",
-      "status": "PASS",
-      "value_found": "Without low-price pairs (24,783 house pairs dropped): 10 of top 10 kept, 9 of bottom 10. Without any pair with a new-build sale in between (316,941 dropped): 10 and 10",
-      "how": "Refitted the approximate EB chain on each subset and ranked the same 2,136 districts against the chain's own top and bottom 10. In my chain, first and last stay E8 and TS1 (the claim says E5 and TS1). The unshrunk version gives 10/10 and 9/10.",
-      "checked": "2026-12-05",
-      "model": "claude-opus-5-5",
-      "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
-    },
-    "hpi-spot-checks": {
-      "fingerprint": "de133134c5cd6e09",
-      "status": "PASS",
-      "value_found": "HPI side matches all 12 exactly (e.g. Tamworth 421.2%). My district side: B77 424.3% (claim 423.0), LE15 453.4 (451.8), LE18 457.1 (456.3), BB5 301.4 (308.7), PE21 367.7 (367.5), GU14 494.6 (494.5), PO12 440.7 (440.2), EX39 520.8 (522.6). Median gap with the claimed values: 0.203, rounding to 0.20",
-      "how": "UK HPI full file: annual means of the detached, semi and terraced indices, 2025 against 1995. District fits are plain per-district repeat-sales fits, 2025 against 1995. Gaps compared as annualised rates over 30 years.",
-      "checked": "2026-12-05",
-      "model": "claude-opus-5-5",
-      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
-    },
-    "band-calibration": {
-      "fingerprint": "bfa0790716a33942",
-      "status": "PASS",
-      "value_found": "Houses 25,162/31,901 = 78.9%; flats 6,850/8,604 = 79.6%",
-      "how": "Per-district appendix sums. Seed-11 split-half refit reproduces TR14 exactly (14 streets, 12 covered, every row to 7 digits) and TQ6's first row",
-      "checked": "2026-12-05",
-      "model": "claude-opus-5-5",
-      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
-    },
-    "newbuild-sensitivity": {
-      "fingerprint": "d797e6727b6c41b5",
-      "status": "PASS",
-      "value_found": "453.8% (453.77%) on 10,351,861 house pairs",
-      "how": "Refitted the E&W houses index with pairs from the new-build and redevelopment stages added back in. This is 0.07 points from the claim, within reproduction noise.",
-      "checked": "2026-12-05",
-      "model": "claude-opus-5-5",
-      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
-    },
-    "hpi-reconciliation": {
-      "fingerprint": "2e3994dbdd21c718",
-      "status": "PASS",
-      "value_found": "r = 0.929 across 317 local authorities",
-      "how": "Per-LA repeat-sales fit (all types) for 2025 against 2005, correlated with UK HPI 'Index' annual means for 2025 against 2005.",
-      "checked": "2026-12-05",
-      "model": "claude-opus-5-5",
-      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
-    },
     "flats-caveat": {
-      "fingerprint": "4804773c9bf50ce8",
+      "fingerprint": "e63ebca4893c0d3d",
       "status": "PASS",
-      "value_found": "UK HPI FlatIndex median 44.94% (317 LAs, exact). Ours: 34.6% (chain LA flats, shrunk toward E&W) or 34.2% (unshrunk), against the claimed 35.8%; median difference −8.3 pp (claimed −7.94)",
-      "how": "UK-HPI-full-file-2026-09: annual means for E06/E07/E08/E09/W06 AreaCodes, 2025 ÷ 2005. Our LA flats index 2025 ÷ 2005, matched on lad26cd (317 matched). Our median is about 1.2–1.6 pp below the claim; the 44.9% and the direction of the gap hold.",
-      "checked": "2026-12-05",
+      "value_found": "317 LAs; UK HPI flats median 44.9%; our flats median 34.1-34.4% (gap -8.2 to -8.5 pp)",
+      "how": "UK-HPI-full-file-2026-09.csv: FlatIndex annual means for 2005 and 2025 by AreaCode, matched to ONSPD lad26cd. 317 LAs are common to both; median HPI growth is 44.94% (exact match). Our side from the flats chain LA index, exp(li[2025]-li[2005])-1: median 34.1%. A plain Case-Shiller fit per LA gives 34.4%. The page says 35.8%, about 1.5 pt away. That is within what an independent refit of the author-specific shrinkage can reproduce, but not an exact match.",
+      "checked": "2026-12-06",
       "model": "claude-opus-5-5",
-      "tree": "6a18c76b3d165945b2027e8e0a3a29c763aa2957"
-    },
-    "holdout-pairs": {
-      "fingerprint": "74c46f90aedda63e",
-      "status": "PASS",
-      "value_found": "446,152 resales (claim 445,602; +0.12%) out of 590,463 pairs resold in 2025–26",
-      "how": "Counted kept pairs (excluding low-price pairs) with a second sale in 2025 or later on street lines with at least 10 pairs before 2025. The count agrees within pair-set noise, but the holdout definition is my reconstruction.",
-      "checked": "2026-12-05",
-      "model": "claude-opus-5-5",
-      "tree": "d7abf1b780c8ebc734df15fb942f08343868797a"
-    },
-    "holdout-errors": {
-      "fingerprint": "60e67bb73b33854f",
-      "status": "PASS",
-      "value_found": "Street 9.386, district 9.523, E&W 11.199 (445,602 test pairs)",
-      "how": "Appendix holdout.national. Refitting the holdout for E13 and TR14 from raw pairs reproduces their published test-pair counts and median errors exactly (e.g. E13 houses: 82 pairs, 9.1411 / 9.0952 / 13.3432)",
-      "checked": "2026-12-05",
-      "model": "claude-opus-5-5",
-      "tree": "52908fc11c2a35a4a786d4c6e9a92e114d856ef4"
+      "tree": "783437898147108911461f8fd93c09d9f394cde6"
     },
     "page-figures": {
       "fingerprint": "29a8200de3256a1f",
@@ -253,50 +109,50 @@
       "model": "claude-opus-5-5",
       "tree": "885c3e75febdacfbc6b96e6dfa271e69c5911552"
     },
-    "sample-c28ed779e1": {
-      "fingerprint": "2843ee20d1d7b19c",
+    "sample-350760c020": {
+      "fingerprint": "54d8708a61e41f78",
       "status": "PASS",
-      "value_found": "Londesborough Road, N16, flats: 29 repeat sales; 7.95% a year (published street model) / 8.08% (district index + single street trend); gap with N16 +0.08 pts, 80% range -0.68 to +0.84, so no clear gap",
-      "how": "pp-complete.csv (27 Nov 2026, 5,557,070,694 bytes). Category A, types D/S/T/F, sales to Apr 2026. A home is keyed on PAON+SAON+street+postcode; consecutive sales are paired. Dropped: type changes, tenure changes, holds under 183 days, 5x1.4826xMAD outliers by district x group x y1 x y2 cell (area cell when n<20), new-build first sales, and pairs spanning 3 or more new-build sales in the postcode. N16 flats: 5,676 pairs, unshrunk 3-stage Case-Shiller, 7.88% a year. The street's pairs with q>=0.3: 29, Apr 1995 to Sep 2025, 5 postcodes in sector N16 8. Street fit used the appendix SM.fit design: 4-period piecewise excess, London flats ridge prior from iterations 0-2, phi with nu0=10, band_scale 1.8415.",
-      "checked": "2026-12-05",
+      "value_found": "14 sales; 3.42% a year; excess vs DL4 -0.26 pts (80% -2.03 to +1.53), no clear gap",
+      "how": "DL4 houses on WESLEY CRESCENT (one postcode, DL4 1NQ): 14 pairs, none dropped by the q<0.3 rule. Street fit as in appendix street_model.json: knots 1995/2002/2008/2016, prior variances for E12000001|houses, 2 noise iterations, band_scale 3.409. It sits on my DL4 chain index (3.68% a year).",
+      "checked": "2026-12-06",
       "model": "claude-opus-5-5",
-      "tree": "4aa3db393b6c5553767f2c9e68ac0294a19396da"
+      "tree": "783437898147108911461f8fd93c09d9f394cde6"
     },
-    "sample-8992e48f4f": {
-      "fingerprint": "baea04f41e23cb50",
+    "sample-de62457f98": {
+      "fingerprint": "78a537f32ad6f479",
       "status": "PASS",
-      "value_found": "Cornwall Street, TS25, houses: 110 repeat sales (125 before the q<0.3 rule), Mar 1995 to Apr 2026; 2.69% a year (+126%) with the street model, inside 1.4-3.4%; gap with TS25 -1.45 pts (80% range -2.52 to -0.36), negative; TS25 4.14%; Hartlepool 3.91%, so gap -1.22, negative; E&W houses 5.9% as in the passed ew-annualised claim",
-      "how": "Pairs built as in the first claim. TS25 houses: 5,763 pairs, Case-Shiller 4.141% a year. Hartlepool houses: PPD district = HARTLEPOOL, 15,015 pairs, 3.913% a year. Street: 110 pairs with q>=0.3, 6 postcodes TS25 5Rx/5Sx, fitted with the appendix SM.fit ridge model (North East houses prior, band_scale 3.409). The unshrunk single-trend excess gives 1.81% a year and a gap of -2.33 (TS25) or -2.17 (Hartlepool); both are inside the published gap ranges. The +106% multiple follows from the 2.4% annualised figure, which is within the range. Rank 15 of 2,136 not checked: the whole board was not refitted. 2,136 is the passed districts-ranked figure.",
-      "checked": "2026-12-05",
+      "value_found": "6,727 repeat sales; +69.1% after inflation; 1.73% a year real; my chain rank 24th from bottom of 2,136",
+      "how": "FY3 house pairs: 6,727 (page 6,729, within 2%). Chain index multiple 3.542, about 4.21% a year nominal. D7BT CPI: Jan-Apr 2026 mean 140.675 / 1995 mean 67.183 = 2.0939. Real multiple 1.691, so +69.1% and 1.73% a year, inside the page's 1.7-1.9% range. A plain Case-Shiller fit gives +78.5% and 1.91%; the page's 72.2% lies between my two fits. The rank (page 29, mine 24) is close but depends on the shrinkage details.",
+      "checked": "2026-12-06",
       "model": "claude-opus-5-5",
-      "tree": "4aa3db393b6c5553767f2c9e68ac0294a19396da"
+      "tree": "783437898147108911461f8fd93c09d9f394cde6"
     },
-    "sample-f8fb9f6728": {
-      "fingerprint": "d54dcdf896051dc5",
+    "sample-7d2cfcd6ae": {
+      "fingerprint": "8bb65fafdf0bfdb1",
       "status": "PASS",
-      "value_found": "S7 houses: 3,370 repeat sales (claim 3,369, within 0.03%); 6.598% a year, inside 6.51-6.70%; 7.10x",
-      "how": "S7 house pairs after the pairs-total filters. Unshrunk 3-stage Case-Shiller on annual periods 1995-2026: (idx2026/idx1995)^(1/30.6667)-1 = 6.598%, multiple exp(b2026) = 7.096. The 'joint first' rank was not checked: the whole board was not refitted.",
-      "checked": "2026-12-05",
+      "value_found": "DH3 flats 2.30% a year, 2.01x since 1995; my chain rank 6th from bottom",
+      "how": "DH3 flat pairs: 444, main LA County Durham. Chain fit gives 2.30% (plain Case-Shiller 2.41%), both inside 2.03-2.42%. Multiple 2.01x (plain 2.08x), matching 2.0x. The page ranks it 4th; my approximate board puts NE37 and FY1 within 0.2 pt of it, so this place is not decisive either way.",
+      "checked": "2026-12-06",
       "model": "claude-opus-5-5",
-      "tree": "4aa3db393b6c5553767f2c9e68ac0294a19396da"
+      "tree": "783437898147108911461f8fd93c09d9f394cde6"
     },
-    "sample-66aec14d7a": {
-      "fingerprint": "8553dffdec8adaf4",
+    "sample-6ec99c3d1e": {
+      "fingerprint": "35b2d03956b3f01d",
       "status": "PASS",
-      "value_found": "Stadium Road, SS2, flats: 3.73% a year; SS2 flats 5.97%; gap -2.24 pts (80% range -2.82 to -1.65)",
-      "how": "The row is in the 'Flats: furthest behind' table. SS2 flats: 2,558 pairs, Case-Shiller 5.966% a year. Stadium Road: 85 pairs with q>=0.3, all in SS2 5DH, Jan 1995 to Jan 2026. Fitted with the appendix SM.fit model (East of England flats prior iterations 0-2, phi nu0=10, band_scale 1.8415; the q-bin noise multiplier was not applied). Unshrunk alternatives are lower, which is expected without shrinkage: single trend 2.75% / gap -3.22; 4-period 2.34% / gap -3.62.",
-      "checked": "2026-12-05",
+      "value_found": "16 sales; 3.76% a year; excess vs FY1 0.00 pts (80% -1.84 to +1.87), no clear gap",
+      "how": "FY1 houses on HOLLY ROAD (one postcode, FY1 2SF): 16 pairs, none dropped by the q rule. Street fit uses the appendix settings (E12000002|houses priors) on my FY1 chain index (3.76% a year).",
+      "checked": "2026-12-06",
       "model": "claude-opus-5-5",
-      "tree": "4aa3db393b6c5553767f2c9e68ac0294a19396da"
+      "tree": "783437898147108911461f8fd93c09d9f394cde6"
     },
-    "sample-3f176a9b32": {
-      "fingerprint": "ef3a337610f254e5",
+    "sample-348e123120": {
+      "fingerprint": "d2b87826f793915f",
       "status": "PASS",
-      "value_found": "E8 houses 16.74x (9.62% a year), against 16.1x (9.48% a year) on the page: 0.14 pts a year apart, within 1 point",
-      "how": "E8 house pairs (1,094) after the pairs-total filters. Unshrunk 3-stage Case-Shiller, annual periods: exp(b2026 - b1995) = 16.738. The published figure is shrunk toward Hackney and E&W, so it is slightly lower. E8 flats give 12.30x, matching the separate 12.1x flats figure; the 16.1x row is on the houses board.",
-      "checked": "2026-12-05",
+      "value_found": "191 sales (Mar 1995-Apr 2026); +35.1%; 0.99% a year; vs NE3 -2.52 pts (80% -3.16 to -1.88); vs Newcastle -3.21 pts; E&W flats 5.50% a year; NE3 flats my rank 92 of 1,229",
+      "how": "NE3 flats on HIGH STREET (NE3 1HH and 1LL, about 0.2 km apart, so one cluster): 198 raw pairs, 7 dropped by q<0.3, leaving 191. First sale 1995-03-24, last resale 2026-04-28. Street fit uses the appendix settings (E12000001|flats priors, band_scale 1.841). 0.99% is inside the 0.5-1.8% range. The NE3 gap and its range match -2.6 (-3.2 to -1.9). The Newcastle gap -3.21 is inside -3.8 to -2.5. The E&W flats Case-Shiller fit gives 5.50% a year. The +35.1% vs the page's +39.8% follows from 0.99% vs 1.1% a year. The rank (page 120, mine 92) depends on the shrinkage details.",
+      "checked": "2026-12-06",
       "model": "claude-opus-5-5",
-      "tree": "4aa3db393b6c5553767f2c9e68ac0294a19396da"
+      "tree": "783437898147108911461f8fd93c09d9f394cde6"
     }
   }
 }
