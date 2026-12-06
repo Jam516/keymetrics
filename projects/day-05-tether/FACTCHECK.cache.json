@@ -21,16 +21,6 @@
       "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
       "seeded": true
     },
-    "tether-growth": {
-      "fingerprint": "c55e9f9c33abb16b",
-      "status": "PASS",
-      "value_found": "8.04",
-      "how": "122,839,738,995 / 15,279,528,705 = 8.04, so 'about eightfold' is right.",
-      "checked": "2026-12-04",
-      "commit": "6d8964d",
-      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
-      "seeded": true
-    },
     "tether-rank-bills": {
       "fingerprint": "5e03d9fb037f1fef",
       "status": "PASS",
@@ -61,51 +51,11 @@
       "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
       "seeded": true
     },
-    "latam-rise-2025-03": {
-      "fingerprint": "f1f634c311e39e74",
-      "status": "PASS",
-      "value_found": "87.633",
-      "how": "TIC Table 3, Total Latin America (39942), for_st_treas_pos: 49,344 → 136,977, change +87,633m → $87.6bn.",
-      "checked": "2026-12-04",
-      "commit": "6d8964d",
-      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
-      "seeded": true
-    },
     "latam-unlisted-rise-2025-03": {
       "fingerprint": "fd9162a781a14d5d",
       "status": "PASS",
       "value_found": "85.539",
       "how": "Total Latin America minus the 12 listed countries: 2025-02 1,705m ($1.7bn), 2025-03 85,539m ($85.5bn). fctry-nov2022 lists EL SALVADOR 31089 in the Latin America block, and it is not one of the 12 listed countries.",
-      "checked": "2026-12-04",
-      "commit": "6d8964d",
-      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
-      "seeded": true
-    },
-    "latam-unlisted-2026-09": {
-      "fingerprint": "1a2ed84802420675",
-      "status": "PASS",
-      "value_found": "104.362",
-      "how": "TIC 2026-09: Total Latin America 159,555 minus the sum of the 12 listed countries 55,193 (every component matches the derivation) = 104,362m → $104.4bn.",
-      "checked": "2026-12-04",
-      "commit": "6d8964d",
-      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
-      "seeded": true
-    },
-    "latam-unlisted-share-2026-09": {
-      "fingerprint": "47d7d83e8a432b4d",
-      "status": "PASS",
-      "value_found": "84.96",
-      "how": "104,362 / 122,840 = 84.96% → 85%.",
-      "checked": "2026-12-04",
-      "commit": "6d8964d",
-      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
-      "seeded": true
-    },
-    "bvi-jump-2024-06": {
-      "fingerprint": "a54fb8bb9cb047e2",
-      "status": "PASS",
-      "value_found": "49.506",
-      "how": "TIC BVI for_st_treas_pos: 2024-05 21,357, 2024-06 70,863, +49,506m → $49.5bn. Tether bills 80,948,647,984 (30 Jun 2024) minus 74,045,290,303 (31 Mar 2024) = 6,903,357,681 → $6.9bn.",
       "checked": "2026-12-04",
       "commit": "6d8964d",
       "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
@@ -132,24 +82,13 @@
       "seeded": true
     },
     "race-period": {
-      "fingerprint": "b72dd34ef2fb3975",
+      "fingerprint": "f2bcca2f3b399914",
       "status": "PASS",
-      "value_found": "22",
-      "how": "slt_table3 runs from 2020-01 to 2026-09. Quarter-ends from 2021-06 to 2026-09: 3 + 16 + 3 = 22 frames. The subtitle period 'Q2 2021 to Q3 2026' matches.",
-      "checked": "2026-12-04",
-      "commit": "6d8964d",
-      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
-      "seeded": true
-    },
-    "combined-rank-bills": {
-      "fingerprint": "d5746054ea42bbb1",
-      "status": "PASS",
-      "value_found": "2",
-      "how": "122,840 + 27,119 = 149,959m ($150.0bn), which falls between Cayman 225,492 and Ireland 105,915 → 2nd.",
-      "checked": "2026-12-04",
-      "commit": "6d8964d",
-      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
-      "seeded": true
+      "value_found": "22 quarter-ends (Q2 2021 to Q3 2026)",
+      "how": "Downloaded slt_table3.txt from ticdata.treasury.gov. The date column runs 2020-01 to 2026-09 (81 months), so Sep 2026 is the latest month. I filtered dates to the months 03/06/09/12 between 2021-06 and 2026-09 inclusive and got 22: 2021-06, 2021-09, 2021-12, then 4 each for 2022 to 2025, then 2026-03, 2026-06, 2026-09. The subtitle in PAGE.txt, 'quarter-ends, Q2 2021 to Q3 2026', describes this period correctly, and the slider endpoints read 'Q2 2021' and 'Q3 2026'.",
+      "checked": "2026-12-06",
+      "model": "claude-opus-5-5",
+      "tree": "99a4f032a3f8f6fca07fb83eb85b66c69a5897eb"
     },
     "tether-headline-2026q3": {
       "fingerprint": "91d99dba7d581a54",
@@ -195,26 +134,6 @@
       "status": "PASS",
       "value_found": "76.48",
       "how": "Remainder as a share of Tether bills, 2025-03 to 2026-09: 86.82, 85.5, 79.31, 77.04, 78.11, 76.48, 84.96 → 76% to 87%. Every Tether quarterly figure matches its report.",
-      "checked": "2026-12-04",
-      "commit": "6d8964d",
-      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
-      "seeded": true
-    },
-    "bvi-share-2024": {
-      "fingerprint": "a9e4ffd6b7e9d644",
-      "status": "PASS",
-      "value_found": "80.27",
-      "how": "BVI as a share of Tether bills: 2024-06 70,863/80,949 = 87.54%; 2024-09 68,483/84,548 = 81.0%; 2024-12 75,836/94,472 = 80.27% → 80% to 88%.",
-      "checked": "2026-12-04",
-      "commit": "6d8964d",
-      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
-      "seeded": true
-    },
-    "latam-unlisted-gap-2026-09": {
-      "fingerprint": "ff39b93dbf8a487b",
-      "status": "PASS",
-      "value_found": "18.478",
-      "how": "122,840 − 104,362 = 18,478m → $18.5bn.",
       "checked": "2026-12-04",
       "commit": "6d8964d",
       "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
@@ -275,36 +194,6 @@
       "status": "PASS",
       "value_found": "88",
       "how": "shl2025r Appendix Table A7, El Salvador: Total 89, Treasury ST Debt 88. shl2024r Table A7, El Salvador: Total 1, ST Debt '*' (under $500m).",
-      "checked": "2026-12-04",
-      "commit": "6d8964d",
-      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
-      "seeded": true
-    },
-    "shl-bvi-2024-06": {
-      "fingerprint": "e6819d5b86301960",
-      "status": "PASS",
-      "value_found": "22",
-      "how": "shl2024r Table A7, British Virgin Islands row '61 38 33 5 * 22' → ST Debt 22. TIC BVI for_st_treas_pos 2024-06 70,863m → $70.9bn.",
-      "checked": "2026-12-04",
-      "commit": "6d8964d",
-      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
-      "seeded": true
-    },
-    "bahamas-tracks-tether-2021-22": {
-      "fingerprint": "394fa3963e7d60dc",
-      "status": "PASS",
-      "value_found": "15.985",
-      "how": "TIC Bahamas for_st_treas_pos: 15,785 → 31,770 (+15,985 → $16.0bn); 27,421 → 37,999 (+10,578 → $10.6bn). Tether bills: +15,093,605,624 ($15.1bn) in Q4 2021 and +10,822,031,489 ($10.8bn) in Q3 2022.",
-      "checked": "2026-12-04",
-      "commit": "6d8964d",
-      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
-      "seeded": true
-    },
-    "tether-self-rank-2026-03": {
-      "fingerprint": "9f989dc37386df80",
-      "status": "PASS",
-      "value_found": "17",
-      "how": "Tether release of 1 May 2026: '17th largest holder of U.S. Treasuries globally', about $141bn. 31 Mar 2026 report p.9: 117,035,732,050 + 19,334,717,169 + 4,745,558,242 = 141,116,007,461 → $141.1bn.",
       "checked": "2026-12-04",
       "commit": "6d8964d",
       "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
