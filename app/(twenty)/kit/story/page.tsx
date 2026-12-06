@@ -2,18 +2,16 @@ import type { Metadata } from "next"
 
 import { Lookup } from "@/kit/components/lookup"
 import { RankedBars } from "@/kit/components/ranked-bars"
-import { ChartFrame, StoryHeader } from "@/kit/components/story"
+import { BackRow } from "@/kit/components/marks"
+import { ChartFrame, Figures } from "@/kit/components/story"
 import { gbp, londonRent } from "@/kit/demo/london-rent"
 import { CopyLink } from "@/kit/share/copy-link"
 import { DownloadPng } from "@/kit/share/download-png"
 import { rentCard } from "@/kit/share/rent-share"
 import { ShareResult } from "@/kit/share/share-result"
-import { Byline } from "@/kit/story/byline"
-import { Caveat } from "@/kit/story/caveat"
 import { formatDate, formatPeriod } from "@/kit/story/format"
-import { HowIBuiltThis } from "@/kit/story/how-i-built-this"
-import { PrevNext } from "@/kit/story/prev-next"
-import { SourcesDrawer, type Source } from "@/kit/story/sources-drawer"
+import { MethodsButton, MethodsDialog } from "@/kit/story/methods-dialog"
+import type { Source } from "@/kit/story/sources-drawer"
 
 import "../kit-docs.css"
 import "./story-docs.css"
@@ -21,7 +19,7 @@ import "./story-docs.css"
 export const metadata: Metadata = {
   title: "Story parts and sharing · Kit · 20 Days, 20 Data Stories",
   description:
-    "Living documentation for the /20 story parts (byline, sources, caveat, how I built this, prev/next) and sharing (copy link, share a result, download a chart).",
+    "Living documentation for the /20 one-thing page (back row, headline, description, the one chart, Methodology dialog) and sharing (copy link, share a result, download a chart).",
   robots: { index: false },
 }
 
@@ -43,17 +41,6 @@ const sources: Source[] = [
   },
 ]
 
-const methods =
-  "These are agreed rents that Valuation Office Agency rent officers collected from letting agents and landlords, not asking prices from listing sites. Housing Benefit tenancies are left out and counts are rounded to the nearest 10. Each borough's figure is the median one-bedroom rent for the twelve months; the London figure is the median across all of London's records, not the middle of the 33 borough medians."
-
-/** The one published day this kit can point to with real data. */
-const rentDay = {
-  day: 1,
-  title: "What a one-bed costs in London",
-  hook: `Kensington and Chelsea's median one-bed rent is ${ratio}× Bexley's: ${gbp(top.value)} against ${gbp(low.value)}.`,
-  href: "/writing/london-one-bed-rent",
-}
-
 
 /** Wall-clock time this kit area took, worktree to final build (17:12–17:30 UTC, 3 Dec 2026). Tokens not metered. */
 const buildMinutes = 18
@@ -70,26 +57,123 @@ function Note({ name, props, children }: { name: string; props: string; children
   )
 }
 
-function Specimen() {
-  const day = 1
+const cheapest = ["Bexley", "Croydon", "Havering"]
+
+/** The one-thing page, composed by hand: on /20 pages StoryShell does this from project.json. */
+function OneThing() {
+  return (
+    <div className="d-specimen">
+      <article className="d-story">
+        <BackRow day={1} date="2026-11-29" />
+        <header className="k-os-head">
+          <p className="k-kicker">Housing</p>
+          {/* An h2 here (the docs page has its h1); StoryShell's headline is the page's h1. */}
+          <h2 className="k-headline">
+            <Figures>{`A one-bed in Kensington and Chelsea costs ${ratio}× the rent in London's cheapest boroughs`}</Figures>
+          </h2>
+          <p className="k-os-desc">
+            I looked at the rents Londoners actually agreed for a one-bed in
+            the year to March 2026. Kensington and Chelsea&rsquo;s median is{" "}
+            {gbp(top.value)} a month; Bexley, Croydon and Havering&rsquo;s is{" "}
+            {gbp(low.value)}.
+          </p>
+        </header>
+        <div className="k-os-thing">
+          <ChartFrame
+            subtitle={`Median monthly rent, one-bedroom homes, by borough, ${period}`}
+            alt={`Ranked bar chart of median one-bed rent in London's 33 boroughs. Kensington and Chelsea is highest at ${gbp(top.value)} a month, ${ratio} times the ${gbp(low.value)} paid in Bexley, Croydon and Havering.`}
+          >
+            <RankedBars
+              id="story-one-thing"
+              data={rent}
+              highlight={[top.name]}
+              compare={cheapest}
+              noun="boroughs"
+              format={gbp}
+              reference={{ value: londonRent.londonMedian, label: `London median ${gbp(londonRent.londonMedian)}` }}
+            />
+          </ChartFrame>
+        </div>
+        <div className="k-os-foot">
+          <MethodsButton />
+          <p className="k-os-credit">Source: ONS · Apr 2025–Mar 2026</p>
+        </div>
+        <MethodsDialog
+          method={
+            <>
+              <p>
+                Each borough&rsquo;s figure is the median rent agreed for a
+                one-bedroom home over the twelve months. Valuation Office Agency
+                rent officers collect these rents from letting agents and
+                landlords: what tenants pay, not asking prices.
+              </p>
+              <p>
+                The London line is the median of all London records, not the
+                middle of the borough medians.
+              </p>
+            </>
+          }
+          caveats={
+            <ul>
+              <li>The ONS notes its sample isn&rsquo;t random: read small gaps between boroughs loosely.</li>
+            </ul>
+          }
+          sources={sources}
+          build={{
+            tools: [
+              { name: "Next.js 16", url: "https://nextjs.org" },
+              { name: "Claude Code", url: "https://claude.com/claude-code" },
+            ],
+            cost: { minutes: buildMinutes },
+            code: { href: "https://github.com/Jam516/keymetrics/tree/master/kit", label: "kit/ on GitHub" },
+          }}
+        />
+      </article>
+
+      <aside className="d-side">
+        <Note name="<StoryShell>" props="project, methodology?, description? = project.hook, children">
+          Every /20 page (kit/project/story-shell.tsx): back row, topic,
+          headline (<code>title</code>), description (<code>hook</code>, 1–3
+          plain sentences), the one viz or tool (<code>children</code>), the
+          Methodology row and the dialog. Lookup uses its parts
+          (<code>ShellBackRow</code>, <code>ShellHeader</code>,{" "}
+          <code>ShellEnd</code>) in the template&rsquo;s <code>head</code> and{" "}
+          <code>end</code> slots.
+        </Note>
+        <Note name="<BackRow>" props="day?, date?, status?">
+          &ldquo;← 20 Days&rdquo;, then the quiet Day N of 20 mark and the
+          date (or the status before there is one). The page&rsquo;s only Day
+          mark.
+        </Note>
+        <Note name="<ChartFrame> (the one chart)" props="subtitle, alt, note?, children (no title, source or day)">
+          The headline already states the finding, the credit row carries
+          the source and the back row the Day mark.
+        </Note>
+        <Note name="<MethodsButton>" props="id? = 'methodology', label? = 'Methodology'">
+          A tiny island. JS off: a link to <code>#methodology</code>. JS on:
+          opens the dialog as a modal; Esc, Close and a click on the backdrop
+          close it, and focus comes back to the button.
+        </Note>
+        <Note name="<MethodsDialog>" props="id?, method, caveats?, sources: Source[], build?: {tools, cost?, code}">
+          Server-rendered open, as the page&rsquo;s last section, so JS-off
+          readers, the fact-check scan and screenshots see it; the island
+          closes it on load. Projects give <code>method</code> and{" "}
+          <code>caveats</code> from story.tsx <code>methodology()</code>. One
+          dialog id per page. Sources and &ldquo;How I built this&rdquo; sit
+          inside it.
+        </Note>
+      </aside>
+    </div>
+  )
+}
+
+/** Sharing, and a chart that is not the page's one thing (so it keeps its title and source). */
+function Sharing() {
   const chartId = "story-rent"
   const share = rentCard("hackney")!
   return (
     <div className="d-specimen">
       <article className="d-story">
-        <StoryHeader
-          topic="Housing"
-          headline={`A one-bed in Kensington and Chelsea costs ${ratio}× what it does in Bexley, Croydon or Havering`}
-          dek={`Across London's 33 boroughs, the median agreed rent runs from ${gbp(low.value)} a month to ${gbp(top.value)}.`}
-        >
-          <Byline day={day} published="2026-11-29" updated="2026-12-03" readingMinutes={4} />
-        </StoryHeader>
-
-        <Caveat>
-          The ONS notes the sample isn&rsquo;t random, so read small gaps
-          between boroughs loosely. A {gbp(25)} difference is not a finding.
-        </Caveat>
-
         <Lookup
           chartId={chartId}
           items={rent}
@@ -107,7 +191,6 @@ function Specimen() {
         </div>
 
         <ChartFrame
-          day={day}
           title={`The priciest borough costs ${ratio}× the cheapest`}
           subtitle={`Median monthly rent, one-bedroom homes, by borough, ${period}`}
           source={`${londonRent.source}. Agreed rents, not asking prices.`}
@@ -117,7 +200,7 @@ function Specimen() {
             id={chartId}
             data={rent}
             highlight={[top.name]}
-            compare={["Bexley", "Croydon", "Havering"]}
+            compare={cheapest}
             noun="boroughs"
             format={gbp}
             reference={{
@@ -146,36 +229,9 @@ function Specimen() {
           url={`${SITE}/kit/story?b=hackney`}
           image={{ src: "/kit/share/rent/hackney", alt: share.alt }}
         />
-
-        <SourcesDrawer sources={sources} methods={methods} open />
-
-        <HowIBuiltThis
-          tools={[
-            { name: "Next.js 16", url: "https://nextjs.org" },
-            { name: "next/og" },
-            { name: "Claude Code", url: "https://claude.com/claude-code" },
-          ]}
-          build={{ minutes: buildMinutes }}
-          code={{ href: "https://github.com/Jam516/keymetrics/tree/master/kit", label: "kit/ on GitHub" }}
-        />
-
-        {/* Day 1 has no previous day and no published next one: PrevNext renders nothing. */}
-        <PrevNext prev={rentDay} />
       </article>
 
       <aside className="d-side">
-        <Note
-          name="<Byline>"
-          props="day, published, updated?, readingMinutes, author?, handle?"
-        >
-          Day mark, author and X handle, dates as &lt;time&gt; via{" "}
-          <code>formatDate()</code>. Updated shows only if it differs. Pass it as
-          children of <code>&lt;StoryHeader&gt;</code> and drop its{" "}
-          <code>byline</code> string.
-        </Note>
-        <Note name="<Caveat>" props="label? = 'Caveat', children">
-          One style: icon plus label, ink rule. Never colour alone.
-        </Note>
         <Note name="<CopyLink>" props="canonical, label?">
           Island. Copies <code>canonical</code> plus the live query, so a
           lookup (<code>?b=hackney</code>) travels with it. JS off or no
@@ -191,18 +247,11 @@ function Specimen() {
           (33 PNGs, prerendered). Use the same image as the result page&rsquo;s
           og:image.
         </Note>
-        <Note name="<SourcesDrawer>" props="sources: {name, url, period, retrieved, licence, note?}[], methods, summary?, open?">
-          Native &lt;details&gt;: no JS. Format <code>period</code> with{" "}
-          <code>formatPeriod()</code>.
-        </Note>
-        <Note name="<HowIBuiltThis>" props="tools: {name, url?}[], build: {minutes, tokens?, usd?}, code: {href, label?}">
-          The cost line appears only when tokens or usd are given. Time here is
-          this kit area&rsquo;s real build time; tokens were not metered.
-        </Note>
-        <Note name="<PrevNext>" props="prev?: DayEntry, next?: DayEntry">
-          <code>DayEntry = {"{day, title, hook, href}"}</code>. Either side may
-          be missing; renders nothing if both are. Only Day 1 has a real entry
-          so far, so the specimen shows a lone “previous”.
+        <Note name="Not used on /20 pages" props="Byline, Caveat, SourcesDrawer, PrevNext, StoryHeader">
+          Still in kit/story for older pages and the templates&rsquo; non-/20
+          fallbacks, but a one-thing page has no byline, reading time, caveat
+          box, sources drawer or prev/next: caveats and sources go in the
+          Methodology dialog.
         </Note>
       </aside>
     </div>
@@ -224,10 +273,12 @@ export default function StoryKitPage() {
         <p className="d-eyebrow">keymetrics.world /20 · kit / story</p>
         <h1 className="d-title">Story parts and sharing</h1>
         <p className="d-lede">
-          The pieces around every chart: byline, caveat, sources, how it was
-          built, the way to the next day, and the ways to share a result. All
-          server-rendered except CopyLink. Demo data: ONS median one-bed rents
-          by London borough.
+          Every /20 page is a one-thing page: the back row, a headline, a
+          description of one to three plain sentences, the one chart or tool,
+          and a Methodology dialog that holds the method, caveats, sources and
+          how it was built. Then the ways to share a result. Server-rendered
+          except the Methodology button and CopyLink. Demo data: ONS median
+          one-bed rents by London borough.
         </p>
       </header>
 
@@ -249,11 +300,18 @@ export default function StoryKitPage() {
         </ul>
       </section>
 
-      <section className="d-section" aria-labelledby="story-specimen">
-        <h2 id="story-specimen" className="d-h2">
-          Specimen
+      <section className="d-section" aria-labelledby="one-thing">
+        <h2 id="one-thing" className="d-h2">
+          The one-thing page
         </h2>
-        <Specimen />
+        <OneThing />
+      </section>
+
+      <section className="d-section" aria-labelledby="sharing">
+        <h2 id="sharing" className="d-h2">
+          Sharing
+        </h2>
+        <Sharing />
       </section>
 
       <section className="d-section" aria-labelledby="pngs">

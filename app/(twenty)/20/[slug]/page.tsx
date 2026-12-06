@@ -65,11 +65,12 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
   if (!load)
     throw new Error(`projects/${project.dir}: not in kit/project/registry.ts; run node kit/project/gen-registry.mjs`)
   const story = await load()
+  const methodology = story.methodology?.({ project })
 
   if (project.template === "chart-story") {
     if (!story.chartStory)
       throw new Error(`projects/${project.dir}/story.tsx: template "chart-story" needs an exported chartStory({ project }) function`)
-    return <ChartStory project={project} parts={story.chartStory({ project })} />
+    return <ChartStory project={project} parts={story.chartStory({ project })} methodology={methodology} />
   }
 
   if (project.template === "lookup") {
@@ -77,7 +78,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
     if (!lp) notFound()
     const Body = story.default
     return (
-      <LookupProjectPage project={lp.project} data={lp.data}>
+      <LookupProjectPage project={lp.project} data={lp.data} methodology={methodology}>
         {Body ? <Body project={project} /> : null}
       </LookupProjectPage>
     )
@@ -87,7 +88,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
     throw new Error(`projects/${project.dir}/story.tsx: needs a default-exported story component`)
   const Body = story.default
   return (
-    <StoryShell project={project}>
+    <StoryShell project={project} methodology={methodology}>
       <Body project={project} />
     </StoryShell>
   )

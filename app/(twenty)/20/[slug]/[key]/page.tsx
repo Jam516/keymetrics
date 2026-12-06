@@ -30,10 +30,8 @@ export default async function LookupResultPage({ params }: Params) {
   const lp = await getLookupProject(slug)
   const hit = lp && (await lookupHit(lp.data, key))
   if (!lp || !hit) notFound()
-  const Body = (await storyRegistry[slug]?.())?.default
-  return (
-    <LookupProjectPage project={lp.project} data={lp.data} hit={hit}>
-      {Body ? <Body project={lp.project} resultKey={key} /> : null}
-    </LookupProjectPage>
-  )
+  // A result page is the tool and its result: the story's landing-page
+  // body (story.tsx default) is not repeated here; the Methodology is.
+  const methodology = (await storyRegistry[slug]?.())?.methodology?.({ project: lp.project, resultKey: key })
+  return <LookupProjectPage project={lp.project} data={lp.data} hit={hit} methodology={methodology} />
 }

@@ -41,10 +41,12 @@ export function LiveDashboard({
   url: string
   /** The same snapshot, imported at build time. */
   initial: LiveSnapshot
-  day: number
-  topic: string
-  /** Static question or framing; the live finding is in the hero and chart title. */
-  headline: string
+  /** Omit on /20 pages: the one-thing shell's back row carries the Day mark. */
+  day?: number
+  /** Omit on /20 pages: the shell prints the topic. */
+  topic?: string
+  /** Static question or framing; the live finding is in the hero and chart title. Omit on /20 pages, whose shell prints the headline. */
+  headline?: string
   dek?: ReactNode
   interval?: number
   staleAfter?: number
@@ -87,11 +89,11 @@ export function LiveDashboard({
   return (
     <article className="k-live" data-status={status}>
       <header className="k-live-head">
-        <DayMark day={day} />
+        {day ? <DayMark day={day} /> : null}
         <LivePulse generatedAt={generatedAt} status={status} timeZone={timeZone} />
       </header>
-      <p className="k-live-topic">{topic}</p>
-      {headingLevel === 1 ? (
+      {topic ? <p className="k-live-topic">{topic}</p> : null}
+      {!headline ? null : headingLevel === 1 ? (
         <h1 className="k-live-headline">
           <Figures>{headline}</Figures>
         </h1>

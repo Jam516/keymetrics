@@ -1,41 +1,45 @@
 import type { ReactNode } from "react"
 
 import type { LoadedProject } from "@/kit/project/load"
+import type { MethodologyParts } from "@/kit/story/methods-dialog"
 
 /**
- * What a project's story.tsx exports.
+ * What a project's story.tsx exports. Every page is a one-thing page
+ * (kit/project/story-shell.tsx): headline, a 1–3 sentence description
+ * (project.json `hook`), the one visualization or tool, and a Methodology
+ * dialog. No long prose on the page.
  *
- * - Every template: `default`, a server component that renders the story body.
- *   Templates without their own layout yet render it inside <StoryShell>.
- * - chart-story: `chartStory(props)`, returning the template's slots
- *   (kit/templates/chart-story). The page fails loudly if it is missing.
+ * - Every template: `default`, a server component that renders the one
+ *   thing (for lookup, what sits under the tool on the landing page, e.g.
+ *   leaderboard tables; it is not rendered on result pages).
+ * - chart-story: `chartStory(props)`, returning the chart (the page fails
+ *   loudly if it is missing).
+ * - Optional, every template: `methodology(props)`, the dialog's method and
+ *   caveats, built from data/public so any number in it is a claim. Without
+ *   it the dialog shows project.json `methods`.
  */
 export type StoryProps = {
   project: LoadedProject
   /**
    * Lookup result pages (/20/<slug>/<key>): the key shown above the story.
-   * The result carries the page's Day mark then, so the story's charts omit
-   * theirs (ChartFrame `day`).
    */
   resultKey?: string
 }
 
 export type ChartStoryParts = {
-  /** The hero chart (a <ChartFrame>), shown first: it must start above the fold on a 375×812 phone. */
+  /**
+   * The one chart (a <ChartFrame> without `title`: the page headline states
+   * the finding, and the shell's credit row and back row carry the source
+   * and Day mark; keep its subtitle and alt), straight under the
+   * description: it must start above the fold on a 375×812 phone.
+   */
   chart: ReactNode
-  /** Optional "find your row" Lookup, shown right under the chart (never above it). */
-  lookup?: ReactNode
-  /** One or two sentences: the finding, in plain words, with the number. */
-  finding: ReactNode
-  /** 3–6 short paragraphs (<p> elements) for the reading column. */
-  body: ReactNode
-  /** Optional <Caveat> after the body. */
-  caveat?: ReactNode
 }
 
 export type StoryModule = {
   default?: (props: StoryProps) => ReactNode | Promise<ReactNode>
   chartStory?: (props: StoryProps) => ChartStoryParts
+  methodology?: (props: StoryProps) => MethodologyParts
 }
 
 /**

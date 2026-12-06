@@ -40,15 +40,24 @@ export type LookupTemplateProps = LookupIslandProps & {
   footer?: ReactNode
   /** Above the kicker: the back row ("← 20 Days" and the date) on /20 pages. */
   series?: ReactNode
+  /**
+   * The page's top: on /20 pages the one-thing shell's back row and header
+   * (kit/project/story-shell.tsx). Replaces `series` and the topic kicker.
+   */
+  head?: ReactNode
+  /** The page's end: on /20 pages the shell's Methodology row and dialog. Replaces the drawer, build and footer. */
+  end?: ReactNode
 }
 
 /**
- * The Lookup app template (Days 1, 2, 4, 9, 16, 17). The page's one Day N/20
- * mark is the context chart frame's (as on chart-story pages), never above
- * the question. Order, top to bottom:
- * the question and a big input (above the fold at 375px), the reader's
- * result card with its share links, the context chart with their row
- * marked, the story, sources and how it was built.
+ * The Lookup app template (Days 1, 2, 4, 9, 16, 17). On /20 pages it is a
+ * one-thing page whose one thing is the tool: `head` (the shell's back row,
+ * with the page's one Day N/20 mark, and on the landing page the headline
+ * and description), the question and a big input, the reader's result card
+ * with its share links, the context chart with their row marked, anything
+ * under the tool (landing page only), then `end` (the Methodology row and
+ * dialog). Without `head`/`end` (older demos) the context chart carries the
+ * Day mark and the page ends with the sources drawer and how it was built.
  *
  * Pages: /<base> (no result) and /<base>/<key> (generateStaticParams and its
  * own generateMetadata), /<base>/<key>/card (the result's 1200×630 social
@@ -65,17 +74,23 @@ export function LookupTemplate({
   children,
   footer,
   series,
+  head,
+  end,
   ...island
 }: LookupTemplateProps) {
   const format = (v: number) => formatNum(v, island.format)
   return (
     <main className="k-lt-page">
-        {series}
-        <p className="k-kicker k-lt-kicker">{topic}</p>
+        {head ?? (
+          <>
+            {series}
+            <p className="k-kicker k-lt-kicker">{topic}</p>
+          </>
+        )}
         <LookupIsland {...island} />
         <section className="k-lt-context" aria-label="How every result compares">
           <ChartFrame
-            day={day}
+            day={head ? undefined : day}
             title={chart.title}
             subtitle={chart.subtitle}
             note={chart.note}
@@ -96,11 +111,13 @@ export function LookupTemplate({
           </ChartFrame>
         </section>
         {children ? <div className="k-lt-story">{children}</div> : null}
-        <div className="k-lt-end">
-          <SourcesDrawer sources={sources} methods={methods} />
-          {build ? <HowIBuiltThis tools={build.tools} build={build.cost} code={build.code} /> : null}
-          {footer}
-        </div>
+        {end ?? (
+          <div className="k-lt-end">
+            <SourcesDrawer sources={sources} methods={methods} />
+            {build ? <HowIBuiltThis tools={build.tools} build={build.cost} code={build.code} /> : null}
+            {footer}
+          </div>
+        )}
     </main>
   )
 }

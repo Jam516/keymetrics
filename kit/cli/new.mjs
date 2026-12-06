@@ -118,7 +118,7 @@ export function draftProject({ day, slug, template, title }) {
     day,
     slug,
     title: `${M} ${title ?? "the headline states the finding, with its number"}`,
-    hook: `${M} one line for the hub, the card and the thread`,
+    hook: `${M} the description under the headline (also the hub, the card and the thread): 1–3 plain sentences, first person, no jargon or how-to`,
     topic: `${M} topic`,
     template,
     status: "draft",
@@ -131,7 +131,7 @@ export function draftProject({ day, slug, template, title }) {
         licence: `${M} licence`,
       },
     ],
-    methods: `${M} how the numbers were made, in plain words.`,
+    methods: `${M} how the numbers were made, in plain words (the Methodology dialog's fallback when story.tsx has no methodology()).`,
     claims: [],
     card: {
       before: `${M} card line before the number`,

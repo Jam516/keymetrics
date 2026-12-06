@@ -1,10 +1,13 @@
 import type { Metadata } from "next"
 
+import { BackRow } from "@/kit/components/marks"
 import type { BarDatum } from "@/kit/components/ranked-bars"
+import { Figures } from "@/kit/components/story"
 import { gbp } from "@/kit/demo/london-rent"
 import { rentLookup } from "@/kit/demo/lookup-rent"
 import { rentCard } from "@/kit/share/rent-share"
 import { formatDate, formatPeriod } from "@/kit/story/format"
+import { MethodsButton, MethodsDialog } from "@/kit/story/methods-dialog"
 import type { Source } from "@/kit/story/sources-drawer"
 import { LookupTemplate } from "@/kit/templates/lookup/lookup-template"
 import type { LookupResolve, LookupRow } from "@/kit/templates/lookup/types"
@@ -95,6 +98,7 @@ const sources: Source[] = [
   },
 ]
 
+/** project.json `methods` stand-in: the dialog's text when a project has no methodology(). */
 const methods =
   "The big number is the median agreed one-bedroom rent for the twelve months, from rents Valuation Office Agency officers collected from letting agents and landlords, not asking prices. The London median is the median of all London records, not the middle of the 33 borough medians. The five-year change uses a different ONS series (the Price Index of Private Rents' average one-bed rent, October 2021 against October 2026), so it is shown as a change only, never mixed with the median. Inner and Outer London follow the ONS statistical definition."
 
@@ -106,6 +110,8 @@ const islandText = {
     gbp(min) +
     ".",
 }
+
+const cheapestNames = cheapest.map((c) => c.name).join(", ").replace(/, ([^,]*)$/, " and $1")
 
 export function RentLookupPage({
   selected,
@@ -123,6 +129,61 @@ export function RentLookupPage({
       ? { mode: "inline", rows: inlineRows }
       : { mode: "partitioned", index: PART_INDEX, partition: PART_FILE, total: rows.length }
   const row = initial ?? (selected ? rentRow(selected) : undefined)
+  // The one-thing shell, as LookupProjectPage builds it for /20 projects
+  // (kit/project/story-shell.tsx): on the landing page the back row,
+  // headline and description, the question an h2; on a result page the
+  // back row and topic, the question the h1.
+  const head = (
+    <>
+      <BackRow day={1} status="Kit demo" />
+      {row ? (
+        <p className="k-kicker k-lt-kicker">Housing</p>
+      ) : (
+        <header className="k-os-head">
+          <p className="k-kicker">Housing</p>
+          <h1 className="k-headline">
+            <Figures>{`A one-bed costs ${gbp(min)} to ${gbp(top.value)} a month, depending on your London borough`}</Figures>
+          </h1>
+          <p className="k-os-desc">
+            I wanted to know what a one-bed really costs in each London borough:
+            the rent people agreed, not the asking price on a listing.
+            London&rsquo;s median is {gbp(rentLookup.median)} a month.
+          </p>
+        </header>
+      )}
+    </>
+  )
+  const end = (
+    <>
+      <div className="k-os-foot">
+        <MethodsButton />
+        <p className="k-os-credit">Source: ONS · Apr 2025–Mar 2026</p>
+      </div>
+      <MethodsDialog
+        method={methods}
+        caveats={
+          <ul>
+            <li>
+              The ONS notes its sample of rents isn&rsquo;t random, so read small
+              gaps between boroughs loosely.
+            </li>
+            <li>{cheapestNames} share the lowest median, so they are joint cheapest.</li>
+          </ul>
+        }
+        sources={sources}
+        build={{
+          tools: [
+            { name: "Next.js", url: "https://nextjs.org" },
+            { name: "ONS open data" },
+            { name: "Claude Code" },
+          ],
+          cost: { minutes: 30 },
+          code: { href: "https://github.com/Jam516/keymetrics/tree/master/kit/templates/lookup", label: "View the template code" },
+        }}
+      />
+      <TemplateNotes mode={mode} />
+    </>
+  )
   return (
     <LookupTemplate
       day={1}
@@ -131,6 +192,7 @@ export function RentLookupPage({
       site={SITE}
       findAction={`${base}/find`}
       question="What does a one-bed cost in your borough?"
+      questionTag={row ? "h1" : "h2"}
       placeholder="Your borough"
       hint="Type a London borough: Hackney, Croydon, Camden…"
       noun="borough"
@@ -145,7 +207,7 @@ export function RentLookupPage({
         title: `The priciest borough costs ${ratio}× the cheapest`,
         subtitle: `Median monthly rent, one-bedroom homes, by London borough, ${period}`,
         source: `${rentLookup.source}. Agreed rents, not asking prices. ${rentLookup.licence}.`,
-        alt: `Ranked bar chart of median one-bed rent in London's 33 boroughs. ${top.name} is highest at ${gbp(top.value)} a month, ${ratio} times the ${gbp(min)} paid in ${cheapest.map((c) => c.name).join(", ").replace(/, ([^,]*)$/, " and $1")}. The London median is ${gbp(rentLookup.median)}.`,
+        alt: `Ranked bar chart of median one-bed rent in London's 33 boroughs. ${top.name} is highest at ${gbp(top.value)} a month, ${ratio} times the ${gbp(min)} paid in ${cheapestNames}. The London median is ${gbp(rentLookup.median)}.`,
         rows: chartRows,
         highlight: [top.name],
         compare: cheapest.map((c) => c.name),
@@ -164,26 +226,9 @@ export function RentLookupPage({
       }}
       sources={sources}
       methods={methods}
-      build={{
-        tools: [
-          { name: "Next.js", url: "https://nextjs.org" },
-          { name: "ONS open data" },
-          { name: "Claude Code" },
-        ],
-        cost: { minutes: 30 },
-        code: { href: "https://github.com/Jam516/keymetrics/tree/master/kit/templates/lookup", label: "View the template code" },
-      }}
-      footer={<TemplateNotes mode={mode} />}
-    >
-      <h2>Where a one-bed costs most</h2>
-      <p>
-        Across London&rsquo;s 33 boroughs the median agreed rent for a one-bed
-        runs from {gbp(min)} a month in{" "}
-        {cheapest.map((c) => c.name).join(", ").replace(/, ([^,]*)$/, " and $1")} to{" "}
-        {gbp(top.value)} in {top.name}: {ratio} times as much. The middle of
-        all London records is {gbp(rentLookup.median)}.
-      </p>
-    </LookupTemplate>
+      head={head}
+      end={end}
+    />
   )
 }
 
@@ -212,7 +257,9 @@ format: NumFormat, median: { value, label }, text: { context, post, cardAlt },
 resolve: { mode: "inline", rows } | { mode: "partitioned", index, partition, total },
 chartId, initial?: LookupRow, card: "/…/{key}/card",
 chart: { title, subtitle, source, alt, rows, highlight?, compare?, reference?, bracket?, noun? },
-sources, methods, build, children (story), footer?`}
+sources, methods, questionTag?: "h1" | "h2",
+head?: the shell's back row and header, end?: the Methodology row and MethodsDialog,
+children? (under the tool, landing page only; no prose)`}
         </code>
         <p className="d-note">
           URLs: <code>/&lt;base&gt;</code> and <code>/&lt;base&gt;/&lt;key&gt;</code>, every key

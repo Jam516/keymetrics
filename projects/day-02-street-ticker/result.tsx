@@ -2,7 +2,7 @@ import { LineChart, type IndexTick, type LineSeries } from "@/kit/charts/line"
 import { ChartFrame } from "@/kit/components/story"
 import { DeltaBadge } from "@/kit/numbers/delta-badge"
 
-import project from "./project.json"
+import summary from "./data/public/summary.json"
 import { districtGroup, districtHeadline, streetHeadline } from "./share"
 import {
   decode,
@@ -26,7 +26,6 @@ import {
   sepDecimals,
   streetName,
   streetSeries,
-  tickerSymbol,
   versus,
   CPI,
   type DistrictRank,
@@ -47,11 +46,19 @@ import "./street-ticker.css"
  * two radio buttons and CSS :has() pick one, so the toggle costs no
  * JavaScript. Excess figures carry no colour (CREW.md #6): a faster rise is
  * good for a 1995 owner and bad for today's buyer.
+ *
+ * One-thing layout: the page's sentence (h2), the toggle, then per property
+ * type its chart (no title: the sentence states it; the back row carries the
+ * Day mark and the shell's credit row the source) and its key figures. The
+ * method and caveats are in the Methodology dialog (story.tsx methodology()).
  */
 
 const BASE = "/20/street-ticker"
+/** Only a second chart (flats after houses) keeps a title and source line; the first is the page's one chart. */
 const SOURCE = "HM Land Registry Price Paid Data; ONS Postcode Directory"
 const SOURCE_REAL = `${SOURCE}; ONS CPI (D7BT)`
+/** The ranking's minimum sales (build.py), for the "Not ranked" note. */
+const MIN = summary.district_board.min_pairs
 
 /** Every fifth year labelled; 2000, 2010 and 2020 hidden under 480px. */
 function yearTicks(periods: string[]): IndexTick[] {
@@ -103,28 +110,6 @@ function ExcessValue({ x, base }: { x: Excess; base?: string }) {
   )
 }
 
-function Ticker({ r, s, real }: { r: StreetResult; s: StreetSeries; real: boolean }) {
-  const ret = returns(r.file, s, real)
-  const last = s.index[s.index.length - 1] as number
-  // A line that starts after 1995 (s.start > 0) is rebased to its own first year, so the ticker
-  // never reads as the street's rise since 1995: Woodmill Road "Index 196 (2007 = 100)", not 1,004.
-  const a = s.start
-  const first = s.index[a] as number
-  const n = CPI.length - 1
-  const value = a > 0 ? (100 * last * (real ? CPI[a] / CPI[n] : 1)) / first : real ? (last * CPI[0]) / CPI[n] : last
-  return (
-    <p className="st-ticker" aria-label={`${streetName(r)}, ${r.file.district}, ${s.group}`}>
-      <span className="st-ticker-sym">{tickerSymbol(r.file.district, r.street.street)}</span>
-      <span className="st-ticker-val">
-        <span className="st-ticker-lab">Index </span>
-        <span className="k-num">{int(value)}</span>
-        <span className="st-ticker-lab"> ({a > 0 ? r.file.periods[a] : r.file.base} = 100{real ? ", real" : ""})</span>
-      </span>
-      <DeltaBadge value={ret.total * 100} decimals={Math.abs(ret.total) >= 1 ? 0 : 1} period={`since ${ret.from}${real ? ", real" : ""}`} />
-    </p>
-  )
-}
-
 function Group({ r, s, real, first }: { r: StreetResult; s: StreetSeries; real: boolean; first: boolean }) {
   const { file } = r
   const name = streetName(r)
@@ -134,7 +119,7 @@ function Group({ r, s, real, first }: { r: StreetResult; s: StreetSeries; real: 
   const word = groupWord(s.group)
   const lower = word.toLowerCase()
   // A line that starts after 1995 (s.start > 0): every series is cut to the street's first year and
-  // rebased to it = 100, so the end labels match the ticker ("Index 196 (2007 = 100)"); the street's
+  // rebased to it = 100, so the end labels start from the street's own year; the street's
   // band uses the street's own base. Lines from 1995 keep the file's 1995 = 100.
   const a = s.start
   const rb = a > 0
@@ -171,6 +156,35 @@ function Group({ r, s, real, first }: { r: StreetResult; s: StreetSeries; real: 
       <h3 className="st-group-h">
         {word} <span className="st-muted">· {int(s.pairs)} repeat sales</span>
       </h3>
+      <ChartFrame
+        title={first ? undefined : title}
+        source={first ? undefined : real ? SOURCE_REAL : SOURCE}
+        subtitle={`Price index, ${lower}, ${baseYear} = 100${real ? ` in ${baseYear} prices (after inflation)` : ""}, ${ret.from} to ${monthLong(CUTOFF)}. ${rb ? `Every line starts at 100 in ${baseYear}, the street’s first year. ` : ""}Shaded: the street’s 80% range`}
+        alt={`Line chart, ${baseYear} = 100: ${title}. Street index ${int(values[values.length - 1] ?? NaN)}. ${d} ${pctYear(ret.district ?? NaN)} a year, ${file.la.name} ${pctYear(ret.la ?? NaN)}, England and Wales ${pctYear(ret.national)}, against the street’s ${pctYear(ret.annualised)}${real ? ", all after inflation" : ""}.`}
+      >
+        <LineChart
+          series={series}
+          highlight={name}
+          compare={`${d} (${lower})`}
+          band={{ series: name, lo: def(s.lo, streetBase), hi: def(s.hi, streetBase), label: "80% range" }}
+          x={xs}
+          xTicks={yearTicks(xs)}
+          format={int}
+          endWidth={96}
+          annotation={
+            followed && values[lastIdx] != null
+              ? {
+                  series: name,
+                  index: lastIdx,
+                  label: `Last resale ${monthShort(lastSale)}; after it the line follows ${d}`,
+                  dx: -24,
+                  dy: -36,
+                }
+              : undefined
+          }
+          caption={`${word}: index values by year, ${baseYear} = 100${real ? ` in ${baseYear} prices` : ""}`}
+        />
+      </ChartFrame>
       <dl className="st-stats">
         <div>
           <dt>Since {ret.from}{real ? ", after inflation" : ""}</dt>
@@ -209,47 +223,16 @@ function Group({ r, s, real, first }: { r: StreetResult; s: StreetSeries; real: 
           </>
         ) : null}
         England and Wales {lower}: {pctYear(ret.national)} a year over the same years
-        {real ? ", after inflation" : ""}. Built from {int(s.pairs)} repeat sales on this street, from{" "}
-        {monthShort(s.sales[0])} to {monthShort(lastSale)}
-        {s.start === 0 && firstOwn > 1995 ? `; before ${firstOwn} the line is ${d}’s` : ""}. Index to{" "}
-        {monthLong(CUTOFF)}.
+        {real ? ", after inflation" : ""}. From {int(s.pairs)} repeat sales on this street, {monthShort(s.sales[0])}{" "}
+        to {monthShort(lastSale)}
+        {s.start === 0 && firstOwn > 1995 ? `; before ${firstOwn} the line is ${d}’s` : ""}.
       </p>
       {s.rebuilt ? (
         <p className="st-note">
           This street’s early and late sales are in different postcodes, as when old homes are cleared and
-          new ones built, so its line joins two sets of homes. It is left out of the boards.
+          new ones built, so its line joins two sets of homes. It is left out of the rankings.
         </p>
       ) : null}
-      <ChartFrame
-        day={first ? project.day : undefined}
-        title={title}
-        subtitle={`Repeat-sales price index, ${lower}, ${baseYear} = 100${real ? ` in ${baseYear} prices (CPI)` : ""}, ${ret.from} to ${monthLong(CUTOFF)}, from ${int(s.pairs)} repeat sales. ${rb ? `Every line starts at 100 in ${baseYear}, the street’s first year. ` : ""}Shaded: the street’s 80% range`}
-        source={real ? SOURCE_REAL : SOURCE}
-        alt={`Line chart, ${baseYear} = 100: ${title}. Street index ${int(values[values.length - 1] ?? NaN)}. ${d} ${pctYear(ret.district ?? NaN)} a year, ${file.la.name} ${pctYear(ret.la ?? NaN)}, England and Wales ${pctYear(ret.national)}, against the street’s ${pctYear(ret.annualised)}${real ? ", all after inflation" : ""}.`}
-      >
-        <LineChart
-          series={series}
-          highlight={name}
-          compare={`${d} (${lower})`}
-          band={{ series: name, lo: def(s.lo, streetBase), hi: def(s.hi, streetBase), label: "80% range" }}
-          x={xs}
-          xTicks={yearTicks(xs)}
-          format={int}
-          endWidth={96}
-          annotation={
-            followed && values[lastIdx] != null
-              ? {
-                  series: name,
-                  index: lastIdx,
-                  label: `Last resale ${monthShort(lastSale)}; after it the line follows ${d}`,
-                  dx: -24,
-                  dy: -36,
-                }
-              : undefined
-          }
-          caption={`${word}: index values by year, ${baseYear} = 100${real ? ` in ${baseYear} prices` : ""}`}
-        />
-      </ChartFrame>
     </section>
   )
 }
@@ -272,7 +255,6 @@ function StreetView({ r, real }: { r: StreetResult; real: boolean }) {
   const missing = GROUPS.filter((g) => !all.some((s) => s.group === g))
   return (
     <div className={real ? "st-view st-real" : "st-view st-nominal"}>
-      <Ticker r={r} s={all[0]} real={real} />
       {all.map((s, i) => (
         <Group key={s.group} r={r} s={s} real={real} first={i === 0} />
       ))}
@@ -295,10 +277,6 @@ export function StreetResultView({ result: r }: { result: StreetResult }) {
       <Toggle />
       <StreetView r={r} real={false} />
       <StreetView r={r} real />
-      <p className="st-foot st-muted">
-        Price changes only: no rent, costs or improvements. Past rises say nothing about future ones. Pts =
-        percentage points a year.
-      </p>
     </article>
   )
 }
@@ -345,6 +323,27 @@ function DistrictGroup({ file, g, real, first }: { file: DistrictFile; g: Group;
       <h3 className="st-group-h">
         {word} <span className="st-muted">· {int(file.district_pairs[g])} repeat sales</span>
       </h3>
+      <ChartFrame
+        title={first ? undefined : title}
+        source={first ? undefined : real ? SOURCE_REAL : SOURCE}
+        subtitle={`Price index, ${lower}, ${file.base} = 100${real ? ` in ${file.base} prices (after inflation)` : ""}, ${file.periods[0]} to ${monthLong(CUTOFF)}, with ${file.la.name} and England and Wales`}
+        alt={`Line chart: ${title}, against ${file.la.name} and England and Wales.`}
+      >
+        <LineChart
+          series={[
+            { name: `England and Wales (${lower})`, label: "E&W", values: def(file.national_index[g]), dashed: true },
+            { name: la, label: short(file.la.name, "Borough"), values: def(file.la_index[g]) },
+            { name, label: d, values: def(file.district_index[g]) },
+          ]}
+          highlight={name}
+          compare={la}
+          x={file.periods}
+          xTicks={yearTicks(file.periods)}
+          format={int}
+          endWidth={96}
+          caption={`${word} in ${d}: index values by year, ${file.base} = 100${real ? ` in ${file.base} prices` : ""}`}
+        />
+      </ChartFrame>
       <dl className="st-stats">
         <div>
           <dt>Since {file.periods[0]}{real ? ", after inflation" : ""}</dt>
@@ -368,30 +367,8 @@ function DistrictGroup({ file, g, real, first }: { file: DistrictFile; g: Group;
       <p className="st-note">
         {rank
           ? `${rankText(rank, g)}.`
-          : `Not ranked: the board needs 300 repeat sales of ${lower}, 30 of them first sold before 2002 and 30 resold since 2016.`}
+          : `Not ranked: the ranking needs ${int(MIN.pairs)} repeat sales of ${lower}, ${MIN.early} of them first sold before 2002 and ${MIN.late} resold since 2016.`}
       </p>
-      <ChartFrame
-        day={first ? project.day : undefined}
-        title={title}
-        subtitle={`Repeat-sales price index, ${lower}, ${file.base} = 100${real ? " in 1995 prices (CPI)" : ""}, ${file.periods[0]} to ${monthLong(CUTOFF)}`}
-        source={real ? SOURCE_REAL : SOURCE}
-        alt={`Line chart: ${title}, against ${file.la.name} and England and Wales.`}
-      >
-        <LineChart
-          series={[
-            { name: `England and Wales (${lower})`, label: "E&W", values: def(file.national_index[g]), dashed: true },
-            { name: la, label: short(file.la.name, "Borough"), values: def(file.la_index[g]) },
-            { name, label: d, values: def(file.district_index[g]) },
-          ]}
-          highlight={name}
-          compare={la}
-          x={file.periods}
-          xTicks={yearTicks(file.periods)}
-          format={int}
-          endWidth={96}
-          caption={`${word} in ${d}: index values by year, ${file.base} = 100${real ? " in 1995 prices" : ""}`}
-        />
-      </ChartFrame>
     </section>
   )
 }
@@ -403,8 +380,9 @@ function StreetTable({ file }: { file: DistrictFile }) {
   return (
     <table className="st-table">
       <caption>
-        The {int(rows.length)} streets in {file.district} with a price line, A to Z: yearly change since 1995 (or since
-        the street’s first repeat sale, if after 2001), and against {file.district} over the same years
+        The {int(rows.length)} streets in {file.district} with a price line, A to Z: the yearly rise since{" "}
+        {file.periods[0]} (or since the street’s first repeat sale, if later), and its gap with {file.district} over
+        the same years
       </caption>
       <thead>
         <tr>
@@ -482,14 +460,11 @@ export function DistrictResultView({ result: r }: { result: DistrictResult }) {
       {n.all ? (
         <p className="st-note">
           {n.clear === 0
-            ? `None of the ${int(n.all)} street lines here clearly breaks away from ${file.district}: each one’s 80% range of its gap with the district includes zero.`
-            : `${int(n.clear)} of the ${int(n.all)} street lines here clearly break away from ${file.district} (the 80% range of the gap excludes zero); the rest can’t be told apart from it.`}
+            ? `None of the ${int(n.all)} street lines here clearly differs from ${file.district}: for each, the 80% range of its gap with the district includes zero.`
+            : `${int(n.clear)} of the ${int(n.all)} street lines here clearly differ from ${file.district} (the 80% range of the gap excludes zero); the rest can’t be told apart from it.`}
         </p>
       ) : null}
       <StreetTable file={file} />
-      <p className="st-foot st-muted">
-        Price changes only: no rent, costs or improvements. Past rises say nothing about future ones.
-      </p>
     </article>
   )
 }

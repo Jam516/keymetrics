@@ -99,6 +99,10 @@ describe("pnpm new", () => {
       assert.doesNotMatch(story, /\{\{\w+\}\}/, "no unfilled template variables")
       assert.match(story, /export default function Story|export function chartStory/)
       if (template === "chart-story") assert.match(story, /export function chartStory/)
+      // One-thing page: the method goes in the Methodology dialog; the one chart has no title.
+      assert.match(story, /export function methodology\(/)
+      assert.doesNotMatch(story, /\b(finding|body|caveat):/, "no removed chart-story slots")
+      assert.doesNotMatch(story, /<ChartFrame[^>]*\stitle=/, "the one chart does not repeat the headline")
       if (template === "lookup") {
         // Per-row figures sit in a data region from the start, one data-k-row per row.
         assert.match(story, /data-k-data=""/)

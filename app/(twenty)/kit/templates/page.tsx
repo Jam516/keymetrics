@@ -22,21 +22,21 @@ const templates: { id: TemplateId; name: string; line: string; href?: string; ex
   {
     id: "chart-story",
     name: "Chart story",
-    line: "One hero chart above the fold, the finding, a few short paragraphs, sources and caveat. Days 5 and 20.",
+    line: "One chart under the headline and description, then the Methodology button and dialog. Days 5 and 20.",
     href: rent ? projectHref(rent) : undefined,
     example: "Day 0 kit example: London one-bed rents",
   },
   {
     id: "scrolly",
     name: "Scrolly",
-    line: "A sticky chart that changes step by step as the reader scrolls through the text.",
+    line: "A sticky chart that changes step by step as the reader scrolls through a sentence or two per step.",
     href: "/kit/templates/scrolly",
     example: "Five-step essay on London rents",
   },
   {
     id: "lookup",
     name: "Lookup",
-    line: "The reader finds their own row first (borough, product, country), then the wider picture. Each result has its own page and card. Rows ship inline, as partitioned files, or remote (partition files on a data host, result pages rendered on demand).",
+    line: "The tool is the one thing: the reader finds their own row (borough, product, country), then the wider picture. Each result has its own page and card. Rows ship inline, as partitioned files, or remote (partition files on a data host, result pages rendered on demand).",
     href: "/kit/templates/lookup",
     example: "London borough rents (also /kit/templates/lookup/partitioned and /remote)",
   },
@@ -64,8 +64,13 @@ export default function TemplatesPage() {
         <h1 className="d-title">Templates</h1>
         <p className="d-lede">
           Each project names one in the <code>template</code>{" "}
-          field of its project.json. Pages are served at /20/&lt;slug&gt;; templates without
-          their own layout yet render the story inside the shared StoryShell.
+          field of its project.json. Pages are served at /20/&lt;slug&gt;, and every
+          one is a one-thing page (kit/project/story-shell.tsx): the back row
+          with the Day mark, the headline (<code>title</code>), a description
+          of one to three plain sentences (<code>hook</code>), the one viz or
+          tool, then a Methodology button and source credit, with the method,
+          caveats, sources and build in the Methodology dialog (story.tsx{" "}
+          <code>methodology()</code>). See it on <a href="/kit/story">/kit/story</a>.
         </p>
       </header>
       <ul className="t-list" aria-label="Templates">

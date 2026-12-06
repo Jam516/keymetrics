@@ -47,32 +47,6 @@
   display: none;
 }
 
-/* Ticker header: SYMBOL  value  ▲ change  ▲ excess */
-.st-ticker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--k-1) var(--k-4);
-  margin-top: var(--k-4);
-  padding: var(--k-3) 0;
-  border-block: 1px solid var(--k-rule);
-  font-family: var(--k-font-mono);
-  font-size: var(--k-text-base);
-  font-variant-numeric: tabular-nums;
-}
-.st-ticker-sym {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.st-ticker-val {
-  font-size: var(--k-text-xl);
-  font-weight: 600;
-}
-.st-ticker-lab {
-  font-size: var(--k-text-sm);
-  font-weight: 400;
-  color: var(--k-ink-2);
-}
 /* The page's answer, above the toggle (CREW.md #9) */
 .st-lead {
   margin-top: var(--k-3);
@@ -126,8 +100,7 @@
   font-weight: 400;
 }
 .st-note,
-.st-rank,
-.st-foot {
+.st-rank {
   margin-top: var(--k-3);
   max-width: var(--k-measure);
   font-size: var(--k-text-sm);
@@ -139,18 +112,30 @@
 .st-group .k-chart {
   margin-top: var(--k-4);
 }
-.st-foot {
-  margin-top: var(--k-5);
-}
 
-/* Story: leaderboard tables */
-.st-board {
-  margin-top: var(--k-4);
+/* Landing: the four district tables under the lookup */
+.st-boards {
+  margin-top: var(--k-6);
 }
-.st-board h3 {
-  font-family: var(--k-font-text);
-  font-size: var(--k-text-base);
-  font-weight: 600;
+.st-boards-h {
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  letter-spacing: var(--k-display-track);
+  font-size: var(--k-text-xl);
+}
+.st-boards-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--k-5) var(--k-6);
+  margin-top: var(--k-3);
+}
+@media (min-width: 720px) {
+  .st-boards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.st-boards-grid .st-table {
+  margin-top: 0;
 }
 .st-table {
   width: 100%;
@@ -164,6 +149,11 @@
   font-size: var(--k-text-sm);
   color: var(--k-ink-2);
   padding-bottom: var(--k-1);
+}
+.st-boards .st-table caption {
+  font-size: var(--k-text-base);
+  font-weight: 600;
+  color: var(--k-ink);
 }
 .st-table th,
 .st-table td {
@@ -190,86 +180,5 @@
 .st-table .st-sub {
   display: block;
   font-size: var(--k-text-xs);
-  color: var(--k-ink-2);
-}
-.st-region {
-  margin-top: var(--k-2);
-  border-top: 1px solid var(--k-rule);
-}
-.st-region summary {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: var(--k-2);
-  cursor: pointer;
-  font-weight: 600;
-  list-style: none;
-}
-.st-region summary::-webkit-details-marker {
-  display: none;
-}
-/* display:flex drops the native triangle, so a +/− marker says the row opens */
-.st-region summary::before {
-  content: "+";
-  width: 1ch;
-  color: var(--k-muted);
-}
-.st-region[open] summary::before {
-  content: "−";
-}
-.st-region[open] summary {
-  margin-bottom: var(--k-2);
-}
-@media (max-width: 479px) {
-  .st-table .st-wide {
-    display: none;
-  }
-  /* District boards keep "Since 1995" (their 4th column) at 375 px: with its header on two
-     lines the five columns fit 335 px without horizontal scroll. The street boards still drop
-     their 3rd. */
-  .st-table .st-wide:nth-child(4) {
-    display: table-cell;
-  }
-  .st-table th.st-wide:nth-child(4) {
-    white-space: normal;
-  }
-}
-
-/* Landing: a static tape of the best and worst streets */
-.st-tape {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--k-2) var(--k-5);
-  margin: 0;
-  padding: var(--k-3) 0;
-  list-style: none;
-  border-block: 1px solid var(--k-rule);
-  font-family: var(--k-font-mono);
-  font-size: var(--k-text-sm);
-  font-variant-numeric: tabular-nums;
-}
-.st-tape a {
-  color: var(--k-ink);
-  font-weight: 700;
-}
-.st-tape-type {
-  color: var(--k-ink-2);
-}
-.st-tape li {
-  white-space: nowrap;
-}
-.st-tape-head {
-  flex-basis: 100%;
-  color: var(--k-ink-2);
-}
-
-/* Story: the district finding, stated before any table */
-.st-lede {
-  max-width: var(--k-measure);
-  font-size: var(--k-text-lg);
-  line-height: 1.45;
-}
-.st-joint {
-  font-family: var(--k-font-mono);
   color: var(--k-ink-2);
 }

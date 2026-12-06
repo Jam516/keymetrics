@@ -28,6 +28,8 @@ export type RemoteIslandProps = {
   base: string
   findAction: string
   question: string
+  /** The question's heading level: "h1" when it is the page's heading (result pages), "h2" under a page headline. */
+  questionTag?: "h1" | "h2"
   placeholder: string
   hint: string
   noun: string
@@ -80,6 +82,7 @@ export function RemoteLookupIsland({
   base,
   findAction,
   question,
+  questionTag: Q = "h1",
   placeholder,
   hint,
   noun,
@@ -219,9 +222,9 @@ export function RemoteLookupIsland({
           go(m)
         }}
       >
-        <h1 className="k-lt-question">
+        <Q className="k-lt-question">
           <label htmlFor={inputId}>{question}</label>
-        </h1>
+        </Q>
         <div className="k-lt-field">
           <input
             id={inputId}

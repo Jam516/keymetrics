@@ -54,6 +54,7 @@ export function LookupIsland(props: LookupIslandProps) {
     site,
     findAction,
     question,
+    questionTag: Q = "h1",
     placeholder,
     hint,
     format,
@@ -294,10 +295,10 @@ export function LookupIsland(props: LookupIslandProps) {
           if (matches[active] ?? matches[0]) pick(matches[active] ?? matches[0])
         }}
       >
-        {/* The question is the page's h1: on a phone it is the first thing read. */}
-        <h1 className="k-lt-question">
+        {/* The page's h1 on result pages; an h2 under the landing page's headline. */}
+        <Q className="k-lt-question">
           <label htmlFor={inputId}>{question}</label>
-        </h1>
+        </Q>
         <div className="k-lt-field">
           <input
             id={inputId}

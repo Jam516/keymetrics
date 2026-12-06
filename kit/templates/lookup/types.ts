@@ -90,6 +90,8 @@ export type LookupIslandProps = {
   /** Form action with JS off: a route handler that redirects ?q= to /<base>/<key>. */
   findAction: string
   question: string
+  /** The question's heading level: "h1" when it is the page's heading (result pages), "h2" under a page headline. */
+  questionTag?: "h1" | "h2"
   placeholder: string
   hint: string
   format: NumFormat

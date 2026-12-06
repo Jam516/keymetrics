@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { BackRow } from "@/kit/components/marks"
 import { ChartFrame } from "@/kit/components/story"
 import { LineChart, type IndexTick, type LineSeries } from "@/kit/charts/line"
 import { streetFixture, titleCase, type DistrictFile, type StreetGroup, type StreetType } from "@/kit/demo/street-ticker"
@@ -13,6 +14,8 @@ import {
   remoteResult,
 } from "@/kit/templates/lookup/remote"
 import { RemoteLookupTemplate } from "@/kit/templates/lookup/remote-template"
+import { MethodsButton, MethodsDialog } from "@/kit/story/methods-dialog"
+import type { Source } from "@/kit/story/sources-drawer"
 
 import "../../../kit-docs.css"
 import "./remote-docs.css"
@@ -163,7 +166,6 @@ export function StreetResultView({ result: { file, street } }: { result: StreetR
               ) : null}
             </p>
             <ChartFrame
-              day={2}
               title={title}
               subtitle={`Repeat-sales price index, ${groupName[g].toLowerCase()}, ${file.base} = 100, ${t.span[0]}–${t.span[1]}. Shaded: the street's 80% range`}
               note="Kit test fixture, not Day 2's index: plain annual repeat-sales indices and a simple shrunk street line (kit/demo/scripts/build_street_ticker_fixture.py)."
@@ -225,13 +227,82 @@ export function streetMetadata(r: StreetResult | undefined, key?: string): Metad
   }
 }
 
+const remoteSources: Source[] = [
+  {
+    name: "HM Land Registry, Price Paid Data (complete file)",
+    url: streetFixture.url,
+    period: streetFixture.period,
+    retrieved: streetFixture.retrieved,
+    licence: streetFixture.licence,
+    note: "Category A sales of houses and flats; repeat sales of the same address. Address data: Royal Mail and Ordnance Survey rights.",
+  },
+  {
+    name: "ONS, ONS Postcode Directory (November 2026)",
+    url: "https://www.arcgis.com/home/item.html?id=c30935856807445cb57da840abf54b29",
+    period: "November 2026",
+    retrieved: streetFixture.retrieved,
+    licence: "Open Government Licence v3.0; contains OS data and Royal Mail data",
+    note: "Street centroids and each district's local authority code.",
+  },
+]
+
+const remoteMethods =
+  "A kit test fixture, not Day 2's index. District, borough and England and Wales lines are Bailey–Muth–Nourse annual repeat-sales indices (log price ratios of consecutive sales of the same address, same type and tenure, held at least six months, regressed on year dummies; 1995 = 100). A street's line is its district's index times a ridge-regression deviation fitted to the street's own repeat sales with a fixed prior, and the shaded band is that deviation's 80% interval. Four streets per district only."
+
 export function RemoteLookupDemo({ result, files }: { result?: StreetResult; files: DistrictFile[] }) {
+  const streets = files.reduce((n, f) => n + f.streets.length, 0)
+  // The one-thing shell, as LookupProjectPage builds it for /20 projects
+  // (kit/project/story-shell.tsx): the landing page leads with the headline
+  // and description (the question an h2); a result page with the question.
+  const head = (
+    <>
+      <BackRow day={2} status="Kit demo" />
+      {result ? (
+        <p className="k-kicker k-lt-kicker">Housing</p>
+      ) : (
+        <header className="k-os-head">
+          <p className="k-kicker">Housing</p>
+          <h1 className="k-headline">
+            Kit fixture: how {streets} streets in {files.map((f) => f.district).join(", ").replace(/, ([^,]*)$/, " and $1")} have done since 1995
+          </h1>
+          <p className="k-os-desc">
+            This is the remote lookup running on a small slice of real HM Land
+            Registry sales. It is not Day 2&rsquo;s index: the street lines come
+            from a simple model, explained under Methodology.
+          </p>
+        </header>
+      )}
+    </>
+  )
+  const end = (
+    <>
+      <div className="k-os-foot">
+        <MethodsButton />
+        <p className="k-os-credit">Source: HM Land Registry · {streetFixture.period}</p>
+      </div>
+      <MethodsDialog
+        method={remoteMethods}
+        caveats={
+          <ul>
+            <li>A test fixture: only a few streets per district, chosen to exercise the template.</li>
+          </ul>
+        }
+        sources={remoteSources}
+        build={{
+          tools: [{ name: "Next.js", url: "https://nextjs.org" }, { name: "DuckDB" }, { name: "Claude Code" }],
+          code: { href: "https://github.com/Jam516/keymetrics/tree/master/kit/templates/lookup", label: "View the template code" },
+        }}
+      />
+      <RemoteNotes />
+    </>
+  )
   return (
     <RemoteLookupTemplate
       topic="Housing"
       base={REMOTE_BASE}
       findAction={`${REMOTE_BASE}/find`}
       question="How has your street done since 1995?"
+      questionTag={result ? "h1" : "h2"}
       placeholder="Your postcode"
       hint="Type a postcode in E8, LS6 or CF10 (this fixture's districts), e.g. E8 1BP, then pick a street."
       noun="street"
@@ -241,30 +312,10 @@ export function RemoteLookupDemo({ result, files }: { result?: StreetResult; fil
       initial={result ? { key: result.street.key, name: streetRemote.name(result) } : undefined}
       result={result ? streetRemote.render(result) : undefined}
       context={<FixtureStreets files={files} />}
-      sources={[
-        {
-          name: "HM Land Registry, Price Paid Data (complete file)",
-          url: streetFixture.url,
-          period: streetFixture.period,
-          retrieved: streetFixture.retrieved,
-          licence: streetFixture.licence,
-          note: "Category A sales of houses and flats; repeat sales of the same address. Address data: Royal Mail and Ordnance Survey rights.",
-        },
-        {
-          name: "ONS, ONS Postcode Directory (November 2026)",
-          url: "https://www.arcgis.com/home/item.html?id=c30935856807445cb57da840abf54b29",
-          period: "November 2026",
-          retrieved: streetFixture.retrieved,
-          licence: "Open Government Licence v3.0; contains OS data and Royal Mail data",
-          note: "Street centroids and each district's local authority code.",
-        },
-      ]}
-      methods="A kit test fixture, not Day 2's index. District, borough and England and Wales lines are Bailey–Muth–Nourse annual repeat-sales indices (log price ratios of consecutive sales of the same address, same type and tenure, held at least six months, regressed on year dummies; 1995 = 100). A street's line is its district's index times a ridge-regression deviation fitted to the street's own repeat sales with a fixed prior, and the shaded band is that deviation's 80% interval. Four streets per district only."
-      build={{
-        tools: [{ name: "Next.js", url: "https://nextjs.org" }, { name: "DuckDB" }, { name: "Claude Code" }],
-        code: { href: "https://github.com/Jam516/keymetrics/tree/master/kit/templates/lookup", label: "View the template code" },
-      }}
-      footer={<RemoteNotes />}
+      sources={remoteSources}
+      methods={remoteMethods}
+      head={head}
+      end={end}
     />
   )
 }

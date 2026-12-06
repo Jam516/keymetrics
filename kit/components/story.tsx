@@ -54,11 +54,15 @@ export function StoryHeader({
 }
 
 /**
- * Every chart sits in this frame: Day mark ("Day N of 20"), a title that states the finding,
- * a subtitle with units and period, an optional note, and a source line with
- * the keymetrics.world / @0xKofi credit so a screenshot still credits it.
- * A page carries one Day mark: pass `day` to the page's first chart and omit
- * it on the others (their source line still credits keymetrics.world).
+ * Every chart sits in this frame: an optional Day mark, a title that states
+ * the finding, a subtitle with units and period, an optional note, and a
+ * source line with the keymetrics.world / @0xKofi credit so a screenshot
+ * still credits it.
+ *
+ * On a one-thing page (kit/project/story-shell.tsx) the page headline states
+ * the finding and the shell's row under the chart carries the source and
+ * the back row the Day mark, so the page's one chart omits `title`, `source`
+ * and `day`: it keeps its subtitle, note and `alt` (its accessible name).
  */
 export function ChartFrame({
   day,
@@ -69,12 +73,14 @@ export function ChartFrame({
   alt,
   children,
 }: {
-  /** The page's Day N/20 mark: on the page's first chart only. */
+  /** A Day N/20 mark: only where the page has no other (not on /20 pages, whose back row has it). */
   day?: number
-  title: string
+  /** States the finding. Omit it when the page headline above already does. */
+  title?: string
   subtitle: string
   note?: ReactNode
-  source: ReactNode
+  /** The source line and credit. Omit it when the one-thing shell's credit row sits under the chart. */
+  source?: ReactNode
   /** Text alternative that states the finding, for screen readers. */
   alt: string
   children: ReactNode
@@ -83,17 +89,19 @@ export function ChartFrame({
     <figure className="k-chart" aria-label={alt}>
       <figcaption>
         {day ? <DayMark day={day} /> : null}
-        <p className="k-chart-title">{title}</p>
+        {title ? <p className="k-chart-title">{title}</p> : null}
         <p className="k-chart-sub">{subtitle}</p>
       </figcaption>
       {children}
       {note ? <p className="k-chart-note">{note}</p> : null}
-      <footer className="k-chart-foot">
-        <span>Source: {source}</span>
-        <span className="k-wordmark" aria-label="keymetrics.world, @0xKofi">
-          keymetrics.world · @0xKofi
-        </span>
-      </footer>
+      {source ? (
+        <footer className="k-chart-foot">
+          <span>Source: {source}</span>
+          <span className="k-wordmark" aria-label="keymetrics.world, @0xKofi">
+            keymetrics.world · @0xKofi
+          </span>
+        </footer>
+      ) : null}
     </figure>
   )
 }

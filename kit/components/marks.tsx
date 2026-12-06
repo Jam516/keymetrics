@@ -27,15 +27,19 @@ export function DayMark({ day }: { day: number }) {
 
 /**
  * The row above every /20 page's header, as /writing/<slug> has "← Writing"
- * and the date: "← 20 Days" back to the hub, and the publish date (or the
- * status, before there is one). A plain link: no client navigation code.
+ * and the date: "← 20 Days" back to the hub, then the quiet "Day N of 20"
+ * mark (`day`) and the publish date (or the status, before there is one).
+ * A plain link: no client navigation code.
  */
-export function BackRow({ date, status }: { date?: string; status?: string }) {
+export function BackRow({ date, status, day }: { date?: string; status?: string; day?: number }) {
   return (
     <div className="k-back">
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/20">← 20 Days</a>
-      {date ? <time dateTime={date}>{formatDate(date)}</time> : status ? <span>{status}</span> : null}
+      <span className="k-back-meta">
+        {day ? <DayMark day={day} /> : null}
+        {date ? <time dateTime={date}>{formatDate(date)}</time> : status ? <span>{status}</span> : null}
+      </span>
     </div>
   )
 }

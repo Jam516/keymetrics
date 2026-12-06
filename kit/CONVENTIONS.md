@@ -49,14 +49,59 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
   all labels and values (never the series colour for text, except
   `--k-accent-ink` on the highlighted item).
 
+## The one-thing page (every day)
+
+Every /20 project page focuses on a single visualization or tool (Kofi,
+2026-12-06, after walzr.com's project pages). The shell is
+`kit/project/story-shell.tsx` (StoryShell, or ShellBackRow, ShellHeader and
+ShellEnd for templates with their own layout, like lookup's `head`/`end`
+slots). Top to bottom:
+
+1. The back row: "← 20 Days", the quiet "Day N of 20" mark and the date
+   (BackRow `day`). This is the page's only Day mark.
+2. The topic, then the headline: project.json `title`, a claim that puts the
+   number and its meaning together.
+3. The description: project.json `hook`, at most 3 sentences of plain,
+   first-person-ish speech (what I looked at, what I found). No jargon, no
+   how-to text ("type your borough to…"): the tool's own question and hint
+   do that job.
+4. The one viz or tool: chart-story's `chartStory().chart`, the lookup tool
+   with its result and context chart, the scrolly graphic, the map, the
+   live dashboard. It starts above the fold on a 375×812 phone.
+5. A row with the "Methodology" button and the one-line source credit
+   (`card.source`).
+6. The Methodology dialog (MethodsDialog, `kit/story/methods-dialog.tsx`):
+   the method in short paragraphs or bullets, the caveats, the sources
+   (linked, with period, retrieval date and licence) and "How I built
+   this" (tools and cost). story.tsx gives the method and caveats with
+   `methodology(props)` (MethodologyParts), built from `data/public` so any
+   number in it is a claim; without it the dialog shows project.json
+   `methods`. Jargon and method detail live here, explained.
+
+Not on a /20 page: long prose sections (the old finding/body/caveat slots
+are gone), bylines, reading time, prev/next links, a "Methods and sources"
+drawer at the end, or a Day mark in a chart frame. A scrolly step or map
+step is a sentence or two, not a section.
+
+The dialog's behaviour (do not reimplement it): it is server-rendered
+`open` as an ordinary `#methodology` section at the end of the page, so
+readers without JavaScript, the fact-check scan and screenshot reviewers all
+see it, and the Methodology button is a plain link to it. The small client
+island (`kit/story/methods-trigger.tsx`) closes it on load and opens it as a
+native modal `<dialog>`: Esc and the Close button close it, so does a click
+on the backdrop, and focus returns to the button. A page may hold only one
+dialog id (`id` on MethodsDialog and MethodsButton when a docs page shows two).
+
 ## Chart grammar (every chart)
 
-- Wrap in `<ChartFrame>` (kit/components/story.tsx): the title states the
-  finding, plus a subtitle (measure, unit, period), the source line, the
-  keymetrics.world · @0xKofi credit and the Day mark. Give it an `alt` that
-  states the finding. One Day mark per page: pass `day` to the page's first
-  chart only (on a lookup result page that is the result's chart; the story
-  gets `resultKey` in its props and leaves `day` off).
+- Wrap in `<ChartFrame>` (kit/components/story.tsx) with a subtitle
+  (measure, unit, period) and an `alt` that states the finding. The page's
+  one chart sits under the headline, so it has no `title` (it would repeat
+  the headline), no `source` (the shell's credit row is right under it) and
+  no `day` (the back row has the mark). Any other chart on a page (a
+  lookup's context chart, a result's chart, a docs specimen) keeps a
+  `title` that states what it shows and its source line with the
+  keymetrics.world · @0xKofi credit.
 - Direct labels, no legends. One highlight against grey: one accent thing
   per chart. What it is compared with (e.g. "the cheapest") is
   `--k-ink-2` with ink labels, never a second accent (RankedBars `compare`). Annotate the one
@@ -71,8 +116,9 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
   render text in HTML overlays or pick viewBox widths that keep it legible.
 - Motion: 150–250 ms ease-out, and nothing moves under
   `prefers-reduced-motion`.
-- A project page runs the pre-judge self-check (ties, rounding, scope,
-  index bases, overclaiming words, link cues, 375 px) in
+- A project page runs the pre-judge self-check (a description of at most 3
+  plain sentences, the method in the dialog, ties, rounding, scope, index
+  bases, overclaiming words, link cues, 375 px) in
   `.claude/skills/build-day/SKILL.md` section 5 before its first `pnpm check`.
 
 ## Social cards

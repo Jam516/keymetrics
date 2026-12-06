@@ -1,11 +1,10 @@
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
 
-import { BackRow } from "@/kit/components/marks"
 import type { LoadedProject } from "@/kit/project/load"
+import { ShellBackRow, ShellEnd, ShellHeader } from "@/kit/project/story-shell"
 import type { CardSpec } from "@/kit/project/types"
-import { PrevNext } from "@/kit/story/prev-next"
-import { getPrevNext } from "@/kit/project/load"
+import type { MethodologyParts } from "@/kit/story/methods-dialog"
 
 import { LookupTemplate, type LookupTemplateProps } from "./lookup-template"
 import { isResultKey } from "./partition"
@@ -152,6 +151,7 @@ export async function LookupProjectPage({
   data,
   row,
   hit,
+  methodology,
   children,
 }: {
   project: LoadedProject
@@ -160,20 +160,30 @@ export async function LookupProjectPage({
   row?: LookupRow
   /** Or any result, from lookupHit. */
   hit?: LookupHit
+  /** From story.tsx `methodology()`, for the Methodology dialog. */
+  methodology?: MethodologyParts
+  /** Landing page only: what sits under the tool (story.tsx default). */
   children?: ReactNode
 }) {
   check(data, p)
   const spec = p.lookup!
-  const { prev, next } = getPrevNext(p.day)
-  const series = <BackRow date={p.published} status={p.status === "draft" ? "Draft" : "Not yet published"} />
-  const build = {
-    tools: p.tools ?? [],
-    cost: p.cost,
-    code: {
-      href: p.code ?? `https://github.com/Jam516/keymetrics/tree/master/projects/${p.dir}`,
-      label: p.code ? undefined : `projects/${p.dir} on GitHub`,
-    },
-  }
+  // The one-thing shell (kit/project/story-shell.tsx). The landing page
+  // leads with the headline and description, the tool's question an h2 under
+  // them; a result page is the tool and its result, the question its h1.
+  const isResult = Boolean(row || hit)
+  const head = isResult ? (
+    <>
+      <ShellBackRow project={p} />
+      <p className="k-kicker k-lt-kicker">{p.topic}</p>
+    </>
+  ) : (
+    <>
+      <ShellBackRow project={p} />
+      <ShellHeader project={p} />
+    </>
+  )
+  const end = <ShellEnd project={p} methodology={methodology} />
+  const questionTag = isResult ? "h1" : "h2"
   if (data.remote) {
     const remote = data.remote
     const result = hit?.kind === "remote" ? hit.result : undefined
@@ -183,6 +193,7 @@ export async function LookupProjectPage({
         base={base(p)}
         findAction={`${base(p)}/find`}
         question={spec.question}
+        questionTag={questionTag}
         placeholder={spec.placeholder}
         hint={spec.hint}
         noun={spec.noun}
@@ -193,14 +204,13 @@ export async function LookupProjectPage({
         overview={remote.overview ? `${base(p)}/${remote.overview}` : undefined}
         autoComplete={remote.autoComplete}
         result={result === undefined ? undefined : remote.render(result)}
-        context={data.context}
+        context={isResult ? undefined : data.context}
         sources={p.sources.map((s) => ({ ...s }))}
         methods={p.methods}
-        build={build}
-        footer={<PrevNext prev={prev} next={next} />}
-        series={series}
+        head={head}
+        end={end}
       >
-        {children}
+        {isResult ? null : children}
       </RemoteLookupTemplate>
     )
   }
@@ -217,6 +227,7 @@ export async function LookupProjectPage({
       site={SITE}
       findAction={`${base(p)}/find`}
       question={spec.question}
+      questionTag={questionTag}
       placeholder={spec.placeholder}
       hint={spec.hint}
       noun={spec.noun}
@@ -234,11 +245,10 @@ export async function LookupProjectPage({
       chart={local.chart}
       sources={p.sources.map((s) => ({ ...s }))}
       methods={p.methods}
-      build={build}
-      footer={<PrevNext prev={prev} next={next} />}
-      series={series}
+      head={head}
+      end={end}
     >
-      {children}
+      {isResult ? null : children}
     </LookupTemplate>
   )
 }

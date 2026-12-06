@@ -2,11 +2,10 @@
   "day": 0,
   "slug": "rent-finder",
   "title": "A one-bed costs £1,250 to £2,578 a month, depending on your London borough",
-  "hook": "Type your borough to see its median one-bed rent, where it ranks of 33, and how far it sits from London’s £1,600 median.",
+  "hook": "I wanted to know what a one-bed really costs in each London borough: the rent people agreed, not the asking price on a listing. London’s median is £1,600 a month, and some boroughs sit far from it.",
   "topic": "Housing",
   "template": "lookup",
   "status": "draft",
-  "readingMinutes": 1,
   "sources": [
     {
       "name": "ONS, Private rental market in London: April 2025 to March 2026",
@@ -60,14 +59,6 @@
       "sourceIndex": 0
     },
     {
-      "id": "above-median",
-      "text": "14 boroughs sit above London’s median of £1,600.",
-      "value": 14,
-      "unit": "boroughs",
-      "derivation": "Compare each of the 33 borough medians with the all-London median (1,600): 14 above, 4 equal (Ealing, Greenwich, Haringey, Merton), 15 below.",
-      "sourceIndex": 0
-    },
-    {
       "id": "top-to-cheapest-ratio",
       "text": "The priciest borough's median one-bed rent, Kensington and Chelsea's £2,578 a month, is 2.1 times the cheapest, £1,250 a month (Bexley, Croydon and Havering).",
       "value": 2.1,
@@ -81,9 +72,22 @@
     "big": "£1,600",
     "after": "a month at the median",
     "bars": [
-      { "label": "3 cheapest", "value": 1250, "display": "£1,250" },
-      { "label": "Median", "value": 1600, "display": "£1,600", "hi": true },
-      { "label": "K&C", "value": 2578, "display": "£2,578" }
+      {
+        "label": "3 cheapest",
+        "value": 1250,
+        "display": "£1,250"
+      },
+      {
+        "label": "Median",
+        "value": 1600,
+        "display": "£1,600",
+        "hi": true
+      },
+      {
+        "label": "K&C",
+        "value": 2578,
+        "display": "£2,578"
+      }
     ],
     "source": "ONS · Apr 2025–Mar 2026",
     "alt": "A one-bed in London costs £1,600 a month at the median, between £1,250 in the cheapest boroughs and £2,578 in Kensington and Chelsea."
@@ -96,7 +100,13 @@
     "noun": "borough"
   },
   "tools": [
-    { "name": "Next.js 16", "url": "https://nextjs.org" },
-    { "name": "Claude Code", "url": "https://claude.com/claude-code" }
+    {
+      "name": "Next.js 16",
+      "url": "https://nextjs.org"
+    },
+    {
+      "name": "Claude Code",
+      "url": "https://claude.com/claude-code"
+    }
   ]
 }

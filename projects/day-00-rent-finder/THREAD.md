@@ -3,12 +3,12 @@
      the link last. Lengths count URLs as 23 characters; X's limit is 280. -->
 # Thread: A one-bed costs £1,250 to £2,578 a month, depending on your London borough
 
-## 1/6 (177 chars)
+## 1/6
 <!-- attach: assets/hero.png or assets/interaction.mp4; alt text in assets/alt.txt -->
 
 A one-bed in London costs £1,600 a month at the median.
 
-Type your borough to see its median one-bed rent, where it ranks of 33, and how far it sits from London’s £1,600 median.
+I wanted to know what a one-bed really costs in each London borough: the rent people agreed, not the asking price on a listing. London’s median is £1,600 a month, and some boroughs sit far from it.
 
 ## 2/6 (85 chars)
 

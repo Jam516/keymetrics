@@ -42,31 +42,38 @@ export function SourcesDrawer({
         <h3 className="k-story-h">Methods</h3>
         <p className="k-story-methods">{methods}</p>
         <h3 className="k-story-h">Sources</h3>
-        <ol className="k-story-sources">
-          {sources.map((s) => (
-            <li key={s.url}>
-              <a href={s.url}>{s.name}</a>
-              <dl>
-                <div>
-                  <dt>Period</dt>
-                  <dd>{s.period}</dd>
-                </div>
-                <div>
-                  <dt>Retrieved</dt>
-                  <dd>
-                    <time dateTime={s.retrieved}>{formatDate(s.retrieved, "short")}</time>
-                  </dd>
-                </div>
-                <div>
-                  <dt>Licence</dt>
-                  <dd>{s.licence}</dd>
-                </div>
-              </dl>
-              {s.note ? <p className="k-story-source-note">{s.note}</p> : null}
-            </li>
-          ))}
-        </ol>
+        <SourcesList sources={sources} />
       </div>
     </details>
+  )
+}
+
+/** The numbered sources list: name (linked), period, retrieval date, licence and note. */
+export function SourcesList({ sources }: { sources: Source[] }) {
+  return (
+    <ol className="k-story-sources">
+      {sources.map((s) => (
+        <li key={s.url}>
+          <a href={s.url}>{s.name}</a>
+          <dl>
+            <div>
+              <dt>Period</dt>
+              <dd>{s.period}</dd>
+            </div>
+            <div>
+              <dt>Retrieved</dt>
+              <dd>
+                <time dateTime={s.retrieved}>{formatDate(s.retrieved, "short")}</time>
+              </dd>
+            </div>
+            <div>
+              <dt>Licence</dt>
+              <dd>{s.licence}</dd>
+            </div>
+          </dl>
+          {s.note ? <p className="k-story-source-note">{s.note}</p> : null}
+        </li>
+      ))}
+    </ol>
   )
 }
