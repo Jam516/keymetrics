@@ -12,6 +12,22 @@
   font-size: 3.75rem;
   line-height: 1;
 }
+/* Fraunces' zero reads as a capital O, so the series name's 0 gets a slash
+   (drawn: the loaded fonts carry no slashed-zero glyph). */
+.k-hub-zero {
+  position: relative;
+  display: inline-block;
+}
+.k-hub-zero::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  width: 0.045em;
+  height: 64%;
+  background: currentColor;
+  transform: translateX(-50%) rotate(28deg);
+}
 /* mt-4 max-w-xl leading-relaxed tracking-tight text-neutral-400 (500: AA) */
 .k-hub-lede {
   max-width: 36rem;

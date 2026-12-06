@@ -60,7 +60,10 @@ export default function HubPage() {
   return (
     <main className="k-hub">
       <div className="k-hub-head">
-        <h1 className="k-hub-title">{SERIES}</h1>
+        <h1 className="k-hub-title">
+          <span className="k-hub-zero">0</span>
+          {SERIES.slice(1)}
+        </h1>
         <p className="k-hub-lede">{TAGLINE}</p>
       </div>
 
