@@ -267,6 +267,12 @@
       "lever": "outside-judge",
       "change": "PASS (re-run after restyle and new cards): numbers 33/33 (5 verified, 28 reused), design PASS, copy PASS, LCP 1,064 ms",
       "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "Re-run after the one-thing redesign and trims: FAIL, 2 must-fix (dialog ranking rule omits the 30/30 conditions; street table caption 'if later' wrong for 1996-2001 first sales); 17/17 claims (7 verified, 10 reused)",
+      "date": "2026-12-06"
     }
   ],
   "overrides": [],
