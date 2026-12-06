@@ -199,6 +199,12 @@
       "lever": "outside-judge",
       "change": "PASS (re-run): x-tick overlap fixed with the same three ticks at every width; card alt opens with the headline; numbers 31/31 (0 verified, 31 reused), design PASS, copy PASS, LCP 1,126 ms",
       "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "Re-run after the one-thing redesign: PASS, 0 must-fix (design and copy should-fixes recorded), 20/20 claims (1 verified, 19 reused), LCP 1,099 ms",
+      "date": "2026-12-06"
     }
   ],
   "overrides": [],
