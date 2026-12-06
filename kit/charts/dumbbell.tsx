@@ -23,7 +23,7 @@ const sorters = {
  * "after", one row each, sorted. Every row that changed is an arrow: the
  * link runs from the ring through the filled dot to an arrowhead past it, so
  * the direction reads the same on every row.
- * Small changes stay legible (Day 5's judge: on rows that barely moved, ring,
+ * Small changes stay legible (tether's judge: on rows that barely moved, ring,
  * dot and arrowhead merged into one glyph). The ring is larger than the dot,
  * so where the two overlap they read as a dot inside a ring, not one blob;
  * and the arrow has a minimum length: its head sits at least 6px clear of

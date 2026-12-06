@@ -1,5 +1,5 @@
 /**
- * Shared helpers for the /20 CLI (pnpm new, check, assets, ship).
+ * Shared helpers for the 0xTrends CLI (pnpm new, check, assets, ship).
  * Plain Node ESM, no dependencies: the CLI must run before anything is built.
  */
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from "node:fs"
@@ -14,36 +14,52 @@ export const ROOT = process.env.KIT_ROOT
 
 export const PROJECTS = () => join(ROOT, "projects")
 
-/** "day-07-ghost-trials" → { day: 7, slug: "ghost-trials" } */
+export const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/
+
+/**
+ * A project folder name → { slug, example }: "ghost-trials" is the trend
+ * ghost-trials; "example-london-rent" is the kit example london-rent. Null
+ * for a name that is not lowercase-kebab-case.
+ */
 export function parseDir(name) {
-  const m = /^day-(\d{2})-([a-z0-9-]+)$/.exec(name)
-  return m ? { day: Number(m[1]), slug: m[2] } : null
+  if (!SLUG_RE.test(name)) return null
+  const ex = /^example-(.+)$/.exec(name)
+  return ex ? { slug: ex[1], example: true } : { slug: name, example: false }
 }
 
-export const dirName = (day, slug) => `day-${String(day).padStart(2, "0")}-${slug}`
+/** The folder for a slug: the slug itself, or "example-<slug>" for a kit example. */
+export const dirName = (slug, example = false) => (example ? `example-${slug}` : slug)
 
-/** All project folders, sorted by day. `root` defaults to ROOT (tests pass a fixture). */
+/**
+ * All project folders (those holding a project.json), sorted by slug.
+ * `root` defaults to ROOT (tests pass a fixture).
+ */
 export function listProjects(root = ROOT) {
   const projects = join(root, "projects")
   if (!existsSync(projects)) return []
   return readdirSync(projects, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && parseDir(d.name))
+    .filter((d) => d.isDirectory() && parseDir(d.name) && existsSync(join(projects, d.name, "project.json")))
     .map((d) => ({ ...parseDir(d.name), name: d.name, dir: join(projects, d.name) }))
-    .sort((a, b) => a.day - b.day)
+    .sort((a, b) => a.slug.localeCompare(b.slug))
 }
 
 /**
- * Resolve a CLI argument ("7", "07", "ghost-trials" or "day-07-ghost-trials")
- * to one project folder. Throws a readable error when none or several match.
+ * Resolve a CLI argument (a slug, "tether", or a folder name,
+ * "example-london-rent", optionally as "projects/<folder>") to one project
+ * folder. Throws a readable error when none or several match.
  */
 export function findProject(arg, root = ROOT) {
-  if (!arg) throw new Error("Give a day number or slug, e.g. `pnpm ship 7`.")
+  if (!arg) throw new Error("Give a trend's slug, e.g. `pnpm ship tether`.")
+  const key = String(arg).replace(/\\/g, "/").replace(/^projects\//, "").replace(/\/$/, "")
+  if (/^\d+$/.test(key))
+    throw new Error(`Trends are not numbered: give a slug, e.g. \`pnpm ship tether\` (got "${arg}").`)
   const all = listProjects(root)
-  const n = /^\d+$/.test(arg) ? Number(arg) : null
-  const hits = all.filter((p) => (n !== null ? p.day === n : p.slug === arg || p.name === arg))
-  if (hits.length === 1) return hits[0]
-  if (!hits.length) throw new Error(`No project matches "${arg}" in projects/.`)
-  throw new Error(`"${arg}" matches ${hits.length} projects: ${hits.map((h) => h.name).join(", ")}.`)
+  const hits = all.filter((p) => p.name === key)
+  const bySlug = hits.length ? hits : all.filter((p) => p.slug === key)
+  if (bySlug.length === 1) return bySlug[0]
+  if (!bySlug.length)
+    throw new Error(`No project matches "${arg}" in projects/. Slugs: ${all.map((p) => p.slug).join(", ") || "(none)"}.`)
+  throw new Error(`"${arg}" matches ${bySlug.length} projects: ${bySlug.map((h) => h.name).join(", ")}. Give the folder name.`)
 }
 
 export const readJson = (file) => JSON.parse(readFileSync(file, "utf8"))

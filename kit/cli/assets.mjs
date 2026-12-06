@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * pnpm assets <day|slug> [--base <url>] [--no-video] [--force] [--webpack]
+ * pnpm assets <slug> [--base <url>] [--no-video] [--force] [--webpack]
  *
  * Social assets for one project, into projects/<dir>/assets/:
- *   og.png        1200×630   /20/<slug>/card           (og:image, X summary card)
- *   hero.png      1600×900   /20/<slug>/card/hero      (attach to the hook tweet)
- *   portrait.png  1080×1350  /20/<slug>/card/portrait  (4:5, more of the feed)
+ *   og.png        1200×630   /trends/<slug>/card           (og:image, X summary card)
+ *   hero.png      1600×900   /trends/<slug>/card/hero      (attach to the hook tweet)
+ *   portrait.png  1080×1350  /trends/<slug>/card/portrait  (4:5, more of the feed)
  *   alt.txt       project.json card.alt, the alt text for all three
  *   interaction.mp4  10–20 s screen recording (gitignored), unless --no-video
  * and drafts THREAD.md in the project folder (never overwrites one without
@@ -97,7 +97,7 @@ export function hookTweet(p) {
 
 /**
  * Draft the thread: hook tweet, 4–6 follow-ups from the claims and methods
- * (and the source), then the link with "Day N/20". Throws if any tweet is
+ * (and the source), then the title, 0xTrends and the link. Throws if any tweet is
  * over 280 characters. Returns an array of tweet strings.
  */
 export function draftThread(p, { site = SITE } = {}) {
@@ -122,7 +122,7 @@ export function draftThread(p, { site = SITE } = {}) {
     if (tweetLength(src) <= TWEET_MAX) follow.push(src)
   }
   tweets.push(...follow.slice(0, 6))
-  tweets.push(`Day ${p.day}/20 of 20 Days, 20 Data Stories: ${p.title}\n\n${site}/20/${p.slug}`)
+  tweets.push(`0xTrends: ${p.title}\n\n${site}/trends/${p.slug}`)
   for (const [i, t] of tweets.entries())
     if (tweetLength(t) > TWEET_MAX) throw new Error(`tweet ${i + 1} is ${tweetLength(t)} characters, over ${TWEET_MAX}:\n${t}`)
   return tweets
@@ -206,7 +206,7 @@ function killTree(child) {
 /** A base URL that serves the site, and stop() for the server this script started (if any). */
 async function ensureServer({ base, webpack }, slug) {
   if (base) {
-    await waitFor(new URL(`/20/${slug}`, base).href, 15000)
+    await waitFor(new URL(`/trends/${slug}`, base).href, 15000)
     return { base: base.replace(/\/$/, ""), stop: () => {}, started: false }
   }
   execFileSync(process.execPath, [join(ROOT, "kit/project/gen-registry.mjs")], { cwd: ROOT, stdio: "inherit" })
@@ -242,14 +242,14 @@ async function ensureServer({ base, webpack }, slug) {
   if (existing) {
     console.log(`assets: using the dev server already running at ${existing}`)
     killTree(child)
-    await waitFor(`${existing}/20/${slug}`, 180000)
+    await waitFor(`${existing}/trends/${slug}`, 180000)
     return { base: existing, stop: () => {}, started: false }
   }
   if (!alive()) throw new Error(`next dev exited:\n${log.slice(-2000)}`)
   const url = `http://localhost:${port}`
   console.log(`assets: started next dev at ${url} (pid ${child.pid})`)
   try {
-    await waitFor(`${url}/20/${slug}`, 300000, alive)
+    await waitFor(`${url}/trends/${slug}`, 300000, alive)
   } catch (e) {
     killTree(child)
     throw new Error(`${e.message}\n${log.slice(-2000)}`)
@@ -276,7 +276,7 @@ export function pngSize(buf) {
 async function saveCards(base, p, outDir) {
   const out = []
   for (const c of CARDS) {
-    const url = `${base}/20/${p.slug}/${c.path}`
+    const url = `${base}/trends/${p.slug}/${c.path}`
     const res = await fetch(url, { signal: AbortSignal.timeout(180000) })
     if (!res.ok) throw new Error(`GET ${url}: ${res.status}`)
     const buf = Buffer.from(await res.arrayBuffer())
@@ -333,7 +333,7 @@ async function recordVideo(base, proj, p, outFile) {
       })
     })
     const page = await context.newPage()
-    await page.goto(`${base}/20/${p.slug}`, { waitUntil: "networkidle", timeout: 180000 })
+    await page.goto(`${base}/trends/${p.slug}`, { waitUntil: "networkidle", timeout: 180000 })
     await page.evaluate(() => document.fonts.ready)
     await page.waitForTimeout(800)
     const cdp = await context.newCDPSession(page)
@@ -408,7 +408,7 @@ export function parseArgs(argv) {
     else if (a.startsWith("--")) throw new Error(`Unknown option ${a}`)
     else rest.push(a)
   }
-  if (rest.length !== 1) throw new Error("Usage: pnpm assets <day|slug> [--base <url>] [--no-video] [--force] [--webpack]")
+  if (rest.length !== 1) throw new Error("Usage: pnpm assets <slug> [--base <url>] [--no-video] [--force] [--webpack]")
   o.target = rest[0]
   return o
 }

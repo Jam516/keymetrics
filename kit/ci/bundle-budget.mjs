@@ -15,7 +15,7 @@
  *   .next/server/app/<path>_client-reference-manifest.js   entryJSFiles per segment
  *
  * For each concrete project page it also unions the <script src> tags of the
- * prerendered HTML (.next/server/app/20/<slug>.html; nomodule polyfills are
+ * prerendered HTML (.next/server/app/trends/<slug>.html; nomodule polyfills are
  * excluded: modern browsers never fetch them), so a chunk a page actually
  * loads can't slip past the manifest. Lazy chunks (next/dynamic, import())
  * are not first-load and are not counted: that is how map pages keep
@@ -26,7 +26,7 @@
  *
  * Budgets (KB = 1024 bytes, gzipped):
  *   chart-story, scrolly, lookup, live, map-story project pages   210 KB
- *   /kit pages, /20 hub                                            210 KB
+ *   /kit pages, /trends hub                                            210 KB
  * Kofi accepted 210 KB over the brief's original 50 KB target for a chart
  * story page; the 50 KB line is printed as information, it does not fail.
  *
@@ -64,7 +64,7 @@ const buildManifest = readJson(join(NEXT, "build-manifest.json"))
 const rootMain = (buildManifest.rootMainFiles ?? []).filter((f) => f.endsWith(".js"))
 const appPaths = readJson(join(NEXT, "server", "app-paths-manifest.json"))
 
-// route ("/kit/charts") → app path ("/(twenty)/kit/charts/page")
+// route ("/kit/charts") → app path ("/(trends)/kit/charts/page")
 const routeToPage = new Map()
 for (const appPath of Object.keys(appPaths)) {
   if (!appPath.endsWith("/page")) continue
@@ -145,7 +145,7 @@ const add = (label, route, kind, htmlFile, map = false) => {
   rows.push({ label, kind, bytes, budget, ok: bytes <= budget && !maplibre.length, maplibre })
 }
 
-add("/20", "/20", "hub", join(NEXT, "server", "app", "20.html"))
+add("/trends", "/trends", "hub", join(NEXT, "server", "app", "20.html"))
 
 const projectsDir = join(ROOT, "projects")
 const projects = existsSync(projectsDir)
@@ -156,7 +156,7 @@ const projects = existsSync(projectsDir)
 for (const p of projects) {
   const html = join(NEXT, "server", "app", "20", `${p.slug}.html`)
   // Hidden drafts (VERCEL_ENV=production) aren't prerendered: still measured from the route.
-  add(`/20/${p.slug}`, "/20/[slug]", p.template, html, p.template === "map-story")
+  add(`/trends/${p.slug}`, "/trends/[slug]", p.template, html, p.template === "map-story")
   if (p.template === "lookup") {
     const dir = join(NEXT, "server", "app", "20", p.slug)
     const first = existsSync(dir) ? readdirSync(dir).find((f) => f.endsWith(".html")) : undefined
@@ -164,8 +164,8 @@ for (const p of projects) {
     // draft with no rows yet): webpack manifests carry no entryJSFiles, so
     // read the project's own page instead. Same template and islands; the
     // remote result is a server component and adds no client JS.
-    if (first) add(`/20/${p.slug}/<key>`, "/20/[slug]/[key]", "lookup", join(dir, first))
-    else add(`/20/${p.slug}/<key> (no key prerendered: its page's scripts)`, "/20/[slug]/[key]", "lookup", html)
+    if (first) add(`/trends/${p.slug}/<key>`, "/trends/[slug]/[key]", "lookup", join(dir, first))
+    else add(`/trends/${p.slug}/<key> (no key prerendered: its page's scripts)`, "/trends/[slug]/[key]", "lookup", html)
   }
 }
 

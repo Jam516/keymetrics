@@ -3,7 +3,7 @@
  * server routes, the client island and the unit tests (kit/cli/test/
  * lookup-partition.test.mjs) all run the same code.
  *
- * A remote lookup keeps its rows in one file per partition (Day 2: one per
+ * A remote lookup keeps its rows in one file per partition (street-ticker: one per
  * postcode district, "e8.json"). Two serialisable rules say which partition
  * holds what:
  *   query  what the reader typed → partition ("E8 1AA", "e81aa", "E8" → "e8")
@@ -28,7 +28,7 @@ export type PartitionRules = {
   name?: string
   /**
    * Regex source over the normalised query: a query it matches is an
-   * identifier (Day 2: a full postcode), answered only by an exact match,
+   * identifier (street-ticker: a full postcode), answered only by an exact match,
    * never by a prefix, word or typo match that would open someone else's row.
    */
   exact?: string
@@ -42,7 +42,7 @@ export const KEY_PARTITION = "^([a-z0-9]+)-"
 const RESULT_KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 /**
- * UK postcode rules (Day 2): a full postcode with or without its space
+ * UK postcode rules (street-ticker): a full postcode with or without its space
  * ("E8 1AA", "E81AA"), an outward code alone ("E8", "SW1A"), or an outward
  * code and a half-typed inward code ("E8 1A"), or an outward code and a
  * street name ("E8 Amhurst"). A full postcode is an identifier (`exact`).

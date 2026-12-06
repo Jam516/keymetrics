@@ -44,7 +44,7 @@ export function frontMatter(text) {
 /** Returns a list of problems for one project folder (empty = pass). */
 export function checkProject(dir) {
   const file = join(dir, "FACTCHECK.md")
-  if (!existsSync(file)) return ["FACTCHECK.md is missing (run pnpm check <day>)"]
+  if (!existsSync(file)) return ["FACTCHECK.md is missing (run pnpm check <slug>)"]
   const fm = frontMatter(readFileSync(file, "utf8"))
   if (!fm) return ["FACTCHECK.md has no YAML front matter"]
   const problems = []

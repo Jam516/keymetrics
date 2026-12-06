@@ -2,12 +2,12 @@
  * The page lists every CI check uses, discovered from the repo and the build
  * output so a new /kit area or a new project is covered without editing CI.
  *
- *   kitPages()      /kit and every static /kit/** page (app/(twenty)/kit/**\/page.tsx
+ *   kitPages()      /kit and every static /kit/** page (app/(trends)/kit/**\/page.tsx
  *                   with no [dynamic] segment)
  *   projects()      every projects/<dir>/project.json, with `visible` = its page
  *                   was prerendered (drafts aren't under VERCEL_ENV=production)
  *   lookupSamples() a few prerendered lookup result pages per lookup project
- *                   (/20/<slug>/<key>), plus the /kit lookup demo results
+ *                   (/trends/<slug>/<key>), plus the /kit lookup demo results
  *
  * Needs `pnpm build` to have run (it reads .next/server/app for prerendered pages).
  */
@@ -16,7 +16,7 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 export const ROOT = process.env.KIT_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), "..", "..")
-const APP_KIT = join(ROOT, "app", "(twenty)", "kit")
+const APP_KIT = join(ROOT, "app", "(trends)", "kit")
 const PRERENDERED = join(ROOT, ".next", "server", "app")
 
 export function kitPages() {
@@ -70,7 +70,7 @@ function keysUnder(base, n) {
 /** A sample of lookup result pages: first, middle and last key of each lookup. */
 export function lookupSamples() {
   const out = []
-  for (const p of projects()) if (p.template === "lookup" && p.visible) out.push(...keysUnder(`/20/${p.slug}`, 3))
+  for (const p of projects()) if (p.template === "lookup" && p.visible) out.push(...keysUnder(`/trends/${p.slug}`, 3))
   out.push(
     ...keysUnder("/kit/templates/lookup", 3),
     ...keysUnder("/kit/templates/lookup/partitioned", 1),

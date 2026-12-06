@@ -1,4 +1,4 @@
-# /20 kit conventions
+# /trends kit conventions
 
 Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
 
@@ -8,14 +8,19 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
   writing Next-specific code. No Astro.
 - Light theme only. No dark mode, no `prefers-color-scheme`, no `next-themes`.
 - Look: keymetrics.world's own (Kofi, 2026-12-05; the earlier "Instrument"
-  brand and its skins were removed). Every /20 page sits in the site's frame
+  brand and its skins were removed). Every /trends page sits in the site's frame
   (SiteNav and Footer, rendered with plain kit CSS in `kit/site.css`, never
   the portfolio's Tailwind), Inter for text, Fraunces light for display
   headings and big numbers, the writing pages' 760 px reading column and
-  "← 20 Days" / date row, and the writing reports' blue as the one data
+  "← 0xTrends · date" row, and the writing reports' blue as the one data
   accent. Tokens live in `kit/kit.css`. Never touch `app/(site)`; SiteNav and
   Footer take a `classes` prop whose default is their portfolio rendering.
-- URLs: `keymetrics.world/20/<slug>`. Living docs at `/kit` and `/kit/<area>`.
+- URLs: `keymetrics.world/trends/<slug>`, the hub at `/trends` (newest
+  first). Trends are not numbered and not a fixed set (Kofi, 2026-12-06:
+  "0xTrends: insights into underrated global trends, built on public data,
+  with the sources and code behind it"). A trend's folder is
+  `projects/<slug>/`; kit examples are `projects/example-<slug>/` with
+  `"example": true`, off the hub. Living docs at `/kit` and `/kit/<area>`.
 - Public data only. Nothing from Kofi's employer. No mock data, no lorem
   ipsum, no invented numbers. Every demo cites its source, period and licence.
 - Dependencies are pinned and fixed for step 4: d3-scale, d3-shape, d3-array,
@@ -24,7 +29,7 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
 
 ## One look
 
-- Every day has the same look; a project never restyles the page, and
+- Every trend has the same look; a project never restyles the page, and
   `project.json` has no `skin` field (the loader refuses one). Tokens:
   `--k-paper`, `--k-panel`, `--k-ink*`, `--k-muted`, `--k-rule`, `--k-grey`,
   `--k-accent` (#4f8df5, marks only: 3.25:1 on white), `--k-accent-ink`
@@ -32,8 +37,8 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
   `--k-font-text` (Inter), `--k-font-display` (Fraunces, weight 300),
   `--k-text-*`, `--k-1..8`, `--k-measure`, `--k-column`, `--k-wide`,
   `--k-cat-*`, `--k-seq-*`, `--k-div-*`, `--k-good`, `--k-bad`.
-- Muted text on /20 is neutral-500/#6b7280, not the site's neutral-400: the
-  lighter grey fails AA contrast and /20 pages run axe in CI.
+- Muted text on /trends is neutral-500/#6b7280, not the site's neutral-400: the
+  lighter grey fails AA contrast and /trends pages run axe in CI.
 - Change colour means good or bad, never direction: `--k-good` (green) and
   `--k-bad` (brick crimson).
   A change is coloured only when the caller states which direction is
@@ -49,22 +54,25 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
   all labels and values (never the series colour for text, except
   `--k-accent-ink` on the highlighted item).
 
-## The one-thing page (every day)
+## The one-thing page (every trend)
 
-Every /20 project page focuses on a single visualization or tool (Kofi,
+Every /trends project page focuses on a single visualization or tool (Kofi,
 2026-12-06, after walzr.com's project pages). The shell is
 `kit/project/story-shell.tsx` (StoryShell, or ShellBackRow, ShellHeader and
 ShellEnd for templates with their own layout, like lookup's `head`/`end`
 slots). Top to bottom:
 
-1. The back row: "← 20 Days", the quiet "Day N of 20" mark and the date
-   (BackRow `day`). This is the page's only Day mark.
-2. The topic, then the headline: project.json `title`, a claim that puts the
-   number and its meaning together.
-3. The description: project.json `hook`, at most 3 sentences of plain,
-   first-person-ish speech (what I looked at, what I found). No jargon, no
-   how-to text ("type your borough to…"): the tool's own question and hint
-   do that job.
+1. The back row: "← 0xTrends · 6 December 2026", back to the hub, then the
+   trend's date (project.json `published`), and "Draft" at the right while
+   it is one. No numbering anywhere: no "Day N", no "Trend #N".
+2. The topic, then the title: project.json `title`, short and snappy, 2–4
+   words, no number: the trend's name ("Tether Sovereignty", "House Prices
+   by Street"). It must not overclaim either: a title naming the UK on
+   England and Wales data is wrong.
+3. The finding: project.json `hook`, 1–3 sentences of plain, first-person
+   speech (what I looked at, what I found) that carry the key number, a
+   claim. No jargon, no how-to text ("type your borough to…"): the tool's
+   own question and hint do that job.
 4. The one viz or tool: chart-story's `chartStory().chart`, the lookup tool
    with its result and context chart, the scrolly graphic, the map, the
    live dashboard. It starts above the fold on a 375×812 phone.
@@ -78,9 +86,9 @@ slots). Top to bottom:
    number in it is a claim; without it the dialog shows project.json
    `methods`. Jargon and method detail live here, explained.
 
-Not on a /20 page: long prose sections (the old finding/body/caveat slots
+Not on a /trends page: long prose sections (the old finding/body/caveat slots
 are gone), bylines, reading time, prev/next links, a "Methods and sources"
-drawer at the end, or a Day mark in a chart frame. A scrolly step or map
+drawer at the end, or a series number anywhere. A scrolly step or map
 step is a sentence or two, not a section.
 
 The dialog's behaviour (do not reimplement it): it is server-rendered
@@ -96,9 +104,9 @@ dialog id (`id` on MethodsDialog and MethodsButton when a docs page shows two).
 
 - Wrap in `<ChartFrame>` (kit/components/story.tsx) with a subtitle
   (measure, unit, period) and an `alt` that states the finding. The page's
-  one chart sits under the headline, so it has no `title` (it would repeat
-  the headline), no `source` (the shell's credit row is right under it) and
-  no `day` (the back row has the mark). Any other chart on a page (a
+  one chart sits under the hook, so it has no `title` (it would repeat the
+  finding) and no `source` (the shell's credit row is right under it). Any
+  other chart on a page (a
   lookup's context chart, a result's chart, a docs specimen) keeps a
   `title` that states what it shows and its source line with the
   keymetrics.world · @0xKofi credit.
@@ -119,15 +127,16 @@ dialog id (`id` on MethodsDialog and MethodsButton when a docs page shows two).
 - A project page runs the pre-judge self-check (a description of at most 3
   plain sentences, the method in the dialog, ties, rounding, scope, index
   bases, overclaiming words, link cues, 375 px) in
-  `.claude/skills/build-day/SKILL.md` section 5 before its first `pnpm check`.
+  `.claude/skills/build-trend/SKILL.md` section 5 before its first `pnpm check`.
 
 ## Social cards
 
-- One frame for every card (`kit/share/card-frame.tsx`): "Day N of 20" and
-  the globe + keymetrics.world at the top, the story's title in Fraunces
-  light at the bottom, nothing else in words. Sizes: 1200×630 (og:image),
-  1600×900 (X hero), 1080×1350 (4:5 portrait), and the hub's card at
-  `/20/card` with every story's visual in its day's tile. Text is sized to
+- One frame for every card (`kit/share/card-frame.tsx`): "0xTrends · 6
+  December 2026" (the series and the trend's date) and the globe +
+  keymetrics.world at the top, the trend's short title in Fraunces light at
+  the bottom, nothing else in words. Sizes: 1200×630 (og:image), 1600×900
+  (X hero), 1080×1350 (4:5 portrait), and the hub's card at `/trends/card`
+  with the newest trends' visuals as tiles (up to eight). Text is sized to
   read where the card is seen (X shows it ~500 px wide).
 - The visual between is the project's: `projects/<dir>/card.tsx`, a
   Satori-drawn element (contract: `CardModule` in `kit/project/story.ts`),
@@ -144,7 +153,7 @@ dialog id (`id` on MethodsDialog and MethodsButton when a docs page shows two).
 
 - Components live in `kit/<area>/` (for example `kit/charts/line.tsx`). Each
   area has its own CSS file next to the components (`kit/charts/charts.css`),
-  imported once, by `app/(twenty)/layout.tsx`, never by the component: a CSS
+  imported once, by `app/(trends)/layout.tsx`, never by the component: a CSS
   file a component imports becomes its own render-blocking request on every
   page that uses it (one more stylesheet costs ~20-40 ms of simulated LCP).
   Only rare, heavy areas (`kit/live`, `kit/maps`) import their own. Class
@@ -154,9 +163,9 @@ dialog id (`id` on MethodsDialog and MethodsButton when a docs page shows two).
   raw downloads. Scripts that fetch or derive them go in `kit/demo/scripts/`
   (Python with uv, or Node). Write raw files to `kit/demo/.raw/` (gitignored).
 - Docs: each area gets its own living-docs page at
-  `app/(twenty)/kit/<area>/page.tsx` (noindex metadata, like `/kit`). It shows
+  `app/(trends)/kit/<area>/page.tsx` (noindex metadata, like `/kit`). It shows
   every component with real data and a short usage note with the props.
-- Do not edit `app/(twenty)/kit/page.tsx`, `app/(twenty)/layout.tsx`,
+- Do not edit `app/(trends)/kit/page.tsx`, `app/(trends)/layout.tsx`,
   `package.json` or the lockfile. The integrator links the area pages, and
   the integrator (only) may add or change `package.json` scripts (e.g.
   `predev`/`prebuild` hooks); dependencies stay fixed.
@@ -173,11 +182,11 @@ dialog id (`id` on MethodsDialog and MethodsButton when a docs page shows two).
   overwrite). The base URL is an env var the project names (e.g.
   `STREET_TICKER_DATA_URL`); code never hard-codes it.
 - Browsers never fetch R2: they read the same-origin route
-  `/20/<slug>/data/<partition>` (CDN-cached, ISR one day), so there is no
+  `/trends/<slug>/data/<partition>` (CDN-cached, ISR one day), so there is no
   CORS rule and r2.dev's rate limit is shielded. Partition names are
   validated (`isPartitionName`, default `^[a-z0-9]{1,8}$`) before they touch
   a path or URL; anything else is a 404.
-- Result pages `/20/<slug>/<key>` and their cards render on demand and are
+- Result pages `/trends/<slug>/<key>` and their cards render on demand and are
   cached; only `remote.prerender()` keys (e.g. a leaderboard) are built ahead.
 - Dev and pages built before upload: set the env var to `file:///…` (a
   folder of the same files, gzip or plain) or give `localDir`. The kit's

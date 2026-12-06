@@ -5,7 +5,6 @@ import { concatList, draftThread, hookTweet, parseArgs, parseThread, pngSize, th
 import { exampleFromHint } from "../record/lookup.mjs"
 
 const project = {
-  day: 7,
   slug: "ghost-trials",
   title: "Half of UK trials never report results",
   hook: "Of 4,210 trials registered since 2015, 2,105 have posted no results.",
@@ -23,8 +22,8 @@ const project = {
 
 describe("tweet length", () => {
   test("counts every URL as 23 characters", () => {
-    assert.equal(tweetLength("https://keymetrics.world/20/a-very-long-slug-indeed-that-goes-on"), URL_LENGTH)
-    assert.equal(tweetLength("Day 7/20 https://x.co"), 9 + URL_LENGTH)
+    assert.equal(tweetLength("https://keymetrics.world/trends/a-very-long-slug-indeed-that-goes-on"), URL_LENGTH)
+    assert.equal(tweetLength("0xTrends: https://x.co"), 10 + URL_LENGTH)
     assert.equal(tweetLength("£1,250 – ×"), 10)
   })
   test("counts an emoji as 2", () => {
@@ -51,13 +50,13 @@ describe("thread drafter", () => {
     assert.throws(() => hookTweet(p), /over 280/)
   })
 
-  test("4–6 follow-ups, link last with Day N/20, all within 280", () => {
+  test("4–6 follow-ups, link last with 0xTrends and the title, all within 280", () => {
     const tweets = draftThread(project)
     const follow = tweets.slice(1, -1)
     assert.ok(follow.length >= 4 && follow.length <= 6, `${follow.length} follow-ups`)
     const last = tweets.at(-1)
-    assert.match(last, /^Day 7\/20/)
-    assert.ok(last.endsWith("https://keymetrics.world/20/ghost-trials"))
+    assert.match(last, /^0xTrends: /)
+    assert.ok(last.endsWith("https://keymetrics.world/trends/ghost-trials"))
     for (const t of tweets) assert.ok(tweetLength(t) <= 280)
     // Claims whose numbers the hook already states are not repeated.
     assert.ok(!follow.some((t) => t.startsWith("4,210 trials")))

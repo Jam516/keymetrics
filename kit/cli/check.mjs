@@ -1,21 +1,21 @@
 #!/usr/bin/env node
 /**
- * pnpm check <day|slug> [--full] [--samples <n>] [--model <id>] [--base <url>] [--budget <usd>] [--keep] [--dry-run]
- * pnpm check <day|slug> --from <ws>.result.json
- * pnpm check <day|slug> --seed <commit>
+ * pnpm check <slug> [--full] [--samples <n>] [--model <id>] [--base <url>] [--budget <usd>] [--keep] [--dry-run]
+ * pnpm check <slug> --from <ws>.result.json
+ * pnpm check <slug> --seed <commit>
  *
  * The fact-check gate, in two parts.
  *
  * A. Unclaimed numbers: a deterministic scan, no model (scanNumbers). The
  *    project's pages are rendered by a server (--base; else this checkout's
  *    running `next dev`; else one started here and stopped after:
- *    withServer) and read as readers get them (pageSegments): /20/<slug>,
+ *    withServer) and read as readers get them (pageSegments): /trends/<slug>,
  *    and for a lookup every prerendered result page. Visible text and alt /
  *    aria-label / title, plus the card text (project.json title, hook,
  *    card) and THREAD.md. Every number is matched against the claims
  *    (coveredValues / isCovered: currency and magnitude units normalised,
  *    rounded to the precision shown). The allow-list of non-claim numbers is
- *    findNumbers (years, dates, Day N/20, list indices, numbers glued to
+ *    findNumbers (years, dates, tweet indices, list indices, numbers glued to
  *    letters), PAGE_SKIP (sources list, series links, How I built this),
  *    chart data rows (CHART_ROOT minus CHART_WORDS) and data regions: any
  *    element marked [data-k-data] (DATA_ATTR; the kit's lookup result
@@ -74,7 +74,7 @@
  *
  * FACTCHECK.md and FACTCHECK.cache.json are written into the project, both
  * outside the judged tree (UNJUDGED); `tree:` is the judged tree of the
- * folder it checked (`node kit/cli/tree.mjs <day> --worktree`; pnpm ship
+ * folder it checked (`node kit/cli/tree.mjs <slug> --worktree`; pnpm ship
  * requires it to equal the tree at HEAD). Each run, paid or not, is logged
  * in cost.json (runs[]: model, tokens, usd, verified, reused).
  *
@@ -178,8 +178,7 @@ export function unitScale(unit = "") {
  *   - years written plain (1900–2100) and short years ("Dec ’21");
  *   - dates: a day next to a month name ("27 April", "April 27"), ISO dates
  *     and times;
- *   - the series furniture: "Day N/20", "Day N of 20", "N/20" tweet indices
- *     and the series name "20 Days, 20 Data Stories";
+ *   - tweet indices ("2/4") and the series name "0xTrends" (glued, below);
  *   - a list or step index opening the text ("1. ", "2) ");
  *   - numbers glued to letters ("Q3", "H2", "3D", "S000077205").
  * Ranks are claims: ordinals ("14th", "2nd") are numbers, valued 14 and 2.
@@ -196,12 +195,9 @@ export function findNumbers(text) {
     // Years (and year ranges): 1900–2100 written plain; "’21" short years.
     if (plainInt && n >= 1900 && n <= 2100) continue
     if (plainInt && int.length === 2 && /[’'‘]$/.test(before)) continue
-    // Day N/20, "N/20", tweet indices "3/", "Day N of 20".
-    if (/^\s*\/\s*\d*/.test(after) || /day\s*$/i.test(before)) continue
+    // Tweet indices: "2/4".
+    if (/^\s*\/\s*\d*/.test(after)) continue
     if (/\/\s*$/.test(before)) continue
-    if (n === 20 && /\bday\s+\d+\s+of\s*$/i.test(text.slice(Math.max(0, at - 16), at))) continue
-    // The series name.
-    if (n === 20 && (/^\s*(days|data stories|stories)/i.test(after) || /\bof the\s*$/i.test(before))) continue
     // Dates: "27 April", "April 27", "1st May", ISO dates, times.
     if (plainInt && (new RegExp(`^(?:st|nd|rd|th)?\\s*(${MONTHS})\\b`, "i").test(after) || new RegExp(`\\b(${MONTHS})\\.?\\s*$`, "i").test(before))) continue
     if (/^[-:]\d/.test(after) || /\d[-:]$/.test(before)) continue
@@ -248,8 +244,8 @@ export function isCovered(num, covered) {
 
 /*
  * The unclaimed-number scan reads the page as the reader gets it: the HTML
- * the server renders for /20/<slug> (and, for a lookup, every prerendered
- * /20/<slug>/<key>), not story.tsx source. A template expression such as
+ * the server renders for /trends/<slug> (and, for a lookup, every prerendered
+ * /trends/<slug>/<key>), not story.tsx source. A template expression such as
  * `${bnLong(firstQ.tetherBills)}` is just "$15.3 billion" there, so the scan
  * matches what readers see and gives the same answer on every run.
  *
@@ -283,7 +279,7 @@ export const PAGE_SKIP = {
   "k-story-sources": "the sources list: each source's name, period, retrieval date, licence and note, rendered from project.json sources",
   "k-story-drawer-count": "the number of sources on the methods-and-sources toggle",
   "k-story-built": "How I built this: tools and versions",
-  "k-story-pn": "links to other days of the series (their titles state their own numbers)",
+  "k-story-pn": "links to other trends (their titles state their own numbers)",
 }
 export const CHART_ROOT = /^(k-chart|k-table-frame)$/
 export const CHART_WORDS = /^k-(chart-(title|sub|note|foot)|ch-ann|ch-bkt-note|ch-ref-label|bar-note|bracket-label|numbers-race-note|table-(title|sub|caption))/
@@ -677,17 +673,17 @@ async function getHtml(base, path) {
 }
 
 /**
- * The project's reader-facing pages, rendered: /20/<slug>, and for a lookup
+ * The project's reader-facing pages, rendered: /trends/<slug>, and for a lookup
  * every prerendered result page (its keys from /kit/lookup-keys/<slug>).
  * Returns [{ path, segments }].
  */
 export async function renderPages(base, project, { log = console.log } = {}) {
-  const paths = [`/20/${project.slug}`]
+  const paths = [`/trends/${project.slug}`]
   if (project.template === "lookup") {
     const r = await fetch(new URL(`/kit/lookup-keys/${project.slug}`, base), { signal: AbortSignal.timeout(300_000) })
     if (!r.ok) throw new Error(`render: GET /kit/lookup-keys/${project.slug} answered ${r.status}`)
     const { keys } = await r.json()
-    paths.push(...keys.map((k) => `/20/${project.slug}/${encodeURIComponent(k)}`))
+    paths.push(...keys.map((k) => `/trends/${project.slug}/${encodeURIComponent(k)}`))
   }
   log(`render: ${paths.length} page${paths.length === 1 ? "" : "s"} from ${base}`)
   const pages = []
@@ -1154,7 +1150,7 @@ const round4 = (x) => Math.round((x ?? 0) * 10000) / 10000
  * `model` is the model asked for (`requested`, from --model) when the result
  * reports usage for it; otherwise the model that cost the most. Never "the
  * one with the most output": WebFetch and WebSearch summarise pages with a
- * small model, whose output can exceed the main model's. Day 5's second check
+ * small model, whose output can exceed the main model's. the tether trend's second check
  * was logged as claude-haiku-5-5 that way, though Opus did the work and cost
  * $24.29 of its $24.58 (Haiku: 84.7k output tokens and $0.29; Opus: 45.4k
  * and 2.37M cache-write tokens). `models` keeps the per-model split.
@@ -1256,7 +1252,7 @@ export const AGENT_ALLOW = [
  * pinned, with cryptography so AES-encrypted reports that open with an empty
  * password (Tether's BDO opinions) decrypt. Without cryptography pypdf stops
  * with "cryptography>=3.1 is required for AES algorithm"; that and
- * hand-rolled zlib parsing of Circle's and the Treasury's PDFs are how Day 5's
+ * hand-rolled zlib parsing of Circle's and the Treasury's PDFs are how the tether trend's
  * fourth check ended with 7 CANNOT VERIFY. prompts/factcheck.md names the form.
  */
 export const PDF_DEPS = { pypdf: "7.2.0", cryptography: "51.0.1" }
@@ -1348,7 +1344,7 @@ function runAgent(ws, prompt, opts) {
 /* ------------------------------------------------------------------ */
 
 const USAGE =
-  "Usage: pnpm check <day|slug> [--full] [--samples <n>] [--model <id>] [--base <url>] [--budget <usd>] [--keep] [--dry-run] [--from <result.json>] [--seed <commit>]"
+  "Usage: pnpm check <slug> [--full] [--samples <n>] [--model <id>] [--base <url>] [--budget <usd>] [--keep] [--dry-run] [--from <result.json>] [--seed <commit>]"
 
 export function parseArgs(argv) {
   const o = { dryRun: false, keep: false, full: false, model: DEFAULT_MODEL, samples: SAMPLE_K }
@@ -1370,7 +1366,7 @@ export function parseArgs(argv) {
       o.samples = Number(value(++i, "--samples", "a count of data rows to sample, e.g. --samples 5"))
       if (!Number.isInteger(o.samples) || o.samples < 0) throw new Error("--samples needs a whole number, 0 or more")
     }
-    else if (a === "--from") o.from = value(++i, "--from", "a saved result, e.g. --from <tmp>/kit-check-day-05-tether-XXXX.result.json")
+    else if (a === "--from") o.from = value(++i, "--from", "a saved result, e.g. --from <tmp>/kit-check-tether-XXXX.result.json")
     else if (a === "--seed") o.seed = value(++i, "--seed", "a commit whose FACTCHECK.md passed every claim, e.g. --seed 6d8964d")
     else if (a.startsWith("--")) throw new Error(`Unknown option ${a}`)
     else rest.push(a)

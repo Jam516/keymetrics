@@ -1,4 +1,4 @@
-# CI for keymetrics.world and the /20 kit ("20 Days, 20 Data Stories").
+# CI for keymetrics.world and the 0xTrends kit (/trends).
 #
 # One job, one build: every check after `pnpm build` runs even when an
 # earlier check fails (so one PR run shows every failure), and the job fails

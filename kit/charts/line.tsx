@@ -56,7 +56,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
  * them (quarter-ends), it sits on each December (or the year's last point)
  * and reads "Dec 2024" (short "Dec ’24"). A bare "’25" on December 2024 would
  * draw the year boundary a quarter early, so a March 2025 jump reads as 2024
- * (Day 5's judge). `skipFirst` drops a tick on the first point (the subtitle
+ * (tether's judge). `skipFirst` drops a tick on the first point (the subtitle
  * gives the start). `minor(year)` marks ticks hidden under 480px; by default
  * month-and-year ticks alternate, counting back from the latest, which always
  * shows.
@@ -87,7 +87,7 @@ export function yearTicks(
 /**
  * Line chart: the highlight series in accent, the rest in context grey
  * (dashed where a series sets `dashed`), with an optional uncertainty band
- * around one series (`band`: an index with its 80% interval, Day 2).
+ * around one series (`band`: an index with its 80% interval, street-ticker).
  * `compare` draws one series in ink-2 with an ink label: what the
  * highlight is measured against (never a second accent). `bracket` marks
  * the gap between two series at their last point with a labelled bracket.

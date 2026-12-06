@@ -8,12 +8,12 @@ import { MethodsButton, MethodsDialog, type MethodologyParts } from "@/kit/story
 const REPO = "https://github.com/Jam516/keymetrics/tree/master/projects"
 
 /**
- * The one-thing page, every /20 template's shell (after walzr.com's project
+ * The one-thing page, every trend template's shell (after walzr.com's project
  * pages). Top to bottom:
  *
- *   back row ("← 20 Days", the quiet "Day N of 20" mark, the date)
- *   → topic → the headline (project.json `title`: the finding, as a claim)
- *   → the description (`hook`: 1–3 sentences of plain speech)
+ *   back row ("← 0xTrends · 6 December 2026": the hub, then the date)
+ *   → topic → the title (project.json `title`: short, 2–4 words, no number)
+ *   → the finding (`hook`: 1–3 plain sentences with the key number, a claim)
  *   → the one visualization or tool (`children`)
  *   → a row with the Methodology button and the one-line source credit
  *     (`card.source`)
@@ -21,7 +21,7 @@ const REPO = "https://github.com/Jam516/keymetrics/tree/master/projects"
  *
  * No long prose: anything a reader needs to trust the number goes in the
  * dialog (story.tsx `methodology()`), in plain words. The chart under the
- * headline does not repeat the finding as its title (ChartFrame without
+ * hook does not repeat the finding as its title (ChartFrame without
  * `title`); it keeps its alt.
  */
 export function StoryShell({
@@ -50,15 +50,11 @@ export function StoryShell({
 
 export function ShellBackRow({ project }: { project: LoadedProject }) {
   return (
-    <BackRow
-      day={project.day}
-      date={project.published}
-      status={project.status === "draft" ? "Draft" : "Not yet published"}
-    />
+    <BackRow date={project.published} status={project.status === "draft" ? "Draft" : undefined} />
   )
 }
 
-/** Topic, the headline (h1) and the description. */
+/** Topic, the title (h1) and the finding (the hook). */
 export function ShellHeader({
   project,
   description = project.hook,

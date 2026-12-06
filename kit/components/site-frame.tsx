@@ -4,10 +4,10 @@ import { Footer, type FooterClasses } from "@/components/footer"
 import { SiteNav, type SiteNavClasses } from "@/components/site-nav"
 
 /*
- * The keymetrics.world page frame on /20 and /kit: the portfolio's own
+ * The keymetrics.world page frame on /trends and /kit: the portfolio's own
  * SiteNav and Footer components and its page column, styled by kit/site.css
- * instead of Tailwind (/20 pages don't load the portfolio's Tailwind: as a
- * render-blocking stylesheet it cost Day 5 ~300 ms of LCP). The classes
+ * instead of Tailwind (/trends pages don't load the portfolio's Tailwind: as a
+ * render-blocking stylesheet it cost tether ~300 ms of LCP). The classes
  * mirror app/(site)/layout.tsx, components/site-nav.tsx and
  * components/footer.tsx one for one; keep them in step.
  */

@@ -1,5 +1,5 @@
 /**
- * Chart palettes for the /20 kit (keymetrics.world look, light theme only).
+ * Chart palettes for the /trends kit (keymetrics.world look, light theme only).
  * The data accent is the writing reports' blue (content/reports/*.html
  * --lead #4f8df5, ramp #86b6ef → #0d366b); kit/kit.css holds the tokens.
  *

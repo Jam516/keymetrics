@@ -1,6 +1,6 @@
 /*
  * ci:visual. A full-page screenshot of every /kit page at 375 px and
- * 1440 px. Light theme only: /20 has no dark mode (Kofi's decision), so the
+ * 1440 px. Light theme only: /trends has no dark mode (Kofi's decision), so the
  * brief's "both themes" doesn't apply.
  *
  * Made deterministic:

@@ -24,7 +24,6 @@ const cheapest = londonRent.rows.filter((r) => r.value === min).map((r) => r.nam
 export const rentBoroughs = londonRent.rows.map((r) => ({ ...r, slug: slugify(r.name) }))
 
 export type RentCard = {
-  day: number
   name: string
   before: string
   big: string
@@ -51,7 +50,6 @@ export function rentCard(slug: string): RentCard | undefined {
   if (b.value === min) {
     const below = median - b.value
     return {
-      day: 1,
       name: b.name,
       before: `A one-bed in ${label} costs`,
       big: gbp(b.value),
@@ -68,7 +66,6 @@ export function rentCard(slug: string): RentCard | undefined {
   const ratio = (b.value / min).toFixed(1)
   const others = cheapest.join(", ").replace(/, ([^,]*)$/, " or $1")
   return {
-    day: 1,
     name: b.name,
     before: `A one-bed in ${label} costs`,
     big: ratio,

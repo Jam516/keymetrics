@@ -1,4 +1,4 @@
-/* StoryShell: the one-thing page around every /20 project. Tokens only.
+/* StoryShell: the one-thing page around every trend. Tokens only.
    Prefixes: k-shell- (page), k-os- (the one-thing parts), k-md- (the
    Methodology dialog). The writing pages' article: px-1 pt-4 pb-12 inside
    the site frame, a 760 px column (app/(site)/writing/[slug]/page.tsx). */
@@ -9,15 +9,12 @@
   padding: var(--k-4) var(--k-gutter) 48px;
 }
 
-/* Back row: "← 20 Days" left; the Day mark and the date right. */
-.k-back-meta {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0 var(--k-3);
+/* Back row: "← 0xTrends · 6 December 2026" left; "Draft" right while it is one. */
+.k-back-trail time {
+  font-variant-numeric: tabular-nums;
 }
-.k-back-meta .k-day {
-  font-size: inherit;
+.k-back-meta {
+  white-space: nowrap;
 }
 
 /* Header: topic, headline, description (1–3 sentences of plain speech). */
@@ -31,10 +28,6 @@
 }
 .k-os-thing {
   margin-top: var(--k-6);
-}
-/* Chart frames other than the page's one thing keep their usual gap. */
-.k-os-thing .k-chart > figcaption > .k-day {
-  display: none;
 }
 
 /* The row under the one thing: Methodology, then the source credit. */

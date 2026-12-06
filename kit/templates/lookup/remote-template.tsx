@@ -10,7 +10,7 @@ export type RemoteLookupTemplateProps = RemoteIslandProps & {
   topic: string
   /** The project's server-rendered result (a /<base>/<key> page), under the input. */
   result?: ReactNode
-  /** Under the result, before the story: e.g. a leaderboard in a ChartFrame (carries the page's Day mark). */
+  /** Under the result, before the story: e.g. a leaderboard in a ChartFrame. */
   context?: ReactNode
   sources: LookupTemplateProps["sources"]
   methods: ReactNode
@@ -19,18 +19,18 @@ export type RemoteLookupTemplateProps = RemoteIslandProps & {
   footer?: ReactNode
   series?: ReactNode
   /**
-   * The page's top: on /20 pages the one-thing shell's back row and header
+   * The page's top: on /trends pages the one-thing shell's back row and header
    * (kit/project/story-shell.tsx). Replaces `series` and the topic kicker.
    */
   head?: ReactNode
-  /** The page's end: on /20 pages the shell's Methodology row and dialog. Replaces the drawer, build and footer. */
+  /** The page's end: on /trends pages the shell's Methodology row and dialog. Replaces the drawer, build and footer. */
   end?: ReactNode
 }
 
 /**
  * The Lookup app template in remote mode: the same page as LookupTemplate
  * (`head`, the question and input, then the result, the context, then
- * `end`: the Methodology row and dialog on /20 pages), but the result is the project's own server
+ * `end`: the Methodology row and dialog on /trends pages), but the result is the project's own server
  * component and every row lives in remote partition files. See
  * kit/templates/lookup/remote.ts for the data side.
  */

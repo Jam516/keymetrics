@@ -12,20 +12,20 @@ Important correction: **do not assume every link points to `bundlebear.com`**. T
 
 Use this file as the first stop for future coding agents working in the repo.
 
-**/20 ("20 Days, 20 Data Stories").** For anything under `app/(twenty)/`, `kit/` or `projects/`, read the "20 Days, 20 Data Stories" and "Ambition" sections of `CLAUDE.md` and `kit/CONVENTIONS.md` as well. To build a day, use the `build-day` skill.
+**/trends ("0xTrends").** For anything under `app/(trends)/`, `kit/` or `projects/`, read the "0xTrends" and "Ambition" sections of `CLAUDE.md` and `kit/CONVENTIONS.md` as well. To build a trend, use the `build-trend` skill.
 
 ## Repository map
 
 ```text
 app/             Next.js App Router routes, layout, global CSS, icon
   (site)/        Portfolio routes (/, /projects, /writing) and their shell
-  (twenty)/      "20 Days, 20 Data Stories" routes (/kit, later /20/*) and their shell
-kit/             /20 design system: tokens (kit.css), site frame (site.css), palettes, components
-  cli/           /20 commands: pnpm new | check | assets | ship (gate.mjs, tree.mjs)
-  ci/            /20 CI: bundle budget, Playwright (axe, visual, links), Lighthouse
-projects/        /20 projects, one folder each: projects/day-NN-<slug>/
-.claude/skills/  Skills: /20 pipeline (aim, crew, judge, day-*, build-day) and site skills
-.claude/agents/  /20 specialist subagents used by /crew and /judge
+  (trends)/      "0xTrends" routes (/kit, later /trends/*) and their shell
+kit/             /trends design system: tokens (kit.css), site frame (site.css), palettes, components
+  cli/           /trends commands: pnpm new | check | assets | ship (gate.mjs, tree.mjs)
+  ci/            /trends CI: bundle budget, Playwright (axe, visual, links), Lighthouse
+projects/        /trends projects, one folder each: projects/<slug>/
+.claude/skills/  Skills: /trends pipeline (aim, crew, judge, trend-*, build-trend) and site skills
+.claude/agents/  /trends specialist subagents used by /crew and /judge
 components/      Site components and shadcn/base-ui component files
 content/         JSON data for projects and writing
 lib/             Typed content loading, sorting, and date formatting
@@ -41,8 +41,8 @@ app/(site)/layout.tsx          Portfolio shell: Inter + Fraunces fonts, nav, foo
 app/(site)/page.tsx            Homepage: intro cell + interleaved project/writing feed
 app/(site)/projects/page.tsx   Projects listing route
 app/(site)/writing/page.tsx    Writing listing route
-app/(twenty)/layout.tsx        /20 shell: Inter + Fraunces, the site frame (SiteNav/Footer in kit CSS), kit/kit.css
-app/(twenty)/kit/page.tsx      /kit: living documentation of the /20 design system
+app/(trends)/layout.tsx        /trends shell: Inter + Fraunces, the site frame (SiteNav/Footer in kit CSS), kit/kit.css
+app/(trends)/kit/page.tsx      /kit: living documentation of the /trends design system
 app/globals.css                Tailwind v4 CSS-first theme tokens and global styles
 app/icon.svg                   SVG globe favicon; no favicon.ico is intended
 components/site-nav.tsx        Chester-style pill nav + social links
@@ -80,8 +80,8 @@ Design changes need Kofi's sign-off. Bug fixes and content additions are fair ga
 - Homepage: intro cell first, then projects + posts interleaved newest-first
 - Projects page: project card grid
 - Writing page: writing/blog card grid
-- Theme: light-only; no `next-themes`, no dark-mode hotkey (also applies to /20, confirmed by Kofi 2026-12-03)
-- /20 look: keymetrics.world's own (Kofi, 2026-12-05; replaced the Instrument brand and its skins): the site's nav and footer, Inter + Fraunces, the writing pages' column and the reports' blue, in plain kit CSS (no Tailwind under `app/(twenty)/`). SiteNav/Footer take a `classes` prop; their default rendering is the portfolio's, unchanged
+- Theme: light-only; no `next-themes`, no dark-mode hotkey (also applies to /trends, confirmed by Kofi 2026-12-03)
+- /trends look: keymetrics.world's own (Kofi, 2026-12-05; replaced the Instrument brand and its skins): the site's nav and footer, Inter + Fraunces, the writing pages' column and the reports' blue, in plain kit CSS (no Tailwind under `app/(trends)/`). SiteNav/Footer take a `classes` prop; their default rendering is the portfolio's, unchanged
 - Fonts: Inter (`--font-sans`) + Fraunces (`--font-serif`) via `next/font/google`
 - Tailwind: v4 CSS-first; tokens live in `app/globals.css` under `@theme inline`
 - Content source: `content/*.json`, typed through `lib/content.ts`
@@ -165,7 +165,7 @@ All lists are sorted newest-first by ISO date string. `formatDate()` parses with
 
 ## Architecture notes
 
-`app/(site)/layout.tsx` loads Inter and Fraunces and wraps portfolio routes with the shared page shell (route groups keep the portfolio and /20 fonts separate, so neither preloads the other's):
+`app/(site)/layout.tsx` loads Inter and Fraunces and wraps portfolio routes with the shared page shell (route groups keep the portfolio and /trends fonts separate, so neither preloads the other's):
 
 ```text
 mx-auto w-full max-w-screen-sm px-8 font-sans md:max-w-screen-md lg:max-w-screen-lg xl:max-w-screen-2xl

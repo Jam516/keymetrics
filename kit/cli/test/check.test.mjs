@@ -73,7 +73,7 @@ ${extra}`
 
 describe("workspace", () => {
   test("holds only project.json, story.tsx and THREAD.md; never analysis/ or data/", () => {
-    const proj = join(tmp, "day-07-test")
+    const proj = join(tmp, "test")
     for (const d of ["analysis", "data/raw", "data/public", ".crew"]) mkdirSync(join(proj, d), { recursive: true })
     writeFileSync(join(proj, "project.json"), JSON.stringify({ title: "T", claims, code: "https://github.com/x/y/tree/main/analysis" }))
     writeFileSync(join(proj, "story.tsx"), "export default () => null")
@@ -82,7 +82,7 @@ describe("workspace", () => {
       writeFileSync(join(proj, f), "secret")
     writeFileSync(join(proj, "analysis", "notebook.py"), "secret")
     writeFileSync(join(proj, "data", "public", "rows.json"), "[]")
-    const ws = buildWorkspace(proj, { root: tmp, pageText: "# /20/test\nRents rose 9%.\n" })
+    const ws = buildWorkspace(proj, { root: tmp, pageText: "# /trends/test\nRents rose 9%.\n" })
     const files = readdirSync(ws, { recursive: true }).map(String).sort()
     assert.deepEqual(files, ["PAGE.txt", "THREAD.md", "project.json", "story.tsx"])
     for (const f of files) assert.ok(!/analysis|data|lookup|PLAN|AIM|CREW|JUDGE|FACTCHECK/.test(f))
@@ -94,7 +94,7 @@ describe("workspace", () => {
   })
 
   test("copies the project's appendix files (data/public only) into appendix/", () => {
-    const proj = join(tmp, "day-09-appendix")
+    const proj = join(tmp, "appendix")
     for (const d of ["analysis", "data/public"]) mkdirSync(join(proj, d), { recursive: true })
     const appendix = ["data/public/model.json", "analysis/notebook.py", "data/public/missing.json", "../x.json"]
     writeFileSync(join(proj, "project.json"), JSON.stringify({ title: "T", claims, appendix }))
@@ -109,7 +109,7 @@ describe("workspace", () => {
   })
 
   test("is outside the repo, in the given temp root", () => {
-    const proj = join(tmp, "day-08-other")
+    const proj = join(tmp, "other")
     mkdirSync(proj, { recursive: true })
     writeFileSync(join(proj, "project.json"), JSON.stringify({ title: "T", claims }))
     const ws = buildWorkspace(proj, { root: tmp })
@@ -138,10 +138,10 @@ describe("agent flags", () => {
 
   test("PDF route: pinned pypdf + cryptography, scoped to the workspace; repo still denied", () => {
     assert.equal(PDF_RUN, "uv run --no-project --with pypdf==7.2.0 --with cryptography==51.0.1 python -I")
-    const ws = "C:\\Users\\k\\AppData\\Local\\Temp\\kit-check-day-05-x-AbC123"
+    const ws = "C:\\Users\\k\\AppData\\Local\\Temp\\kit-check-x-AbC123"
     const args = agentArgs({ ws })
     const allow = args.slice(args.indexOf("--allowedTools") + 1, args.indexOf("--settings"))
-    for (const f of ["C:/Users/k/AppData/Local/Temp/kit-check-day-05-x-AbC123", "/c/Users/k/AppData/Local/Temp/kit-check-day-05-x-AbC123"]) {
+    for (const f of ["C:/Users/k/AppData/Local/Temp/kit-check-x-AbC123", "/c/Users/k/AppData/Local/Temp/kit-check-x-AbC123"]) {
       assert.ok(allow.includes(`Bash(${PDF_RUN} ${f}/*)`), f)
       // cd only to the workspace itself: exact rules, no wildcard.
       assert.ok(allow.includes(`Bash(cd ${f})`) && allow.includes(`Bash(cd "${f}")`))
@@ -157,7 +157,7 @@ describe("agent flags", () => {
     assert.ok(s.permissions.deny.includes("Bash(*keymetrics*)") && s.permissions.deny.includes(`Bash(${PDF_RUN} *..*)`))
     // The prompt names the exact form and the workspace.
     const prompt = renderPrompt({ title: "T", claims: [] }, "2026-12-04", ws)
-    assert.ok(prompt.includes(`${PDF_RUN} C:/Users/k/AppData/Local/Temp/kit-check-day-05-x-AbC123/<script>.py`))
+    assert.ok(prompt.includes(`${PDF_RUN} C:/Users/k/AppData/Local/Temp/kit-check-x-AbC123/<script>.py`))
     assert.ok(!prompt.includes("{{"))
   })
 
@@ -181,10 +181,14 @@ describe("number scan", () => {
     assert.deepEqual(raw, ["£2,578", "2.1×", "12.5%", "33"])
   })
 
-  test("skips years, dates, Day N/20, the series name and list indices", () => {
-    const text = "1. Day 7/20 of 20 Days, 20 Data Stories: from April 2025 to 27 March 2026, 2026-03-27, v3.0, 1st May, Dec ’21, Q3 2026, Day 5 of 20"
+  test("skips years, dates, tweet indices, the series name and list indices", () => {
+    const text = "1. 0xTrends · 6 December 2026, tweet 2/4: from April 2025 to 27 March 2026, 2026-03-27, v3.0, 1st May, Dec ’21, Q3 2026"
     assert.deepEqual(findNumbers(text), [])
     assert.deepEqual(findNumbers("Apr 2025–Mar 2026").map((n) => n.raw), [])
+  })
+
+  test("the old series mark is no longer furniture: its numbers count", () => {
+    assert.deepEqual(findNumbers("Day 5 of 20").map((n) => n.raw), ["5", "20"])
   })
 
   test("counts ranks: ordinals are numbers a claim must cover", () => {
@@ -224,28 +228,28 @@ describe("number scan", () => {
   test("flags reader-facing numbers no claim covers, across the card, the thread and the page", () => {
     const project = { title: "A one-bed costs 2.1× more", hook: "From £1,250 to £2,578 in 33 boroughs.", card: { before: "Costs", big: "2.1", suffix: "×", after: "more", alt: "x" } }
     const page = pageSegments("<body><p>The gap is £1,328 a month; 9 boroughs rose.</p></body>")
-    const thread = "<!-- header 999 -->\n## 1/2 (40 chars)\nRents in 5 boroughs.\n\nDay 7/20 https://keymetrics.world/20/x-1"
-    const f = scanNumbers({ "project.json": project, pages: [{ path: "/20/x", segments: page }], "THREAD.md": thread }, claims)
-    assert.deepEqual(f.map((x) => `${x.file}:${x.number}`).sort(), ["/20/x:9", "THREAD.md:5", "project.json:£1,250", "project.json:33"].sort())
+    const thread = "<!-- header 999 -->\n## 1/2 (40 chars)\nRents in 5 boroughs.\n\n0xTrends: https://keymetrics.world/trends/x-1"
+    const f = scanNumbers({ "project.json": project, pages: [{ path: "/trends/x", segments: page }], "THREAD.md": thread }, claims)
+    assert.deepEqual(f.map((x) => `${x.file}:${x.number}`).sort(), ["/trends/x:9", "THREAD.md:5", "project.json:£1,250", "project.json:33"].sort())
   })
 
   test("reads the rendered page: visible text and alt / aria-label / title, sentence by sentence", () => {
     const html = `<html><head><title>99 in the head</title><script>var x = 77</script></head><body>
       <p class="k-cs-finding">Tether held <span class="k-num">$122.8 billion</span> at <time>30 September 2026</time>.</p>
-      <!-- 55 in a comment --><img alt="A chart: up 9% since 2021" src="/x-44.png"><a title="Rank 3rd" aria-label="Day 5 of 20" href="/20/a-66">x</a>
+      <!-- 55 in a comment --><img alt="A chart: up 9% since 2021" src="/x-44.png"><a title="Rank 3rd" aria-label="0xTrends, 6 December 2026" href="/trends/a-66">x</a>
       <p>Fish &amp; chips cost &pound;4<!-- -->.50, about 2&#x27;s worth</p></body></html>`
     const segs = pageSegments(html)
     assert.deepEqual(segs.map((s) => [s.kind, s.text]), [
       ["text", "Tether held $122.8 billion at 30 September 2026."],
       ["alt", "A chart: up 9% since 2021"],
-      ["aria-label", "Day 5 of 20"],
+      ["aria-label", "0xTrends, 6 December 2026"],
       ["title", "Rank 3rd"],
       ["text", "x"],
       ["text", "Fish & chips cost £4.50, about 2's worth"],
     ])
-    const found = scanNumbers({ pages: [{ path: "/20/a", segments: segs }] }, [{ id: "t", value: 122.84, unit: "US$ billion", text: "x" }])
+    const found = scanNumbers({ pages: [{ path: "/trends/a", segments: segs }] }, [{ id: "t", value: 122.84, unit: "US$ billion", text: "x" }])
     assert.deepEqual(found.map((f) => `${f.line}:${f.number}`), ["alt:9%", "title:3rd", "text:£4.50", "text:2"])
-    assert.equal(found[0].file, "/20/a")
+    assert.equal(found[0].file, "/trends/a")
   })
 
   test("chart data rows are not scanned; the chart's title, subtitle, notes, annotations and alt are", () => {
@@ -258,7 +262,7 @@ describe("number scan", () => {
       <footer class="k-chart-foot">Source: TIC, 2021–2026</footer></figure>
       <div class="k-lt-result"><p>Camden: £1,925, 4th of 33</p></div><p class="k-sr" aria-live="polite">Camden: £1,925</p>
       <ol class="k-story-sources"><li>Period 30 Jun 2021 – 30 Sep 2026, codes 31089, under $500 million</li></ol>
-      <nav class="k-story-pn"><a>Day 4: 12 boroughs</a></nav></body>`
+      <nav class="k-story-pn"><a>Rent Gap: 12 boroughs</a></nav></body>`
     const segs = pageSegments(html)
     const text = segs.map((s) => s.text).join(" | ")
     assert.ok(text.includes("$29.3bn") && text.includes("$5.2bn"), "data rows stay in the page text for the reviewer")
@@ -268,11 +272,11 @@ describe("number scan", () => {
       { id: "b", value: 122.84, unit: "US$ billion", text: "$122.8 billion." },
       { id: "c", value: 8.04, unit: "times", text: "about eightfold" },
     ]
-    const found = scanNumbers({ pages: [{ path: "/20/t", segments: segs }] }, claims).map((f) => f.number)
+    const found = scanNumbers({ pages: [{ path: "/trends/t", segments: segs }] }, claims).map((f) => f.number)
     assert.deepEqual(found, ["13", "$18.5bn", "$27.1bn"])
   })
 
-  test("Day 5: the line chart's first-quarter value renders as an existing claim ($15.3bn), so it is covered", () => {
+  test("tether: the line chart's first-quarter value renders as an existing claim ($15.3bn), so it is covered", () => {
     // story.tsx: alt={`Line chart, ${monthShort(firstQ.date)} to … rise from ${bnLong(firstQ.tetherBills)} to …`}.
     // A reviewer reading that source could not see the value; the rendered page states it.
     const html = `<body><figure class="k-chart" aria-label="Line chart, Jun 2021 to Sep 2026. Tether’s T-bills rise from $15.3 billion to $122.8 billion. The British Virgin Islands line holds 80% to 88% of Tether’s bills.">
@@ -283,10 +287,10 @@ describe("number scan", () => {
       { id: "bvi-share-2024", value: 80.27, unit: "%", text: "between 80% and 88% of Tether's attested T-bills." },
       { id: "latam-unlisted-share-range", value: 76.48, unit: "%", text: "equalled between 76% and 87% of Tether's attested T-bills." },
     ]
-    const pages = [{ path: "/20/tether", segments: pageSegments(html) }]
+    const pages = [{ path: "/trends/tether", segments: pageSegments(html) }]
     assert.deepEqual(scanNumbers({ pages }, claims), [])
     // Had the first quarter been something else, the scan says so, with the sentence.
-    const other = [{ path: "/20/tether", segments: pageSegments(html.replace("$15.3 billion", "$19.4 billion")) }]
+    const other = [{ path: "/trends/tether", segments: pageSegments(html.replace("$15.3 billion", "$19.4 billion")) }]
     const f = scanNumbers({ pages: other }, claims)
     assert.deepEqual(f.map((x) => [x.number, x.line]), [["$19.4 billion", "aria-label"]])
     assert.match(f[0].text, /^Line chart, Jun 2021 to Sep 2026\. Tether’s T-bills rise from \$19\.4 billion/)
@@ -294,7 +298,7 @@ describe("number scan", () => {
 
   test("a sentence repeated across a lookup's pages is one finding", () => {
     const seg = (t) => [{ kind: "text", text: t, scan: t }]
-    const pages = ["/20/r", "/20/r/a", "/20/r/b"].map((path) => ({ path, segments: seg("2.1× the cheapest") }))
+    const pages = ["/trends/r", "/trends/r/a", "/trends/r/b"].map((path) => ({ path, segments: seg("2.1× the cheapest") }))
     const f = scanNumbers({ pages }, claims.slice(0, 1))
     assert.equal(f.length, 1)
     assert.equal(f[0].pages, 3)
@@ -311,7 +315,7 @@ describe("number scan", () => {
           <figure class="k-chart"><table class="k-sr"><tr><td>1995</td><td>100</td></tr></table></figure></section>
         <p data-k-text="">Read with care: 7 checks.</p></article></body>`
     const segs = pageSegments(html)
-    const found = scanNumbers({ pages: [{ path: "/20/s", segments: segs }] }, [{ id: "n", value: 2136, text: "2,136 districts" }])
+    const found = scanNumbers({ pages: [{ path: "/trends/s", segments: segs }] }, [{ id: "n", value: 2136, text: "2,136 districts" }])
     assert.deepEqual(found.map((f) => f.number), ["2", "7"], "only the caption's and the marked note's other numbers are scanned")
     assert.deepEqual(segs.rows, [
       { label: "1", text: "1 | E5 Hackney | 9.5% 9.3–9.7%", head: ["#", "District", "A year"] },
@@ -322,7 +326,7 @@ describe("number scan", () => {
 
   test("the kit's lookup result wrappers are data regions", () => {
     const segs = pageSegments(`<body><div class="k-lt-result" data-k-data=""><p>Camden: £1,925</p></div><div class="k-lookup-result"><p>4th of 33</p></div></body>`)
-    assert.deepEqual(scanNumbers({ pages: [{ path: "/20/r", segments: segs }] }, []), [])
+    assert.deepEqual(scanNumbers({ pages: [{ path: "/trends/r", segments: segs }] }, []), [])
   })
 
   test("sampleRows: K rows, the same for the same seed, spread over kinds of row, deduplicated across pages", () => {
@@ -333,9 +337,9 @@ describe("number scan", () => {
       return { path, segments }
     }
     const pages = [
-      mk("/20/s", [{ label: "E5", text: "E5 16.2×", head: null }, ...[1, 2, 3].map((i) => ({ label: `B${i}`, text: `B${i} | 9.${i}%`, head: ["#", "District"] }))]),
-      mk("/20/s/e5-district", [{ label: "E5", text: "E5 16.2×", head: null }, ...[1, 2, 3, 4, 5, 6].map((i) => ({ label: `S${i}`, text: `S${i} | 4.${i}% | in line`, head }))]),
-      mk("/20/s/e8-district", [1, 2].map((i) => ({ label: `T${i}`, text: `T${i} | 5.${i}% | in line`, head: ["Street", "A year", "Against E8"] }))),
+      mk("/trends/s", [{ label: "E5", text: "E5 16.2×", head: null }, ...[1, 2, 3].map((i) => ({ label: `B${i}`, text: `B${i} | 9.${i}%`, head: ["#", "District"] }))]),
+      mk("/trends/s/e5-district", [{ label: "E5", text: "E5 16.2×", head: null }, ...[1, 2, 3, 4, 5, 6].map((i) => ({ label: `S${i}`, text: `S${i} | 4.${i}% | in line`, head }))]),
+      mk("/trends/s/e8-district", [1, 2].map((i) => ({ label: `T${i}`, text: `T${i} | 5.${i}% | in line`, head: ["Street", "A year", "Against E8"] }))),
     ]
     const a = sampleRows(pages, { k: 3, seed: "tree-1" })
     assert.equal(a.length, 3)
@@ -347,15 +351,15 @@ describe("number scan", () => {
   })
 
   test("sampleClaims: auto-claims with the project's template, verified like any claim and cached by fingerprint", () => {
-    const rows = [{ label: "1", text: "1 | E5 Hackney | 9.5% 9.3–9.7%", head: ["#", "District", "A year"], page: "/20/s", key: "1|x" }]
+    const rows = [{ label: "1", text: "1 | E5 Hackney | 9.5% 9.3–9.7%", head: ["#", "District", "A year"], page: "/trends/s", key: "1|x" }]
     const [c] = sampleClaims({ lookup: { sampleDerivation: "Rebuild {row} on {page} ({figures})", sampleSourceIndex: 2 } }, rows)
     assert.match(c.id, /^sample-[0-9a-f]{10}$/)
-    assert.equal(c.text, "/20/s: #: 1; District: E5 Hackney; A year: 9.5% 9.3–9.7%")
-    assert.equal(c.derivation, "Rebuild #: 1; District: E5 Hackney; A year: 9.5% 9.3–9.7% on /20/s (1, 9.5%, 9.3, 9.7%)")
+    assert.equal(c.text, "/trends/s: #: 1; District: E5 Hackney; A year: 9.5% 9.3–9.7%")
+    assert.equal(c.derivation, "Rebuild #: 1; District: E5 Hackney; A year: 9.5% 9.3–9.7% on /trends/s (1, 9.5%, 9.3, 9.7%)")
     assert.equal(c.sourceIndex, 2)
     assert.equal(c.sample, true)
     const [d] = sampleClaims({}, rows)
-    assert.equal(d.derivation.startsWith("A data row the page at /20/s renders"), true)
+    assert.equal(d.derivation.startsWith("A data row the page at /trends/s renders"), true)
     assert.equal(d.sourceIndex, 0)
     const project = withSamples({ claims: [{ id: "a", text: "x", value: 1 }], sources: [] }, [c])
     assert.deepEqual(project.claims.map((x) => x.id), ["a", c.id])
@@ -447,9 +451,9 @@ describe("cost.json", () => {
     assert.deepEqual(cost.ambition, [])
   })
 
-  // Day 5's second run, as the result JSON reported it: WebFetch's Haiku wrote
+  // The tether trend's second run, as the result JSON reported it: WebFetch's Haiku wrote
   // more output than Opus, but Opus did the work and cost almost all of it.
-  const day5 = {
+  const tetherRun = {
     total_cost_usd: 24.57602879999999,
     modelUsage: {
       "claude-opus-5-5": { inputTokens: 441738, outputTokens: 45420, cacheReadInputTokens: 13350823, cacheCreationInputTokens: 2368518, costUSD: 24.2906516 },
@@ -458,7 +462,7 @@ describe("cost.json", () => {
   }
 
   test("names the model asked for, not the one with the most output", () => {
-    const r = usageFromResult(day5, "claude-opus-5-5")
+    const r = usageFromResult(tetherRun, "claude-opus-5-5")
     assert.equal(r.model, "claude-opus-5-5")
     assert.equal(r.tokens, 18121559)
     assert.equal(r.usd, 24.576)
@@ -469,8 +473,8 @@ describe("cost.json", () => {
   })
 
   test("without a requested model in the result, names the one that cost most", () => {
-    assert.equal(usageFromResult(day5).model, "claude-opus-5-5")
-    assert.equal(usageFromResult(day5, "opus").model, "claude-opus-5-5")
+    assert.equal(usageFromResult(tetherRun).model, "claude-opus-5-5")
+    assert.equal(usageFromResult(tetherRun, "opus").model, "claude-opus-5-5")
     assert.equal(usageFromResult({ total_cost_usd: 0, usage: { input_tokens: 3, output_tokens: 4 } }, "claude-opus-5-5").tokens, 7)
   })
 })
@@ -521,11 +525,11 @@ describe("reviewer result → FACTCHECK.md", () => {
   })
 
   test("the scan alone decides unclaimed: every claim PASSes but one scan finding → FAIL", () => {
-    const scan = [{ file: "/20/x", line: "aria-label", number: "$19.4 billion", text: "Line chart. Up from $19.4 billion." }]
+    const scan = [{ file: "/trends/x", line: "aria-label", number: "$19.4 billion", text: "Line chart. Up from $19.4 billion." }]
     const v = factcheckFromResult({ replyText: reply({ ...review, unclaimed: [] }), project, scan, tree, date: "2026-12-04" })
     assert.ok(v.ok, v.errors.join("; "))
     assert.deepEqual([v.data.pass, v.data.unclaimed, v.data.verdict], [3, 1, "FAIL"])
-    assert.match(v.md, /## Numbers not in claims[\s\S]*- "Line chart\. Up from \$19\.4 billion\." \(\/20\/x, aria-label\): \$19\.4 billion matches no claim/)
+    assert.match(v.md, /## Numbers not in claims[\s\S]*- "Line chart\. Up from \$19\.4 billion\." \(\/trends\/x, aria-label\): \$19\.4 billion matches no claim/)
   })
 
   test("missing claim IDs → INVALID", () => {
@@ -540,7 +544,7 @@ describe("reviewer result → FACTCHECK.md", () => {
   })
 
   test("table fallback: a leading # column, reordered and extra columns", () => {
-    // Day 5's INVALID run: the reviewer added a leading "#" column.
+    // The tether trend's INVALID run: the reviewer added a leading "#" column.
     const hashCol = factcheck({ rows: ["| 1 | top | … | PASS | 2578 | max |", "| 2 | ratio | … | PASS | 2.06 | ÷ |", "| 3 | gap | … | PASS | 15936 | ×12 |"] })
       .replace("| id | claim |", "| # | id | claim |").replace("| --- | --- |", "| --- | --- | --- |")
     const a = factcheckFromResult({ replyText: "PASS — 3 pass", factcheckMd: hashCol, project, tree, date: "2026-12-04" })
@@ -567,17 +571,17 @@ describe("reviewer result → FACTCHECK.md", () => {
   })
 
   test("--from: re-parses a saved result whose tree matches, refuses a stale one", () => {
-    const saved = { result: reply(review), total_cost_usd: 8.92, kit_check: { project: "day-07-x", tree, date: "2026-12-04", model: DEFAULT_MODEL, scan: [], verify: ["top", "ratio", "gap"], reused: [] } }
-    const ok = reparse(saved, { project, name: "day-07-x", tree })
+    const saved = { result: reply(review), total_cost_usd: 8.92, kit_check: { project: "x", tree, date: "2026-12-04", model: DEFAULT_MODEL, scan: [], verify: ["top", "ratio", "gap"], reused: [] } }
+    const ok = reparse(saved, { project, name: "x", tree })
     assert.ok(ok.ok, (ok.errors ?? []).join("; "))
     assert.equal(ok.data.verdict, "PASS")
     assert.equal(ok.data.tree, tree)
-    const stale = reparse(saved, { project, name: "day-07-x", tree: "a".repeat(40) })
+    const stale = reparse(saved, { project, name: "x", tree: "a".repeat(40) })
     assert.ok(!stale.ok)
-    assert.match(stale.refused, /checked tree 5f4ec2255cc8, but projects\/day-07-x is now aaaaaaaaaaaa/)
-    assert.match(reparse({ result: reply(review) }, { project, name: "day-07-x", tree }).refused, /records no tree/)
-    assert.match(reparse(saved, { project, name: "day-08-y", tree }).refused, /day-07-x, not day-08-y/)
-    assert.equal(workspaceOf("C:/t/kit-check-day-05-tether-6Cha92.result.json"), "C:/t/kit-check-day-05-tether-6Cha92")
+    assert.match(stale.refused, /checked tree 5f4ec2255cc8, but projects\/x is now aaaaaaaaaaaa/)
+    assert.match(reparse({ result: reply(review) }, { project, name: "x", tree }).refused, /records no tree/)
+    assert.match(reparse(saved, { project, name: "y", tree }).refused, /x, not y/)
+    assert.equal(workspaceOf("C:/t/kit-check-tether-6Cha92.result.json"), "C:/t/kit-check-tether-6Cha92")
   })
 
   test("--from parses as an option", () => {

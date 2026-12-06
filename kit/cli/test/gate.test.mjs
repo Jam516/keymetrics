@@ -95,7 +95,7 @@ describe("gate", () => {
     assert.notEqual(onDisk, judgedTree(NAME, root))
     write(root, `projects/${NAME}/new.txt`, "untracked\n")
     assert.notEqual(workingTree(NAME, root), onDisk, "untracked files count")
-    assert.match(git(root, "status", "--porcelain"), /\?\? projects\/day-03-fixture\/new\.txt/, "the real index is untouched")
+    assert.match(git(root, "status", "--porcelain"), /\?\? projects\/fixture\/new\.txt/, "the real index is untouched")
     git(root, "add", "-A")
     git(root, "commit", "-q", "-m", "wip")
     assert.equal(judgedTree(NAME, root), workingTree(NAME, root))
@@ -113,7 +113,7 @@ describe("gate", () => {
     write(root, `projects/${NAME}/story.tsx`, "export default function Story() { return <p>wip</p> }\n")
     const g = gate(NAME, root)
     assert.equal(g.ok, false)
-    assert.ok(has(g.failures, /uncommitted changes in projects\/day-03-fixture: .*story\.tsx/), g.failures.join("\n"))
+    assert.ok(has(g.failures, /uncommitted changes in projects\/fixture: .*story\.tsx/), g.failures.join("\n"))
   })
 
   test("untracked file fails", () => {
@@ -174,7 +174,7 @@ describe("pnpm ship", () => {
   test("refuses a failing gate and prints each failure (child, --dry-run)", () => {
     rmSync(join(dir(), "AIM.md"))
     judge(root, "FAIL")
-    const r = ship(["3", "--dry-run"])
+    const r = ship(["fixture", "--dry-run"])
     assert.equal(r.status, 1, r.stdout + r.stderr)
     assert.match(r.stdout, /- AIM\.md missing/)
     assert.match(r.stdout, /- JUDGE\.md verdict is "FAIL"/)
@@ -196,7 +196,7 @@ describe("pnpm ship", () => {
 
   test("a passing project ships: live, committed, deployed, OG verified (stubbed deploy)", async () => {
     const { calls, deps } = stubs()
-    const code = await main(["3"], { root, env: {}, deps })
+    const code = await main(["fixture"], { root, env: {}, deps })
     assert.equal(code, 0)
     const pj = JSON.parse(readFileSync(join(dir(), "project.json"), "utf8"))
     assert.equal(pj.status, "live")
@@ -204,10 +204,10 @@ describe("pnpm ship", () => {
     const cost = JSON.parse(readFileSync(join(dir(), "cost.json"), "utf8"))
     assert.ok(cost.minutes > 0, "minutes set from started")
     assert.deepEqual(cost.overrides, [])
-    assert.match(git(root, "log", "-1", "--format=%s"), /^Ship Day 3: A fixture title/)
+    assert.match(git(root, "log", "-1", "--format=%s"), /^Ship fixture: A fixture title/)
     assert.equal(git(root, "status", "--porcelain"), "")
     assert.equal(calls.deploy, 1)
-    assert.deepEqual(calls.verify, ["https://keymetrics.world/20/fixture"])
+    assert.deepEqual(calls.verify, ["https://keymetrics.world/trends/fixture"])
   })
 
   test("--override with a reason passes and records the reason, date and failures in cost.json", async () => {
@@ -216,7 +216,7 @@ describe("pnpm ship", () => {
     const failed = gate(NAME, root).failures
     assert.ok(failed.length >= 2)
     const { calls, deps } = stubs()
-    const code = await main(["3", "--override", "judge agent down; numbers checked by hand"], { root, env: {}, deps })
+    const code = await main(["fixture", "--override", "judge agent down; numbers checked by hand"], { root, env: {}, deps })
     assert.equal(code, 0)
     const cost = JSON.parse(readFileSync(join(dir(), "cost.json"), "utf8"))
     assert.equal(cost.overrides.length, 1)
@@ -230,7 +230,7 @@ describe("pnpm ship", () => {
   test("--override with an empty reason is refused (child)", () => {
     rmSync(join(dir(), "CREW.md"))
     git(root, "commit", "-q", "-am", "no crew")
-    for (const args of [["3", "--override", ""], ["3", "--override", "   "], ["3", "--override"]]) {
+    for (const args of [["fixture", "--override", ""], ["fixture", "--override", "   "], ["fixture", "--override"]]) {
       const r = ship([...args, "--dry-run"])
       assert.equal(r.status, 1, r.stdout + r.stderr)
       assert.match(r.stderr, /--override needs a reason/)
@@ -242,7 +242,7 @@ describe("pnpm ship", () => {
   test("--override is refused when CLAUDECODE is set (child)", () => {
     rmSync(join(dir(), "CREW.md"))
     git(root, "commit", "-q", "-am", "no crew")
-    const r = ship(["3", "--override", "a real reason", "--dry-run"], { CLAUDECODE: "1" })
+    const r = ship(["fixture", "--override", "a real reason", "--dry-run"], { CLAUDECODE: "1" })
     assert.equal(r.status, 1, r.stdout + r.stderr)
     assert.match(r.stderr, /CLAUDECODE is set/)
     assert.match(r.stderr, /Kofi's call only/)
@@ -252,8 +252,19 @@ describe("pnpm ship", () => {
 
   test("--override is refused in-process too when env has CLAUDECODE", async () => {
     const { calls, deps } = stubs()
-    const code = await main(["3", "--override", "reason"], { root, env: { CLAUDECODE: "1" }, deps })
+    const code = await main(["fixture", "--override", "reason"], { root, env: { CLAUDECODE: "1" }, deps })
     assert.equal(code, 1)
     assert.equal(calls.checks, 0)
+  })
+})
+
+describe("tree.mjs --judge-base", () => {
+  test("follows a folder rename to the commit that last wrote JUDGE.md", async () => {
+    const { judgeBase } = await import("../tree.mjs")
+    const judged = git(root, "log", "-1", "--format=%H", "--", `projects/${NAME}/JUDGE.md`)
+    assert.deepEqual(judgeBase(NAME, root), { base: judged, dir: `projects/${NAME}` })
+    git(root, "mv", `projects/${NAME}`, "projects/renamed")
+    git(root, "commit", "-q", "-m", "rename the folder")
+    assert.deepEqual(judgeBase("renamed", root), { base: judged, dir: `projects/${NAME}` })
   })
 })

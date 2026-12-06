@@ -2,18 +2,20 @@ import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import type { ReactNode } from "react"
 
+import { SERIES } from "@/kit/project/series"
 import { ink } from "@/kit/share/card-fit"
 import { noWidow } from "@/kit/share/no-widow"
+import { formatDate } from "@/kit/story/format"
 
 /*
- * The /20 social card, in keymetrics.world's look: one frame for every
+ * The 0xTrends social card, in keymetrics.world's look: one frame for every
  * format (the 1200×630 og:image, the 1600×900 X hero, the 1080×1350 feed
  * portrait, and the hub's own card). Satori drawing (next/og ImageResponse);
  * server-only, route handlers import it, components never do.
  *
- * The frame holds the only text: "Day N of 20" (muted) and the globe +
- * keymetrics.world on one line at the top, the story's title in Fraunces
- * light at the bottom. Everything between is the visual, which the project
+ * The frame holds the only text: "0xTrends · 6 December 2026" (muted: the
+ * series and the trend's date) and the globe + keymetrics.world on one line
+ * at the top, the trend's short title in Fraunces light at the bottom. Everything between is the visual, which the project
  * draws from its own data (projects/<dir>/card.tsx, contract in
  * kit/project/story.ts `CardModule`), sized by `visualBox`. Text sizes are
  * set to read where the card is seen: X's timeline shows it about 500 px
@@ -65,7 +67,7 @@ const spec: Record<FrameFormat, { pad: number; head: number; gap: number; title:
 }
 
 // Fraunces Light averages ~0.41 em a character in a headline (measured on
-// Days 2 and 5); 0.44 leaves room for wrapping at word breaks.
+// the street-ticker and tether cards); 0.44 leaves room for wrapping at word breaks.
 const EM_PER_CHAR = 0.44
 const LEADING = 1.1
 
@@ -105,17 +107,17 @@ function Globe({ size, color }: { size: number; color: string }) {
 }
 
 /**
- * The frame. `day` omitted (the hub card) puts "20 Days, 20 Data Stories"
- * where the Day mark goes.
+ * The frame. `date` (project.json `published`) goes beside the series name;
+ * omitted (the hub card), the series name stands alone.
  */
 export function CardFrame({
   format,
-  day,
+  date,
   title,
   children,
 }: {
   format: FrameFormat
-  day?: number
+  date?: string
   title: string
   children: ReactNode
 }) {
@@ -137,7 +139,7 @@ export function CardFrame({
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: s.head, lineHeight: 1.25 }}>
-        <div style={{ display: "flex", color: ink.muted }}>{day == null ? "20 Days, 20 Data Stories" : `Day ${day} of 20`}</div>
+        <div style={{ display: "flex", color: ink.muted }}>{date ? `${SERIES} · ${formatDate(date)}` : SERIES}</div>
         <div style={{ display: "flex", alignItems: "center", gap: Math.round(s.head / 3), fontWeight: 600 }}>
           <Globe size={Math.round(s.head * 0.9)} color={ink.ink} />
           keymetrics.world

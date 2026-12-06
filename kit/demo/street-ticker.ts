@@ -1,16 +1,16 @@
 /**
  * Test fixture for the Lookup template's remote mode: three postcode-district
- * files (E8, LS6, CF10) in the Day 2 Street Ticker district shape
+ * files (E8, LS6, CF10) in the street-ticker district shape
  * (day 0/step6-interfaces.md), under kit/demo/street-ticker/v1/districts/.
  * Read with the template's local `file://` mode (`localDir`), exactly as
- * Day 2 reads its files from R2.
+ * street-ticker reads its files from R2.
  *
  * Built by kit/demo/scripts/build_street_ticker_fixture.py from HM Land
  * Registry Price Paid Data (complete file) and the ONS Postcode Directory.
  * A FIXTURE, NOT DAY 2's INDEX: plain Bailey-Muth-Nourse annual repeat-sales
  * indices, a ridge street deviation with a fixed prior, and only four
  * streets per district. Every number is computed from the sources; the
- * method is simpler than Day 2's and the page says so.
+ * method is simpler than street-ticker's and the page says so.
  */
 
 export const streetFixture = {
@@ -42,7 +42,7 @@ export type StreetType = {
   span: [string, string]
 }
 
-/** The district file shape (Day 2 contract, `v1/districts/<district>.json`). */
+/** The district file shape (street-ticker contract, `v1/districts/<district>.json`). */
 export type DistrictFile = {
   district: string
   la: { code: string; name: string }

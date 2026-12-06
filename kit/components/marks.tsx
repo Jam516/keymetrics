@@ -1,3 +1,4 @@
+import { HUB_HREF, SERIES } from "@/kit/project/series"
 import { formatDate } from "@/kit/story/format"
 
 /** The globe from the site favicon. */
@@ -20,26 +21,25 @@ export function Wordmark() {
   )
 }
 
-/** The series mark: "Day N of 20", quiet muted text. The same on every day. */
-export function DayMark({ day }: { day: number }) {
-  return <span className="k-day">Day {day} of 20</span>
-}
-
 /**
- * The row above every /20 page's header, as /writing/<slug> has "← Writing"
- * and the date: "← 20 Days" back to the hub, then the quiet "Day N of 20"
- * mark (`day`) and the publish date (or the status, before there is one).
- * A plain link: no client navigation code.
+ * The row above every trend page's header, as /writing/<slug> has "← Writing"
+ * and the date: "← 0xTrends · 6 December 2026", back to the hub, then the
+ * trend's date (project.json `published`), and "Draft" at the right while it
+ * is one. Trends are not numbered. A plain link: no client navigation code.
  */
-export function BackRow({ date, status, day }: { date?: string; status?: string; day?: number }) {
+export function BackRow({ date, status }: { date?: string; status?: string }) {
   return (
     <div className="k-back">
-      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-      <a href="/20">← 20 Days</a>
-      <span className="k-back-meta">
-        {day ? <DayMark day={day} /> : null}
-        {date ? <time dateTime={date}>{formatDate(date)}</time> : status ? <span>{status}</span> : null}
+      <span className="k-back-trail">
+        <a href={HUB_HREF}>← {SERIES}</a>
+        {date ? (
+          <>
+            <span aria-hidden="true"> · </span>
+            <time dateTime={date}>{formatDate(date)}</time>
+          </>
+        ) : null}
       </span>
+      {status ? <span className="k-back-meta">{status}</span> : null}
     </div>
   )
 }

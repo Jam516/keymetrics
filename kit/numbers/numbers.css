@@ -262,7 +262,7 @@
 }
 /* The dagger in a system face: Google's Inter puts U+2020 in its latin-ext
    file too, declared first, so in Inter one † costs an 85 KB font download
-   on the page's critical path (Day 5's LCP went over budget). */
+   on the page's critical path (tether's LCP went over budget). */
 .k-numbers-race-mark {
   font-family: ui-sans-serif, system-ui, sans-serif;
   color: var(--k-ink);
@@ -274,7 +274,7 @@
   color: var(--k-ink);
   font-weight: 600;
 }
-/* …and a slimmer bar: a second cue besides colour (Day 5's judge once read
+/* …and a slimmer bar: a second cue besides colour (tether's judge once read
    Tether and Circle as one colour) */
 .k-numbers-race-row[data-cmp] .k-numbers-race-bar {
   inset: 25% 0;

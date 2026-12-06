@@ -1,5 +1,5 @@
 /**
- * Day 2 (street-ticker), CREW.md #7: a result's social card says exactly
+ * street-ticker, CREW.md #7: a result's social card says exactly
  * what its page says. For every street and the district page of a few real
  * district files, card.before + card.big + card.after must equal meta().title
  * (the sentence the page leads with). share.ts and street.ts are TypeScript
@@ -18,7 +18,7 @@ import assert from "node:assert/strict"
 import ts from "typescript"
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..")
-const DIR = join(REPO, "projects", "day-02-street-ticker")
+const DIR = join(REPO, "projects", "street-ticker")
 const summary = JSON.parse(readFileSync(join(DIR, "data", "public", "summary.json"), "utf8"))
 const FILES = join(DIR, "data", "raw", "r2", summary.version ?? "v3", "districts")
 const SAMPLE = ["e5", "e8", "m11", "ts7", "le2", "al3"]

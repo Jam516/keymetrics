@@ -1,9 +1,9 @@
 /*
- * Playwright for the /20 kit CI checks. Run after `pnpm build`:
+ * Playwright for the /trends kit CI checks. Run after `pnpm build`:
  *
  *   pnpm ci:a11y     axe (zero serious/critical) + chart text alternatives
  *   pnpm ci:visual   screenshots of every /kit page at 375 and 1440 px
- *   pnpm ci:links    internal links from /20 and /kit, OG/Twitter tags, card images
+ *   pnpm ci:links    internal links from /trends and /kit, OG/Twitter tags, card images
  *
  * The web server is `pnpm start` (the production build) on CI_PORT (4317).
  * Browser: the installed Google Chrome locally (channel "chrome"); in CI
@@ -59,7 +59,7 @@ export default defineConfig({
   webServer: {
     command: "pnpm start",
     env: { PORT: String(PORT), HOSTNAME: "127.0.0.1" },
-    url: `${BASE_URL}/20`,
+    url: `${BASE_URL}/trends`,
     reuseExistingServer: !CI,
     timeout: 120_000,
     stdout: "ignore",

@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
   },
   // kit/project/load.ts reads projects/<dir>/project.json under
   // process.cwd(), so the tracer pulls in the whole projects/ tree. Raw data
-  // (gitignored; Day 2's is 5.5 GB plus 33 MB of local district files) and
+  // (gitignored; street-ticker's is 5.5 GB plus 33 MB of local district files) and
   // analysis scripts never run in a function: keep them out of every bundle.
   // Remote lookups read their partitions from the data host on deployments.
   outputFileTracingExcludes: {

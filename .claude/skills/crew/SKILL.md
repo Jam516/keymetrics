@@ -1,7 +1,7 @@
 ---
 name: crew
 description: After v1 of a project exists, raise the bar through range. Pick 3 to 4 specialists suited to the project, run each as an independent subagent doing real practitioner work, and merge their output into a ranked list of changes. Run once v1 is on a preview URL.
-argument-hint: <day number or project folder>
+argument-hint: <slug or project folder>
 disable-model-invocation: true
 ---
 
@@ -11,8 +11,8 @@ You are assembling a small crew of specialists to improve a finished v1. Each sp
 
 ## 1. Load the project
 
-- Resolve `$ARGUMENTS` to `projects/day-NN-*/`. Read `PLAN.md`, `AIM.md`, `story.tsx`, `project.json`, `analysis/` and `data/public/`.
-- Run the dev server (`pnpm dev`) and take screenshots of `http://localhost:3000/20/<slug>` at 375 px and 1440 px, light theme only (the series has no dark theme), with the recipe under "Screenshots" in `CLAUDE.md`. Save them to `projects/day-NN-<slug>/.crew/screens/` (gitignored).
+- Resolve `$ARGUMENTS` to `projects/<slug>/`. Read `PLAN.md`, `AIM.md`, `story.tsx`, `project.json`, `analysis/` and `data/public/`.
+- Run the dev server (`pnpm dev`) and take screenshots of `http://localhost:3000/trends/<slug>` at 375 px and 1440 px, light theme only (the series has no dark theme), with the recipe under "Screenshots" in `CLAUDE.md`. Save them to `projects/<slug>/.crew/screens/` (gitignored).
 - If `AIM.md` is missing, tell Kofi `/aim` was skipped and ask whether to continue.
 
 ## 2. Pick the crew (3 to 4 members)

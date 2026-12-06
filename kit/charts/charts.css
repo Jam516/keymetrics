@@ -1,5 +1,5 @@
 /*
- * kit/charts: server-rendered charts for /20. Prefix: k-ch-.
+ * kit/charts: server-rendered charts for /trends. Prefix: k-ch-.
  * Reads tokens from kit/kit.css only.
  * Marks live in a stretched 0..100 SVG; all text is HTML at ≥12px.
  */

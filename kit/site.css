@@ -1,12 +1,12 @@
 /*
- * The keymetrics.world frame on /20 and /kit, in plain CSS: the portfolio's
+ * The keymetrics.world frame on /trends and /kit, in plain CSS: the portfolio's
  * page column (app/(site)/layout.tsx), SiteNav (components/site-nav.tsx) and
  * Footer (components/footer.tsx), whose Tailwind classes these mirror one for
  * one (kit/components/site-frame.tsx passes them in). Values are Tailwind
  * v4's (node_modules/tailwindcss/theme.css). Keep in step with those files.
  *
  * One deliberate difference: the portfolio's muted text is neutral-400
- * (2.5:1 on white), which fails WCAG 1.4.3, and /20 pages are held to axe
+ * (2.5:1 on white), which fails WCAG 1.4.3, and /trends pages are held to axe
  * AA in CI (ci:a11y). Here muted nav links and the footer line use
  * neutral-500 (4.7:1), the nearest step of the same grey that passes.
  */

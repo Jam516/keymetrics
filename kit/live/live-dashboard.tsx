@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react"
 
-import { DayMark } from "@/kit/components/marks"
 import { ChartFrame, Figures } from "@/kit/components/story"
 import { clockTime, DEFAULT_TZ, fullTime } from "@/kit/live/format"
 import { HistoryLine } from "@/kit/live/history-line"
@@ -26,7 +25,6 @@ const whole = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 })
 export function LiveDashboard({
   url,
   initial,
-  day,
   topic,
   headline,
   dek,
@@ -41,11 +39,9 @@ export function LiveDashboard({
   url: string
   /** The same snapshot, imported at build time. */
   initial: LiveSnapshot
-  /** Omit on /20 pages: the one-thing shell's back row carries the Day mark. */
-  day?: number
-  /** Omit on /20 pages: the shell prints the topic. */
+  /** Omit on /trends pages: the shell prints the topic. */
   topic?: string
-  /** Static question or framing; the live finding is in the hero and chart title. Omit on /20 pages, whose shell prints the headline. */
+  /** Static question or framing; the live finding is in the hero and chart title. Omit on /trends pages, whose shell prints the headline. */
   headline?: string
   dek?: ReactNode
   interval?: number
@@ -89,7 +85,6 @@ export function LiveDashboard({
   return (
     <article className="k-live" data-status={status}>
       <header className="k-live-head">
-        {day ? <DayMark day={day} /> : null}
         <LivePulse generatedAt={generatedAt} status={status} timeZone={timeZone} />
       </header>
       {topic ? <p className="k-live-topic">{topic}</p> : null}
@@ -146,7 +141,6 @@ export function LiveDashboard({
       </p>
 
       <ChartFrame
-        day={day}
         title={`Now ${whole.format(current.value)}${shortUnit}, within a 24-hour range of ${whole.format(lo)}–${whole.format(hi)}${shortUnit}`}
         subtitle={`${current.label} of ${data.region}'s electricity, ${current.unit}, half-hourly, last 24 hours`}
         note={`24-hour average ${whole.format(avg)}${shortUnit}. Dashed: forecast for the current half-hour.`}

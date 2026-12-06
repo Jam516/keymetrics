@@ -3,20 +3,20 @@ import type { CardModule, StoryModule } from "@/kit/project/story"
 import type { LookupModule } from "@/kit/templates/lookup/project"
 
 export const storyRegistry: Record<string, () => Promise<StoryModule>> = {
-  "london-rent": () => import("@/projects/day-00-london-rent/story"),
-  "rent-finder": () => import("@/projects/day-00-rent-finder/story"),
-  "street-ticker": () => import("@/projects/day-02-street-ticker/story"),
-  "tether": () => import("@/projects/day-05-tether/story"),
+  "london-rent": () => import("@/projects/example-london-rent/story"),
+  "rent-finder": () => import("@/projects/example-rent-finder/story"),
+  "street-ticker": () => import("@/projects/street-ticker/story"),
+  "tether": () => import("@/projects/tether/story"),
 }
 
 /** Template "lookup": slug → the data module named in project.json lookup.data. */
 export const lookupRegistry: Record<string, () => Promise<LookupModule>> = {
-  "rent-finder": () => import("@/projects/day-00-rent-finder/lookup"),
-  "street-ticker": () => import("@/projects/day-02-street-ticker/lookup"),
+  "rent-finder": () => import("@/projects/example-rent-finder/lookup"),
+  "street-ticker": () => import("@/projects/street-ticker/lookup"),
 }
 
 /** slug → the project's card.tsx (its social cards' visual), when it has one. */
 export const cardRegistry: Record<string, () => Promise<CardModule>> = {
-  "street-ticker": () => import("@/projects/day-02-street-ticker/card"),
-  "tether": () => import("@/projects/day-05-tether/card"),
+  "street-ticker": () => import("@/projects/street-ticker/card"),
+  "tether": () => import("@/projects/tether/card"),
 }

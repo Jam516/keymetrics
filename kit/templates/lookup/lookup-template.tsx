@@ -10,7 +10,6 @@ import { LookupIsland } from "./lookup-island"
 import type { LookupIslandProps } from "./types"
 
 export type LookupTemplateProps = LookupIslandProps & {
-  day: number
   topic: string
   /** The context chart: every row ranked, the reader's row marked. */
   chart: {
@@ -36,28 +35,28 @@ export type LookupTemplateProps = LookupIslandProps & {
   build?: { tools: { name: string; url?: string }[]; cost?: BuildCost; code: { href: string; label?: string } }
   /** The story under the chart. */
   children?: ReactNode
-  /** Anything after "How I built this", e.g. <PrevNext>. */
+  /** Anything after "How I built this". */
   footer?: ReactNode
-  /** Above the kicker: the back row ("← 20 Days" and the date) on /20 pages. */
+  /** Above the kicker: the back row ("← 0xTrends" and the date). */
   series?: ReactNode
   /**
-   * The page's top: on /20 pages the one-thing shell's back row and header
+   * The page's top: on trend pages the one-thing shell's back row and header
    * (kit/project/story-shell.tsx). Replaces `series` and the topic kicker.
    */
   head?: ReactNode
-  /** The page's end: on /20 pages the shell's Methodology row and dialog. Replaces the drawer, build and footer. */
+  /** The page's end: on trend pages the shell's Methodology row and dialog. Replaces the drawer, build and footer. */
   end?: ReactNode
 }
 
 /**
- * The Lookup app template (Days 1, 2, 4, 9, 16, 17). On /20 pages it is a
- * one-thing page whose one thing is the tool: `head` (the shell's back row,
- * with the page's one Day N/20 mark, and on the landing page the headline
- * and description), the question and a big input, the reader's result card
+ * The Lookup app template. On trend pages it is a one-thing page whose one
+ * thing is the tool: `head` (the shell's back row, "← 0xTrends" and the
+ * date, and on the landing page the title and the finding), the question and
+ * a big input, the reader's result card
  * with its share links, the context chart with their row marked, anything
  * under the tool (landing page only), then `end` (the Methodology row and
- * dialog). Without `head`/`end` (older demos) the context chart carries the
- * Day mark and the page ends with the sources drawer and how it was built.
+ * dialog). Without `head`/`end` (older demos) the page ends with the
+ * sources drawer and how it was built.
  *
  * Pages: /<base> (no result) and /<base>/<key> (generateStaticParams and its
  * own generateMetadata), /<base>/<key>/card (the result's 1200×630 social
@@ -65,7 +64,6 @@ export type LookupTemplateProps = LookupIslandProps & {
  * route handler, lookupFindHandler in ./server) for the JS-off form.
  */
 export function LookupTemplate({
-  day,
   topic,
   chart,
   sources,
@@ -90,7 +88,6 @@ export function LookupTemplate({
         <LookupIsland {...island} />
         <section className="k-lt-context" aria-label="How every result compares">
           <ChartFrame
-            day={head ? undefined : day}
             title={chart.title}
             subtitle={chart.subtitle}
             note={chart.note}

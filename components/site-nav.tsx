@@ -12,7 +12,7 @@ const navItems = [
 
 /**
  * Class names for each part of the nav. The default is the portfolio's
- * Tailwind classes; /20 pages, which don't load Tailwind, pass the plain-CSS
+ * Tailwind classes; /trends pages, which don't load Tailwind, pass the plain-CSS
  * equivalents in kit/site.css (kitNavClasses in kit/components/site-frame.tsx).
  */
 export type SiteNavClasses = {

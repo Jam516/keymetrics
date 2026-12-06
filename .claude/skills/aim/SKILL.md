@@ -1,7 +1,7 @@
 ---
 name: aim
 description: Before building a project, raise its altitude and depth by rewriting PLAN.md the way a top practitioner in its field would. Run on a project folder before any v1 code is written.
-argument-hint: <day number or project folder>
+argument-hint: <slug or project folder>
 disable-model-invocation: true
 ---
 
@@ -11,7 +11,7 @@ You are reshaping a project plan before anything is built. The goal is a plan th
 
 ## 1. Load the project
 
-- Resolve `$ARGUMENTS` to `projects/day-NN-*/`. Read `PLAN.md`, `project.json`, and anything already in `analysis/`.
+- Resolve `$ARGUMENTS` to `projects/<slug>/`. Read `PLAN.md`, `project.json`, and anything already in `analysis/`.
 - If there is no `PLAN.md`, stop and ask Kofi for one. Do not invent the story.
 
 ## 2. Altitude: what is this for?
@@ -20,7 +20,7 @@ Answer briefly, in writing:
 
 - What should happen in the world after this ships? Name the specific outcome (e.g. "UK readers use their right to choose a hospital", "Ghanaian press cites the cocoa number", "people send remittances by a cheaper route").
 - What is the outcome behind the stated deliverable, one level up?
-- What durable thing could this leave behind: a bot, a dataset others reuse, a component for later days, a recurring feed?
+- What durable thing could this leave behind: a bot, a dataset others reuse, a component for later trends, a recurring feed?
 - What would make someone with a big audience share it (a journalist, a policymaker, a famous account in the niche)?
 
 ## 3. Depth: what would the best practitioner do?

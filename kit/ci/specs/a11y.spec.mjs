@@ -1,5 +1,5 @@
 /*
- * ci:a11y. On every /kit page, /20, every visible project page and a sample
+ * ci:a11y. On every /kit page, /trends, every visible project page and a sample
  * of lookup result pages:
  *
  * 1. axe-core (WCAG 2.0/2.1/2.2 A + AA rules and best practices): zero
@@ -21,10 +21,10 @@ import { kitPages, lookupSamples, projects } from "../pages.mjs"
 
 const pages = [
   ...kitPages(),
-  "/20",
+  "/trends",
   ...projects()
     .filter((p) => p.visible)
-    .map((p) => `/20/${p.slug}`),
+    .map((p) => `/trends/${p.slug}`),
   ...lookupSamples(),
 ]
 

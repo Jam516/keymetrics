@@ -1,7 +1,7 @@
 /*
- * keymetrics /20 kit: design tokens and the shared story parts.
+ * keymetrics /trends kit: design tokens and the shared story parts.
  *
- * One look for every day, and it is keymetrics.world's (Kofi, 2026-12-05):
+ * One look for every trend, and it is keymetrics.world's (Kofi, 2026-12-05):
  * the site's header and footer, Inter for text, Fraunces (light) for display
  * headings and big numbers, a white ground, ink #1f2328, muted #6b7280,
  * rules #e5e7eb, and the writing reports' blue as the data accent. There are
@@ -25,7 +25,7 @@
   --k-grey: #d1d5db; /* context marks in charts (1.5:1, always direct-labelled) */
   --k-focus: oklch(88.2% 0.059 254.128); /* the site's focus ring, blue-200 */
 
-  /* type: Inter and Fraunces, from next/font in app/(twenty)/layout.tsx,
+  /* type: Inter and Fraunces, from next/font in app/(trends)/layout.tsx,
      under the same variable names as the site (app/(site)/layout.tsx) */
   --k-font-text: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   /* values and figures: Inter with tabular figures (the site has no mono) */
@@ -167,8 +167,8 @@
   color: inherit;
   text-decoration: none;
 }
-/* The series mark: "Day 5 of 20", quiet muted text. */
-.k-day {
+/* A quiet muted mark: the hub card's topic, the result card's series line. */
+.k-mark {
   display: inline-block;
   font: 500 var(--k-text-sm) / 1.4 var(--k-font-text);
   font-variant-numeric: tabular-nums;
@@ -178,7 +178,7 @@
 }
 
 /* =============================== BACK ROW ============================== */
-/* "← 20 Days" and the date, as /writing/<slug> has "← Writing" and its date. */
+/* "← 0xTrends · 6 December 2026", as /writing/<slug> has "← Writing" and its date. */
 .k-back {
   display: flex;
   justify-content: space-between;
@@ -244,10 +244,6 @@
   position: relative;
   margin-top: var(--k-7);
   border-top: var(--k-frame-rule);
-}
-.k-chart > figcaption > .k-day {
-  display: block;
-  margin-bottom: var(--k-1);
 }
 .k-chart-title {
   font: 600 18px / 1.35 var(--k-font-text);
@@ -539,7 +535,7 @@
   font: 500 3.4cqw/1 var(--k-font-text);
   color: var(--k-muted);
 }
-.k-og .k-day {
+.k-og .k-mark {
   font-size: 3.4cqw;
 }
 .k-og .k-globe {

@@ -10,7 +10,6 @@ import type {
   TemplateId,
 } from "@/kit/project/types"
 import type { BuildCost, ShipOverride } from "@/kit/story/how-i-built-this"
-import type { DayEntry } from "@/kit/story/prev-next"
 
 /*
  * Build-time project loader. Server only (node:fs): import it from pages,
@@ -24,7 +23,7 @@ import type { DayEntry } from "@/kit/story/prev-next"
  */
 
 export type LoadedProject = Project & {
-  /** Folder name under projects/, e.g. "day-00-london-rent". */
+  /** Folder name under projects/: the slug, or "example-<slug>" for a kit example. */
   dir: string
   /** From the optional cost.json next to project.json. */
   cost?: BuildCost
@@ -33,8 +32,6 @@ export type LoadedProject = Project & {
 const ROOT = join(process.cwd(), "projects")
 const TEMPLATES: TemplateId[] = ["chart-story", "scrolly", "lookup", "live", "map-story"]
 const STATUSES: ProjectStatus[] = ["draft", "ready", "live"]
-/** Day 0 is reserved for the kit's own examples; the series is Days 1–20. */
-export const SERIES_DAYS = 20
 
 type Obj = Record<string, unknown>
 
@@ -91,27 +88,27 @@ function validate(raw: unknown, dir: string, file: string): LoadedProject {
   const c = new Checker(file)
   const p = c.obj(raw, "(root)") ?? {}
 
-  const day = c.num(p, "day", "")
-  if (day !== undefined && (!Number.isInteger(day) || day < 0 || day > SERIES_DAYS))
-    c.fail("day", `must be an integer from 0 to ${SERIES_DAYS} (0 = the kit example), got ${day}`)
+  // Trends have no number (since 2026-12-06): the folder is the slug.
+  if ("day" in p) c.fail("day", "is no longer a field: trends are not numbered; the folder is projects/<slug>/")
   const slug = c.str(p, "slug", "")
   if (slug !== undefined && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))
     c.fail("slug", `must be lowercase-kebab-case, got "${slug}"`)
-  if (day !== undefined && slug !== undefined) {
-    const want = `day-${String(day).padStart(2, "0")}-${slug}`
-    if (dir !== want) c.fail("slug", `and "day" don't match the folder: expected projects/${want}/`)
+  if (p.example !== undefined && typeof p.example !== "boolean") c.fail("example", "must be true or false")
+  if (slug !== undefined) {
+    const want = p.example === true ? `example-${slug}` : slug
+    if (dir !== want) c.fail("slug", `doesn't match the folder: expected projects/${want}/`)
   }
   for (const k of ["title", "hook", "topic", "methods"]) c.str(p, k, "")
   const template = c.str(p, "template", "")
   if (template !== undefined && !TEMPLATES.includes(template as TemplateId))
     c.fail("template", `must be one of ${TEMPLATES.join(", ")}, got "${template}"`)
-  // Skins were removed on 2026-12-05: every day has the one site look.
-  if ("skin" in p) c.fail("skin", "is no longer a field: skins were removed, every day has the site's one look")
+  // Skins were removed on 2026-12-05: every trend has the one site look.
+  if ("skin" in p) c.fail("skin", "is no longer a field: skins were removed, every trend has the site's one look")
   const status = c.str(p, "status", "")
   if (status !== undefined && !STATUSES.includes(status as ProjectStatus))
     c.fail("status", `must be one of ${STATUSES.join(", ")}, got "${status}"`)
-  const published = c.isoDate(p, "published", "", true)
-  if (status === "live" && !published) c.fail("published", 'is required once status is "live"')
+  // The date on the page and the cards: planned while a draft, set to the ship date by pnpm ship.
+  c.isoDate(p, "published", "")
   c.isoDate(p, "updated", "", true)
   const rm = c.num(p, "readingMinutes", "", true)
   if (rm !== undefined && (rm <= 0 || !Number.isInteger(rm))) c.fail("readingMinutes", "must be a positive integer")
@@ -270,23 +267,22 @@ function loadAll(): LoadedProject[] {
     }
   }
   const bySlug = new Map<string, string>()
-  const byDay = new Map<number, string>()
   for (const p of out) {
     const other = bySlug.get(p.slug)
     if (other) problems.push(`projects/${p.dir}/project.json: "slug" "${p.slug}" is also used by projects/${other}`)
     bySlug.set(p.slug, p.dir)
-    // Day 0 holds the kit's examples (one per template), so it may repeat.
-    const sameDay = p.day === 0 ? undefined : byDay.get(p.day)
-    if (sameDay) problems.push(`projects/${p.dir}/project.json: "day" ${p.day} is also used by projects/${sameDay}`)
-    byDay.set(p.day, p.dir)
   }
   if (problems.length)
-    throw new Error(`Invalid /20 project${problems.length > 1 ? "s" : ""}:\n  - ${problems.join("\n  - ")}`)
-  return out.sort((a, b) => a.day - b.day)
+    throw new Error(`Invalid trend project${problems.length > 1 ? "s" : ""}:\n  - ${problems.join("\n  - ")}`)
+  return out.sort(newestFirst)
 }
 
+/** Newest first by `published`, then by slug so the order is stable. */
+const newestFirst = (a: Project, b: Project) =>
+  b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug)
+
 let cache: LoadedProject[] | undefined
-/** Every valid project, drafts included, sorted by day. Throws on any invalid project. */
+/** Every valid project, drafts and kit examples included, newest first. Throws on any invalid project. */
 export function getAllProjects(): LoadedProject[] {
   cache ??= loadAll()
   return cache
@@ -297,7 +293,7 @@ export function isVisible(p: Project): boolean {
   return !(p.status === "draft" && process.env.VERCEL_ENV === "production")
 }
 
-/** Visible projects, sorted by day (day 0, the kit example, included). */
+/** Visible projects, newest first, kit examples included (they render at /trends/<slug> too). */
 export function getProjects(): LoadedProject[] {
   return getAllProjects().filter(isVisible)
 }
@@ -307,25 +303,16 @@ export function getProject(slug: string): LoadedProject | undefined {
   return getProjects().find((p) => p.slug === slug)
 }
 
-export const projectHref = (p: Pick<Project, "slug">) => `/20/${p.slug}`
+/** The hub's list: visible trends, newest first, without the kit's examples. */
+export function getTrends(): LoadedProject[] {
+  return getProjects().filter((p) => !p.example)
+}
+
+export const projectHref = (p: Pick<Project, "slug">) => `/trends/${p.slug}`
 /**
- * The prerendered 1200×630 card (app/(twenty)/20/[slug]/card/route.tsx), set
+ * The prerendered 1200×630 card (app/(trends)/trends/[slug]/card/route.tsx), set
  * as og:image and twitter:image by the page's generateMetadata with
  * card.alt. A route handler rather than an opengraph-image file: file-based
  * metadata overrides generateMetadata, and its alt is one static string.
  */
-export const cardImageHref = (p: Pick<Project, "slug">) => `/20/${p.slug}/card`
-
-const entry = (p: Project): DayEntry => ({ day: p.day, title: p.title, hook: p.hook, href: projectHref(p) })
-
-/**
- * The nearest visible series days (1–20) before and after `day`, skipping
- * gaps. Day 0, the kit example, has no neighbours and is never one.
- */
-export function getPrevNext(day: number): { prev?: DayEntry; next?: DayEntry } {
-  if (day < 1) return {}
-  const series = getProjects().filter((p) => p.day >= 1)
-  const prev = series.filter((p) => p.day < day).at(-1)
-  const next = series.find((p) => p.day > day)
-  return { prev: prev && entry(prev), next: next && entry(next) }
-}
+export const cardImageHref = (p: Pick<Project, "slug">) => `/trends/${p.slug}/card`

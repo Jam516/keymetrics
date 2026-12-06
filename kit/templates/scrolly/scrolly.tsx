@@ -9,7 +9,7 @@ import {
 import { ScrollyLive } from "@/kit/templates/scrolly/scrolly-island"
 
 /*
- * Scrollytelling template (Days 7, 8, 14, 18).
+ * Scrollytelling template.
  *
  * Every graphic state is a server-rendered chart. The island only decides
  * which pre-rendered state is visible (an opacity crossfade), so there is

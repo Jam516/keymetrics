@@ -1,0 +1,113 @@
+{
+  "slug": "rent-finder",
+  "example": true,
+  "title": "London One-Bed Rents",
+  "hook": "I wanted to know what a one-bed really costs in each London borough: the rent people agreed, not the asking price on a listing. It runs from £1,250 to £2,578 a month, around a London median of £1,600.",
+  "topic": "Housing",
+  "template": "lookup",
+  "status": "draft",
+  "published": "2026-12-03",
+  "sources": [
+    {
+      "name": "ONS, Private rental market in London: April 2025 to March 2026",
+      "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/adhocs/3389privaterentalmarketinlondonapril2025tomarch2026",
+      "period": "Apr 2025–Mar 2026",
+      "retrieved": "2026-11-29",
+      "licence": "Open Government Licence v3.0",
+      "note": "Median of agreed one-bedroom rents by borough: the big number and the chart."
+    },
+    {
+      "name": "ONS, Price Index of Private Rents, 18 November 2026 release",
+      "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics",
+      "period": "Oct 2021 and Oct 2026",
+      "retrieved": "2026-12-03",
+      "licence": "Open Government Licence v3.0",
+      "note": "Average one-bedroom rent by borough: the five-year change only. No series for the City of London."
+    }
+  ],
+  "methods": "The kit’s example of the Lookup template wired to a trend (not one of the trends). The big number is each borough’s median agreed one-bedroom rent for the twelve months, from rents Valuation Office Agency officers collected from letting agents and landlords, not asking prices. The London median is the median of all London records. The five-year change uses a different ONS series (the Price Index of Private Rents’ average one-bed rent, October 2021 against October 2026), so it is shown as a change only, never mixed with the median.",
+  "claims": [
+    {
+      "id": "area-count",
+      "text": "The table covers London’s 33 local authority areas, the 32 London boroughs and the City of London; the page calls all 33 boroughs.",
+      "value": 33,
+      "unit": "areas",
+      "derivation": "Count the rows of the one-bedroom borough table: 33. They are the 32 London boroughs plus the City of London (a local authority with a row of its own, at £2,500), so \"33 boroughs\" here includes the City.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "top-rent",
+      "text": "Kensington and Chelsea has the highest median one-bed rent in London, £2,578 a month.",
+      "value": 2578,
+      "unit": "GBP/month",
+      "derivation": "Largest of the 33 borough medians in the one-bedroom table.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "cheapest-rent",
+      "text": "Bexley, Croydon and Havering are joint cheapest at £1,250 a month.",
+      "value": 1250,
+      "unit": "GBP/month",
+      "derivation": "Smallest of the 33 borough medians; three boroughs share it.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "london-median",
+      "text": "London’s median one-bed rent is £1,600 a month.",
+      "value": 1600,
+      "unit": "GBP/month",
+      "derivation": "The all-London median in the one-bedroom table (not the middle of the borough medians).",
+      "sourceIndex": 0
+    },
+    {
+      "id": "top-to-cheapest-ratio",
+      "text": "The priciest borough's median one-bed rent, Kensington and Chelsea's £2,578 a month, is 2.1 times the cheapest, £1,250 a month (Bexley, Croydon and Havering).",
+      "value": 2.1,
+      "unit": "times",
+      "derivation": "Divide the largest of the 33 borough medians in the one-bedroom table (Kensington and Chelsea, 2,578) by the smallest (1,250, shared by Bexley, Croydon and Havering): 2,578 / 1,250 = 2.0624, shown to one decimal as 2.1.",
+      "sourceIndex": 0
+    }
+  ],
+  "card": {
+    "before": "A one-bed in London costs",
+    "big": "£1,600",
+    "after": "a month at the median",
+    "bars": [
+      {
+        "label": "3 cheapest",
+        "value": 1250,
+        "display": "£1,250"
+      },
+      {
+        "label": "Median",
+        "value": 1600,
+        "display": "£1,600",
+        "hi": true
+      },
+      {
+        "label": "K&C",
+        "value": 2578,
+        "display": "£2,578"
+      }
+    ],
+    "source": "ONS · Apr 2025–Mar 2026",
+    "alt": "A one-bed in London costs £1,600 a month at the median, between £1,250 in the cheapest boroughs and £2,578 in Kensington and Chelsea."
+  },
+  "lookup": {
+    "data": "lookup.ts",
+    "question": "What does a one-bed cost in your borough?",
+    "placeholder": "Your borough",
+    "hint": "Type a London borough: Hackney, Croydon, Camden…",
+    "noun": "borough"
+  },
+  "tools": [
+    {
+      "name": "Next.js 16",
+      "url": "https://nextjs.org"
+    },
+    {
+      "name": "Claude Code",
+      "url": "https://claude.com/claude-code"
+    }
+  ]
+}

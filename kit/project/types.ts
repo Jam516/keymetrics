@@ -1,7 +1,10 @@
 /**
- * The project contract for "20 Days, 20 Data Stories".
+ * The project contract for 0xTrends: insights into underrated global trends,
+ * built on public data, with the sources and code behind it. Trends are not
+ * numbered and not a fixed set; the hub lists them newest first.
  *
- * Each project lives in `projects/day-NN-<slug>/`:
+ * Each trend lives in `projects/<slug>/` (the kit's own examples in
+ * `projects/example-<slug>/`, with `example: true`, left off the hub):
  *   project.json   this Project shape (validated by kit/project/load.ts)
  *   story.tsx      the story body: a default-exported server component that
  *                  composes kit components (TSX, not MDX: no extra deps, and
@@ -13,17 +16,17 @@
  *   lookup.ts      template "lookup" only: the data module named in
  *                  project.json `lookup.data` (see LookupSpec)
  *
- * Pages are served at /20/<slug>, with the card (og:image, alt = card.alt) at
- * /20/<slug>/card. Drafts render on previews and in dev, and return 404 in
+ * Pages are served at /trends/<slug>, with the card (og:image, alt = card.alt) at
+ * /trends/<slug>/card. Drafts render on previews and in dev, and return 404 in
  * production (VERCEL_ENV === "production").
  *
- * Template "lookup" adds, per result key: /20/<slug>/<key> (a prerendered
- * page with its own title and description), /20/<slug>/<key>/card (its
- * 1200×630 card), and /20/<slug>/find?q= (the JS-off form target, a 303 to
+ * Template "lookup" adds, per result key: /trends/<slug>/<key> (a prerendered
+ * page with its own title and description), /trends/<slug>/<key>/card (its
+ * 1200×630 card), and /trends/<slug>/find?q= (the JS-off form target, a 303 to
  * the best match). The story.tsx default export is the story under the
  * context chart. Keys "card", "find" and "data" are reserved. With remote
  * data (LookupData.remote) result pages and cards render on demand and are
- * cached, and /20/<slug>/data/<partition> serves the partition files to the
+ * cached, and /trends/<slug>/data/<partition> serves the partition files to the
  * browser (kit/templates/lookup/remote.ts).
  */
 export type TemplateId =
@@ -103,18 +106,33 @@ export type CardSpec = {
 }
 
 export type Project = {
-  day: number
   slug: string
-  /** States the finding, not the topic. */
+  /**
+   * A kit example (projects/example-<slug>/): renders at /trends/<slug> like a
+   * trend, but the hub and its card leave it out.
+   */
+  example?: boolean
+  /**
+   * Short and snappy, 2–4 words, no number: the trend's name, e.g. "Tether
+   * Sovereignty". The page's h1, the hub entry and the cards' title.
+   */
   title: string
-  /** One-line hook for the hub, cards and the thread. */
+  /**
+   * The finding, under the title: 1–3 plain first-person sentences with the
+   * key number (a claim), no jargon, no how-to. The page's description, the
+   * hub line and the thread's opening.
+   */
   hook: string
   /** Kicker topic, e.g. "Housing". */
   topic: string
   template: TemplateId
   status: ProjectStatus
-  /** ISO date; required once status is "live". */
-  published?: string
+  /**
+   * ISO date shown on the page ("← 0xTrends · 6 December 2026") and the
+   * cards. Required: the planned date while a draft; pnpm ship sets it to the
+   * ship date. The hub sorts on it, newest first.
+   */
+  published: string
   updated?: string
   readingMinutes?: number
   sources: ProjectSource[]

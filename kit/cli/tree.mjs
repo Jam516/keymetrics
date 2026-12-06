@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * node kit/cli/tree.mjs <day|slug> [--worktree]
+ * node kit/cli/tree.mjs <slug> [--worktree | --judge-base]
  *
  * Prints the judged tree hash of a project: the git tree of
  * projects/<dir>/ at HEAD, without JUDGE.md, cost.json, FACTCHECK.md and
@@ -14,6 +14,11 @@
  * untracked files, minus .gitignored ones), through a throwaway index: the
  * same hash HEAD will have once those files are committed. pnpm check uses
  * it, since it may run before the commit.
+ *
+ * --judge-base prints the re-run base for /judge: the commit that last wrote
+ * JUDGE.md's content (`base <hash>`) and the folder's path at that commit
+ * (`dir projects/<old>`), found by JUDGE.md's content, so a folder
+ * moved since keeps its base instead of returning the rename commit.
  *
  * Why not `git rev-parse HEAD:projects/<dir>` (the brief's wording): JUDGE.md
  * lives in the folder it hashes, so that could never match.
@@ -75,11 +80,54 @@ export function workingTree(name, root = ROOT) {
   }
 }
 
+/**
+ * The commit that last added or modified projects/<name>/JUDGE.md's content,
+ * following renames, and the folder's path at that commit. null if never judged.
+ */
+export function judgeBase(name, root = ROOT) {
+  // By content, not by path: the newest commit that introduced the blob
+  // JUDGE.md has at HEAD, i.e. the newest commit touching that blob whose
+  // parent did not already hold it as a JUDGE.md (a folder rename does, so it
+  // is skipped). `git log --follow` was not used: it pairs small files by
+  // similarity and can take FACTCHECK.md for JUDGE.md's ancestor.
+  let blob
+  try {
+    blob = gitIn(root, ["rev-parse", "--verify", "-q", `HEAD:projects/${name}/JUDGE.md`])
+  } catch {
+    return null
+  }
+  const parentHasIt = (c) => {
+    try {
+      return gitIn(root, ["ls-tree", "-r", `${c}^`, "--", "projects"])
+        .split("\n")
+        .some((l) => l.includes(` ${blob}\t`) && l.endsWith("/JUDGE.md"))
+    } catch {
+      return false // root commit
+    }
+  }
+  const candidates = gitIn(root, ["log", "--format=%H", `--find-object=${blob}`, "HEAD"])
+    .split("\n").map((l) => l.trim()).filter(Boolean)
+  const base = candidates.find((c) => !parentHasIt(c))
+  if (!base) return null
+  const paths = gitIn(root, [
+    "diff-tree", "-r", "--root", "--no-commit-id", "--name-only", "--no-renames",
+    `--find-object=${blob}`, base,
+  ]).split("\n").map((l) => l.trim()).filter((l) => l.endsWith("/JUDGE.md"))
+  const path = paths.find((l) => l === `projects/${name}/JUDGE.md`) ?? paths[0]
+  return path ? { base, dir: path.replace(/\/JUDGE\.md$/, "") } : null
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   try {
     const args = process.argv.slice(2)
     const p = findProject(args.find((a) => !a.startsWith("--")))
-    console.log(args.includes("--worktree") ? workingTree(p.name) : judgedTree(p.name))
+    if (args.includes("--judge-base")) {
+      const b = judgeBase(p.name)
+      if (!b) throw new Error(`projects/${p.name}/JUDGE.md has never been committed`)
+      console.log(`base ${b.base}\ndir ${b.dir}`)
+    } else {
+      console.log(args.includes("--worktree") ? workingTree(p.name) : judgedTree(p.name))
+    }
   } catch (e) {
     console.error(`tree: ${e.message}`)
     process.exitCode = 1

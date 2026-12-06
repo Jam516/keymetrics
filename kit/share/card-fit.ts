@@ -47,7 +47,7 @@ export type OgAccent = {
     /** Face for a symbol suffix ("×") when the display face's is too light; never for letters (suffixFace). */
     suffix?: { family: string; weight: 600 | 700 | 800 }
   }
-  /** A dark band across the top holding the Day mark and wordmark. */
+  /** A dark band across the top holding the series mark and wordmark. */
   band?: { bg: string; ink: string; on: string; off: string }
   /** The number hangs on a price tag. */
   tag?: { bg: string; edge: string; hole: string }
@@ -55,7 +55,7 @@ export type OgAccent = {
 
 /**
  * The card's accent: the site's data blue (kit/kit.css --k-accent and
- * --k-accent-ink). One look for every day (skins were removed 2026-12-05);
+ * --k-accent-ink). One look for every trend (skins were removed 2026-12-05);
  * the optional OgAccent slots (bar, type, band, tag) are unused until the
  * cards are redesigned.
  */
@@ -88,7 +88,7 @@ const advance = (face: string, ch: string) => {
  * The face a card suffix sets in. A symbol ("×") may take the accent's
  * suffix face when the display face's is a hairline; letters (the "nd" of
  * "2nd") always keep the number's face, or the ordinal reads as two fonts
- * (Day 5's judge: "2" in the serif, "nd" in Geist).
+ * (tether's judge: "2" in the serif, "nd" in Geist).
  */
 export const suffixFace = (suffix: string, accent: OgAccent) =>
   /\p{L}/u.test(suffix) ? undefined : accent.type?.suffix

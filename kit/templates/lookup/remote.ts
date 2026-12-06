@@ -1,5 +1,5 @@
 /*
- * Lookup template, remote mode (server only). Big lookups (Day 2: every
+ * Lookup template, remote mode (server only). Big lookups (street-ticker: every
  * street in England and Wales) keep their rows in one file per partition on
  * object storage, not in the build:
  *
@@ -13,7 +13,7 @@
  * same-origin, CDN-cached route /<base>/data/<partition>, which reads the
  * file here and sends only the match entries (remotePartitionResponse).
  * Result pages /<base>/<key> read the same file on the server, render on
- * demand and are cached (ISR); see app/(twenty)/20/[slug]/[key]/page.tsx.
+ * demand and are cached (ISR); see app/(trends)/trends/[slug]/[key]/page.tsx.
  *
  * Partition names are checked with isPartitionName before they touch a path
  * or a URL; anything else is a 404.

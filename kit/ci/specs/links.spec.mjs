@@ -1,17 +1,17 @@
 /*
  * ci:links.
  *
- * 1. Crawl: start at /20 and /kit, follow every same-origin <a href>
+ * 1. Crawl: start at /trends and /kit, follow every same-origin <a href>
  *    (absolute keymetrics.world links included, mapped onto the local
  *    server). Every link must answer 200 after redirects. Pages under
- *    /20 and /kit are crawled recursively; other internal pages (the
+ *    /trends and /kit are crawled recursively; other internal pages (the
  *    portfolio) are only checked, not crawled.
- * 2. The hub (/20), every visible project page (/20/<slug>) and the sampled lookup result
+ * 2. The hub (/trends), every visible project page (/trends/<slug>) and the sampled lookup result
  *    pages have og:title, og:description, og:image, og:image:alt,
  *    twitter:card=summary_large_image and twitter:image, and each og:image
  *    answers 200 image/png at exactly 1200×630.
  *
- * 3. Robots: /20 and every ready/live project page are indexable (no
+ * 3. Robots: /trends and every ready/live project page are indexable (no
  *    noindex); drafts and /kit pages are noindex. (Lighthouse skips its
  *    is-crawlable audit because of the intentional noindex; this is the
  *    exact check instead.)
@@ -24,18 +24,18 @@ import { expect, test } from "@playwright/test"
 import { BASE_URL, kitPages, lookupSamples, projects } from "../pages.mjs"
 
 const SITE = "https://keymetrics.world"
-const CRAWL_ROOTS = ["/20", "/kit"]
+const CRAWL_ROOTS = ["/trends", "/kit"]
 const MAX_PAGES = 2000
 
-// A lookup result page (/20/<slug>/<key>) can link to hundreds of other
+// A lookup result page (/trends/<slug>/<key>) can link to hundreds of other
 // results (a district to every street in it), and those render on demand, so
 // crawling them all never ends. From a result page, links to other results of
 // the same lookup are sampled (first, middle, last) and only checked, not
 // crawled. The landing page's own links to results are all followed.
-const LOOKUPS = new Set(projects().filter((p) => p.template === "lookup").map((p) => `/20/${p.slug}`))
+const LOOKUPS = new Set(projects().filter((p) => p.template === "lookup").map((p) => `/trends/${p.slug}`))
 const RESERVED = new Set(["card", "find", "data"])
 function lookupOf(pathname) {
-  const m = pathname.match(/^(\/20\/[^/]+)\/([^/]+)$/)
+  const m = pathname.match(/^(\/trends\/[^/]+)\/([^/]+)$/)
   return m && LOOKUPS.has(m[1]) && !RESERVED.has(m[2]) ? m[1] : undefined
 }
 const sample = (xs) => [...new Set([xs[0], xs[Math.floor(xs.length / 2)], xs[xs.length - 1]])].filter(Boolean)
@@ -69,7 +69,7 @@ function pngSize(buf) {
   return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) }
 }
 
-test("internal links from /20 and /kit all return 200", async ({ request }) => {
+test("internal links from /trends and /kit all return 200", async ({ request }) => {
   test.setTimeout(10 * 60_000)
   const seen = new Map() // path → status
   const linkedFrom = new Map() // path → first page linking to it
@@ -109,11 +109,11 @@ test("internal links from /20 and /kit all return 200", async ({ request }) => {
 })
 
 const ogPages = [
-  "/20",
+  "/trends",
   ...projects()
     .filter((p) => p.visible)
-    .map((p) => `/20/${p.slug}`),
-  ...lookupSamples().filter((p) => p.startsWith("/20/")),
+    .map((p) => `/trends/${p.slug}`),
+  ...lookupSamples().filter((p) => p.startsWith("/trends/")),
 ]
 
 for (const path of ogPages) {
@@ -139,14 +139,14 @@ for (const path of ogPages) {
   })
 }
 
-// The hero and portrait cards pnpm assets saves (/20/<slug>/card/hero|portrait).
+// The hero and portrait cards pnpm assets saves (/trends/<slug>/card/hero|portrait).
 const CARD_SIZES = [
   ["/card", { width: 1200, height: 630 }],
   ["/card/hero", { width: 1600, height: 900 }],
   ["/card/portrait", { width: 1080, height: 1350 }],
 ]
-// The hub's card (/20/card) at the same three sizes, then every visible project's.
-for (const base of ["/20", ...projects().filter((p) => p.visible).map((p) => `/20/${p.slug}`)]) {
+// The hub's card (/trends/card) at the same three sizes, then every visible project's.
+for (const base of ["/trends", ...projects().filter((p) => p.visible).map((p) => `/trends/${p.slug}`)]) {
   test(`card sizes ${base}`, async ({ request }) => {
     for (const [suffix, want] of CARD_SIZES) {
       const path = `${base}${suffix}`
@@ -158,12 +158,12 @@ for (const base of ["/20", ...projects().filter((p) => p.visible).map((p) => `/2
   })
 }
 
-test("robots:/20 and ready/live projects indexable; drafts and /kit noindex", async ({ request }) => {
+test("robots: /trends and ready/live projects indexable; drafts and /kit noindex", async ({ request }) => {
   const want = [
-    ["/20", true],
+    ["/trends", true],
     ...projects()
       .filter((p) => p.visible)
-      .map((p) => [`/20/${p.slug}`, p.status !== "draft"]),
+      .map((p) => [`/trends/${p.slug}`, p.status !== "draft"]),
     ...kitPages().map((p) => [p, false]),
   ]
   const wrong = []

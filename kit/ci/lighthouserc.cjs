@@ -3,7 +3,7 @@
  *
  *   pnpm ci:lighthouse     (lhci autorun --config=kit/ci/lighthouserc.cjs)
  *
- * Pages: /20, every visible project page (/20/<slug>, prerendered by the
+ * Pages: /trends, every visible project page (/trends/<slug>, prerendered by the
  * build), /kit. Profile: Lighthouse's mobile preset (Moto G Power class
  * device, 412×823 at DPR 1.75) with simulated throttling of a 4G connection
  * (150 ms RTT, 1.6 Mbps down, 750 Kbps up, 4× CPU slowdown). Each assertion
@@ -48,7 +48,7 @@ module.exports = {
       startServerCommand: `pnpm start -p ${PORT} -H 127.0.0.1`,
       startServerReadyPattern: "Ready in",
       startServerReadyTimeout: 120000,
-      url: [`${BASE}/20`, ...projectSlugs().map((s) => `${BASE}/20/${s}`), `${BASE}/kit`],
+      url: [`${BASE}/trends`, ...projectSlugs().map((s) => `${BASE}/trends/${s}`), `${BASE}/kit`],
       numberOfRuns: 3,
       ...(chromePath ? { chromePath } : {}),
       settings: {
@@ -66,7 +66,7 @@ module.exports = {
         onlyCategories: ["performance", "accessibility", "best-practices", "seo"],
         // Drafts and /kit are noindex on purpose, which fails "is-crawlable"
         // (SEO 0.63). Indexability is asserted exactly instead, in ci:links
-        // (kit/ci/specs/links.spec.mjs "robots"): /20 and ready/live projects
+        // (kit/ci/specs/links.spec.mjs "robots"): /trends and ready/live projects
         // must be indexable, drafts and /kit must not be.
         skipAudits: ["is-crawlable"],
         // --disable-gpu: headless Chrome's GPU process (SwiftShader, software
@@ -76,8 +76,8 @@ module.exports = {
         // it by the 4x CPU slowdown into a ~1 s "Unattributable" long task:
         // TBT 800-1250 ms and performance ~0.8 on 1-2 runs of 3, on every
         // page including the hub, with script evaluation unchanged (~200 ms).
-        // With the GPU process off, 9 of 9 runs on /20, /20/london-rent and
-        // /20/rent-finder scored 1.0 (TBT 41-58 ms). A phone composites on a
+        // With the GPU process off, 9 of 9 runs on /trends, /trends/london-rent and
+        // /trends/rent-finder scored 1.0 (TBT 41-58 ms). A phone composites on a
         // real GPU, so the stall measures the harness, not the page.
         chromeFlags: "--headless=new --no-sandbox --disable-gpu",
       },

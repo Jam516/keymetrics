@@ -6,9 +6,10 @@ import type { MethodologyParts } from "@/kit/story/methods-dialog"
 import snapshotJson from "./data/public/snapshot.json"
 
 /*
- * Day {{DAY}}: {{SLUG}} (template "live", scaffolded by pnpm new).
- * A one-thing page (kit/project/story-shell.tsx): headline (project.json
- * `title`), description (`hook`, 1–3 plain sentences), then this one
+ * {{SLUG}} (template "live", scaffolded by pnpm new).
+ * A one-thing page (kit/project/story-shell.tsx): the short title
+ * (project.json `title`, 2–4 words), the finding under it (`hook`, 1–3
+ * plain sentences with the key number), then this one
  * dashboard, then the Methodology button and dialog (methodology() below).
  * Every placeholder starts with the draft marker (DRAFT and a colon); pnpm
  * ship refuses while any is left.
@@ -20,7 +21,7 @@ import snapshotJson from "./data/public/snapshot.json"
  */
 
 const initial = snapshotJson as unknown as LiveSnapshot | null
-// DRAFT: the public URL the job writes, e.g. "/20-data/{{SLUG}}/snapshot.json".
+// DRAFT: the public URL the job writes, e.g. "/trends-data/{{SLUG}}/snapshot.json".
 const SNAPSHOT_URL = ""
 
 export default function Story() {
@@ -36,7 +37,7 @@ export default function Story() {
         </p>
       </ChartFrame>
     )
-  // The shell prints the Day mark, topic and h1 headline, so the dashboard
+  // The shell prints the back row, topic, title and finding, so the dashboard
   // shows only its live status and data.
   return (
     <LiveDashboard

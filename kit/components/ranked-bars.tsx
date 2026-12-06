@@ -1,6 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react"
 
-// ./ranked-bars.css is imported by app/(twenty)/layout.tsx (one stylesheet
+// ./ranked-bars.css is imported by app/(trends)/layout.tsx (one stylesheet
 // with kit.css, not a render-blocking request of its own).
 
 export type BarDatum = {

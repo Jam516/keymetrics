@@ -5,14 +5,14 @@
 """
 Cut the social cards' static fonts (Satori reads TTF/OTF, not variable woff2)
 from the variable latin woff2 files next/font downloads from Google Fonts for
-the /20 pages, after `pnpm build`:
+the /trends pages, after `pnpm build`:
 
   uv run kit/fonts/og/make-static.py .next/static/media/<inter-latin>.woff2 \
       .next/static/media/<fraunces-opsz-latin>.woff2
 
 writes Inter-Regular.ttf (wght 400), Inter-SemiBold.ttf (600) and
 Fraunces-Light.ttf (wght 300, opsz 72) next to this file. Find the two files
-in the built HTML of /20: its two <link rel="preload" as="font"> (Inter first
+in the built HTML of /trends: its two <link rel="preload" as="font"> (Inter first
 by size: ~48 KB; Fraunces ~68 KB). Both faces are SIL OFL 1.1 (OFL-Inter.txt,
 OFL-Fraunces.txt).
 

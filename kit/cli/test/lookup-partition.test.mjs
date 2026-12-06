@@ -87,7 +87,7 @@ describe("partitionForQuery (postcode rules)", () => {
 
 describe("partitionForKey", () => {
   const k = (s, rules = {}) => P.partitionForKey(rules, s)
-  test("Day 2 keys: the prefix before the first hyphen", () => {
+  test("street-ticker keys: the prefix before the first hyphen", () => {
     assert.equal(k("e8-mare-street"), "e8")
     assert.equal(k("sw1a-downing-street"), "sw1a")
     assert.equal(k("cf10-st-marys-street"), "cf10")

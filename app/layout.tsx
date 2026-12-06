@@ -7,9 +7,9 @@ export const metadata: Metadata = {
 }
 
 // Root layout stays minimal: each route group loads its own fonts, shell and
-// CSS, so portfolio pages don't preload the /20 fonts and vice versa, and /20
+// CSS, so portfolio pages don't preload the /trends fonts and vice versa, and /trends
 // pages don't load the portfolio's Tailwind (app/globals.css, imported by
-// app/(site)/layout.tsx; /20 gets Tailwind's preflight alone, kit/preflight.css).
+// app/(site)/layout.tsx; /trends gets Tailwind's preflight alone, kit/preflight.css).
 export default function RootLayout({
   children,
 }: Readonly<{

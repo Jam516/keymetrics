@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import type { ReactNode } from "react"
 
 import type { LoadedProject } from "@/kit/project/load"
+import { SERIES } from "@/kit/project/series"
 import { ShellBackRow, ShellEnd, ShellHeader } from "@/kit/project/story-shell"
 import type { CardSpec } from "@/kit/project/types"
 import type { MethodologyParts } from "@/kit/story/methods-dialog"
@@ -14,19 +15,19 @@ import { indexEntries, readPartitionedIndex, readPartitionedRow } from "./server
 import type { IndexEntry, LookupIslandProps, LookupRow } from "./types"
 
 /*
- * Lookup template wired into /20 projects (server only). A project with
+ * Lookup template wired into /trends projects (server only). A project with
  * template "lookup" names a data module in project.json `lookup.data`
  * (kit/project/types.ts LookupSpec); its default export is a LookupData.
- * The routes under app/(twenty)/20/[slug] use the helpers below:
- *   /20/<slug>            LookupProjectPage, no result
- *   /20/<slug>/<key>      LookupProjectPage with that row, lookupMetadata
- *   /20/<slug>/<key>/card lookupCard → SocialCardImage
- *   /20/<slug>/find       lookupFindHandler over lookupEntries
+ * The routes under app/(trends)/trends/[slug] use the helpers below:
+ *   /trends/<slug>            LookupProjectPage, no result
+ *   /trends/<slug>/<key>      LookupProjectPage with that row, lookupMetadata
+ *   /trends/<slug>/<key>/card lookupCard → SocialCardImage
+ *   /trends/<slug>/find       lookupFindHandler over lookupEntries
  *
  * Remote mode (LookupData.remote, kit/templates/lookup/remote.ts): rows live
  * in partition files on a data host, result pages render on demand (cached),
  * the project renders its own result, and the browser reads partitions from
- *   /20/<slug>/data/<partition>   remotePartitionResponse (CDN-cached)
+ *   /trends/<slug>/data/<partition>   remotePartitionResponse (CDN-cached)
  * The demos at /kit/templates/lookup[/partitioned|/remote] stay separate.
  */
 
@@ -52,12 +53,12 @@ export type LookupLocalData = {
 }
 
 /**
- * Remote rows (big data, Day 2): see LookupRemote in ./remote. Make
+ * Remote rows (big data, e.g. street-ticker): see LookupRemote in ./remote. Make
  * `remote` with remoteLookup<Raw, Result>({ ... }) so its functions are typed.
  */
 export type LookupRemoteData = {
   remote: LookupRemote
-  /** Under the result on every page, e.g. a leaderboard ChartFrame (it carries the Day mark). */
+  /** Under the result on every page, e.g. a leaderboard ChartFrame. */
   context?: ReactNode
   rows?: undefined
   partitioned?: undefined
@@ -67,11 +68,11 @@ export type LookupData = LookupLocalData | LookupRemoteData
 
 export type LookupModule = { default: LookupData }
 
-/** Keys reserved by sibling routes under /20/<slug>. */
+/** Keys reserved by sibling routes under /trends/<slug>. */
 export const RESERVED_KEYS = new Set(["card", "find", "data"])
 
 const SITE = "https://keymetrics.world"
-const base = (p: Pick<LoadedProject, "slug">) => `/20/${p.slug}`
+const base = (p: Pick<LoadedProject, "slug">) => `/trends/${p.slug}`
 
 function check(data: LookupData, p: LoadedProject) {
   if ([data.rows, data.partitioned, data.remote].filter(Boolean).length !== 1)
@@ -110,7 +111,7 @@ export async function lookupEntries(data: LookupData): Promise<IndexEntry[]> {
   return indexEntries(await readPartitionedIndex(data.partitioned!.index))
 }
 
-/** A result for /20/<slug>/<key>: a local row, or a remote project's result. Undefined → 404. */
+/** A result for /trends/<slug>/<key>: a local row, or a remote project's result. Undefined → 404. */
 export type LookupHit = { kind: "row"; row: LookupRow } | { kind: "remote"; key: string; result: unknown }
 
 export async function lookupHit(data: LookupData, key: string): Promise<LookupHit | undefined> {
@@ -128,7 +129,7 @@ export function lookupCard(data: LookupData, hit: LookupHit): CardSpec {
   return hit.kind === "remote" ? data.remote!.card(hit.result) : (data as LookupLocalData).card(hit.row)
 }
 
-/** Metadata for /20/<slug>/<key>: its own title, description, canonical and card. */
+/** Metadata for /trends/<slug>/<key>: its own title, description, canonical and card. */
 export function lookupMetadata(p: LoadedProject, data: LookupData, hit: LookupHit | LookupRow): Metadata {
   const h: LookupHit = "kind" in hit ? hit : { kind: "row", row: hit }
   const key = h.kind === "row" ? h.row.key : h.key
@@ -137,7 +138,7 @@ export function lookupMetadata(p: LoadedProject, data: LookupData, hit: LookupHi
   const url = `${SITE}${base(p)}/${key}`
   const image = { url: `${base(p)}/${key}/card`, width: 1200, height: 630, alt: lookupCard(data, h).alt }
   return {
-    title: `${title} · 20 Days, 20 Data Stories`,
+    title: `${title} · ${SERIES}`,
     description,
     alternates: { canonical: url },
     robots: p.status === "draft" ? { index: false, follow: false } : undefined,
@@ -221,7 +222,6 @@ export async function LookupProjectPage({
     : (await readPartitionedIndex(local.partitioned!.index)).total
   return (
     <LookupTemplate
-      day={p.day}
       topic={p.topic}
       base={base(p)}
       site={SITE}

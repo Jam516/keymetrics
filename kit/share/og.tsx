@@ -3,8 +3,10 @@ import { join } from "node:path"
 import type { ReactNode } from "react"
 
 import type { CardBar } from "@/kit/components/social-card"
+import { SERIES } from "@/kit/project/series"
 import type { CardSpec } from "@/kit/project/types"
 import { noWidow } from "@/kit/share/no-widow"
+import { formatDate } from "@/kit/story/format"
 import {
   bigTrack,
   fitColumn,
@@ -34,8 +36,8 @@ import {
  * Since 2026-12-05 a story's cards are the kit's frame around the project's
  * own visual (kit/share/card-frame.tsx, kit/project/card-image.tsx). This
  * number card (sentence, big number, bars, source) is what a lookup's result
- * pages still use (/20/<slug>/<key>/card) and the /kit demos of them, in the
- * site's blue with the "Day N of 20" mark.
+ * pages still use (/trends/<slug>/<key>/card) and the /kit demos of them, in the
+ * site's blue with the series name and date ("0xTrends · 6 Dec 2026").
  */
 
 const files = [
@@ -81,38 +83,11 @@ function Globe({ size, color }: { size: number; color: string }) {
   )
 }
 
-function DayMark({
-  day,
-  h,
-  seg,
-  gap,
-  size,
-  accent = ogAccent,
-  on,
-  off = ink.grey,
-  text,
-}: {
-  day: number
-  h: number
-  seg: number
-  gap: number
-  size: number
-  accent?: OgAccent
-  on?: string
-  off?: string
-  text?: string
-}) {
-  // "Day N of 20" in muted text, as on the pages (kit/components/marks.tsx).
-  // The old 20-segment bar's sizes are still passed in; only `size` is used.
-  void accent
-  void on
-  void off
-  void seg
-  void gap
-  void h
+/** "0xTrends · 6 Dec 2026" (or the series name alone) in muted text, as the pages' back row has it. */
+function SeriesMark({ date, size, text }: { date?: string; size: number; text?: string }) {
   return (
     <div style={{ display: "flex", fontSize: size, fontFamily: "Geist", fontWeight: 400, color: text ?? ink.muted }}>
-      {`Day ${day} of 20`}
+      {date ? `${SERIES} · ${formatDate(date, "short")}` : SERIES}
     </div>
   )
 }
@@ -142,7 +117,8 @@ export const cardFormats: Record<CardFormat, { width: number; height: number }> 
 }
 
 type CardProps = Omit<CardSpec, "alt" | "bars"> & {
-  day: number
+  /** ISO date beside the series name (project.json `published`); omit for the name alone. */
+  date?: string
   /** Two (at most three) values the number compares. */
   bars?: CardBar[]
   /** The card's accent treatment; defaults to ogAccent. */
@@ -207,12 +183,12 @@ function BigNumber({ big, suffix, size, accent, s = 1 }: { big: string; suffix?:
   )
 }
 
-/** Day mark on the left, globe + wordmark on the right, in the band's inks when there is one. */
-function CardHead({ day, accent, h, seg, gap, size, globe }: { day: number; accent: OgAccent; h: number; seg: number; gap: number; size: number; globe: number }) {
+/** Series and date on the left, globe + wordmark on the right, in the band's inks when there is one. */
+function CardHead({ date, accent, size, globe }: { date?: string; accent: OgAccent; size: number; globe: number }) {
   const band = accent.band
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-      <DayMark day={day} h={h} seg={seg} gap={gap} size={size} accent={accent} on={band?.on} off={band?.off} text={band?.ink} />
+      <SeriesMark date={date} size={size} text={band?.ink} />
       <div style={{ display: "flex", alignItems: "center", gap: Math.round(globe / 3), fontSize: size, fontFamily: MONO, fontWeight: 600, color: band?.ink ?? ink.ink }}>
         <Globe size={globe} color={band?.ink ?? ink.ink} />
         keymetrics.world
@@ -280,9 +256,9 @@ function BarColumns({ bars, accent, max, minWidth, font, gap, colGap, fill = fal
 
 /**
  * The social card, same layout as kit/components/social-card.tsx (1cqw there
- * = 12px on the og size): Day mark, sentence around one big number, two bars,
+ * = 12px on the og size): the series and date, sentence around one big number, two bars,
  * source line and @0xKofi. Takes a project's CardSpec (kit/project/types.ts)
- * plus its day and accent; bars are optional (none = a text-only card).
+ * plus its date and accent; bars are optional (none = a text-only card).
  * Sentence lines never end on a lone word.
  *
  * `format`: "og" (1200×630, the default), "hero" (1600×900: the og layout
@@ -291,7 +267,7 @@ function BarColumns({ bars, accent, max, minWidth, font, gap, colGap, fill = fal
  */
 export function SocialCardImage(props: CardProps) {
   if (props.format === "portrait") return <PortraitCard {...props} />
-  const { day, before, big, suffix, after, bars = [], source, accent = ogAccent, format = "og" } = props
+  const { date, before, big, suffix, after, bars = [], source, accent = ogAccent, format = "og" } = props
   const hero = format === "hero"
   // Every og measure times s; s = 1 draws the og card exactly as before.
   const s = hero ? 4 / 3 : 1
@@ -317,7 +293,7 @@ export function SocialCardImage(props: CardProps) {
     // Satori trips on undefined style values, so the key is spread in
     ...(t?.line === MONO ? { letterSpacing: "-0.02em" } : {}),
   } as const
-  const head = <CardHead day={day} accent={accent} h={r(41)} seg={r(13)} gap={r(4)} size={r(41)} globe={r(36)} />
+  const head = <CardHead date={date} accent={accent} size={r(41)} globe={r(36)} />
   return (
     <div
       style={{
@@ -376,7 +352,7 @@ export function SocialCardImage(props: CardProps) {
  * the source line and @0xKofi. Sentence type is 76 px (about 26 px in the
  * feed); the head and the source line 40 px (about 14 px).
  */
-function PortraitCard({ day, before, big, suffix, after, bars = [], source, accent = ogAccent }: CardProps) {
+function PortraitCard({ date, before, big, suffix, after, bars = [], source, accent = ogAccent }: CardProps) {
   const { height } = cardFormats.portrait
   const t = accent.type
   const band = accent.band
@@ -409,7 +385,7 @@ function PortraitCard({ day, before, big, suffix, after, bars = [], source, acce
     fontFamily: t?.line ?? "Geist",
     ...(t?.line === MONO ? { letterSpacing: "-0.02em" } : {}),
   } as const
-  const head = <CardHead day={day} accent={accent} h={40} seg={10} gap={3} size={40} globe={38} />
+  const head = <CardHead date={date} accent={accent} size={40} globe={38} />
   return (
     <div
       style={{
@@ -464,12 +440,12 @@ function PortraitCard({ day, before, big, suffix, after, bars = [], source, acce
 }
 
 /**
- * Ranked bar chart as a 1600×900 PNG with the credit baked in. Left: Day
- * mark, finding, measure, the one annotation, source and credit. Right: every
+ * Ranked bar chart as a 1600×900 PNG with the credit baked in. Left: the
+ * series and date, finding, measure, the one annotation, source and credit. Right: every
  * row, ranked, with a median line.
  */
 export function RankedChartImage({
-  day,
+  date,
   title,
   subtitle,
   callout,
@@ -480,7 +456,7 @@ export function RankedChartImage({
   format,
   reference,
 }: {
-  day: number
+  date?: string
   title: string
   subtitle: string
   callout: string
@@ -516,7 +492,7 @@ export function RankedChartImage({
       <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 16, background: ink.accent }} />
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 500 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <DayMark day={day} h={22} seg={7} gap={3} size={22} />
+          <SeriesMark date={date} size={22} />
           <div style={{ display: "flex", fontSize: 50, lineHeight: 1.1, paddingTop: 20, borderTop: `3px solid ${ink.ink}`, fontWeight: 700, letterSpacing: "-0.02em" }}>
             {title}
           </div>

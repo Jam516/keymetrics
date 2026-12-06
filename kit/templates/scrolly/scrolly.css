@@ -206,9 +206,9 @@
       font-size: var(--k-text-base);
       box-shadow: 0 2px 8px color-mix(in oklch, var(--k-ink) 14%, transparent);
     }
-    /* keep the sticky frame, source and credit inside 60vh: the note and
-       the frame's Day mark (the byline has it) leave the stage */
-    .k-scrolly-stage :is(.k-chart-note, .k-chart > figcaption > .k-day) {
+    /* keep the sticky frame, source and credit inside 60vh: the note
+       leaves the stage */
+    .k-scrolly-stage .k-chart-note {
       display: none;
     }
   }

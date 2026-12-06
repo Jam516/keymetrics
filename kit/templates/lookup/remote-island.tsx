@@ -11,7 +11,7 @@ import type { RemotePartition, RemoteText } from "./remote"
  * result itself is the project's server-rendered component on
  * /<base>/<key>, so picking a suggestion navigates there (a cached page).
  *
- * On each keystroke the query's partition (Day 2: the postcode district) is
+ * On each keystroke the query's partition (street-ticker: the postcode district) is
  * worked out with the project's rules; its match entries come from the
  * same-origin route <base>/data/<partition>, fetched once and kept. A query
  * that names no partition ("Mare Street") is matched against the last
@@ -33,13 +33,13 @@ export type RemoteIslandProps = {
   placeholder: string
   hint: string
   noun: string
-  /** Partition URL pattern, e.g. "/20/street-ticker/data/{part}". */
+  /** Partition URL pattern, e.g. "/trends/street-ticker/data/{part}". */
   data: string
   rules: PartitionRules
   text: Required<RemoteText>
   /** On a result page: its key and the name put in the input. */
   initial?: { key: string; name: string }
-  /** Href pattern of a partition's overview page, e.g. "/20/street-ticker/{part}-district". */
+  /** Href pattern of a partition's overview page, e.g. "/trends/street-ticker/{part}-district". */
   overview?: string
   /** The input's autocomplete token (default "off"). */
   autoComplete?: string

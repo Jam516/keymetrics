@@ -54,7 +54,7 @@ export function Lookup({
   median: { value: number; label: string }
   /** Serialisable number format, e.g. { style: "currency", currency: "GBP", maximumFractionDigits: 0 }. */
   numberFormat: Intl.NumberFormatOptions
-  /** Public path shown in the shareable-URL line, e.g. "keymetrics.world/20/rent". */
+  /** Public path shown in the shareable-URL line, e.g. "keymetrics.world/trends/rent". */
   path: string
 }) {
   const inputId = useId()

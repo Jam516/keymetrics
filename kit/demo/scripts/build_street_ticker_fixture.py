@@ -1,6 +1,6 @@
 """
 Test fixture for the Lookup template's remote mode: three postcode-district
-files in the Day 2 (Street Ticker) district shape, built from real public data.
+files in the street-ticker district shape, built from real public data.
 
     uv run --with duckdb --with numpy kit/demo/scripts/build_street_ticker_fixture.py \
         <pp-complete.csv> <ONSPD_NOV_2026_UK.csv>
@@ -292,7 +292,7 @@ def main(pp: str, onspd: str):
             )
 
         doc = {
-            "fixture": "Kit test fixture, not Day 2's index: simple BMN repeat-sales indices and a ridge street deviation (kit/demo/scripts/build_street_ticker_fixture.py). Only a few streets per district.",
+            "fixture": "Kit test fixture, not street-ticker's index: simple BMN repeat-sales indices and a ridge street deviation (kit/demo/scripts/build_street_ticker_fixture.py). Only a few streets per district.",
             "district": district,
             "la": {"code": la_code, "name": title(la_name)},
             "base": PERIODS[0],

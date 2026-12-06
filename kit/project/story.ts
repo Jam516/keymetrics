@@ -21,17 +21,16 @@ import type { MethodologyParts } from "@/kit/story/methods-dialog"
 export type StoryProps = {
   project: LoadedProject
   /**
-   * Lookup result pages (/20/<slug>/<key>): the key shown above the story.
+   * Lookup result pages (/trends/<slug>/<key>): the key shown above the story.
    */
   resultKey?: string
 }
 
 export type ChartStoryParts = {
   /**
-   * The one chart (a <ChartFrame> without `title`: the page headline states
-   * the finding, and the shell's credit row and back row carry the source
-   * and Day mark; keep its subtitle and alt), straight under the
-   * description: it must start above the fold on a 375×812 phone.
+   * The one chart (a <ChartFrame> without `title`: the hook above states
+   * the finding, and the shell's credit row carries the source; keep its
+   * subtitle and alt), straight under the hook: it must start above the fold on a 375×812 phone.
    */
   chart: ReactNode
 }
@@ -44,9 +43,9 @@ export type StoryModule = {
 
 /**
  * What a project's optional card.tsx exports: the visual of its social cards
- * (/20/<slug>/card, /card/hero, /card/portrait, and its tile on the hub's
+ * (/trends/<slug>/card, /card/hero, /card/portrait, and its tile on the hub's
  * card). The kit's frame (kit/share/card-frame.tsx) adds the only text, the
- * title, "Day N of 20" and keymetrics.world; the visual fills the rest.
+ * short title, "0xTrends" and the date, and keymetrics.world; the visual fills the rest.
  * A project without card.tsx gets the kit's default (its card.bars, then
  * card.big), and `pnpm new` scaffolds a card.tsx that returns that default.
  *

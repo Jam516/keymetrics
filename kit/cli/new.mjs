@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 /**
- * pnpm new <day> <slug> --template <id> [--title "..."] [--no-preview]
+ * pnpm new <slug> --template <id> [--title "..."] [--example] [--no-preview]
  *
- * Every day has the one keymetrics.world look; there are no skins (removed
- * 2026-12-05), so `--skin` is refused with a note saying so.
+ * Trends are not numbered (since 2026-12-06): a trend is its slug, and its
+ * date is project.json `published` (today for a new draft; pnpm ship sets
+ * the ship date). `--example` makes a kit example in projects/example-<slug>/,
+ * which renders at /trends/<slug> but stays off the hub. Every trend has the
+ * one keymetrics.world look; there are no skins (removed 2026-12-05), so
+ * `--skin` is refused with a note saying so.
  *
- * Scaffolds projects/day-NN-<slug>/ as a draft: project.json, story.tsx (the
+ * Scaffolds projects/<slug>/ as a draft: project.json, story.tsx (the
  * template's real kit components with placeholders that build), lookup.ts
  * (lookup only), PLAN.md, cost.json, fetch.py, build.py, analysis/README.md
  * and data/public/. Then regenerates the story registry so the hub shows the
@@ -15,7 +19,7 @@
  * refuses a project while any is left, and the claims list starts empty so
  * the fact-check gate cannot pass it either.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join, dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -24,7 +28,7 @@ import {
   ROOT,
   SCAFFOLD_MARKER,
   dirName,
-  parseDir,
+  listProjects,
   readTemplateIds,
   run,
   today,
@@ -34,7 +38,6 @@ import {
 
 const T0 = Date.now()
 const SCAFFOLD = join(dirname(fileURLToPath(import.meta.url)), "scaffold")
-const SERIES_DAYS = 20
 const M = SCAFFOLD_MARKER
 
 /** Data files each template's story imports, written empty (never mock values). */
@@ -69,59 +72,53 @@ export function parseArgs(argv) {
     }
     if (a === "--template") opts.template = value()
     else if (a === "--skin")
-      throw new UsageError("--skin was removed: every day has the one keymetrics.world look (no skins).")
+      throw new UsageError("--skin was removed: every trend has the one keymetrics.world look (no skins).")
     else if (a === "--title") opts.title = value()
+    else if (a === "--example") opts.example = true
     else if (a === "--no-preview") opts.preview = false
     else if (a.startsWith("--")) throw new UsageError(`Unknown option ${a}.`)
     else pos.push(a)
   }
-  if (pos.length !== 2) throw new UsageError("Give a day and a slug.")
-  opts.day = pos[0]
-  opts.slug = pos[1]
+  if (pos.length === 2 && /^\d+$/.test(pos[0]))
+    throw new UsageError(`Trends are not numbered: give only the slug, e.g. \`pnpm new ${pos[1]} --template chart-story\`.`)
+  if (pos.length !== 1) throw new UsageError("Give one slug.")
+  opts.slug = pos[0]
   return opts
 }
 
-/** Check the options against the repo; returns { day, slug, template, title }. Throws UsageError. */
+/** Check the options against the repo; returns { slug, example, template, title }. Throws UsageError. */
 export function validate(opts, root = ROOT) {
   const templates = readTemplateIds(root)
-  if (!/^\d{1,2}$/.test(String(opts.day)) || Number(opts.day) > SERIES_DAYS)
-    throw new UsageError(`Day must be a whole number from 0 to ${SERIES_DAYS} (0 = kit examples), got "${opts.day}".`)
-  const day = Number(opts.day)
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(opts.slug ?? ""))
     throw new UsageError(`Slug must be lowercase letters, digits and single hyphens ([a-z0-9-]+), got "${opts.slug}".`)
+  if (/^example-/.test(opts.slug))
+    throw new UsageError(`Slugs can't start with "example-" (that prefix marks a kit example's folder): use --example ${opts.slug.replace(/^example-/, "")}.`)
   if (!opts.template) throw new UsageError(`--template is required: ${templates.join(", ")}.`)
   if (!templates.includes(opts.template))
     throw new UsageError(`Unknown template "${opts.template}". Use one of: ${templates.join(", ")}.`)
   if (opts.title !== undefined && !opts.title.trim()) throw new UsageError("--title cannot be empty.")
 
-  const projects = join(root, "projects")
-  const name = dirName(day, opts.slug)
-  if (existsSync(join(projects, name))) throw new UsageError(`projects/${name} already exists.`)
-  const existing = existsSync(projects)
-    ? readdirSync(projects, { withFileTypes: true })
-        .filter((d) => d.isDirectory())
-        .map((d) => ({ name: d.name, ...parseDir(d.name) }))
-        .filter((p) => p.slug)
-    : []
-  const sameSlug = existing.find((p) => p.slug === opts.slug)
+  const example = Boolean(opts.example)
+  const name = dirName(opts.slug, example)
+  if (existsSync(join(root, "projects", name))) throw new UsageError(`projects/${name} already exists.`)
+  const sameSlug = listProjects(root).find((p) => p.slug === opts.slug)
   if (sameSlug) throw new UsageError(`Slug "${opts.slug}" is already used by projects/${sameSlug.name}.`)
-  const sameDay = day >= 1 ? existing.find((p) => p.day === day) : undefined
-  if (sameDay) throw new UsageError(`Day ${day} is already taken by projects/${sameDay.name}.`)
-  return { day, slug: opts.slug, template: opts.template, title: opts.title?.trim() }
+  return { slug: opts.slug, example, template: opts.template, title: opts.title?.trim() }
 }
 
 const fill = (text, vars) => text.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
 
 /** The draft project.json: valid for kit/project/load.ts, every text field marked. */
-export function draftProject({ day, slug, template, title }) {
+export function draftProject({ slug, example = false, template, title }) {
   const pj = {
-    day,
     slug,
-    title: `${M} ${title ?? "the headline states the finding, with its number"}`,
-    hook: `${M} the description under the headline (also the hub, the card and the thread): 1–3 plain sentences, first person, no jargon or how-to`,
+    ...(example ? { example: true } : {}),
+    title: `${M} ${title ?? "the trend's short name, 2–4 words, no number"}`,
+    hook: `${M} the finding under the title, with its key number (also the hub, the card and the thread): 1–3 plain sentences, first person, no jargon or how-to`,
     topic: `${M} topic`,
     template,
     status: "draft",
+    published: today(),
     sources: [
       {
         name: `${M} publisher, dataset title`,
@@ -162,11 +159,10 @@ export function draftProject({ day, slug, template, title }) {
 
 /** Write the project folder. Returns its absolute path and the files written (relative). */
 export function scaffold(spec, root = ROOT) {
-  const name = dirName(spec.day, spec.slug)
+  const name = dirName(spec.slug, spec.example)
   const dir = join(root, "projects", name)
   const budget = DATA_BUDGETS[spec.template]
   const vars = {
-    DAY: spec.day,
     SLUG: spec.slug,
     DIR: name,
     TEMPLATE: spec.template,
@@ -204,7 +200,7 @@ export function scaffold(spec, root = ROOT) {
   return { dir, name, files: [...Object.keys(files), "cost.json"].sort() }
 }
 
-const ANALYSIS_README = `# Analysis: Day {{DAY}}, {{SLUG}}
+const ANALYSIS_README = `# Analysis: {{SLUG}}
 
 Notebooks, SQL and scripts that explore the data. The fact-checker never
 reads this folder: every number the page states must also be a claim in
@@ -231,7 +227,7 @@ function preview(root) {
   const r = run("vercel", ["deploy"], { cwd: root, capture: true })
   if (r.code !== 0) return `Preview: vercel deploy failed (exit ${r.code}).\n${(r.stderr || r.stdout).trim()}`
   const url = r.stdout.trim().split(/\s+/).filter((s) => /^https?:\/\//.test(s)).at(-1)
-  return `Preview: ${url ?? r.stdout.trim()}/20/`
+  return `Preview: ${url ?? r.stdout.trim()}/trends/`
 }
 
 export function main(argv, root = ROOT) {
@@ -243,7 +239,7 @@ export function main(argv, root = ROOT) {
     if (!(e instanceof UsageError)) throw e
     console.error(`pnpm new: ${e.message}`)
     console.error(
-      'Usage: pnpm new <day> <slug> --template <chart-story|scrolly|lookup|live|map-story> [--title "..."] [--no-preview]'
+      'Usage: pnpm new <slug> --template <chart-story|scrolly|lookup|live|map-story> [--title "..."] [--example] [--no-preview]'
     )
     return 1
   }
@@ -256,13 +252,13 @@ export function main(argv, root = ROOT) {
   const secs = ((Date.now() - T0) / 1000).toFixed(1)
   console.log(`\nDone in ${secs}s. Next:
   1. Fill in projects/${name}/PLAN.md (story, the finding you hope is true, data).
-  2. /aim ${spec.day}   raise altitude and depth; writes AIM.md and rewrites PLAN.md.
+  2. /aim ${spec.slug}   raise altitude and depth; writes AIM.md and rewrites PLAN.md.
   3. fetch.py → build.py → story.tsx: build v1 (every "${M}" placeholder must go).
-  4. /crew ${spec.day}  specialists review v1; writes CREW.md. Revise.
-  5. Pre-judge self-check (build-day skill section 5), then
-     pnpm check ${spec.day}  fact-check every claim (FACTCHECK.md).
-  6. pnpm assets ${spec.day} → /judge ${spec.day} → pnpm ship ${spec.day}.
-Dev: pnpm dev, then http://localhost:3000/20/${spec.slug}`)
+  4. /crew ${spec.slug}  specialists review v1; writes CREW.md. Revise.
+  5. Pre-judge self-check (build-trend skill section 5), then
+     pnpm check ${spec.slug}  fact-check every claim (FACTCHECK.md).
+  6. pnpm assets ${spec.slug} → /judge ${spec.slug} → pnpm ship ${spec.slug}.
+Dev: pnpm dev, then http://localhost:3000/trends/${spec.slug}`)
   void dir
   return 0
 }

@@ -35,12 +35,11 @@ const pnpmNew = (...args) => {
 const read = (rel) => readFileSync(join(root, rel), "utf8")
 
 describe("pnpm new", () => {
-  TEMPLATES.forEach((template, i) => {
+  TEMPLATES.forEach((template) => {
     test(`scaffolds a ${template} project`, () => {
-      const day = 11 + i
       const slug = `t-${template}`
-      const dir = `projects/day-${day}-${slug}`
-      const r = pnpmNew(String(day), slug, "--template", template, "--no-preview")
+      const dir = `projects/${slug}`
+      const r = pnpmNew(slug, "--template", template, "--no-preview")
       assert.equal(r.status, 0, r.stdout + r.stderr)
       assert.match(r.stdout, /Done in \d+\.\ds/)
       assert.match(r.stdout, /PLAN\.md/)
@@ -62,10 +61,12 @@ describe("pnpm new", () => {
       for (const f of expected) assert.ok(existsSync(join(root, dir, f)), `${dir}/${f}`)
 
       const pj = JSON.parse(read(`${dir}/project.json`))
-      assert.equal(pj.day, day)
+      assert.equal(pj.day, undefined, "trends are not numbered")
+      assert.equal(pj.example, undefined)
+      assert.match(pj.published, /^\d{4}-\d{2}-\d{2}$/, "a draft carries its planned date")
       assert.equal(pj.slug, slug)
       assert.equal(pj.template, template)
-      assert.equal(pj.skin, undefined, "no skins: one look for every day")
+      assert.equal(pj.skin, undefined, "no skins: one look for every trend")
       assert.equal(pj.status, "draft")
       assert.match(pj.title, /^DRAFT: /)
       assert.match(pj.hook, /^DRAFT: /)
@@ -92,7 +93,8 @@ describe("pnpm new", () => {
       const plan = read(`${dir}/PLAN.md`)
       assert.match(plan, new RegExp(`## Format\\s+${template}\\s`))
       assert.match(plan, /pre-judge self-check/)
-      assert.match(plan, /build-day\/SKILL\.md/)
+      assert.match(plan, /build-trend\/SKILL\.md/)
+      assert.doesNotMatch(plan, /\bDay\b/)
       assert.ok((plan.match(/^- \[ \] /gm) ?? []).length >= 5, "the self-check is a checklist")
 
       const story = read(`${dir}/story.tsx`)
@@ -129,33 +131,43 @@ describe("pnpm new", () => {
   })
 
   test("--title is kept behind the draft marker", () => {
-    const r = pnpmNew("16", "titled", "--template", "chart-story", "--title", "Rents rose 9%", "--no-preview")
+    const r = pnpmNew("titled", "--template", "chart-story", "--title", "Rent Gap", "--no-preview")
     assert.equal(r.status, 0, r.stderr)
-    assert.equal(JSON.parse(read("projects/day-16-titled/project.json")).title, "DRAFT: Rents rose 9%")
+    assert.equal(JSON.parse(read("projects/titled/project.json")).title, "DRAFT: Rent Gap")
+  })
+
+  test("--example scaffolds a kit example in projects/example-<slug>/", () => {
+    const r = pnpmNew("kit-a", "--template", "live", "--example", "--no-preview")
+    assert.equal(r.status, 0, r.stderr)
+    const pj = JSON.parse(read("projects/example-kit-a/project.json"))
+    assert.equal(pj.slug, "kit-a")
+    assert.equal(pj.example, true)
+    assert.match(r.stdout, /\/aim kit-a/)
   })
 
   test("--skin is refused: skins were removed", () => {
-    const r = pnpmNew("18", "t-skin", "--template", "chart-story", "--skin", "treasury", "--no-preview")
+    const r = pnpmNew("t-skin", "--template", "chart-story", "--skin", "treasury", "--no-preview")
     assert.equal(r.status, 1, r.stdout)
     assert.match(r.stderr, /--skin was removed/)
-    assert.ok(!existsSync(join(root, "projects", "day-18-t-skin")))
+    assert.ok(!existsSync(join(root, "projects", "t-skin")))
   })
 
   test("without --no-preview and no .vercel/, prints how to link instead of failing", () => {
-    const r = pnpmNew("17", "unlinked", "--template", "scrolly")
+    const r = pnpmNew("unlinked", "--template", "scrolly")
     assert.equal(r.status, 0, r.stderr)
     assert.match(r.stdout, /not linked to Vercel yet: run `vercel link`/)
   })
 
   const refusals = [
-    [["11", "other", "--template", "live"], /Day 11 is already taken/],
-    [["0", "t-live", "--template", "live"], /Slug "t-live" is already used/],
-    [["11", "t-chart-story", "--template", "chart-story"], /already exists/],
-    [["9", "x", "--template", "pie"], /Unknown template "pie"/],
-    [["9", "Bad_Slug", "--template", "live"], /Slug must be/],
-    [["21", "x", "--template", "live"], /Day must be a whole number from 0 to 20/],
-    [["9", "x"], /--template is required/],
-    [["9"], /Give a day and a slug/],
+    [["t-live", "--template", "live", "--example"], /Slug "t-live" is already used/],
+    [["t-chart-story", "--template", "chart-story"], /already exists/],
+    [["x", "--template", "pie"], /Unknown template "pie"/],
+    [["Bad_Slug", "--template", "live"], /Slug must be/],
+    [["example-x", "--template", "live"], /use --example x/],
+    [["11", "x", "--template", "live"], /Trends are not numbered/],
+    [["x"], /--template is required/],
+    [[], /Give one slug/],
+    [["a", "b", "--template", "live"], /Give one slug/],
   ]
   for (const [args, re] of refusals)
     test(`refuses: ${args.join(" ")}`, () => {
@@ -164,10 +176,6 @@ describe("pnpm new", () => {
       assert.match(r.stderr, re)
     })
 
-  test("day 0 may repeat (kit examples)", () => {
-    assert.equal(pnpmNew("0", "kit-a", "--template", "live", "--no-preview").status, 0)
-    assert.equal(pnpmNew("0", "kit-b", "--template", "live", "--no-preview").status, 0)
-  })
 
   test("the real projects/ is untouched", () => {
     const now = existsSync(join(REPO, "projects")) ? readdirSync(join(REPO, "projects")).sort() : []

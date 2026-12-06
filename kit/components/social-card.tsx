@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react"
 
-import { DayMark, Globe } from "@/kit/components/marks"
+import { Globe } from "@/kit/components/marks"
+import { SERIES } from "@/kit/project/series"
+import { formatDate } from "@/kit/story/format"
 import { ogAccent, ogCardFit } from "@/kit/share/card-fit"
 import { noWidow } from "@/kit/share/no-widow"
 
@@ -16,14 +18,14 @@ export type CardBar = {
 /**
  * HTML preview of the 1200×630 social card: one sentence built around one
  * big number, with the two values it compares drawn as bars on the right, the
- * Day bar and the wordmark, so it makes its point on a phone in about a
+ * series and date and the wordmark, so it makes its point on a phone in about a
  * second. The PNG is rendered from the same fields with next/og (pnpm assets).
  * Pass `fit` and the sentence and number take the PNG's fitted sizes (kit/share/card-fit.ts), so a long sentence wraps and
  * shrinks as on the PNG instead of running into the credit line. Without it
  * the sizes are the CSS defaults (the short sample sentence on /kit).
  */
 export function SocialCard({
-  day,
+  date,
   before,
   big,
   suffix,
@@ -33,7 +35,8 @@ export function SocialCard({
   alt,
   fit: fitted = false,
 }: {
-  day: number
+  /** ISO date beside the series name; omit for the series name alone. */
+  date?: string
   before: string
   /** The number, e.g. "2.1". */
   big: string
@@ -66,7 +69,7 @@ export function SocialCard({
         }
       >
         <div className="k-og-top">
-          <DayMark day={day} />
+          <span className="k-mark">{date ? `${SERIES} · ${formatDate(date, "short")}` : SERIES}</span>
           <span className="k-og-mark">
             <Globe />
             keymetrics.world

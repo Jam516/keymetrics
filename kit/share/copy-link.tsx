@@ -23,7 +23,7 @@ export function CopyLink({
   canonical,
   label = "Copy link",
 }: {
-  /** Absolute canonical URL without a query, e.g. "https://keymetrics.world/20/rent". */
+  /** Absolute canonical URL without a query, e.g. "https://keymetrics.world/trends/rent". */
   canonical: string
   label?: string
 }) {

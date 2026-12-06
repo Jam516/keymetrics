@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * pnpm ship <day|slug> [--override "<reason>"] [--dry-run]
+ * pnpm ship <slug> [--override "<reason>"] [--dry-run]
  *
  * 1. Gate (kit/cli/gate.mjs): AIM/CREW/JUDGE present, JUDGE PASS on the
  *    current tree, folder committed, FACTCHECK PASS, no scaffold placeholders.
@@ -13,8 +13,8 @@
  *    kit/ci/bundle-budget.mjs exists.
  * 3. Unless --dry-run: project.json status "live", published (if unset) and
  *    updated = today; cost.json minutes from `started`; commit the project
- *    folder only ("Ship Day N: <title>"); `vercel deploy --prod`; then verify
- *    the OG/Twitter tags and card image on https://keymetrics.world/20/<slug>.
+ *    folder only ("Ship <slug>: <title>"); `vercel deploy --prod`; then verify
+ *    the OG/Twitter tags and card image on https://keymetrics.world/trends/<slug>.
  *
  * --dry-run runs the gate and the checks, prints what it would change and
  * deploy, and changes nothing. Agents only ever run it with --dry-run.
@@ -46,7 +46,7 @@ export function parseArgs(argv) {
     else if (a.startsWith("--")) throw new UsageError(`Unknown option ${a}.`)
     else pos.push(a)
   }
-  if (pos.length !== 1) throw new UsageError("Give one day number or slug.")
+  if (pos.length !== 1) throw new UsageError("Give one trend's slug.")
   opts.target = pos[0]
   return opts
 }
@@ -108,7 +108,7 @@ export async function main(argv, { root = ROOT, env = process.env, deps = {} } =
   try {
     opts = parseArgs(argv)
   } catch (e) {
-    console.error(`pnpm ship: ${e.message}\nUsage: pnpm ship <day|slug> [--override "<reason>"] [--dry-run]`)
+    console.error(`pnpm ship: ${e.message}\nUsage: pnpm ship <slug> [--override "<reason>"] [--dry-run]`)
     return 2
   }
   if (opts.override !== undefined) {
@@ -136,7 +136,7 @@ export async function main(argv, { root = ROOT, env = process.env, deps = {} } =
   }
   const pj = readJson(pjFile)
   const mode = opts.dryRun ? " (dry run: nothing will change)" : ""
-  console.log(`Ship Day ${project.day}: ${pj.title}${mode}`)
+  console.log(`Ship ${project.slug}: ${pj.title}${mode}`)
 
   // 1. Gate
   const g = gate(project.name, root)
@@ -169,16 +169,16 @@ export async function main(argv, { root = ROOT, env = process.env, deps = {} } =
 
   // 3. Plan
   const date = today()
-  const url = `${SITE}/20/${pj.slug}`
+  const url = `${SITE}/trends/${pj.slug}`
   const cost = readCost(project.dir)
   const mins = minutesSince(cost.started)
-  const nextPj = { ...pj, status: "live", published: pj.published ?? date, updated: date }
+  const nextPj = { ...pj, status: "live", published: date, updated: date }
   const nextCost = { ...cost }
   nextCost.overrides = [...(cost.overrides ?? [])]
   nextCost.runs ??= []
   if (mins !== undefined && mins > (cost.minutes ?? 0)) nextCost.minutes = mins
   if (override) nextCost.overrides.push(override)
-  const message = `Ship Day ${project.day}: ${pj.title}`
+  const message = `Ship ${project.slug}: ${pj.title}`
 
   const plan = [
     `project.json: status "${pj.status}" → "live", published ${pj.published ?? "(unset)"} → ${nextPj.published}, updated → ${date}`,

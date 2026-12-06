@@ -4,7 +4,7 @@ import { StoryShell } from "@/kit/project/story-shell"
 import type { MethodologyParts } from "@/kit/story/methods-dialog"
 
 /**
- * Chart story template (Days 5 and 20): the one-thing page around one chart.
+ * Chart story template (e.g. tether): the one-thing page around one chart.
  * Headline, description, the chart, then the Methodology button and source
  * credit (kit/project/story-shell.tsx). The project's story.tsx exports
  * `chartStory({ project })` (ChartStoryParts in kit/project/story.ts) and,

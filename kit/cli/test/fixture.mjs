@@ -9,7 +9,7 @@ import { dirname, join } from "node:path"
 
 import { judgedTree } from "../tree.mjs"
 
-export const NAME = "day-03-fixture"
+export const NAME = "fixture"
 export const SLUG = "fixture"
 
 export const git = (root, ...args) =>
@@ -25,13 +25,13 @@ export const tempDir = (tag) => mkdtempSync(join(tmpdir(), `kit-${tag}-`))
 export const cleanup = (root) => rmSync(root, { recursive: true, force: true })
 
 const project = {
-  day: 3,
   slug: SLUG,
   title: "A fixture title that states its finding, 42",
   hook: "A fixture hook.",
   topic: "Testing",
   template: "chart-story",
   status: "draft",
+  published: "2026-01-01",
   sources: [],
   methods: "Fixture.",
   claims: [],
