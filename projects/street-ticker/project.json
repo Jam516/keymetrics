@@ -4,8 +4,8 @@
   "hook": "I ranked 2,136 postcode districts in England and Wales by how fast their house prices rose since 1995: Hackney’s E5 is joint first at 16.2 times, Middlesbrough’s TS1 joint last at 2.8 times. That’s before inflation; everyday prices rose 2.1 times over the same years.",
   "topic": "Housing",
   "template": "lookup",
-  "status": "draft",
-  "published": "2026-12-06",
+  "status": "live",
+  "published": "2026-12-08",
   "sources": [
     {
       "name": "HM Land Registry, Price Paid Data (complete file)",
@@ -163,5 +163,6 @@
     "hint": "England and Wales only. Try E8 4SH, M11 or E8 Amhurst.",
     "noun": "street",
     "sampleDerivation": "A data row the page at {page} renders from the project's derived data: {row}. Rebuild it from the Price Paid complete file (source 0) with project.json methods and the derivations of claims pairs-total and districts-ranked: take the repeat-sale pairs of that street (a street name within its postcode district) or of that postcode district, houses (D/S/T) or flats (F) as the row says. Exactly: the number of repeat sales (pairs after the filters in pairs-total), within 2%. Approximately, because the published figures come from a shrunk (empirical-Bayes) index: the yearly change (and the multiple since 1995, where shown) from a Case-Shiller weighted repeat-sales fit of those pairs on annual periods, 1995 to January-April 2026; it should fall inside the row's 80% range, or within 1 point a year where no range is shown, and a street's 'in line' or ahead/behind should agree with the sign of your street-minus-district gap. Ranks follow from every ranked district's yearly change: check one only if you computed the whole board. Figures: {figures}."
-  }
+  },
+  "updated": "2026-12-08"
 }
