@@ -27,7 +27,7 @@ export async function generateMetadata({
   const p = getProject(slug)
   if (!p) return {}
   const url = `${SITE}${projectHref(p)}`
-  const title = `${p.title} · 0xTrends`
+  const title = `${p.title} · keymetrics.world`
   // The prerendered card route (static), with this project's own alt text.
   const image = { url: cardImageHref(p), width: 1200, height: 630, alt: p.card.alt }
   return {

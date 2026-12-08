@@ -11,7 +11,7 @@ import { categorical, diverging, sequential } from "@/kit/palettes"
 import "./kit-docs.css"
 
 export const metadata: Metadata = {
-  title: "Kit · 0xTrends",
+  title: "Kit · Trends",
   description:
     "Living documentation for the keymetrics.world /trends design system: tokens, chart grammar and components.",
   robots: { index: false },
@@ -171,7 +171,7 @@ export default function KitPage() {
           site&apos;s header and footer, Inter for text, Fraunces for display
           headings and big numbers, and the writing reports&apos; blue for data.
           Grid, type scale, chart grammar, byline, source block and the
-          &ldquo;← 0xTrends&rdquo; back row are fixed for the whole series; a
+          &ldquo;← Trends&rdquo; back row are fixed for the whole series; a
           project never restyles them. Every demo uses real data: ONS median
           one-bed rents by London borough.
         </p>
@@ -278,7 +278,7 @@ export default function KitPage() {
         </h2>
         <p className="d-note">
           Trends are not numbered. Every page opens with the back row:
-          &ldquo;← 0xTrends&rdquo; to the hub, then the trend&apos;s date
+          &ldquo;← Trends&rdquo; to the hub, then the trend&apos;s date
           (project.json <code>published</code>), and &ldquo;Draft&rdquo; at
           the right while it is one. The social cards carry the same series
           name and date at the top.

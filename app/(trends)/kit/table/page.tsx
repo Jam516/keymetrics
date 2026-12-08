@@ -8,7 +8,7 @@ import { DataTable, loadTableFile, Sparkline } from "@/kit/table/data-table"
 import "../kit-docs.css"
 
 export const metadata: Metadata = {
-  title: "Tables · Kit · 0xTrends",
+  title: "Tables · Kit · Trends",
   description: "DataTable: sortable, searchable, virtualised tables for the /trends kit.",
   robots: { index: false },
 }

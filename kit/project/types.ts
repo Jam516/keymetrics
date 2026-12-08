@@ -128,7 +128,7 @@ export type Project = {
   template: TemplateId
   status: ProjectStatus
   /**
-   * ISO date shown on the page ("← 0xTrends · 6 December 2026") and the
+   * ISO date shown on the page ("← Trends · 6 December 2026") and the
    * cards. Required: the planned date while a draft; pnpm ship sets it to the
    * ship date. The hub sorts on it, newest first.
    */

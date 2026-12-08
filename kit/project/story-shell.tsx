@@ -11,7 +11,7 @@ const REPO = "https://github.com/Jam516/keymetrics/tree/master/projects"
  * The one-thing page, every trend template's shell (after walzr.com's project
  * pages). Top to bottom:
  *
- *   back row ("← 0xTrends · 6 December 2026": the hub, then the date)
+ *   back row ("← Trends · 6 December 2026": the hub, then the date)
  *   → topic → the title (project.json `title`: short, 2–4 words, no number)
  *   → the finding (`hook`: 1–3 plain sentences with the key number, a claim)
  *   → the one visualization or tool (`children`)

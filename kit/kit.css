@@ -178,7 +178,7 @@
 }
 
 /* =============================== BACK ROW ============================== */
-/* "← 0xTrends · 6 December 2026", as /writing/<slug> has "← Writing" and its date. */
+/* "← Trends · 6 December 2026", as /writing/<slug> has "← Writing" and its date. */
 .k-back {
   display: flex;
   justify-content: space-between;

@@ -1,22 +1,28 @@
 import type { Metadata } from "next"
 
 import { getTrends, projectHref } from "@/kit/project/load"
-import { HUB_HREF, SERIES, SERIES_TAGLINE as TAGLINE } from "@/kit/project/series"
+import {
+  HUB_HREF,
+  HUB_NAME,
+  HUB_SUBTITLE,
+  HUB_TITLE,
+  SERIES_TAGLINE as TAGLINE,
+} from "@/kit/project/series"
 import { formatDate } from "@/kit/story/format"
 
 import "./hub.css"
 
 const HUB_CARD_ALT =
-  "0xTrends: each trend's own picture in a tile, newest first, above the line “Insights into underrated global trends, built on public data”."
+  "Trends: each trend's own picture in a tile, newest first, above the line “Single-chart insights”."
 
 export const metadata: Metadata = {
-  title: `${SERIES} · keymetrics.world`,
+  title: `${HUB_NAME} · keymetrics.world`,
   description: TAGLINE,
   alternates: { canonical: `https://keymetrics.world${HUB_HREF}` },
   openGraph: {
     type: "website",
     url: `https://keymetrics.world${HUB_HREF}`,
-    title: SERIES,
+    title: HUB_NAME,
     description: TAGLINE,
     siteName: "keymetrics.world",
     images: [{ url: `${HUB_HREF}/card`, width: 1200, height: 630, alt: HUB_CARD_ALT }],
@@ -60,11 +66,8 @@ export default function HubPage() {
   return (
     <main className="k-hub">
       <div className="k-hub-head">
-        <h1 className="k-hub-title">
-          <span className="k-hub-zero">0</span>
-          {SERIES.slice(1)}
-        </h1>
-        <p className="k-hub-lede">{TAGLINE}</p>
+        <h1 className="k-hub-title">{HUB_TITLE}</h1>
+        <p className="k-hub-lede">{HUB_SUBTITLE}</p>
       </div>
 
       <ul className="k-hub-grid" aria-label="The trends">

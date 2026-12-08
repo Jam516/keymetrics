@@ -12,7 +12,7 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
   (SiteNav and Footer, rendered with plain kit CSS in `kit/site.css`, never
   the portfolio's Tailwind), Inter for text, Fraunces light for display
   headings and big numbers, the writing pages' 760 px reading column and
-  "← 0xTrends · date" row, and the writing reports' blue as the one data
+  "← Trends · date" row, and the writing reports' blue as the one data
   accent. Tokens live in `kit/kit.css`. Never touch `app/(site)`; SiteNav and
   Footer take a `classes` prop whose default is their portfolio rendering.
 - URLs: `keymetrics.world/trends/<slug>`, the hub at `/trends` (newest
@@ -62,7 +62,7 @@ Every /trends project page focuses on a single visualization or tool (Kofi,
 ShellEnd for templates with their own layout, like lookup's `head`/`end`
 slots). Top to bottom:
 
-1. The back row: "← 0xTrends · 6 December 2026", back to the hub, then the
+1. The back row: "← Trends · 6 December 2026", back to the hub, then the
    trend's date (project.json `published`), and "Draft" at the right while
    it is one. No numbering anywhere: no "Day N", no "Trend #N".
 2. The topic, then the title: project.json `title`, short and snappy, 2–4

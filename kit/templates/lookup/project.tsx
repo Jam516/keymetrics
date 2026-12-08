@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import type { ReactNode } from "react"
 
 import type { LoadedProject } from "@/kit/project/load"
-import { SERIES } from "@/kit/project/series"
 import { ShellBackRow, ShellEnd, ShellHeader } from "@/kit/project/story-shell"
 import type { CardSpec } from "@/kit/project/types"
 import type { MethodologyParts } from "@/kit/story/methods-dialog"
@@ -138,7 +137,7 @@ export function lookupMetadata(p: LoadedProject, data: LookupData, hit: LookupHi
   const url = `${SITE}${base(p)}/${key}`
   const image = { url: `${base(p)}/${key}/card`, width: 1200, height: 630, alt: lookupCard(data, h).alt }
   return {
-    title: `${title} · ${SERIES}`,
+    title: `${title} · keymetrics.world`,
     description,
     alternates: { canonical: url },
     robots: p.status === "draft" ? { index: false, follow: false } : undefined,

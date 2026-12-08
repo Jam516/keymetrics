@@ -17,7 +17,7 @@ import "../kit-docs.css"
 import "./story-docs.css"
 
 export const metadata: Metadata = {
-  title: "Story parts and sharing · Kit · 0xTrends",
+  title: "Story parts and sharing · Kit · Trends",
   description:
     "Living documentation for the /trends one-thing page (back row, headline, description, the one chart, Methodology dialog) and sharing (copy link, share a result, download a chart).",
   robots: { index: false },
@@ -141,7 +141,7 @@ function OneThing() {
           <code>end</code> slots.
         </Note>
         <Note name="<BackRow>" props="date?, status?">
-          &ldquo;← 0xTrends · 6 December 2026&rdquo;: back to the hub, then the
+          &ldquo;← Trends · 6 December 2026&rdquo;: back to the hub, then the
           trend&rsquo;s date, and the status (&ldquo;Draft&rdquo;) at the right
           while it is one. Trends are not numbered.
         </Note>

@@ -37,7 +37,7 @@ export type LookupTemplateProps = LookupIslandProps & {
   children?: ReactNode
   /** Anything after "How I built this". */
   footer?: ReactNode
-  /** Above the kicker: the back row ("← 0xTrends" and the date). */
+  /** Above the kicker: the back row ("← Trends" and the date). */
   series?: ReactNode
   /**
    * The page's top: on trend pages the one-thing shell's back row and header
@@ -50,7 +50,7 @@ export type LookupTemplateProps = LookupIslandProps & {
 
 /**
  * The Lookup app template. On trend pages it is a one-thing page whose one
- * thing is the tool: `head` (the shell's back row, "← 0xTrends" and the
+ * thing is the tool: `head` (the shell's back row, "← Trends" and the
  * date, and on the landing page the title and the finding), the question and
  * a big input, the reader's result card
  * with its share links, the context chart with their row marked, anything

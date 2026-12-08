@@ -23,7 +23,7 @@ import { rentIndex } from "@/kit/demo/rent-index"
 import "../kit-docs.css"
 
 export const metadata: Metadata = {
-  title: "Charts · Kit · 0xTrends",
+  title: "Charts · Kit · Trends",
   description:
     "Living documentation for the /trends server-rendered charts: line, column, dumbbell, scatter, small multiples and waterfall.",
   robots: { index: false },

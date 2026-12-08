@@ -59,6 +59,9 @@ for (const path of kitPages()) {
         await page.evaluate((top) => window.scrollTo(0, top), y)
         await page.waitForTimeout(40)
       }
+      // Images rendered on request (the PNG card routes) can still be loading.
+      // decode() resolves once each has loaded and decoded (and rejects on error).
+      await page.evaluate(() => Promise.all([...document.images].map((img) => img.decode().catch(() => null))))
       await page.evaluate(() => window.scrollTo(0, 0))
       await page.waitForTimeout(500)
       await page.clock.runFor(200)

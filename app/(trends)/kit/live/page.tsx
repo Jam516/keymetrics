@@ -14,7 +14,7 @@ import "../kit-docs.css"
 import "./live-docs.css"
 
 export const metadata: Metadata = {
-  title: "Live · Kit · 0xTrends",
+  title: "Live · Kit · Trends",
   description:
     "Living documentation for the /trends live-data components: snapshot polling, live pulse, stale banner, ticker and the live dashboard template.",
   robots: { index: false },

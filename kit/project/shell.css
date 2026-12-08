@@ -9,7 +9,7 @@
   padding: var(--k-4) var(--k-gutter) 48px;
 }
 
-/* Back row: "← 0xTrends · 6 December 2026" left; "Draft" right while it is one. */
+/* Back row: "← Trends · 6 December 2026" left; "Draft" right while it is one. */
 .k-back-trail time {
   font-variant-numeric: tabular-nums;
 }

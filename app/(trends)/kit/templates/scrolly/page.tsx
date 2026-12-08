@@ -15,7 +15,7 @@ import {
 import "../../kit-docs.css"
 
 export const metadata: Metadata = {
-  title: "Scrollytelling · Kit · 0xTrends",
+  title: "Scrollytelling · Kit · Trends",
   description:
     "Living documentation for the /trends scrollytelling template: a sticky server-rendered chart whose state changes as text steps scroll past.",
   robots: { index: false },

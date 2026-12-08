@@ -12,7 +12,7 @@ import "../kit-docs.css"
 import "./maps-docs.css"
 
 export const metadata: Metadata = {
-  title: "Maps · Kit · 0xTrends",
+  title: "Maps · Kit · Trends",
   description:
     "Living documentation for /trends maps: a static choropleth and the MapStory template.",
   robots: { index: false },

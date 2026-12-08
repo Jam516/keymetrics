@@ -7,7 +7,7 @@ import "../kit-docs.css"
 import "./templates.css"
 
 export const metadata: Metadata = {
-  title: "Templates · Kit · 0xTrends",
+  title: "Templates · Kit · Trends",
   description:
     "The story templates for /trends pages: chart story, scrolly, lookup, live and map story, with live examples where they exist.",
   robots: { index: false },
@@ -66,7 +66,7 @@ export default function TemplatesPage() {
           Each project names one in the <code>template</code>{" "}
           field of its project.json. Pages are served at /trends/&lt;slug&gt;, and every
           one is a one-thing page (kit/project/story-shell.tsx): the back row
-          (&ldquo;← 0xTrends&rdquo; and the date), the short title
+          (&ldquo;← Trends&rdquo; and the date), the short title
           (<code>title</code>, 2–4 words), the finding in one to three plain
           sentences (<code>hook</code>), the one viz or
           tool, then a Methodology button and source credit, with the method,

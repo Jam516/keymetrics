@@ -6,7 +6,7 @@ import { getProjects, projectHref } from "@/kit/project/load"
 import "./share-docs.css"
 
 export const metadata: Metadata = {
-  title: "Share cards · Kit · 0xTrends",
+  title: "Share cards · Kit · Trends",
   description: "The hub's card and each project's social card at three sizes: 1200×630, 1600×900 and 1080×1350.",
   robots: { index: false },
 }

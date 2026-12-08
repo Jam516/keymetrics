@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 
 import { getProject, getProjects, getTrends, type LoadedProject } from "@/kit/project/load"
 import { cardRegistry } from "@/kit/project/registry"
-import { SERIES_TAGLINE } from "@/kit/project/series"
+import { HUB_SUBTITLE } from "@/kit/project/series"
 import type { CardVisualProps } from "@/kit/project/story"
 import type { CardSpec } from "@/kit/project/types"
 import { ink } from "@/kit/share/card-fit"
@@ -67,11 +67,11 @@ const HUB_TILES = 8
 /**
  * The hub's card (/trends/card): the newest trends' own visuals as tiles,
  * newest first, one row of up to four (two rows when there are more, up to
- * eight), titled with the series line. Trends are not a fixed set, so there
+ * eight), titled with the hub's subtitle. Trends are not a fixed set, so there
  * are no empty slots. The kit's examples are left out, as on the hub.
  */
 export async function renderHubCard(format: FrameFormat = "og") {
-  const title = SERIES_TAGLINE.replace(/, with the sources and code behind it\.$/, "")
+  const title = HUB_SUBTITLE
   const box = visualBox(title, format)
   const trends = getTrends().slice(0, HUB_TILES)
   const visuals = await Promise.all(trends.map(visualFor))

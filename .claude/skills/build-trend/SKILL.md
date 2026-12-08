@@ -53,7 +53,7 @@ Chart form follows the finding (graphics-desk defaults):
 - One headline number: `BigStat`, with `DeltaBadge` / `CountUp` / `LiveCounter` from `kit/numbers/`.
 - Many rows to browse: `DataTable` (`kit/table/data-table.tsx`) with `Sparkline`.
 - Reader finds their row in a chart: `Lookup` (`kit/components/lookup.tsx`) with `chartId`.
-- Page parts come from the one-thing shell (`kit/project/story-shell.tsx`): back row ("← 0xTrends" and the date), topic, title, the finding (hook), the Methodology button and source credit, and the Methodology dialog (`MethodsDialog`, `kit/story/methods-dialog.tsx`: method, caveats, sources, how I built this). Don't add bylines, prev/next, caveat boxes or a sources drawer to a page. Sharing: `CopyLink`, `ShareResult`, `DownloadPng` in `kit/share/`.
+- Page parts come from the one-thing shell (`kit/project/story-shell.tsx`): back row ("← Trends" and the date), topic, title, the finding (hook), the Methodology button and source credit, and the Methodology dialog (`MethodsDialog`, `kit/story/methods-dialog.tsx`: method, caveats, sources, how I built this). Don't add bylines, prev/next, caveat boxes or a sources drawer to a page. Sharing: `CopyLink`, `ShareResult`, `DownloadPng` in `kit/share/`.
 
 For each component, copy a working example from its docs page source, `app/(trends)/kit/<area>/page.tsx` (charts, numbers, story (includes the share buttons), table, live, maps, templates), and see it at `/kit/<area>`. Every chart goes in `ChartFrame` (`kit/components/story.tsx`) with a `subtitle` (measure, unit, period) and an `alt` that states the finding. The page's one chart has no `title` (the headline states the finding), no `source` (the credit row under it does) and no `day` (the back row has it); any other chart (a lookup's context or result chart) keeps a `title` and `source`.
 
@@ -61,7 +61,7 @@ If the finding needs a component the kit lacks, stop and tell Kofi; don't hand-r
 
 ## 4. Write story.tsx and project.json
 
-The page is a one-thing page (`kit/CONVENTIONS.md`, "The one-thing page"): back row ("← 0xTrends · 6 December 2026") → topic → short title → the finding (hook) → the one viz or tool → Methodology button and source credit → the Methodology dialog. No prose sections.
+The page is a one-thing page (`kit/CONVENTIONS.md`, "The one-thing page"): back row ("← Trends · 6 December 2026") → topic → short title → the finding (hook) → the one viz or tool → Methodology button and source credit → the Methodology dialog. No prose sections.
 
 - `chart-story`: export `chartStory({ project })` returning `{ chart }`, the one `ChartFrame` without `title` (copy `projects/example-london-rent/story.tsx`). `chart` must start above the fold at 375x812.
 - `lookup`: `lookup.ts` default-exports `LookupData`; `story.tsx` may default-export what sits under the tool on the landing page (a top-5 list, a leaderboard: no prose); copy `projects/example-rent-finder/`.

@@ -1,4 +1,4 @@
-import { HUB_HREF, SERIES } from "@/kit/project/series"
+import { HUB_HREF, HUB_NAME } from "@/kit/project/series"
 import { formatDate } from "@/kit/story/format"
 
 /** The globe from the site favicon. */
@@ -23,7 +23,7 @@ export function Wordmark() {
 
 /**
  * The row above every trend page's header, as /writing/<slug> has "← Writing"
- * and the date: "← 0xTrends · 6 December 2026", back to the hub, then the
+ * and the date: "← Trends · 6 December 2026", back to the hub, then the
  * trend's date (project.json `published`), and "Draft" at the right while it
  * is one. Trends are not numbered. A plain link: no client navigation code.
  */
@@ -31,7 +31,7 @@ export function BackRow({ date, status }: { date?: string; status?: string }) {
   return (
     <div className="k-back">
       <span className="k-back-trail">
-        <a href={HUB_HREF}>← {SERIES}</a>
+        <a href={HUB_HREF}>← {HUB_NAME}</a>
         {date ? (
           <>
             <span aria-hidden="true"> · </span>

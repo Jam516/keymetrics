@@ -12,7 +12,7 @@ import { LiveCounter } from "@/kit/numbers/live-counter"
 import "../kit-docs.css"
 
 export const metadata: Metadata = {
-  title: "Numbers and motion · Kit · 0xTrends",
+  title: "Numbers and motion · Kit · Trends",
   description:
     "Living documentation for the /trends kit: big numbers, count-ups, deltas, live counters and the bar chart race.",
   robots: { index: false },
