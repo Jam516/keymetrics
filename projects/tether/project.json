@@ -4,8 +4,8 @@
   "hook": "Tether, the stablecoin company, keeps most of its reserves in US Treasury bills, short-term loans to the US government. I lined its bills up against every country’s in the Treasury’s own figures: Tether’s $122.8 billion is second only to the Cayman Islands.",
   "topic": "Money",
   "template": "chart-story",
-  "status": "draft",
-  "published": "2026-12-06",
+  "status": "live",
+  "published": "2026-12-08",
   "sources": [
     {
       "name": "US Treasury, TIC Table 3: U.S. Treasury Securities Held by Foreign Residents (all countries, total, long-term and short-term holdings)",
@@ -284,5 +284,6 @@
       "name": "Claude Code",
       "url": "https://claude.com/claude-code"
     }
-  ]
+  ],
+  "updated": "2026-12-08"
 }
