@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "claims": {
+    "tether-tbills-2026q3": {
+      "fingerprint": "ad10e27f690eb393",
+      "status": "PASS",
+      "value_found": "122.84",
+      "how": "Tether 30 Sep 2026 ISAE 3000R report (BDO Advisory), PDF p.9, 'U.S. Treasury Bills' 122,839,738,995 / 1e9 = 122.84 → $122.8bn. 'Directly' fits: repo is on separate lines.",
+      "checked": "2026-12-04",
+      "commit": "6d8964d",
+      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
+      "seeded": true
+    },
+    "tether-tbills-2021q2": {
+      "fingerprint": "a81167dbfc28f31b",
+      "status": "PASS",
+      "value_found": "15.28",
+      "how": "Tether 30 Jun 2021 report (Moore Cayman), 'Treasury Bills' 15,279,528,705 / 1e9 = 15.28 → $15.3bn.",
+      "checked": "2026-12-04",
+      "commit": "6d8964d",
+      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
+      "seeded": true
+    },
+    "tether-rank-bills": {
+      "fingerprint": "5e03d9fb037f1fef",
+      "status": "PASS",
+      "value_found": "2",
+      "how": "TIC Table 3, 2026-09, for_st_treas_pos (9th column), 60 individual countries after removing aggregate codes. Cayman 225,492 > Tether 122,840 > Ireland 105,915 → 2nd.",
+      "checked": "2026-12-04",
+      "commit": "6d8964d",
+      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
+      "seeded": true
+    },
+    "tether-rank-total": {
+      "fingerprint": "3a5abe342fcdd74a",
+      "status": "PASS",
+      "value_found": "19",
+      "how": "TIC Table 3, 2026-09, for_treas_pos: 18 countries above 122,840 (18th Saudi Arabia 135,904; next Bermuda 108,516) → 19th.",
+      "checked": "2026-12-04",
+      "commit": "6d8964d",
+      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
+      "seeded": true
+    },
+    "bvi-drop-2025-03": {
+      "fingerprint": "bec40e74e80b428c",
+      "status": "PASS",
+      "value_found": "-80.928",
+      "how": "TIC Table 3, BVI (35807), for_st_treas_pos: 2025-02 100,622, 2025-03 19,694; change −80,928m → fell $80.9bn.",
+      "checked": "2026-12-04",
+      "commit": "6d8964d",
+      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
+      "seeded": true
+    },
+    "latam-unlisted-rise-2025-03": {
+      "fingerprint": "fd9162a781a14d5d",
+      "status": "PASS",
+      "value_found": "85.539",
+      "how": "Total Latin America minus the 12 listed countries: 2025-02 1,705m ($1.7bn), 2025-03 85,539m ($85.5bn). fctry-nov2022 lists EL SALVADOR 31089 in the Latin America block, and it is not one of the 12 listed countries.",
+      "checked": "2026-12-04",
+      "commit": "6d8964d",
+      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
+      "seeded": true
+    },
+    "circle-treasuries-2026-09": {
+      "fingerprint": "9ff0946559f69159",
+      "status": "PASS",
+      "value_found": "27.12",
+      "how": "Circle Sep 2026 examination report: p.4 Circle Reserve Fund TOTAL U.S. TREASURY SECURITIES 25,361,578,416, plus p.5 Other reserve assets 1,757,678,272, = 27,119,256,688 → $27.1bn. Repo (36,654,000,000) is excluded. I did not check the N-MFP3 cross-check (25,361,578,415) because it is not a reader-facing number.",
+      "checked": "2026-12-04",
+      "commit": "6d8964d",
+      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
+      "seeded": true
+    },
+    "circle-first-itemised": {
+      "fingerprint": "437b6d90aad4bb0f",
+      "status": "PASS",
+      "value_found": "2022",
+      "how": "The Jun 2022 Grant Thornton report has 3 pages, and its p.3 assertion (Caesar-shifted text) gives only USDC in circulation and the fair value of assets, with no Treasury line. Jul 2022 p.4: TOTAL U.S. TREASURY SECURITIES OWNED 42,373,557,970. Sep 2022: 38,266,665,983. The first itemised figure falls in Q3 2022.",
+      "checked": "2026-12-04",
+      "commit": "6d8964d",
+      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
+      "seeded": true
+    },
+    "race-period": {
+      "fingerprint": "f2bcca2f3b399914",
+      "status": "PASS",
+      "value_found": "22 quarter-ends (Q2 2021 to Q3 2026)",
+      "how": "Downloaded slt_table3.txt from ticdata.treasury.gov. The date column runs 2020-01 to 2026-09 (81 months), so Sep 2026 is the latest month. I filtered dates to the months 03/06/09/12 between 2021-06 and 2026-09 inclusive and got 22: 2021-06, 2021-09, 2021-12, then 4 each for 2022 to 2025, then 2026-03, 2026-06, 2026-09. The subtitle in PAGE.txt, 'quarter-ends, Q2 2021 to Q3 2026', describes this period correctly, and the slider endpoints read 'Q2 2021' and 'Q3 2026'.",
+      "checked": "2026-12-06",
+      "model": "claude-opus-5-5",
+      "tree": "99a4f032a3f8f6fca07fb83eb85b66c69a5897eb"
+    },
+    "tether-headline-2026q3": {
+      "fingerprint": "91d99dba7d581a54",
+      "status": "PASS",
+      "value_found": "US$132.4 billion",
+      "how": "I downloaded sources[9], the Tether press release (tether.io/news/tether-generates-1-5-billion-in-q3-net-operating-profit-as-reserve-buffer-doubles-to-almost-8-billion/), as dl/pr.html. Its paragraph on reserves at quarter-end reads: 'Total reserve assets at quarter-end were $191.5 billion ... Direct and indirect holdings of U.S. Treasury bills total $132.4 billion.' The claim gives 132.4, so it matches exactly. The release also names 'U.S. Treasury bills and reverse repurchase agreements' as the main source of income, which fits the sentence's description that the figure is bills plus overnight reverse repos.",
+      "checked": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tree": "3ae25f61c2b16c4f8b542350985591e8ce687d2d"
+    },
+    "cayman-ireland-bills-2026-09": {
+      "fingerprint": "3dfa45a5033989f5",
+      "status": "PASS",
+      "value_found": "225.492",
+      "how": "TIC 2026-09 for_st_treas_pos: Cayman 225,492 → $225.5bn; Ireland 105,915 → $105.9bn.",
+      "checked": "2026-12-04",
+      "commit": "6d8964d",
+      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
+      "seeded": true
+    },
+    "tether-rank-bills-2021q2": {
+      "fingerprint": "edfe9ea2f5283c3d",
+      "status": "PASS",
+      "value_found": "14",
+      "how": "TIC 2021-06 for_st_treas_pos: 13 countries above 15,280. The list matches the derivation exactly (Ireland 130,042 … Canada 17,754). Next below is Mexico 13,437 → 14th.",
+      "checked": "2026-12-04",
+      "commit": "6d8964d",
+      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
+      "seeded": true
+    },
+    "tether-passed-countries": {
+      "fingerprint": "ac9f8c08456dabb8",
+      "status": "PASS",
+      "value_found": "12",
+      "how": "Of the 13 countries, only Cayman (225,492) is above 122,840 at 2026-09. The 2026-09 values of the other 12 all match the derivation (Ireland 105,915 … France 21,421).",
+      "checked": "2026-12-04",
+      "commit": "6d8964d",
+      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
+      "seeded": true
+    },
+    "latam-unlisted-share-range": {
+      "fingerprint": "d35d79848ac3228b",
+      "status": "PASS",
+      "value_found": "76.48",
+      "how": "Remainder as a share of Tether bills, 2025-03 to 2026-09: 86.82, 85.5, 79.31, 77.04, 78.11, 76.48, 84.96 → 76% to 87%. Every Tether quarterly figure matches its report.",
+      "checked": "2026-12-04",
+      "commit": "6d8964d",
+      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
+      "seeded": true
+    },
+    "tether-rank-history": {
+      "fingerprint": "5ff3d08a54ffe928",
+      "status": "PASS",
+      "value_found": "3",
+      "how": "Ranks recomputed at each quarter-end: 2025-03 4th (Cayman 144,776, Japan 123,439, Ireland 103,863). 2025-06, 2025-09, 2025-12 and 2026-03: 3rd, with only Cayman and Japan above. 2026-06: 2nd (Cayman 173,419; next Ireland 108,811). 2026-09: 2nd.",
+      "checked": "2026-12-04",
+      "commit": "6d8964d",
+      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
+      "seeded": true
+    },
+    "japan-bills-2026": {
+      "fingerprint": "b8e93ef1c36359c5",
+      "status": "PASS",
+      "value_found": "32.373",
+      "how": "TIC Japan for_st_treas_pos: 2026-03 151,794 ($151.8bn); 2026-06 70,452; 2026-09 32,373 ($32.4bn). Mar to Sep is six months.",
+      "checked": "2026-12-04",
+      "commit": "6d8964d",
+      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
+      "seeded": true
+    },
+    "tether-reserves-2026q3": {
+      "fingerprint": "725c06d3e1530091",
+      "status": "PASS",
+      "value_found": "191.45",
+      "how": "30 Sep 2026 report p.9: Total Assets 191,451,091,374 → $191.5bn; bills 122.8bn. Footnote 4 gives WAM < 90 days. The other lines are reverse repo, precious metals, Bitcoin, public equities, secured loans and others, and none of them is a US Treasury security.",
+      "checked": "2026-12-04",
+      "commit": "6d8964d",
+      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
+      "seeded": true
+    },
+    "tether-relocation-2025-01": {
+      "fingerprint": "862db42ba1678af5",
+      "status": "PASS",
+      "value_found": "2025",
+      "how": "31 Dec 2024 report (BDO Italia): 'successfully relocated from the British Virgin Islands to El Salvador in January 2025'. Jan to Mar 2025 is two months, matching the TIC shift in bvi-drop and latam-unlisted-rise.",
+      "checked": "2026-12-04",
+      "commit": "6d8964d",
+      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
+      "seeded": true
+    },
+    "tether-assurance-type": {
+      "fingerprint": "49bb547bf5cee36e",
+      "status": "PASS",
+      "value_found": "3000",
+      "how": "Signers: Moore Cayman (Jun and Sep 2021), MHA Cayman (Dec 2021 and Mar 2022), BDO Italia from Jun 2022, BDO Advisory from Dec 2025 to Sep 2026. Every report cites ISAE 3000 (Revised) and reasonable assurance at a point in time. It is not an audit.",
+      "checked": "2026-12-04",
+      "commit": "6d8964d",
+      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
+      "seeded": true
+    },
+    "shl-elsalvador-2025-06": {
+      "fingerprint": "b4ce2797115c0013",
+      "status": "PASS",
+      "value_found": "88",
+      "how": "shl2025r Appendix Table A7, El Salvador: Total 89, Treasury ST Debt 88. shl2024r Table A7, El Salvador: Total 1, ST Debt '*' (under $500m).",
+      "checked": "2026-12-04",
+      "commit": "6d8964d",
+      "tree": "722a51980f22f113d42e2ff71d42301729611fa2",
+      "seeded": true
+    }
+  }
+}

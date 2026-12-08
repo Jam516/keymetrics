@@ -1,0 +1,6 @@
+/* Chart story template. Tokens only. Prefix: k-cs-.
+   The one chart sits straight under the description (the shell's .k-os-thing). */
+
+.k-cs-chart > .k-chart:first-child {
+  margin-top: 0;
+}

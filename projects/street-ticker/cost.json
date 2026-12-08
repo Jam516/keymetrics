@@ -1,0 +1,606 @@
+{
+  "started": "2026-12-04T14:28:12Z",
+  "minutes": 0,
+  "tokens": 233628419,
+  "usd": 117.9876,
+  "ambition": [
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Outcome set: readers check their own street's 30-year return with its uncertainty; local press cites the leaderboard",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Durable leftover: open street-level repeat-sales index (Parquet/CSV on R2)",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Unreasonable target: every E&W street with >=10 resales (est. 200k-400k series), one <=70 KB gz R2 fetch per lookup, holdout-tested",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Storage: partition by postcode outward code on R2 (gzipped), prerender leaderboard keys only, postcode-first search; kit changes listed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "District/LA/E&W indices by Case-Shiller weighted repeat sales (BMN first stage)",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Street index as ridge-shrunk (empirical Bayes) piecewise deviations from the district, with 80% intervals",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Leaderboard ranks shrunk estimates over a common span; neighbour pairs need 400 m distance and non-overlapping intervals",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Dropped beta and candlesticks for excess return with an interval and a banded line",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Fixed pair filters (holds <6 months, type/tenure change, MAD trim, new-build flag), address-based matching, registration-lag cut, 2013 category B break tested",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Real returns deflated by CPI D7BT (not CPIH), month-matched",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Checks: LA reconciliation with UK HPI (hedonic) and a 2025-26 holdout test, street vs district vs E&W",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Robust street fit: price-level noise term, per-street overdispersion, drop first prices <0.3x district median; calibrate bands by split-half (coverage was 51-69%)",
+      "raised_by": "house-price-index statistician",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Leaderboard: rank on corrected posterior mean, show overlapping streets as joint first; remove 'clears every other street'",
+      "raised_by": "house-price-index statistician, editor, investigative-journalist",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Neighbours: exclude series spanning demolition/rebuild (Norton vs King St is a CPO artefact); add neighbour-separation claim (3.8% of pairs)",
+      "raised_by": "investigative-journalist, house-price-index statistician, editor",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Title, hook, card, tweet 1 and a landing lede state street-by-street divergence (spread of best vs worst), not the single 2,110% outlier",
+      "raised_by": "editor, investigative-journalist, house-price-index statistician",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Lookup: exact-only matches for full postcodes, district+Enter opens a list, no-match message survives /find redirect",
+      "raised_by": "ux-researcher",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Remove better='up' green/red from excess-return badges; footer 'Past rises say nothing about future ones'",
+      "raised_by": "data-viz-designer",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Regenerate street cards (Dixons card contradicts page) and test card text equals page title; add pair count to card and chart",
+      "raised_by": "data-viz-designer, editor, ux-researcher",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Streets starting after 1995: label own-sales start year, annotate or extend line; correct interval for non-1995 spans",
+      "raised_by": "investigative-journalist, data-viz-designer, house-price-index statistician",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Street page leads with the answer as a plain h2; label index level so it isn't read as a price",
+      "raised_by": "ux-researcher, data-viz-designer",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Show 'in line with' when excess is inside the band; add an interval to excess return",
+      "raised_by": "data-viz-designer, house-price-index statistician",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "District fallback page for unindexed postcodes and zero-street districts",
+      "raised_by": "ux-researcher",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Copy: cut ~30%, drop 'priced like a stock'/'honest estimates'/'beat', 6-tweet thread, shorter methods; claim every page number",
+      "raised_by": "editor",
+      "status": "proposed",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew-apply",
+      "lever": "depth",
+      "change": "v3 data: robust street fit (price-level noise multiplier, per-street overdispersion, first price < 0.3x district median dropped) with split-half band calibration (k 3.45 houses, 1.83 flats; coverage 69/70% -> 80/79%)",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew-apply",
+      "lever": "depth",
+      "change": "v3 leaderboard: rank on corrected estimate with joint first/last (overlap with the highest lower / lowest upper bound)",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew-apply",
+      "lever": "depth",
+      "change": "v3 neighbours: stock-continuity rule removes rebuilt series (e.g. King Street M7); neighbour-separation share added",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew-apply",
+      "lever": "depth",
+      "change": "v3 district files: series from 1995 when first sale < 2002, own first-sale period, page-span intervals and excess intervals, stable locality-suffixed keys, LA + locality place labels",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew-apply",
+      "lever": "depth",
+      "change": "Claims rebuilt from v3 data (holdout, regional counts, E&W annual rates, flats caveat, Dixons Bank Price Paid facts)",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "kofi",
+      "lever": "altitude",
+      "change": "Reframe: Day 2 is about the best and worst postcode districts since 1995 (v3 showed street returns mostly can't be told apart: 694 house streets joint first, 0.15% of nearby house-street pairs clearly differ). The street lookup stays as the app: your street's line inside its district, with its band and whether it clearly differs; story, title, card, boards and thread lead with districts.",
+      "date": "2026-12-05"
+    },
+    {
+      "command": "reframe",
+      "lever": "depth",
+      "change": "District board: Case-Shiller district index ranked on 1995-2026 annualised change with 80% pairs-bootstrap intervals (200 refits of the whole E&W -> LA -> district chain), a minimum-pairs rule, joint ranks, low-price and redevelopment robustness refits, UK HPI spot checks; streets that clearly break away from their district counted and listed",
+      "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: numbers 28/33 (5 street-model claims CANNOT VERIFY; 5/5 sampled rows PASS); design 4 must-fix (end-label order, =1 ranks, -0.0 bounds, 'moved with' overclaim); copy 3 must-fix; performance PASS (LCP 1,062 ms)",
+      "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: numbers PASS 33/33, perf/a11y PASS; design and copy each 1 must-fix (two-decimal board ranges make E9 and FY1 look tied with the leaders but they are not marked joint)",
+      "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "PASS: numbers 33/33, design and copy 0 must-fix, perf/a11y PASS; tie display fixed with a third decimal where two would meet the end range",
+      "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: numbers 33/33, design 0 must-fix, perf PASS (LCP 1,063 ms with the regional Since 1995 column back); copy 1 must-fix: methods sentence credits the 453.7% sensitivity to new-build first sales alone",
+      "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: numbers 33/33, copy PASS after the new-build sentence fix, perf PASS (LCP 1,061 ms); design 1 must-fix: table and tape links have no visual cue (text-decoration none)",
+      "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: numbers 33/33, design PASS (links underlined, kit too), perf PASS (LCP 1,063 ms); copy 1 must-fix: street finding scoped to streets with enough sales, claim covers streets measured since 1995",
+      "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: numbers 33/33, perf PASS (LCP 1,061 ms); scope fix cleared; design 2 must-fix (same-years rate on late-start rows, \"in line\" wording), copy 2 must-fix (tweet 1 top/bottom not joint, \"Three checks on the ends\"), all pre-existing",
+      "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL after one fix round: numbers 33/33, copy PASS, perf PASS (LCP 1,063 ms, doc 43,509 B); four earlier must-fixes cleared; design 1 must-fix: late-starting street charts end-label the street on the 1995 = 100 axis (1,004) beside a ticker rebased to 2007",
+      "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "PASS: numbers 33/33, design PASS, copy PASS, perf PASS (LCP 1,066 ms, doc 43,508 B); late-start street charts rebased to the street first year",
+      "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "PASS (re-run after restyle and new cards): numbers 33/33 (5 verified, 28 reused), design PASS, copy PASS, LCP 1,064 ms",
+      "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "Re-run after the one-thing redesign and trims: FAIL, 2 must-fix (dialog ranking rule omits the 30/30 conditions; street table caption 'if later' wrong for 1996-2001 first sales); 17/17 claims (7 verified, 10 reused)",
+      "date": "2026-12-06"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "Re-run after the two must-fixes: PASS, both FIXED, 0 new must-fix; 17/17 claims (5 verified, 12 reused)",
+      "date": "2026-12-06"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "Re-run after the 0xTrends reframe (short title, finding in the hook, back row, cards): PASS, 0 must-fix (design and copy should-fixes recorded), 17/17 claims (5 verified, 12 reused), LCP 941 ms",
+      "date": "2026-12-06"
+    }
+  ],
+  "overrides": [],
+  "runs": [
+    {
+      "date": "2026-12-04",
+      "step": "crew-apply data v3",
+      "what": "build.py (3 runs, ~3 min each) and upload.py v3/ (2,323 objects)"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tokens": 984513,
+      "usd": 2.8827,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 974912,
+          "usd": 2.8814
+        },
+        "claude-haiku-5-5": {
+          "tokens": 9601,
+          "usd": 0.0013
+        }
+      },
+      "seconds": 93,
+      "verified": 28,
+      "reused": 0,
+      "unclaimed": 6252,
+      "verdict": "FAIL"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tokens": 18102864,
+      "usd": 10.4899,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 18088583,
+          "usd": 10.4879
+        },
+        "claude-haiku-5-5": {
+          "tokens": 14281,
+          "usd": 0.002
+        }
+      },
+      "seconds": 1953,
+      "verified": 32,
+      "reused": 1,
+      "unclaimed": 0,
+      "verdict": "FAIL"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tokens": 29172680,
+      "usd": 15.8143,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 29172680,
+          "usd": 15.8143
+        }
+      },
+      "seconds": 3751,
+      "verified": 21,
+      "reused": 12,
+      "unclaimed": 0,
+      "verdict": "FAIL"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tokens": 70592966,
+      "usd": 24.619,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 70578279,
+          "usd": 24.6169
+        },
+        "claude-haiku-5-5": {
+          "tokens": 14687,
+          "usd": 0.0021
+        }
+      },
+      "seconds": 7942,
+      "verified": 13,
+      "reused": 20,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tokens": 10946148,
+      "usd": 5.117,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 10946148,
+          "usd": 5.117
+        }
+      },
+      "seconds": 1446,
+      "verified": 5,
+      "reused": 28,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tokens": 11913783,
+      "usd": 5.4828,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 11904151,
+          "usd": 5.4816
+        },
+        "claude-haiku-5-5": {
+          "tokens": 9632,
+          "usd": 0.0012
+        }
+      },
+      "seconds": 1471,
+      "verified": 6,
+      "reused": 27,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tokens": 14725736,
+      "usd": 6.2282,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 14725736,
+          "usd": 6.2282
+        }
+      },
+      "seconds": 1607,
+      "verified": 6,
+      "reused": 27,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tokens": 10767566,
+      "usd": 5.3077,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 10767566,
+          "usd": 5.3077
+        }
+      },
+      "seconds": 1427,
+      "verified": 4,
+      "reused": 29,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tokens": 7602991,
+      "usd": 4.5676,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 7602991,
+          "usd": 4.5676
+        }
+      },
+      "seconds": 1439,
+      "verified": 5,
+      "reused": 28,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tokens": 6758665,
+      "usd": 4.435,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 6758665,
+          "usd": 4.435
+        }
+      },
+      "seconds": 1453,
+      "verified": 5,
+      "reused": 28,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tokens": 8038386,
+      "usd": 4.5968,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 8038386,
+          "usd": 4.5968
+        }
+      },
+      "seconds": 1473,
+      "verified": 6,
+      "reused": 27,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tokens": 8854949,
+      "usd": 4.7953,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 8854949,
+          "usd": 4.7953
+        }
+      },
+      "seconds": 1375,
+      "verified": 5,
+      "reused": 28,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tokens": 9272885,
+      "usd": 4.9405,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 9272885,
+          "usd": 4.9405
+        }
+      },
+      "seconds": 1483,
+      "verified": 5,
+      "reused": 28,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-06",
+      "model": "claude-opus-5-5",
+      "tokens": 9831839,
+      "usd": 5.2885,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 9831839,
+          "usd": 5.2885
+        }
+      },
+      "seconds": 822,
+      "verified": 7,
+      "reused": 10,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-06",
+      "model": "claude-opus-5-5",
+      "tokens": 9190522,
+      "usd": 6.9885,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 9181071,
+          "usd": 6.9874
+        },
+        "claude-haiku-5-5": {
+          "tokens": 9451,
+          "usd": 0.0011
+        }
+      },
+      "seconds": 489,
+      "verified": 5,
+      "reused": 12,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-06",
+      "model": "claude-opus-5-5",
+      "tokens": 6871926,
+      "usd": 6.4338,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 6871926,
+          "usd": 6.4338
+        }
+      },
+      "seconds": 347,
+      "verified": 5,
+      "reused": 12,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    }
+  ]
+}

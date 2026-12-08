@@ -12,6 +12,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Agent worktrees and their build output are not part of this repo's code.
+    ".claude/**",
+    // Specialist scratch (gitignored): /crew and /judge working files.
+    "projects/*/.crew/**",
+    "projects/*/.judge/**",
   ]),
 ]);
 

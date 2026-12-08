@@ -1,0 +1,82 @@
+/* Styles for the /kit/live documentation page only. */
+.d-steps {
+  display: grid;
+  gap: var(--k-3);
+  max-width: var(--k-column);
+  margin-top: var(--k-4);
+  padding-left: 1.2em;
+  font-size: 15px;
+  color: var(--k-ink-2);
+}
+.d-steps code,
+.d-props code,
+.d-live-readout code {
+  font: 12px var(--k-font-mono);
+  color: var(--k-muted);
+  overflow-wrap: anywhere;
+}
+.d-live-frame {
+  margin-top: var(--k-6);
+}
+.d-props {
+  display: grid;
+  gap: var(--k-2);
+  max-width: var(--k-column);
+  margin-top: var(--k-4);
+  font-size: 14px;
+}
+.d-props > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px var(--k-4);
+  padding-bottom: var(--k-2);
+  border-bottom: 1px solid var(--k-rule);
+}
+.d-props dd {
+  margin: 0;
+  color: var(--k-ink-2);
+}
+.d-props code {
+  color: var(--k-ink);
+}
+.d-live-grid {
+  display: grid;
+  gap: var(--k-5);
+  margin-top: var(--k-5);
+}
+.d-live-card {
+  min-width: 0;
+  padding: var(--k-4);
+  border: 1px solid var(--k-rule);
+  background: var(--k-surface);
+}
+.d-live-demo-card {
+  border-style: dashed;
+}
+.d-live-card .d-label {
+  margin: 0 0 var(--k-3);
+}
+.d-live-readout {
+  margin-top: var(--k-3);
+}
+.d-live-part {
+  min-width: 0;
+  margin-top: var(--k-5);
+}
+.d-live-part .d-label {
+  margin: 0;
+}
+.d-live-badges {
+  margin-top: var(--k-3);
+  font-size: 13px;
+  line-height: 2;
+  color: var(--k-muted);
+}
+@media (min-width: 900px) {
+  .d-live-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .d-props > div {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}

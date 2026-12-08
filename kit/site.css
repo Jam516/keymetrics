@@ -1,0 +1,150 @@
+/*
+ * The keymetrics.world frame on /trends and /kit, in plain CSS: the portfolio's
+ * page column (app/(site)/layout.tsx), SiteNav (components/site-nav.tsx) and
+ * Footer (components/footer.tsx), whose Tailwind classes these mirror one for
+ * one (kit/components/site-frame.tsx passes them in). Values are Tailwind
+ * v4's (node_modules/tailwindcss/theme.css). Keep in step with those files.
+ *
+ * One deliberate difference: the portfolio's muted text is neutral-400
+ * (2.5:1 on white), which fails WCAG 1.4.3, and /trends pages are held to axe
+ * AA in CI (ci:a11y). Here muted nav links and the footer line use
+ * neutral-500 (4.7:1), the nearest step of the same grey that passes.
+ */
+
+/* mx-auto w-full max-w-screen-sm px-8 md:max-w-screen-md lg:max-w-screen-lg xl:max-w-screen-2xl */
+.k-site {
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+@media (min-width: 48rem) {
+  .k-site {
+    max-width: 48rem;
+  }
+}
+@media (min-width: 64rem) {
+  .k-site {
+    max-width: 64rem;
+  }
+}
+@media (min-width: 80rem) {
+  .k-site {
+    max-width: 96rem;
+  }
+}
+
+/* header: pointer-events-none sticky top-0 isolate z-10 flex items-center
+   justify-center py-4 px-1 md:justify-between */
+.k-site-header {
+  pointer-events: none;
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 0.25rem;
+}
+/* nav: pointer-events-auto relative flex rounded-lg border border-neutral-200
+   bg-white/70 p-1 shadow-md backdrop-blur-md */
+.k-site-nav {
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  padding: 0.25rem;
+  border: 1px solid oklch(92.2% 0 0);
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 0.7);
+  box-shadow:
+    0 4px 6px -1px rgb(0 0 0 / 0.1),
+    0 2px 4px -2px rgb(0 0 0 / 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+/* highlight: absolute left-0 -z-10 h-7 rounded bg-neutral-200
+   transition-[width,transform,opacity] */
+.k-site-hl {
+  position: absolute;
+  left: 0;
+  z-index: -10;
+  height: 1.75rem;
+  border-radius: 0.25rem;
+  background: oklch(92.2% 0 0);
+  transition-property: width, transform, opacity;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+/* link: rounded py-1 px-2 text-sm tracking-tight transition-colors
+   hover:text-neutral-900 focus-visible:ring-4 focus-visible:ring-blue-200 */
+.k-site-link,
+.k-site-social-link {
+  border-radius: 0.25rem;
+  font-family: var(--k-font-text);
+  font-size: 0.875rem;
+  line-height: calc(1.25 / 0.875);
+  letter-spacing: -0.025em;
+  text-decoration: none;
+  transition-property: color, background-color, border-color;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+.k-site-link {
+  padding: 0.25rem 0.5rem;
+}
+.k-site-link-on {
+  color: oklch(20.5% 0 0);
+}
+.k-site-link-off,
+.k-site-social-link {
+  color: oklch(55.6% 0 0); /* neutral-500; the portfolio's neutral-400 fails AA */
+}
+.k-site-link:hover,
+.k-site-social-link:hover {
+  color: oklch(20.5% 0 0);
+}
+.kit .k-site-link:focus-visible,
+.kit .k-site-social-link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px oklch(88.2% 0.059 254.128);
+}
+/* social: pointer-events-auto hidden gap-4 md:flex */
+.k-site-social {
+  pointer-events: auto;
+  display: none;
+  gap: 1rem;
+}
+.k-site-social-link {
+  cursor: alias;
+}
+@media (min-width: 48rem) {
+  .k-site-header {
+    justify-content: space-between;
+  }
+  .k-site-social {
+    display: flex;
+  }
+}
+
+/* footer: flex flex-col items-center gap-4 pb-20 pt-36 */
+.k-site-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 9rem 0 5rem;
+}
+/* select-none text-3xl */
+.k-site-globe {
+  user-select: none;
+  font-size: 1.875rem;
+  line-height: calc(2.25 / 1.875);
+}
+/* text-sm tracking-tight text-neutral-400 (neutral-500 here, see above) */
+.k-site-made {
+  font-size: 0.875rem;
+  line-height: calc(1.25 / 0.875);
+  letter-spacing: -0.025em;
+  color: oklch(55.6% 0 0);
+}

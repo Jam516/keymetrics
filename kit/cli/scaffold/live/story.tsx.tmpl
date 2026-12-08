@@ -1,0 +1,61 @@
+import { ChartFrame } from "@/kit/components/story"
+import { LiveDashboard } from "@/kit/live/live-dashboard"
+import type { LiveSnapshot } from "@/kit/live/types"
+import type { MethodologyParts } from "@/kit/story/methods-dialog"
+
+import snapshotJson from "./data/public/snapshot.json"
+
+/*
+ * {{SLUG}} (template "live", scaffolded by pnpm new).
+ * A one-thing page (kit/project/story-shell.tsx): the short title
+ * (project.json `title`, 2–4 words), the finding under it (`hook`, 1–3
+ * plain sentences with the key number), then this one
+ * dashboard, then the Methodology button and dialog (methodology() below).
+ * Every placeholder starts with the draft marker (DRAFT and a colon); pnpm
+ * ship refuses while any is left.
+ *
+ * Data: a scheduled job writes a LiveSnapshot (kit/live/types.ts). build.py
+ * writes the latest one to data/public/snapshot.json, which is baked in at
+ * build time (the page works with JS off); the page then polls
+ * SNAPSHOT_URL, a public copy the job keeps fresh (public/ or R2).
+ */
+
+const initial = snapshotJson as unknown as LiveSnapshot | null
+// DRAFT: the public URL the job writes, e.g. "/trends-data/{{SLUG}}/snapshot.json".
+const SNAPSHOT_URL = ""
+
+export default function Story() {
+  if (!initial || !SNAPSHOT_URL)
+    return (
+      <ChartFrame
+        subtitle="DRAFT: measure, unit, cadence"
+        alt="DRAFT: a text alternative that states the finding"
+      >
+        <p className="k-chart-note">
+          DRAFT: no snapshot yet. Write data/public/snapshot.json with build.py
+          and set SNAPSHOT_URL.
+        </p>
+      </ChartFrame>
+    )
+  // The shell prints the back row, topic, title and finding, so the dashboard
+  // shows only its live status and data.
+  return (
+    <LiveDashboard
+      url={SNAPSHOT_URL}
+      initial={initial}
+      cadence="DRAFT: every 30 minutes"
+    />
+  )
+}
+
+/** The Methodology dialog: how it was measured and what it leaves out, in plain words. */
+export function methodology(): MethodologyParts {
+  return {
+    method: <p>DRAFT: how the numbers were made, in two or three short paragraphs. Jargon goes here, explained.</p>,
+    caveats: (
+      <ul>
+        <li>DRAFT: what the data cannot tell you.</li>
+      </ul>
+    ),
+  }
+}

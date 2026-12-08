@@ -1,0 +1,501 @@
+{
+  "started": "2026-12-04T14:28:10Z",
+  "minutes": 0,
+  "tokens": 140642174,
+  "usd": 100.3906,
+  "ambition": [
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Rank Tether's T-bills against countries' short-term (bill) holdings from TIC Table 3; total holdings as a secondary ranking",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Count only directly held Treasuries; exclude reverse repos and MMF shares; quote Tether's $132.4bn direct+indirect figure once, never ranked",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "New thesis: Tether is already inside TIC (British Virgin Islands to Feb 2025, unlisted Latin America after the El Salvador move)",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Second chart: custodial fingerprint, Tether attested T-bills vs TIC short-term holdings of its host line, quarterly 2021-2026",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Remove Tether from its host TIC line before ranking, with a with/without sensitivity run",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Quarter-end race frames Q1 2020-Q3 2026; Tether from Q2 2021; no interpolation of attestations",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Parse attestation PDFs directly with row-sum checks; N-MFP3 filings as an independent check on Circle",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Circle as the ink-2 comparison entry in the race; kit needs compare + dual pinning in BarChartRace",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Publish stablecoin_tbills.json (per-row report URLs) as a reusable dataset",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Spec a treasury skin as a kit addition, with the --k-good green collision flagged",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Say Tether reached 2nd only in Jun 2026, because Japan's bills fell from $151.8bn to $32.4bn; race title 'since June 2026'",
+      "raised_by": "forensic-accountant",
+      "status": "applied",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Add the June 2025 SHL survey (El Salvador $88bn short-term) as independent confirmation of the Latin America reading",
+      "raised_by": "tic-specialist",
+      "status": "applied",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Rewrite BVI/Bahamas evidence: June 2024 SHL counts $22bn BVI vs monthly $70.9bn; Bahamas line tracked Tether 2021-22",
+      "raised_by": "tic-specialist",
+      "status": "applied",
+      "date": "2026-12-04",
+      "note": "BVI removal kept as a sensitivity in methods and the race note; it changes none of Tether's ranks."
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Title, hook and card state the basis: bills, among foreign holders",
+      "raised_by": "investigative-journalist, data-viz-designer",
+      "status": "applied",
+      "date": "2026-12-04",
+      "note": "Title: 'Among foreign holders of US Treasury bills, only the Cayman Islands has more than Tether's $122.8 billion'; card before 'Among foreign holders of T-bills, Tether ranks'; caveat adds 'foreign holders only'."
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Recording last frame: show chart title, hide controls, 2 s final hold (about 18.5 s)",
+      "raised_by": "data-viz-designer",
+      "status": "applied",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Fingerprint chart: dashed BVI line so the two grey lines can be told apart",
+      "raised_by": "data-viz-designer",
+      "status": "applied",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Fix copy errors: 'almost nothing else', El Salvador timing (Jan 2025), reasonable (not limited) assurance",
+      "raised_by": "forensic-accountant",
+      "status": "applied",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Name custodian bias and Tether's own 17th-19th rank claims",
+      "raised_by": "investigative-journalist",
+      "status": "applied",
+      "date": "2026-12-04",
+      "note": "Applied as 17th only: Tether's own 1 May 2026 release (Q1 2026) says 17th; the 18th/19th figures appear only in press coverage, so they are not used. The page's own 19th on total stays."
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Replace chart 2 RankedBars with a Jun 2021 to Sep 2026 dumbbell",
+      "raised_by": "data-viz-designer",
+      "status": "applied",
+      "date": "2026-12-04",
+      "note": "Kit DumbbellChart with a 'Passed' column (quarter Tether moved ahead for good); small kit fix: changeWidth prop for word-width change columns."
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: numbers PASS 29/29; design 1 must-fix (375 px line-chart x-axis); copy 2 overclaims ('confirms', Tether 'is already' in TIC); LCP 1,224 ms vs 1,200 ms",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: numbers 29/29 PASS (reused), perf PASS (LCP 929 ms); copy overclaim in hook (2nd-largest holder of Treasuries vs bills) and BVI-line contradiction; design must-fix on dumbbell overlapping dots/labels (Saudi Arabia, France)",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: numbers 31/31 PASS (reused), copy PASS (0 overclaims), perf PASS (LCP 921 ms, JS 152.2 KB); design must-fix: dumbbell ▲/▼ glyphs on only 5 of 14 rows, undefined and 9 px at 375 px",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL (re-judge after the kit DumbbellChart fix): design 1 must-fix (\"2\" and \"nd\" in different typefaces on hero and portrait); copy 2 overclaims (\"foreign holders\" for country lines; thread 4/6 \"agrees\") and 3 must-fix (like-for-like caveat at the lede, thread 1/6 must say what Tether is, BVI survey sentence); numbers PASS 31/31 (FACTCHECK reused); performance/a11y PASS",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: Copy, 1 overclaim (line chart title says the Latin American line ran \"just under\" Tether bills; it is 76-87%). Numbers PASS 31/31 (reused fact-check, tree c72e5a2a), Design PASS (0 must-fix), Perf/a11y PASS for /20/tether.",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: Numbers PASS (31/31, all reused from 6d8964d, $0), Design FAIL (race label truncates Cayman Islands at 375 px), Copy FAIL (2 overclaims: Bahamas pattern from two quarters; $132.4bn attributed to Tether), Performance/a11y PASS",
+      "date": "2026-12-04"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL: design must-fix (BVI dashed line contrast in chart 3), copy must-fix (race note says Tether's bills are taken out of the BVI line; only the rise above May 2024 is); numbers PASS (1 verified, 30 reused), performance PASS",
+      "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "PASS: round-1 must-fixes fixed (BVI dashed line contrast via kit, race note on the BVI removal); numbers 31/31 (0 verified, 31 reused); 0 design or copy must-fixes; LCP 1,063 ms",
+      "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "FAIL (re-run after restyle and new cards): 1 design must-fix, x-axis ticks of the Latin America chart overlap from 481 to ~570 px (the 375 px fix hid Dec 24 only under 480 px); numbers 31/31 (0 verified, 31 reused), copy PASS, LCP 1,147 ms",
+      "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "PASS (re-run): x-tick overlap fixed with the same three ticks at every width; card alt opens with the headline; numbers 31/31 (0 verified, 31 reused), design PASS, copy PASS, LCP 1,126 ms",
+      "date": "2026-12-05"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "Re-run after the one-thing redesign: PASS, 0 must-fix (design and copy should-fixes recorded), 20/20 claims (1 verified, 19 reused), LCP 1,099 ms",
+      "date": "2026-12-06"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "Re-run after the 0xTrends reframe (short title, back row, cards): PASS, 0 must-fix (design and copy should-fixes recorded), 20/20 claims (0 verified, 20 reused), LCP 1,060 ms",
+      "date": "2026-12-06"
+    }
+  ],
+  "overrides": [],
+  "runs": [
+    {
+      "command": "check",
+      "date": "2026-12-04",
+      "model": "claude-opus-5-5",
+      "tokens": 16464167,
+      "usd": 6.7974,
+      "seconds": 357,
+      "verdict": "FAIL"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-04",
+      "model": "claude-haiku-5-5",
+      "tokens": 18121559,
+      "usd": 24.576,
+      "seconds": 748,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-04",
+      "model": "claude-opus-5-5",
+      "tokens": 18479070,
+      "usd": 7.4511,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 16135435,
+          "usd": 7.108
+        },
+        "claude-haiku-5-5": {
+          "tokens": 2343635,
+          "usd": 0.3431
+        }
+      },
+      "seconds": 651,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-04",
+      "model": "claude-opus-5-5",
+      "tokens": 12603766,
+      "usd": 8.9817,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 11326390,
+          "usd": 8.6608
+        },
+        "claude-haiku-5-5": {
+          "tokens": 1277376,
+          "usd": 0.3208
+        }
+      },
+      "seconds": 658,
+      "verdict": "FAIL"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-04",
+      "model": "claude-opus-5-5",
+      "tokens": 14875854,
+      "usd": 9.2616,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 14836432,
+          "usd": 9.2529
+        },
+        "claude-haiku-5-5": {
+          "tokens": 39422,
+          "usd": 0.0087
+        }
+      },
+      "seconds": 413,
+      "verdict": "FAIL"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-04",
+      "model": "claude-opus-5-5",
+      "tokens": 14475023,
+      "usd": 9.1889,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 14418868,
+          "usd": 9.1693
+        },
+        "claude-haiku-5-5": {
+          "tokens": 56155,
+          "usd": 0.0197
+        }
+      },
+      "seconds": 414,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-04",
+      "model": "claude-opus-5-5",
+      "tokens": 14124511,
+      "usd": 8.9224,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 14118950,
+          "usd": 8.9214
+        },
+        "claude-haiku-5-5": {
+          "tokens": 5561,
+          "usd": 0.001
+        }
+      },
+      "seconds": 410,
+      "verdict": "INVALID"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-04",
+      "model": "claude-opus-5-5",
+      "tokens": 11674012,
+      "usd": 8.1359,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 11671157,
+          "usd": 8.1354
+        },
+        "claude-haiku-5-5": {
+          "tokens": 2855,
+          "usd": 0.0005
+        }
+      },
+      "seconds": 376,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-04",
+      "model": "claude-opus-5-5",
+      "tokens": 14327831,
+      "usd": 8.7393,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 14304328,
+          "usd": 8.7259
+        },
+        "claude-haiku-5-5": {
+          "tokens": 23503,
+          "usd": 0.0134
+        }
+      },
+      "seconds": 362,
+      "verdict": "FAIL"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-04",
+      "model": "none",
+      "tokens": 0,
+      "usd": 0,
+      "seconds": 0,
+      "verified": 0,
+      "reused": 31,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-04",
+      "model": "claude-opus-5-5",
+      "tokens": 1221292,
+      "usd": 2.5962,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 1215883,
+          "usd": 2.5949
+        },
+        "claude-haiku-5-5": {
+          "tokens": 5409,
+          "usd": 0.0013
+        }
+      },
+      "seconds": 28,
+      "verdict": "ERROR"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "claude-opus-5-5",
+      "tokens": 1824590,
+      "usd": 2.7903,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 1821953,
+          "usd": 2.7898
+        },
+        "claude-haiku-5-5": {
+          "tokens": 2637,
+          "usd": 0.0005
+        }
+      },
+      "seconds": 34,
+      "verified": 1,
+      "reused": 30,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "none",
+      "tokens": 0,
+      "usd": 0,
+      "seconds": 0,
+      "verified": 0,
+      "reused": 31,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "none",
+      "tokens": 0,
+      "usd": 0,
+      "seconds": 0,
+      "verified": 0,
+      "reused": 31,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "none",
+      "tokens": 0,
+      "usd": 0,
+      "seconds": 0,
+      "verified": 0,
+      "reused": 31,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-05",
+      "model": "none",
+      "tokens": 0,
+      "usd": 0,
+      "seconds": 0,
+      "verified": 0,
+      "reused": 31,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-06",
+      "model": "claude-opus-5-5",
+      "tokens": 2450499,
+      "usd": 2.9498,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 2450499,
+          "usd": 2.9498
+        }
+      },
+      "seconds": 44,
+      "verified": 1,
+      "reused": 19,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-06",
+      "model": "none",
+      "tokens": 0,
+      "usd": 0,
+      "seconds": 0,
+      "verified": 0,
+      "reused": 20,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    }
+  ]
+}

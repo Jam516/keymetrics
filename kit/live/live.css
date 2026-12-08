@@ -1,0 +1,346 @@
+/* kit/live: live snapshot components. Tokens only; prefix k-live-. */
+
+/* ============================== PULSE ================================== */
+.k-live-pulse {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-2);
+  font: 500 var(--k-text-sm) / 1.2 var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-ink-2);
+  white-space: nowrap;
+}
+.k-live-pulse b {
+  font-weight: 600;
+  color: var(--k-ink);
+}
+.k-live-pulse time {
+  text-decoration: underline dotted var(--k-grey);
+  text-underline-offset: 3px;
+}
+.k-live-dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--k-grey);
+}
+.k-live-pulse[data-status="live"] .k-live-dot {
+  background: var(--k-good);
+}
+.k-live-pulse[data-status="offline"] .k-live-dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--k-muted);
+}
+.k-live-pulse[data-status="live"] .k-live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--k-good);
+  animation: k-live-ping 2s var(--k-ease) infinite;
+}
+@keyframes k-live-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  80%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-live-pulse[data-status="live"] .k-live-dot::after {
+    animation: none;
+    display: none;
+  }
+}
+
+/* ============================== BANNER ================================= */
+.k-live-banner {
+  margin-top: var(--k-4);
+  padding: var(--k-3) var(--k-4);
+  border-radius: var(--k-radius);
+  background: var(--k-panel);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--k-ink-2);
+  max-width: var(--k-column);
+}
+.k-live-banner b {
+  font-weight: 600;
+  color: var(--k-ink);
+}
+.k-live-banner time {
+  font-family: var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.k-live-banner[data-status="offline"] {
+  border-left-style: dashed;
+}
+
+/* ============================== TICKER ================================= */
+.k-live-ticker {
+  display: grid;
+  /* Even columns: auto-fit stretches the tracks so a row of five fills the
+     column at 1440px instead of stranding the last item on a second row. */
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  margin-top: var(--k-5);
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--k-rule);
+  border-bottom: 1px solid var(--k-rule);
+  column-gap: var(--k-4);
+  overflow: hidden;
+}
+.k-live-ticker li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  row-gap: 3px;
+  min-width: 0;
+  position: relative;
+  padding: 10px 0;
+}
+/* divider in the gap; the last column's falls outside the row and is clipped */
+.k-live-ticker li::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  right: calc(var(--k-4) / -2);
+  border-right: 1px solid var(--k-rule);
+}
+.k-live-ticker-label {
+  font: 500 12px/1.2 var(--k-font-mono);
+  color: var(--k-muted);
+}
+.k-live-ticker-val {
+  font: 600 17px/1.2 var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.k-live-ticker-note {
+  margin-top: var(--k-2);
+  font-size: var(--k-text-xs);
+  line-height: 1.4;
+  color: var(--k-muted);
+}
+
+
+/* ======================= DELTA BADGE (in ticker) ======================= */
+/* The badge is kit/numbers/delta-badge.tsx; the ticker only sizes it. */
+.k-live-ticker .k-numbers-delta {
+  font-size: 12.5px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ========================== HISTORY LINE =============================== */
+.k-live-line {
+  margin-top: var(--k-5);
+  padding: 0 0 0 30px;
+}
+.k-live-line-plot {
+  position: relative;
+  height: 190px;
+}
+.k-live-line-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.k-live-line-area {
+  fill: var(--k-accent-soft);
+  opacity: 0.7;
+}
+.k-live-line-path {
+  fill: none;
+  stroke: var(--k-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.k-live-line-path[data-est] {
+  stroke-dasharray: 3 3;
+}
+.k-live-line-grid {
+  position: absolute;
+  left: -30px;
+  right: 0;
+  height: 0;
+  border-top: 1px solid var(--k-rule);
+}
+.k-live-line-grid span {
+  position: absolute;
+  left: 0;
+  bottom: 2px;
+  font: 12px/1 var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-muted);
+  white-space: nowrap;
+}
+.k-live-line-dot {
+  position: absolute;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border: 2px solid var(--k-paper);
+  border-radius: 50%;
+  background: var(--k-ink);
+}
+.k-live-line-dot[data-now] {
+  background: var(--k-accent);
+}
+.k-live-line-call {
+  position: absolute;
+  bottom: 10px;
+  padding: 1px 3px;
+  background: var(--k-paper);
+  font: 12px/1.2 var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-ink-2);
+  white-space: nowrap;
+}
+.k-live-line-call b {
+  color: var(--k-ink);
+  font-weight: 600;
+}
+.k-live-line-dot[data-now] .k-live-line-call b {
+  color: var(--k-accent-ink);
+}
+.k-live-line-call[data-side="left"] {
+  right: -2px;
+}
+.k-live-line-call[data-side="right"] {
+  left: -2px;
+}
+.k-live-line-call[data-below] {
+  bottom: auto;
+  top: 10px;
+}
+.k-live-line-x {
+  position: relative;
+  height: 22px;
+  margin-top: 6px;
+}
+.k-live-line-x span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font: 12px/1 var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-muted);
+}
+.k-live-line-x span[data-edge="start"] {
+  transform: none;
+}
+.k-live-line-x span[data-edge="end"] {
+  transform: translateX(-100%);
+}
+@media (min-width: 768px) {
+  .k-live-line-plot {
+    height: 240px;
+  }
+}
+
+/* ============================ DASHBOARD ================================ */
+.k-live {
+  max-width: var(--k-column);
+}
+.k-live-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--k-2) var(--k-4);
+  padding-bottom: var(--k-3);
+  border-bottom: 1px solid var(--k-rule);
+}
+.k-live-topic {
+  margin-top: var(--k-4);
+  font: 500 var(--k-text-sm) / 1.2 var(--k-font-mono);
+    color: var(--k-muted);
+}
+.k-live-headline {
+  margin-top: var(--k-2);
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  letter-spacing: var(--k-display-track);
+  font-size: calc(var(--k-text-2xl) * 1.15);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.k-live-banner-slot:empty {
+  display: none;
+}
+.k-live-hero {
+  margin-top: var(--k-5);
+}
+.k-live-hero-label {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--k-ink-2);
+}
+.k-live-hero-num {
+  margin-top: var(--k-2);
+  /* big numbers: Fraunces light, as .k-lookup-num */
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  font-size: clamp(56px, 14vw, 80px);
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--k-ink); /* as the reports' big numbers */
+}
+.k-live-hero-num small {
+  margin-left: 8px;
+  font: 500 15px var(--k-font-mono);
+  letter-spacing: 0;
+  color: var(--k-muted);
+}
+.k-live-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-2) var(--k-4);
+  margin-top: var(--k-3);
+  font-size: 14px;
+  color: var(--k-ink-2);
+}
+.k-live-band {
+  padding: 3px 7px;
+  border: 1px solid var(--k-grey);
+  border-radius: var(--k-radius-sm);
+  font: 600 12px/1 var(--k-font-mono);
+  color: var(--k-ink);
+}
+.k-live-est {
+  font-size: 12.5px;
+  color: var(--k-muted);
+}
+.k-live-foot {
+  display: grid;
+  gap: var(--k-2);
+  margin-top: var(--k-6);
+  padding-top: var(--k-3);
+  border-top: 1px solid var(--k-rule);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--k-muted);
+}
+.k-live-foot a {
+  color: var(--k-ink-2);
+  /* Links in running text need more than colour (WCAG 1.4.1, axe link-in-text-block). */
+  text-decoration: underline;
+  text-decoration-color: var(--k-grey);
+  text-underline-offset: 3px;
+}
+.k-live-foot time {
+  color: var(--k-ink);
+}

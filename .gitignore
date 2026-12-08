@@ -35,3 +35,23 @@ pnpm-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 .claude/settings.local.json
+
+# kit: raw downloads for demo data (never committed)
+/kit/demo/.raw/
+
+# day 0 review output (screenshots, notes)
+day0-review/
+
+# /trends projects: raw data, crew/judge scratch, screen recordings (never committed)
+/projects/*/data/raw/
+/projects/*/.crew/
+/projects/*/.judge/
+/projects/*/assets/*.mp4
+/projects/*/assets/*.webm
+
+# CI output
+/test-results/
+/playwright-report/
+/.lighthouseci/
+
+.vercel

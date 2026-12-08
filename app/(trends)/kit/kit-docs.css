@@ -1,0 +1,183 @@
+/* Styles for the /kit documentation page only (not part of the story kit). */
+.d-page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--k-4) var(--k-gutter) 48px;
+}
+.d-eyebrow {
+  font: 500 var(--k-text-sm) / 1.4 var(--k-font-text);
+  letter-spacing: -0.025em;
+  color: var(--k-muted);
+}
+/* as the site's "writing." heading: Fraunces light, 60 → 96 px */
+.d-title {
+  margin-top: var(--k-3);
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  font-size: clamp(48px, 9vw, 96px);
+  line-height: 1;
+}
+.d-lede {
+  margin-top: var(--k-4);
+  max-width: var(--k-measure);
+  font-size: var(--k-text-lg);
+  color: var(--k-ink-2);
+}
+.d-areas ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--k-3) var(--k-5);
+}
+.d-areas li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-1);
+  padding-top: var(--k-2);
+  border-top: 1px solid var(--k-rule);
+}
+.d-areas a {
+  font: 600 var(--k-text-base) / 1.3 var(--k-font-mono);
+  color: var(--k-ink);
+  text-underline-offset: 3px;
+}
+.d-areas span {
+  font-size: 15px;
+  color: var(--k-ink-2);
+}
+.d-section {
+  margin-top: var(--k-8);
+  padding-top: var(--k-4);
+  border-top: 1px solid var(--k-rule);
+}
+.d-h2 {
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  font-size: clamp(30px, 4vw, 40px);
+  line-height: 1.15;
+}
+.d-h3 {
+  margin: var(--k-6) 0 var(--k-3);
+  font: 600 var(--k-text-sm) / 1.3 var(--k-font-text);
+  color: var(--k-muted);
+}
+.d-note {
+  margin-top: var(--k-3);
+  max-width: var(--k-measure);
+  font-size: 15px;
+  color: var(--k-ink-2);
+}
+.d-note code,
+.d-swatch code,
+.d-type-row code {
+  font: 12px var(--k-font-mono);
+  color: var(--k-muted);
+}
+.d-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--k-3);
+  padding: 0;
+  list-style: none;
+}
+.d-swatch {
+  display: grid;
+  gap: 4px;
+  font-size: var(--k-text-sm);
+}
+.d-chip {
+  height: 48px;
+  border: 1px solid var(--k-rule);
+  border-radius: var(--k-radius-sm);
+}
+.d-type {
+  display: grid;
+  gap: var(--k-3);
+  padding: 0;
+  list-style: none;
+}
+.d-type-row {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  align-items: baseline;
+  gap: var(--k-4);
+  padding-bottom: var(--k-3);
+  border-bottom: 1px solid var(--k-rule);
+}
+.d-type-sample {
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.d-type-display {
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  letter-spacing: var(--k-display-track);
+}
+.d-ramp {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 0;
+  list-style: none;
+}
+.d-ramp li {
+  display: grid;
+  gap: 6px;
+}
+.d-ramp span {
+  height: 48px;
+}
+.d-ramp code {
+  font: 11px var(--k-font-mono);
+  color: var(--k-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+.d-marks {
+  display: flex;
+  flex-direction: column;
+  max-width: 560px;
+  gap: var(--k-5);
+  margin-top: var(--k-4);
+}
+.d-specimen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--k-7);
+  margin-top: var(--k-6);
+}
+.d-story,
+.d-side {
+  min-width: 0;
+}
+.d-story {
+  max-width: var(--k-column);
+}
+.d-label {
+  margin: var(--k-6) 0 var(--k-2);
+  font: 12px var(--k-font-mono);
+  color: var(--k-muted);
+}
+@media (min-width: 1100px) {
+  .d-specimen {
+    grid-template-columns: minmax(0, 1fr) 440px;
+    gap: var(--k-8);
+    align-items: start;
+  }
+}
+@media (max-width: 480px) {
+  .d-ramp code {
+    font-size: 9px;
+    letter-spacing: -0.03em;
+  }
+  .d-type-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+/* a heading directly above a full story demo: room before its masthead */
+.d-h2-demo {
+  margin-bottom: var(--k-7);
+}

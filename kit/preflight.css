@@ -1,0 +1,10 @@
+/*
+ * The base styles /trends pages were built on: Tailwind's preflight, in its own
+ * `base` layer as app/globals.css has it, so every unlayered kit rule still
+ * wins. /trends pages no longer load app/globals.css (all of Tailwind, 40 KB, one
+ * more render-blocking stylesheet for utilities no kit page uses): that cost
+ * /trends/tether ~300 ms of simulated LCP (1,219 ms -> ~915 ms). The (trends)
+ * layout imports this file, so it ships in the layout's one stylesheet.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/preflight.css" layer(base);

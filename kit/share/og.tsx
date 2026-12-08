@@ -1,0 +1,553 @@
+import { readFile } from "node:fs/promises"
+import { join } from "node:path"
+import type { ReactNode } from "react"
+
+import type { CardBar } from "@/kit/components/social-card"
+import { SERIES } from "@/kit/project/series"
+import type { CardSpec } from "@/kit/project/types"
+import { noWidow } from "@/kit/share/no-widow"
+import { formatDate } from "@/kit/story/format"
+import {
+  bigTrack,
+  fitColumn,
+  ink,
+  MONO_FACE,
+  ogCardFit,
+  ogAccent,
+  suffixFace,
+  barColWidth,
+  barLabelLines,
+  type OgAccent,
+} from "@/kit/share/card-fit"
+
+/*
+ * Satori drawings for ImageResponse (next/og). Server-only: route handlers
+ * import this, components never do.
+ *
+ * Satori reads neither CSS variables nor OKLCH, so the kit's tokens are
+ * repeated here as sRGB hex (kit/share/card-fit.ts `ink`). Keep in step.
+ *
+ * Fonts: Satori can't read the woff2 files next/font uses, so the kit
+ * commits static TTFs of Geist (400, 600, 700, 800) and Geist Mono (400, 600)
+ * from the official vercel/geist-font release (v1.9.2, SIL OFL 1.1; licence in
+ * kit/fonts/og/OFL.txt). They are read from disk with fs when the PNGs are
+ * prerendered at build time, so no network is needed.
+ *
+ * Since 2026-12-05 a story's cards are the kit's frame around the project's
+ * own visual (kit/share/card-frame.tsx, kit/project/card-image.tsx). This
+ * number card (sentence, big number, bars, source) is what a lookup's result
+ * pages still use (/trends/<slug>/<key>/card) and the /kit demos of them, in the
+ * site's blue with the series name and date ("0xTrends · 6 Dec 2026").
+ */
+
+const files = [
+  ["Geist", 400, "Geist-Regular.ttf"],
+  ["Geist", 600, "Geist-SemiBold.ttf"],
+  ["Geist", 700, "Geist-Bold.ttf"],
+  ["Geist", 800, "Geist-ExtraBold.ttf"],
+  ["Geist Mono", 400, "GeistMono-Regular.ttf"],
+  ["Geist Mono", 600, "GeistMono-SemiBold.ttf"],
+] as const
+
+type OgFont = {
+  name: string
+  data: Buffer
+  weight: (typeof files)[number][1]
+  style: "normal"
+}
+
+let loaded: Promise<OgFont[]> | undefined
+export function ogFonts(): Promise<OgFont[]> {
+  loaded ??= Promise.all(
+    files.map(async ([name, weight, file]) => ({
+      name,
+      weight,
+      style: "normal" as const,
+      data: await readFile(join(process.cwd(), "kit", "fonts", "og", file)),
+    }))
+  )
+  return loaded
+}
+
+export { ink, noWidow, ogAccent, type OgAccent }
+
+const MONO = MONO_FACE
+
+function Globe({ size, color }: { size: number; color: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke={color} strokeWidth={1.2}>
+      <circle cx="8" cy="8" r="6.5" />
+      <ellipse cx="8" cy="8" rx="2.8" ry="6.5" />
+      <path d="M1.5 8h13M2.6 4.6h10.8M2.6 11.4h10.8" />
+    </svg>
+  )
+}
+
+/** "0xTrends · 6 Dec 2026" (or the series name alone) in muted text, as the pages' back row has it. */
+function SeriesMark({ date, size, text }: { date?: string; size: number; text?: string }) {
+  return (
+    <div style={{ display: "flex", fontSize: size, fontFamily: "Geist", fontWeight: 400, color: text ?? ink.muted }}>
+      {date ? `${SERIES} · ${formatDate(date, "short")}` : SERIES}
+    </div>
+  )
+}
+
+/** The card's left bar: the accent, or a striped pattern (OgAccent.bar). */
+function CardBar({ accent, width = 24, height = 630 }: { accent: OgAccent; width?: number; height?: number }) {
+  const base = { position: "absolute", left: 0, top: 0, bottom: 0, width } as const
+  if (!accent.bar) return <div style={{ ...base, background: accent.accent }} />
+  const repeat = accent.bar.reduce((n, [, px]) => n + px, 0)
+  const stripes = Array.from({ length: Math.ceil(height / repeat) }, () => accent.bar!).flat()
+  return (
+    <div style={{ ...base, display: "flex", flexDirection: "column", overflow: "hidden" }}>
+      {stripes.map(([color, px], i) => (
+        <div key={i} style={{ width, height: px, flexShrink: 0, background: color }} />
+      ))}
+    </div>
+  )
+}
+
+/** The card sizes: og 1200×630, hero 1600×900 (X large image), portrait 1080×1350 (4:5 feed). */
+export type CardFormat = "og" | "hero" | "portrait"
+
+export const cardFormats: Record<CardFormat, { width: number; height: number }> = {
+  og: { width: 1200, height: 630 },
+  hero: { width: 1600, height: 900 },
+  portrait: { width: 1080, height: 1350 },
+}
+
+type CardProps = Omit<CardSpec, "alt" | "bars"> & {
+  /** ISO date beside the series name (project.json `published`); omit for the name alone. */
+  date?: string
+  /** Two (at most three) values the number compares. */
+  bars?: CardBar[]
+  /** The card's accent treatment; defaults to ogAccent. */
+  accent?: OgAccent
+  /** Which size to draw; each is laid out for its own aspect. Default "og". */
+  format?: CardFormat
+}
+
+/** The big number, optionally hung on a price tag (OgAccent.tag). */
+function BigNumber({ big, suffix, size, accent, s = 1 }: { big: string; suffix?: string; size: number; accent: OgAccent; s?: number }) {
+  const t = accent.type
+  const tag = accent.tag
+  const sf = suffix ? suffixFace(suffix, accent) : undefined
+  const number = (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "baseline",
+        fontSize: size,
+        lineHeight: 0.82,
+        letterSpacing: bigTrack(big, t?.bigTrack ?? "-0.03em"),
+        fontWeight: t?.bigWeight ?? 800,
+        fontFamily: t?.big ?? "Geist",
+        color: accent.accent,
+        ...(t?.bigRoom ? { paddingTop: Math.round(size * t.bigRoom) } : {}),
+      }}
+    >
+      {big}
+      {suffix ? (
+        <span
+          style={{
+            fontSize: size * 0.6,
+            marginLeft: 2 * s,
+            ...(sf ? { fontFamily: sf.family, fontWeight: sf.weight } : {}),
+          }}
+        >
+          {suffix}
+        </span>
+      ) : null}
+    </div>
+  )
+  if (!tag) return number
+  // OgAccent.tag: the number on a price tag, hole punched at the left.
+  return (
+    <div style={{ display: "flex" }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 26 * s,
+          padding: `${18 * s}px ${34 * s}px ${18 * s}px ${26 * s}px`,
+          background: tag.bg,
+          border: `${Math.round(3 * s)}px solid ${tag.edge}`,
+          borderRadius: 18 * s,
+          transform: "rotate(-2deg)",
+        }}
+      >
+        <div style={{ width: 26 * s, height: 26 * s, borderRadius: 13 * s, background: tag.hole, border: `${Math.round(3 * s)}px solid ${tag.edge}` }} />
+        {number}
+      </div>
+    </div>
+  )
+}
+
+/** Series and date on the left, globe + wordmark on the right, in the band's inks when there is one. */
+function CardHead({ date, accent, size, globe }: { date?: string; accent: OgAccent; size: number; globe: number }) {
+  const band = accent.band
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <SeriesMark date={date} size={size} text={band?.ink} />
+      <div style={{ display: "flex", alignItems: "center", gap: Math.round(globe / 3), fontSize: size, fontFamily: MONO, fontWeight: 600, color: band?.ink ?? ink.ink }}>
+        <Globe size={globe} color={band?.ink ?? ink.ink} />
+        keymetrics.world
+      </div>
+    </div>
+  )
+}
+
+/** Full-bleed dark band holding the head (OgAccent.band). */
+function Band({ accent, height, padL, padR, border, children }: { accent: OgAccent; height: number; padL: number; padR: number; border: number; children: ReactNode }) {
+  const band = accent.band!
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        margin: `0 -${padR}px 0 -${padL}px`,
+        padding: `0 ${padR}px 0 ${padL}px`,
+        height,
+        background: band.bg,
+        borderBottom: `${border}px solid ${band.on}`,
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
+/**
+ * Value over bar over label, the bar's height relative to the largest value.
+ * A label wraps at spaces (its column is barColWidth wide), and every label
+ * box is as tall as the most lines any label takes, so the bars' feet stay
+ * on one line.
+ */
+function BarColumns({ bars, accent, max, minWidth, font, gap, colGap, fill = false }: { bars: CardBar[]; accent: OgAccent; max: number; minWidth: number; font: number; gap: number; colGap: number; fill?: boolean }) {
+  const top = Math.max(1, ...bars.map((b) => b.value))
+  const lines = Math.max(1, ...bars.map((b) => barLabelLines(b.label, barColWidth(b, minWidth, font), font)))
+  return (
+    <div style={{ display: "flex", alignItems: "flex-end", gap: colGap, ...(fill ? { flex: 1 } : {}) }}>
+      {bars.map((b) => (
+        <div
+          key={b.label}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "stretch",
+            justifyContent: "flex-end",
+            gap,
+            minWidth,
+            ...(fill ? { flex: 1 } : b.label.length > 12 ? { width: Math.ceil(barColWidth(b, minWidth, font)) } : {}),
+            fontSize: font,
+            fontFamily: MONO,
+            textAlign: "center",
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "center", fontWeight: 600, color: b.hi ? accent.accentInk : ink.muted }}>{b.display}</div>
+          <div style={{ height: Math.round((max * b.value) / top), background: b.hi ? accent.accent : ink.grey }} />
+          <div style={{ display: "flex", justifyContent: "center", alignItems: "flex-start", height: Math.ceil(lines * font * 1.2), lineHeight: 1.2, color: ink.muted }}>{b.label}</div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * The social card, same layout as kit/components/social-card.tsx (1cqw there
+ * = 12px on the og size): the series and date, sentence around one big number, two bars,
+ * source line and @0xKofi. Takes a project's CardSpec (kit/project/types.ts)
+ * plus its date and accent; bars are optional (none = a text-only card).
+ * Sentence lines never end on a lone word.
+ *
+ * `format`: "og" (1200×630, the default), "hero" (1600×900: the og layout
+ * scaled by 4/3, with the extra height given to the bars and the gaps) and
+ * "portrait" (1080×1350: stacked, sized to read in a phone feed at ~375 px).
+ */
+export function SocialCardImage(props: CardProps) {
+  if (props.format === "portrait") return <PortraitCard {...props} />
+  const { date, before, big, suffix, after, bars = [], source, accent = ogAccent, format = "og" } = props
+  const hero = format === "hero"
+  // Every og measure times s; s = 1 draws the og card exactly as before.
+  const s = hero ? 4 / 3 : 1
+  const r = (n: number) => Math.round(n * s)
+  const { height } = cardFormats[format]
+  const t = accent.type
+  const band = accent.band
+  // Sizes shared with the HTML card (kit/share/card-fit.ts ogCardFit).
+  const { long, lineSize, bigSize, gap, barMax: ogBarMax } = ogCardFit({ before, after, big, suffix, bars }, accent, {
+    s,
+    width: cardFormats[format].width,
+    height,
+  })
+  // The hero is 60 px taller than the og card scaled: give most of it to the bars.
+  const barMax = ogBarMax + (hero ? 48 : 0)
+  const bar = { minWidth: r(138), font: r(36), colGap: r(29) }
+  const lineStyle = {
+    display: "flex",
+    fontSize: lineSize,
+    lineHeight: 1.08,
+    fontWeight: t?.lineWeight ?? 700,
+    fontFamily: t?.line ?? "Geist",
+    // Satori trips on undefined style values, so the key is spread in
+    ...(t?.line === MONO ? { letterSpacing: "-0.02em" } : {}),
+  } as const
+  const head = <CardHead date={date} accent={accent} size={r(41)} globe={r(36)} />
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        padding: band ? `0 ${r(54)}px ${r(34)}px ${r(84)}px` : `${r(44)}px ${r(54)}px ${r(34)}px ${r(84)}px`,
+        background: ink.paper,
+        color: ink.ink,
+        fontFamily: "Geist",
+        position: "relative",
+      }}
+    >
+      <CardBar accent={accent} width={r(24)} height={height} />
+      {band ? (
+        <Band accent={accent} height={r(128)} padL={r(84)} padR={r(54)} border={r(4)}>
+          {head}
+        </Band>
+      ) : (
+        head
+      )}
+      <div style={{ display: "flex", flex: 1, minHeight: 0, alignItems: "flex-end", gap: r(48), padding: long || band ? `${r(14)}px 0 ${r(18)}px` : `${r(24)}px 0` }}>
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap, flex: 1, minWidth: 0, alignSelf: "center" }}>
+          <div style={lineStyle}>{noWidow(before)}</div>
+          <BigNumber big={big} suffix={suffix} size={bigSize} accent={accent} s={s} />
+          <div style={lineStyle}>{noWidow(after)}</div>
+        </div>
+        {bars.length ? <BarColumns bars={bars} accent={accent} max={barMax} minWidth={bar.minWidth} font={bar.font} gap={r(12)} colGap={bar.colGap} /> : null}
+      </div>
+      {/* Full-width credit band under both columns, as on the HTML card. */}
+      <div
+        style={{
+          display: "flex",
+          width: "100%",
+          justifyContent: "space-between",
+          alignItems: "baseline",
+          paddingTop: r(10),
+          fontSize: r(36),
+          fontFamily: MONO,
+          color: ink.muted,
+        }}
+      >
+        <span>{source}</span>
+        <span>@0xKofi</span>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The 1080×1350 (4:5) card: the og card's parts stacked for a phone feed,
+ * where it shows at about 375 px wide (a third of its size). Head, then the
+ * sentence and number filling the width, then the bars side by side, then
+ * the source line and @0xKofi. Sentence type is 76 px (about 26 px in the
+ * feed); the head and the source line 40 px (about 14 px).
+ */
+function PortraitCard({ date, before, big, suffix, after, bars = [], source, accent = ogAccent }: CardProps) {
+  const { height } = cardFormats.portrait
+  const t = accent.type
+  const band = accent.band
+  const tag = accent.tag
+  const long = before.length > 38
+  const pad = { t: 56, r: 56, b: 48, l: 88 }
+  const barMax = (bars.length ? 300 : 0) - (band ? 40 : 0) - (long ? 30 : 0)
+  const width = cardFormats.portrait.width - pad.l - pad.r
+  const gap = long ? 22 : 30
+  // The full text width (936 px), less the price tag's frame; the height
+  // left by the head, the bars (with their value and label lines) and the credit.
+  const { lineSize, bigSize } = fitColumn({
+    before,
+    after,
+    big,
+    suffix,
+    line: Math.round((long ? 70 : 76) * (t?.lineScale ?? 1)),
+    design: (big.length > 4 ? 240 : 330) * (t?.bigScale ?? 1) * (tag ? 0.8 : 1),
+    width,
+    bigWidth: width - (tag ? 124 * 1.3 : 0),
+    height: height - (band ? 0 : pad.t) - pad.b - (band ? 150 : 50) - 72 - (bars.length ? barMax + 40 + 110 + 28 : 0) - 80,
+    extra: 2 * gap + (tag ? 42 * 1.3 : 0),
+    accent,
+  })
+  const lineStyle = {
+    display: "flex",
+    fontSize: lineSize,
+    lineHeight: 1.08,
+    fontWeight: t?.lineWeight ?? 700,
+    fontFamily: t?.line ?? "Geist",
+    ...(t?.line === MONO ? { letterSpacing: "-0.02em" } : {}),
+  } as const
+  const head = <CardHead date={date} accent={accent} size={40} globe={38} />
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        padding: `${band ? 0 : pad.t}px ${pad.r}px ${pad.b}px ${pad.l}px`,
+        background: ink.paper,
+        color: ink.ink,
+        fontFamily: "Geist",
+        position: "relative",
+      }}
+    >
+      <CardBar accent={accent} width={28} height={height} />
+      {band ? (
+        <Band accent={accent} height={150} padL={pad.l} padR={pad.r} border={5}>
+          {head}
+        </Band>
+      ) : (
+        head
+      )}
+      <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, minWidth: 0, justifyContent: "center", gap, padding: "40px 0" }}>
+        <div style={lineStyle}>{noWidow(before)}</div>
+        <BigNumber big={big} suffix={suffix} size={bigSize} accent={accent} s={1.3} />
+        <div style={lineStyle}>{noWidow(after)}</div>
+      </div>
+      {bars.length ? (
+        <div style={{ display: "flex", paddingBottom: 40 }}>
+          <BarColumns bars={bars} accent={accent} max={barMax} minWidth={200} font={46} gap={14} colGap={bars.length > 2 ? 40 : 64} fill />
+        </div>
+      ) : null}
+      <div
+        style={{
+          display: "flex",
+          width: "100%",
+          justifyContent: "space-between",
+          alignItems: "baseline",
+          paddingTop: 22,
+          borderTop: `2px solid ${ink.rule}`,
+          fontSize: 40,
+          fontFamily: MONO,
+          color: ink.muted,
+        }}
+      >
+        <span>{source}</span>
+        <span>@0xKofi</span>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Ranked bar chart as a 1600×900 PNG with the credit baked in. Left: the
+ * series and date, finding, measure, the one annotation, source and credit. Right: every
+ * row, ranked, with a median line.
+ */
+export function RankedChartImage({
+  date,
+  title,
+  subtitle,
+  callout,
+  calloutNote,
+  source,
+  rows,
+  highlight,
+  format,
+  reference,
+}: {
+  date?: string
+  title: string
+  subtitle: string
+  callout: string
+  calloutNote: string
+  source: string
+  rows: { name: string; value: number }[]
+  highlight: string[]
+  format: (v: number) => string
+  reference: { value: number; label: string }
+}) {
+  const sorted = [...rows].sort((a, b) => b.value - a.value || a.name.localeCompare(b.name))
+  const max = sorted[0].value * 1.16
+  const nameW = 250
+  const barW = 640
+  const rowH = 16
+  const rowGap = 6
+  const hi = new Set(highlight)
+  const x = (v: number) => (v / max) * barW
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        gap: 56,
+        padding: 64,
+        background: ink.paper,
+        color: ink.ink,
+        fontFamily: "Geist",
+        position: "relative",
+      }}
+    >
+      <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 16, background: ink.accent }} />
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 500 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          <SeriesMark date={date} size={22} />
+          <div style={{ display: "flex", fontSize: 50, lineHeight: 1.1, paddingTop: 20, borderTop: `3px solid ${ink.ink}`, fontWeight: 700, letterSpacing: "-0.02em" }}>
+            {title}
+          </div>
+          <div style={{ display: "flex", fontSize: 24, lineHeight: 1.35, color: ink.muted }}>{subtitle}</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 16 }}>
+            <div style={{ display: "flex", fontSize: 120, lineHeight: 0.85, fontWeight: 800, letterSpacing: bigTrack(callout, "-0.03em"), color: ink.accent }}>{callout}</div>
+            <div style={{ display: "flex", fontSize: 24, lineHeight: 1.35, color: ink.ink2 }}>{calloutNote}</div>
+          </div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10, paddingTop: 14, borderTop: `1px solid ${ink.rule}`, fontSize: 19, color: ink.muted }}>
+          <div style={{ display: "flex", lineHeight: 1.35 }}>{`Source: ${source}`}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 22, fontFamily: MONO, fontWeight: 600, color: ink.ink }}>
+            <Globe size={22} color={ink.ink} />
+            keymetrics.world · @0xKofi
+          </div>
+        </div>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", position: "relative", paddingTop: 34, flex: 1 }}>
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            bottom: 0,
+            left: nameW + 12 + x(reference.value),
+            width: 0,
+            borderLeft: `2px dashed ${ink.muted}`,
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: nameW + 12 + x(reference.value) + 8,
+            display: "flex",
+            fontSize: 18,
+            color: ink.ink2,
+          }}
+        >
+          {reference.label}
+        </div>
+        {sorted.map((r) => {
+          const on = hi.has(r.name)
+          return (
+            <div key={r.name} style={{ display: "flex", alignItems: "center", gap: 12, height: rowH, marginBottom: rowGap }}>
+              <div style={{ display: "flex", width: nameW, fontSize: 17, ...(on ? { fontWeight: 600, color: ink.ink } : { color: ink.muted }) }}>
+                {r.name}
+              </div>
+              <div style={{ display: "flex", width: x(r.value), height: rowH, background: on ? ink.accent : ink.grey }} />
+              <div style={{ display: "flex", padding: "0 4px", background: ink.paper, fontSize: 16, fontFamily: MONO, ...(on ? { fontWeight: 600, color: ink.accentInk } : { color: ink.muted }) }}>
+                {format(r.value)}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}

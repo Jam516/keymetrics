@@ -1,0 +1,178 @@
+/*
+ * RankedBars additions (base styles live in kit/kit.css under RANKED BARS).
+ * Tokens only.
+ */
+
+/* ----------------------------- comparison ------------------------------ */
+/* One highlight per chart: the rows it is measured against are dark ink,
+   with ink labels, never a second accent. The bar is half the row's height
+   (as the race's comparison, kit/numbers/numbers.css): a second cue besides
+   colour, so it never reads as the highlight. */
+.k-bar-row[data-compare] .k-bar {
+  inset: 25% auto 25% 0;
+  background: var(--k-compare, var(--k-ink-2));
+}
+.k-bar-row[data-compare] .k-bar-name {
+  color: var(--k-ink);
+  font-weight: 600;
+}
+.k-bar-row[data-compare] .k-bar-val {
+  color: var(--k-ink);
+  font-weight: 600;
+}
+
+/* ------------------------------ bracket -------------------------------- */
+/* Three stacked lines above the rows, so nothing collides at 375px:
+     0–14   bracket label, right-aligned at the bracket's right end
+     18–34  each end's own label (from, to); its border is the bracket's
+            leg carried up as a tick, so the bracket plainly starts there
+     34–42  the bracket
+     46–60  reference label, then the reference line through the rows */
+.k-bars[data-bracket] {
+  padding-top: 68px;
+}
+.k-bars[data-bracket] .k-bracket {
+  top: 34px;
+}
+.k-bars[data-bracket] .k-bracket-label {
+  bottom: 28px;
+}
+.k-bars[data-bracket] .k-ref {
+  top: 48px;
+}
+.k-bracket-from {
+  position: absolute;
+  top: 18px;
+  height: 16px;
+  margin-left: -0.75px;
+  padding-left: 4px;
+  border-left: 1.5px solid var(--k-accent);
+  font: 12px/16px var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-accent-ink);
+  white-space: nowrap;
+}
+
+/* the bracket starts on a comparison bar: that end's value is ink, like the
+   bar's own label (the tick stays the bracket's accent leg) */
+.k-bars[data-compare] .k-bracket-from {
+  color: var(--k-ink);
+}
+
+/* the right end's label mirrors the left: its right border is the
+   bracket's right leg carried up */
+.k-bracket-to {
+  position: absolute;
+  top: 18px;
+  height: 16px;
+  margin-left: 0.75px;
+  padding-right: 4px;
+  border-right: 1.5px solid var(--k-accent);
+  transform: translateX(-100%);
+  font: 12px/16px var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-accent-ink);
+  white-space: nowrap;
+}
+.k-bar-note {
+  display: none;
+}
+
+/* ------------------------- mobile collapse ----------------------------- */
+.k-bar-gap,
+.k-bars-all {
+  display: none;
+}
+@media (max-width: 480px) {
+  .k-bars[data-folds] .k-bar-row[data-band="mid"]:not([data-you]) {
+    display: none;
+  }
+  .k-bars[data-folds] .k-bar-gap {
+    display: flex;
+    align-items: center;
+    height: 14px;
+    margin-left: calc(var(--name) + var(--gap));
+  }
+  /* a dotted break across the track: "rows left out here" */
+  .k-bars[data-folds] .k-bar-gap::before {
+    content: "";
+    flex: 1;
+    border-top: 2px dotted var(--k-muted);
+  }
+  /* reader's row is not in the middle: one gap marker is enough */
+  .k-bars[data-folds]:not(:has(.k-bar-row[data-band="mid"][data-you])) .k-bar-gap[data-gap="2"] {
+    display: none;
+  }
+  /* Collapsed: no bracket over rows that are cut. The bar it ends on is
+     labelled directly, on a second line under its bar. */
+  .k-bars[data-folds][data-bracket] {
+    padding-top: 52px;
+  }
+  .k-bars[data-folds][data-bracket] :is(.k-bracket, .k-bracket-from, .k-bracket-to) {
+    display: none;
+  }
+  .k-bars[data-folds][data-bracket] .k-ref {
+    top: 34px;
+  }
+  .k-bars[data-folds] .k-bar-row[data-note] {
+    grid-template-rows: var(--rowh) auto;
+    row-gap: 3px;
+    height: auto;
+  }
+  .k-bars[data-folds] .k-bar-row[data-note] .k-bar-track {
+    height: var(--rowh);
+  }
+  .k-bars[data-folds] .k-bar-note {
+    display: block;
+    justify-self: start;
+    grid-column: 2;
+    padding-right: 4px;
+    background: var(--k-paper); /* the reference line passes behind it */
+    font: 600 12px/1.2 var(--k-font-mono);
+    color: var(--k-accent-ink);
+    white-space: nowrap;
+  }
+  /* "Show all": a native <details>, read by :has(), so it works with JS off */
+  .k-bars[data-folds] .k-bars-all {
+    display: block;
+    position: relative;
+    z-index: 2;
+    margin-top: var(--k-3);
+  }
+  /* keep the reference line and bracket guide off the toggle */
+  .k-bars[data-folds] .k-bars-overlay {
+    bottom: calc(44px + var(--k-3));
+  }
+  .k-bars[data-folds]:has(.k-bars-all[open]) .k-bar-row[data-band="mid"] {
+    display: grid;
+  }
+  .k-bars[data-folds]:has(.k-bars-all[open]) .k-bar-gap {
+    display: none;
+  }
+  .k-bars-all summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--k-4);
+    border: 1px solid var(--k-grey);
+    border-radius: var(--k-radius);
+    background: var(--k-surface);
+    font: 600 14px/1 var(--k-font-text);
+    cursor: pointer;
+    list-style: none;
+  }
+  .k-bars-all summary::-webkit-details-marker {
+    display: none;
+  }
+  .k-bars-all summary:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px var(--k-focus);
+  }
+  .k-bars-all-less,
+  .k-bars-all[open] .k-bars-all-more {
+    display: none;
+  }
+  .k-bars-all[open] .k-bars-all-less {
+    display: inline;
+  }
+}

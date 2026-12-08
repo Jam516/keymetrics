@@ -1,0 +1,234 @@
+/*
+ * Lookup app template. Tokens only (kit/kit.css). Class prefix: k-lt-.
+ * Mobile first: at 375px the question, the input and the hint sit above the
+ * fold; the result card follows.
+ */
+
+.k-lt-page {
+  max-width: var(--k-column);
+  margin: 0 auto;
+  padding: var(--k-5) var(--k-gutter) var(--k-8);
+}
+
+/* ------------------------------ question ------------------------------ */
+.k-lt-form {
+  margin-top: var(--k-4);
+}
+.k-lt-question {
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  letter-spacing: var(--k-display-track);
+  font-size: clamp(30px, 6vw, 46px);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.k-lt-question label {
+  cursor: text;
+}
+.k-lt-field {
+  position: relative;
+  display: flex;
+  margin-top: var(--k-4);
+}
+.k-lt-input {
+  flex: 1;
+  min-width: 0;
+  height: 60px;
+  padding: 0 var(--k-4);
+  border: 1px solid var(--k-grey);
+  border-right: none;
+  border-radius: var(--k-radius) 0 0 var(--k-radius);
+  background: var(--k-surface);
+  color: var(--k-ink);
+  font: 400 20px/1 var(--k-font-text);
+  outline: none;
+  transition: box-shadow var(--k-dur) var(--k-ease);
+}
+.k-lt-input::placeholder {
+  color: var(--k-muted);
+}
+.k-lt-input:focus {
+  box-shadow: 0 0 0 4px var(--k-focus);
+}
+.k-lt-go {
+  flex: none;
+  padding: 0 var(--k-4);
+  border: 1px solid var(--k-ink);
+  border-radius: 0 var(--k-radius) var(--k-radius) 0;
+  background: var(--k-ink);
+  color: var(--k-paper);
+  font: 600 15px/1 var(--k-font-text);
+  cursor: pointer;
+}
+.k-lt-go:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--k-focus);
+}
+.k-lt-hint {
+  margin-top: var(--k-2);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--k-muted);
+}
+.k-lt-nomatch {
+  display: none;
+  margin-top: var(--k-3);
+  padding: var(--k-3);
+  border-radius: var(--k-radius);
+  background: var(--k-panel);
+  font-size: 15px;
+}
+.k-lt-nomatch:target {
+  display: block;
+}
+
+/* ----------------------------- suggestions ---------------------------- */
+.k-lt-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  margin: 0;
+  padding: var(--k-1) 0;
+  list-style: none;
+  margin-top: 4px;
+  border: 1px solid var(--k-rule);
+  border-radius: var(--k-radius);
+  background: var(--k-surface);
+  box-shadow: 0 12px 24px -12px color-mix(in oklch, var(--k-ink) 35%, transparent);
+}
+.k-lt-list[hidden] {
+  display: none;
+}
+.k-lt-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--k-3);
+  min-height: 44px;
+  padding: 12px var(--k-4);
+  font-size: 17px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.k-lt-option[aria-selected="true"] {
+  background: var(--k-accent-soft);
+  box-shadow: inset 3px 0 0 var(--k-accent);
+}
+.k-lt-option-note {
+  font: 12px/1 var(--k-font-mono);
+  color: var(--k-muted);
+  white-space: nowrap;
+}
+
+/* -------------------------------- card -------------------------------- */
+.k-lt-result {
+  margin-top: var(--k-5);
+}
+.k-lt-result:empty {
+  display: none;
+}
+.k-lt-empty {
+  margin: 0;
+}
+.k-lt-card {
+  min-width: 0;
+  padding: var(--k-5);
+  border-radius: var(--k-radius);
+  background: var(--k-panel);
+  transition: opacity var(--k-dur) var(--k-ease);
+}
+.k-lt-card[data-pending] {
+  opacity: 0.55;
+}
+.k-lt-card-name {
+  margin-bottom: var(--k-2);
+  font: 600 var(--k-text-sm) / 1.2 var(--k-font-mono);
+  }
+.k-lt-card .k-numbers-stat {
+  border-top-width: 1px;
+}
+.k-lt-rank {
+  margin-top: var(--k-3);
+  font-size: var(--k-text-base);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.k-lt-delta {
+  margin-top: var(--k-2);
+}
+.k-lt-share {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--k-4);
+  margin-top: var(--k-5);
+  padding-top: var(--k-4);
+  border-top: 1px solid var(--k-rule);
+}
+.k-lt-share > * {
+  max-width: 100%;
+}
+.k-lt-share .k-share-result {
+  width: 100%;
+}
+@media (min-width: 900px) {
+  .k-lt-card {
+    padding: var(--k-5);
+  }
+}
+
+/* ------------------------------ the rest ------------------------------ */
+.k-lt-context .k-chart {
+  margin-top: var(--k-7);
+}
+.k-lt-story {
+  margin-top: var(--k-6);
+  max-width: var(--k-measure);
+  font-size: var(--k-text-base);
+  line-height: 1.6;
+}
+.k-lt-story > * + * {
+  margin-top: var(--k-4);
+}
+.k-lt-story h2 {
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  letter-spacing: var(--k-display-track);
+  font-size: var(--k-text-2xl);
+  line-height: 1.15;
+}
+/* Links need more than colour (WCAG 1.4.1): preflight resets text-decoration, so set the
+   underline here, in --k-muted, turning ink on hover and focus. */
+.k-lt-story a,
+.k-lt-result a,
+.k-lt-remote a {
+  color: var(--k-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--k-muted);
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--k-dur) var(--k-ease);
+}
+.k-lt-story a:hover,
+.k-lt-story a:focus-visible,
+.k-lt-result a:hover,
+.k-lt-result a:focus-visible,
+.k-lt-remote a:hover,
+.k-lt-remote a:focus-visible {
+  text-decoration-color: currentColor;
+}
+/* Remote mode (RemoteLookupTemplate): a status line under the input, then the project's own result. */
+.k-lt-status {
+  margin-top: var(--k-3);
+  font-size: var(--k-text-base);
+  line-height: 1.45;
+  color: var(--k-ink-2);
+}
+.k-lt-remote {
+  margin-top: var(--k-5);
+}
+/* JS off: the no-match note is the :target; keep the input above it in view */
+.k-lt-nomatch {
+  scroll-margin-top: 180px;
+}

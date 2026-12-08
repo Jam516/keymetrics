@@ -1,0 +1,407 @@
+/* kit/maps: Choropleth (static SVG) and MapStory (full-bleed MapLibre). Prefix k-map-. */
+
+/* ============================== CHOROPLETH ============================== */
+.k-map {
+  margin-top: var(--k-4);
+}
+.k-map-plate {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ar);
+}
+.k-map-plate svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.k-map-areas path {
+  fill: var(--k-grey);
+  stroke: var(--k-paper);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+:is(.k-map, .k-map-key) [data-c="1"] { fill: var(--k-seq-1); background: var(--k-seq-1); }
+:is(.k-map, .k-map-key) [data-c="2"] { fill: var(--k-seq-2); background: var(--k-seq-2); }
+:is(.k-map, .k-map-key) [data-c="3"] { fill: var(--k-seq-3); background: var(--k-seq-3); }
+:is(.k-map, .k-map-key) [data-c="4"] { fill: var(--k-seq-4); background: var(--k-seq-4); }
+:is(.k-map, .k-map-key) [data-c="5"] { fill: var(--k-seq-5); background: var(--k-seq-5); }
+:is(.k-map, .k-map-key) [data-c="6"] { fill: var(--k-seq-6); background: var(--k-seq-6); }
+.k-map-hi path {
+  fill: none;
+  stroke: var(--k-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+/* the reader's area, marked by a <Lookup chartId> */
+.k-map-areas path[data-you] {
+  stroke: var(--k-ink);
+  stroke-width: 3;
+}
+.k-map-leaders line {
+  stroke: var(--k-ink-2);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* direct labels: HTML so they stay ≥12px at 375px */
+.k-map-label,
+.k-map-mlabel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 5px 3px;
+  background: color-mix(in oklch, var(--k-paper) 90%, transparent);
+  font: 12.5px/1.15 var(--k-font-text);
+  color: var(--k-ink);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.k-map-label b,
+.k-map-mlabel b {
+  font-family: var(--k-font-mono);
+}
+.k-map-card {
+  font-family: var(--k-font-text);
+}
+.k-map-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.k-map-label[data-align="start"] {
+  align-items: flex-start;
+  transform: translate(0, -50%);
+}
+.k-map-label[data-align="end"] {
+  align-items: flex-end;
+  transform: translate(-100%, -50%);
+}
+.k-map-label span,
+.k-map-mlabel span {
+  font-weight: 600;
+}
+.k-map-label b,
+.k-map-mlabel b {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--k-ink-2);
+}
+.k-map-label[data-hi] b,
+.k-map-mlabel[data-hi] b {
+  font-weight: 700;
+  color: var(--k-accent-ink);
+}
+
+/* compact binned key: swatches with the breaks at the joins */
+.k-map-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--k-2) var(--k-4);
+  margin-bottom: var(--k-3);
+}
+.k-map-key-title {
+  font-size: 12.5px;
+  line-height: 14px;
+  color: var(--k-muted);
+}
+.k-map-key-ramp {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 44px);
+  gap: 1px;
+  height: 12px;
+  margin: 1px 0 18px;
+}
+.k-map-key-tick {
+  position: absolute;
+  top: 15px;
+  transform: translateX(-50%);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--k-ink-2);
+  white-space: nowrap;
+}
+.k-map-key-tick::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  height: 4px;
+  border-left: 1px solid var(--k-ink-2);
+}
+
+/* text alternative: the data, ranked */
+.k-map-data {
+  margin-top: var(--k-3);
+  font-size: 13px;
+}
+.k-map-data summary {
+  cursor: pointer;
+  color: var(--k-ink-2);
+}
+.k-map-data table {
+  width: 100%;
+  max-width: 420px;
+  margin-top: var(--k-2);
+  border-collapse: collapse;
+}
+.k-map-data th,
+.k-map-data td {
+  padding: 3px 8px 3px 0;
+  border-bottom: 1px solid var(--k-rule);
+  text-align: left;
+  font-weight: 400;
+}
+.k-map-data td:last-child {
+  text-align: right;
+}
+.k-map-data td:first-child {
+  width: 2.5em;
+  color: var(--k-muted);
+}
+
+/* =============================== MAPSTORY =============================== */
+.kit:has(.k-mapstory) {
+  overflow-x: clip; /* the full-bleed breakout must not add a scrollbar */
+}
+.k-mapstory {
+  --panel-w: 380px;
+  --panel-x: max(24px, calc(50vw - 620px));
+  --peek: 40%;
+  position: relative;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  height: min(88svh, 860px);
+  min-height: 560px;
+  overflow: hidden;
+  background: var(--k-paper);
+  border-block: 1px solid var(--k-rule);
+}
+.k-mapstory-stage {
+  position: absolute;
+  inset: 0;
+}
+.k-mapstory-fallback {
+  position: absolute;
+  inset: 16px 16px calc(var(--peek) + 8px);
+  display: grid;
+  place-items: center;
+  container-type: size;
+  transition: opacity var(--k-dur) var(--k-ease);
+}
+.k-mapstory-fallback .k-map {
+  margin: 0;
+}
+.k-mapstory-fallback .k-map-plate {
+  width: min(100cqw, calc(100cqh * var(--ar)));
+}
+/* doubled class: must beat maplibre-gl.css's .maplibregl-map { position: relative } */
+.k-mapstory-live,
+.k-mapstory .k-mapstory-gl {
+  position: absolute;
+  inset: 0;
+}
+.k-mapstory-live {
+  opacity: 0;
+  transition: opacity var(--k-dur) var(--k-ease);
+}
+.k-mapstory[data-live] .k-mapstory-live {
+  opacity: 1;
+}
+.k-mapstory[data-live] .k-mapstory-fallback {
+  opacity: 0;
+  visibility: hidden;
+}
+.k-mapstory .maplibregl-ctrl-attrib,
+.k-mapstory .maplibregl-ctrl-group {
+  font: 12px/1.3 var(--k-font-text);
+}
+.k-mapstory .maplibregl-ctrl-group {
+  border-radius: 0;
+  box-shadow: 0 0 0 1.5px var(--k-ink);
+}
+
+/* mobile: bottom sheet, snapping between peek and open with scroll-snap */
+.k-mapstory-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  pointer-events: none; /* the map stays touchable above the sheet */
+}
+.k-mapstory-sheet::-webkit-scrollbar {
+  display: none;
+}
+.k-mapstory-sheet::before {
+  content: "";
+  display: block;
+  height: calc(100% - var(--peek));
+  scroll-snap-align: start;
+}
+.k-mapstory-panel {
+  position: relative;
+  min-height: 100%;
+  padding: var(--k-5) var(--k-5) var(--k-6);
+  scroll-snap-align: start;
+  pointer-events: auto;
+  background: var(--k-surface);
+  border-top: 1px solid var(--k-rule);
+  border-radius: var(--k-radius) var(--k-radius) 0 0;
+  box-shadow: 0 -8px 24px -12px color-mix(in oklch, var(--k-ink) 30%, transparent);
+}
+.k-mapstory-grip {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 40px;
+  height: 4px;
+  margin-left: -20px;
+  border-radius: 2px;
+  background: var(--k-grey);
+}
+.k-mapstory-panel > :first-child + * {
+  margin-top: 0;
+}
+.k-mapstory-panel .k-lookup {
+  margin-top: var(--k-4);
+  padding: var(--k-4);
+}
+.k-mapstory-panel .k-lookup-result {
+  min-height: 96px;
+}
+.k-mapstory-step {
+  margin-top: var(--k-4);
+  padding-top: var(--k-4);
+  border-top: 1px solid var(--k-rule);
+}
+.k-mapstory-step h3 {
+  font: 700 17px/1.3 var(--k-font-text);
+  letter-spacing: -0.01em;
+}
+.k-mapstory-step-body {
+  margin-top: var(--k-1);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--k-ink-2);
+}
+/* source and credit at the end of the panel; on desktop pinned to the foot
+   of the scrolling panel (on a phone the sheet scrolls to it, and a pinned
+   foot would fill the peek) */
+.k-mapstory-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--k-3);
+  margin: var(--k-5) calc(-1 * var(--k-5)) calc(-1 * var(--k-6));
+  padding: 10px var(--k-5) 12px;
+  border-top: 1px solid var(--k-rule);
+  background: var(--k-surface);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--k-muted);
+}
+.k-mapstory-foot .k-wordmark {
+  font-size: 12px;
+}
+.k-mapstory-show {
+  margin-top: var(--k-2);
+  padding: 6px 10px;
+border: 1px solid var(--k-grey);
+  border-radius: var(--k-radius);
+  background: var(--k-surface);
+  color: var(--k-ink);
+  font: 500 12.5px/1 var(--k-font-mono);
+  cursor: pointer;
+}
+.k-mapstory-show[aria-pressed="true"] {
+  background: var(--k-accent-soft);
+}
+.k-mapstory:not([data-live]) .k-mapstory-show {
+  display: none;
+}
+
+/* desktop: the panel floats over the map's left edge */
+@media (min-width: 768px) {
+  .k-mapstory-fallback {
+    inset: 32px 32px 32px calc(var(--panel-x) + var(--panel-w) + 32px);
+  }
+  .k-mapstory-sheet {
+    inset: 24px auto 24px var(--panel-x);
+    width: var(--panel-w);
+    height: auto;
+    max-height: calc(100% - 48px);
+    scroll-snap-type: none;
+    scrollbar-width: thin; /* the panel scrolls when the story is long: show it */
+    pointer-events: auto;
+    border: 1px solid var(--k-rule);
+    border-radius: var(--k-radius);
+    background: var(--k-surface);
+    box-shadow: 0 12px 32px -16px color-mix(in oklch, var(--k-ink) 35%, transparent);
+  }
+  .k-mapstory-sheet::before {
+    display: none;
+  }
+  .k-mapstory-sheet::-webkit-scrollbar {
+    display: block;
+    width: 8px;
+  }
+  .k-mapstory-sheet::-webkit-scrollbar-thumb {
+    background: var(--k-grey);
+  }
+  .k-mapstory-panel {
+    min-height: 0;
+    border-top: none;
+    box-shadow: none;
+  }
+  .k-mapstory-grip {
+    display: none;
+  }
+  .k-mapstory-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+  }
+}
+
+/* hover / tap card */
+.k-map-card {
+  position: absolute;
+  z-index: 1; /* under the panel / bottom sheet */
+  min-width: 150px;
+  padding: 8px 12px 9px;
+  transform: translate(-50%, calc(-100% - 14px));
+  border: 1px solid var(--k-rule);
+  border-radius: var(--k-radius);
+  background: var(--k-surface);
+  box-shadow: 0 6px 18px -10px color-mix(in oklch, var(--k-ink) 40%, transparent);
+  pointer-events: none;
+}
+.k-map-card[data-below] {
+  transform: translate(-50%, 14px);
+}
+.k-map-card-name {
+  font: 600 13px/1.25 var(--k-font-text);
+}
+.k-map-card-num {
+  margin-top: 2px;
+  font: var(--k-display-weight) 26px/1 var(--k-font-display);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--k-accent-ink);
+}
+.k-map-card-num small {
+  margin-left: 3px;
+  font: 12px var(--k-font-mono);
+  letter-spacing: 0;
+  color: var(--k-muted);
+}
+.k-map-card-rank {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--k-muted);
+}

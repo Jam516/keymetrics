@@ -1,0 +1,407 @@
+/*
+ * kit/numbers: big numbers and motion. Tokens only (kit/kit.css).
+ * Hero numerals are Fraunces light in ink, as the writing reports' big
+ * numbers, with tabular lining figures.
+ */
+
+/* ============================== BIG STAT =============================== */
+.k-numbers-stat {
+  padding-top: var(--k-3);
+  border-top: 1px solid var(--k-rule);
+}
+.k-numbers-stat-num {
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  font-size: clamp(48px, 12vw, 80px);
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--k-ink); /* as the reports' big numbers */
+}
+.k-numbers-stat-num[data-sep] {
+  letter-spacing: -0.01em;
+}
+.k-numbers-stat[data-size="md"] .k-numbers-stat-num {
+  font-size: clamp(40px, 9vw, 60px);
+}
+.k-numbers-stat-context {
+  margin-top: var(--k-3);
+  max-width: var(--k-measure);
+  font-size: var(--k-text-lg);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.k-numbers-stat-delta {
+  margin-top: var(--k-3);
+}
+.k-numbers-stat-source {
+  margin-top: var(--k-3);
+  font-size: var(--k-text-xs);
+  line-height: 1.4;
+  color: var(--k-muted);
+}
+
+/* ============================== COUNT UP =============================== */
+/* The hidden final value and the live value share one grid cell: the cell is
+   always as wide as the final value, so counting never shifts the layout. */
+.k-numbers-count {
+  display: inline-grid;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.k-numbers-count-size,
+.k-numbers-count-live {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+.k-numbers-count-size {
+  visibility: hidden;
+}
+.k-numbers-count-live {
+  text-align: right;
+}
+
+/* ============================= DELTA BADGE ============================= */
+.k-numbers-delta {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--k-ink);
+}
+.k-numbers-delta-arrow {
+  margin-right: 0.3em;
+  font-size: 0.8em;
+}
+.k-numbers-delta-val {
+  font-family: var(--k-font-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* colour means good/bad, never direction: neutral changes stay ink */
+.k-numbers-delta[data-tone="good"] :is(.k-numbers-delta-arrow, .k-numbers-delta-val) {
+  color: var(--k-good);
+}
+.k-numbers-delta[data-tone="bad"] :is(.k-numbers-delta-arrow, .k-numbers-delta-val) {
+  color: var(--k-bad);
+}
+.k-numbers-delta[data-tone="neutral"] :is(.k-numbers-delta-arrow, .k-numbers-delta-val) {
+  color: var(--k-ink);
+}
+.k-numbers-delta[data-tone="flat"] :is(.k-numbers-delta-arrow, .k-numbers-delta-val) {
+  color: var(--k-muted);
+}
+
+/* ============================ LIVE COUNTER ============================= */
+.k-numbers-live {
+  padding: 20px;
+  border-radius: var(--k-radius);
+  background: var(--k-panel);
+}
+.k-numbers-live-num {
+  min-height: 1em;
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  font-size: clamp(38px, 10vw, 56px);
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--k-ink); /* as the reports' big numbers */
+  white-space: nowrap;
+}
+.k-numbers-live-num small {
+  font: 500 15px var(--k-font-mono);
+  letter-spacing: 0;
+  color: var(--k-muted);
+}
+.k-numbers-live-label {
+  margin-top: var(--k-2);
+  font-size: var(--k-text-base);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.k-numbers-live-run {
+  margin-top: var(--k-3);
+  padding-top: var(--k-3);
+  border-top: 1px solid var(--k-rule);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.k-numbers-live-run[hidden] {
+  display: none;
+}
+.k-numbers-live-run b {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--k-ink);
+}
+.k-numbers-live-basis {
+  margin-top: var(--k-2);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--k-ink-2);
+}
+.k-numbers-live-source {
+  margin-top: var(--k-3);
+  font-size: var(--k-text-xs);
+  line-height: 1.4;
+  color: var(--k-muted);
+}
+
+/* =========================== BAR CHART RACE ============================ */
+.k-numbers-race {
+  --pitch: 30px;
+  --barh: 20px;
+  --rank: 22px;
+  --name: 128px;
+  --gap: 8px;
+  margin-top: var(--k-4);
+}
+.k-numbers-race-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--k-4);
+  margin-bottom: var(--k-3);
+}
+.k-numbers-race-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 104px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--k-grey);
+  border-radius: var(--k-radius);
+  background: var(--k-surface);
+  color: var(--k-ink);
+  font: 600 14px/1 var(--k-font-text);
+  cursor: pointer;
+}
+.k-numbers-race-play span {
+  font-size: 11px;
+}
+.k-numbers-race-play:disabled {
+  border-color: var(--k-rule);
+  color: var(--k-muted);
+  cursor: default;
+}
+.k-numbers-race-period {
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  font-size: clamp(36px, 9vw, 52px);
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--k-ink);
+  white-space: nowrap;
+}
+.k-numbers-race-rows {
+  position: relative;
+  /* the value carriers are full-width and slide right: never let them
+     widen the page (the plot clips its own; this covers the pinned rows) */
+  overflow-x: clip;
+}
+/* The plot is exactly `top` rows tall and clips: a row leaving the top N
+   glides out under the edge and never reaches the pinned area or scrubber. */
+.k-numbers-race-plot {
+  position: relative;
+  height: calc(var(--top) * var(--pitch));
+  overflow: hidden;
+}
+.k-numbers-race-plot .k-numbers-race-row {
+  position: absolute;
+  inset: 0 0 auto 0;
+  /* opaque, so an overtaking row covers the one it passes */
+  background: var(--k-paper);
+  transform: translateY(calc(var(--slot) * var(--pitch)));
+  transition: transform 200ms var(--k-ease);
+  will-change: transform;
+}
+.k-numbers-race-row {
+  display: grid;
+  grid-template-columns: var(--rank) var(--name) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gap);
+  height: var(--pitch);
+  font-size: 13px;
+  line-height: 1;
+}
+/* Only rows entering or leaving the top N fade: the content fades, the
+   opaque row keeps covering what it slides over. */
+.k-numbers-race-plot .k-numbers-race-row > * {
+  transition: opacity 200ms var(--k-ease);
+}
+.k-numbers-race-plot .k-numbers-race-row:is([data-state="leave"], [data-state="off"]) > * {
+  opacity: 0;
+}
+/* Pinned area: the neighbour and the highlight under a dashed gap marker.
+   It stays put; a row newly pinned fades in where it sits. */
+.k-numbers-race-pin {
+  position: relative;
+  /* as tall as the most rows any period pins (set by the island) */
+  height: calc(var(--pins, 2) * var(--pitch));
+  border-top: 1px dashed var(--k-muted);
+}
+.k-numbers-race-pin [data-in] {
+  animation: k-race-in 200ms var(--k-ease);
+}
+/* The annotation line under the period: one note tied to a period, with a
+   † on the row it names. Two lines are always reserved, so a note
+   appearing or wrapping never moves the bars. */
+.k-numbers-race-note {
+  min-height: calc(2 * 1.35em);
+  margin: 0 0 var(--k-2);
+  font-size: var(--k-text-sm);
+  line-height: 1.35;
+  color: var(--k-ink);
+  opacity: 0;
+  transition: opacity 200ms var(--k-ease);
+}
+.k-numbers-race-note[data-on] {
+  opacity: 1;
+}
+/* The dagger in a system face: Google's Inter puts U+2020 in its latin-ext
+   file too, declared first, so in Inter one † costs an 85 KB font download
+   on the page's critical path (tether's LCP went over budget). */
+.k-numbers-race-mark {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  color: var(--k-ink);
+  font-weight: 700;
+}
+/* The comparison: dark ink bar, ink label and value (never a second
+   accent), as RankedBars `compare`. */
+.k-numbers-race-row[data-cmp] .k-numbers-race-name {
+  color: var(--k-ink);
+  font-weight: 600;
+}
+/* …and a slimmer bar: a second cue besides colour (tether's judge once read
+   Tether and Circle as one colour) */
+.k-numbers-race-row[data-cmp] .k-numbers-race-bar {
+  inset: 25% 0;
+  background: var(--k-compare, var(--k-ink-2));
+}
+.k-numbers-race-row[data-cmp] .k-numbers-race-val {
+  color: var(--k-ink);
+  font-weight: 600;
+}
+@keyframes k-race-in {
+  from { opacity: 0; }
+}
+/* off-screen copy of every label, measured to size the label column */
+.k-numbers-race-measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-family: var(--k-chart-label-font);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+.k-numbers-race-measure > span {
+  display: block;
+  width: max-content;
+}
+.k-numbers-race-rank {
+  font: 12px/1 var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-muted);
+  text-align: right;
+}
+.k-numbers-race-name {
+  font-family: var(--k-chart-label-font);
+  /* the column fits the longest label; one wider than the cap wraps to a
+     second line (two 13px lines fit the 30px pitch), never an ellipsis */
+  overflow-wrap: anywhere;
+  line-height: 1;
+  color: var(--k-ink-2);
+}
+.k-numbers-race-track {
+  position: relative;
+  /* room for the value label at the end of the longest bar (set from the data) */
+  margin-right: var(--valw, 0px);
+  height: var(--barh);
+}
+.k-numbers-race-bar {
+  position: absolute;
+  inset: 0;
+  background: var(--k-grey);
+  transform: scaleX(var(--w));
+  transform-origin: left center;
+  transition: transform 200ms var(--k-ease);
+}
+/* full-width carrier: translateX(%) of its own width = % of the track */
+.k-numbers-race-at {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  transform: translateX(calc(var(--w) * 100%));
+  transition: transform 200ms var(--k-ease);
+  pointer-events: none;
+}
+.k-numbers-race-val {
+  padding-left: 6px;
+  font: 12px/1 var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-muted);
+  white-space: nowrap;
+}
+.k-numbers-race-row[data-hi] .k-numbers-race-name {
+  color: var(--k-ink);
+  font-weight: 600;
+}
+.k-numbers-race-row[data-hi] .k-numbers-race-bar {
+  background: var(--k-accent);
+}
+.k-numbers-race-row[data-hi] .k-numbers-race-val {
+  color: var(--k-accent-ink);
+  font-weight: 600;
+}
+.k-numbers-race-missing {
+  display: flex;
+  align-items: center;
+  height: var(--pitch);
+  margin: 0;
+  padding-left: calc(var(--rank) + var(--gap));
+  font-size: 13px;
+  color: var(--k-muted);
+}
+/* a 44px touch target: the track stays thin, the hit area is the box */
+.k-numbers-race-scrub {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: var(--k-1) 0 0;
+  accent-color: var(--k-accent);
+  cursor: pointer;
+}
+.k-numbers-race-ends {
+  display: flex;
+  justify-content: space-between;
+  font: 12px/1.2 var(--k-font-mono);
+  color: var(--k-muted);
+}
+@media (max-width: 480px) {
+  .k-numbers-race {
+    --pitch: 26px;
+    --barh: 16px;
+    --rank: 18px;
+    --name: 92px;
+    --gap: 6px;
+  }
+}
+/* A jump of more than one period, and every step under reduced motion,
+   snaps: no transition, no fade. */
+.k-numbers-race[data-snap] :is(.k-numbers-race-row, .k-numbers-race-row > *, .k-numbers-race-bar, .k-numbers-race-at, .k-numbers-race-note, .k-numbers-race-missing) {
+  transition: none;
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-numbers-race :is(.k-numbers-race-row, .k-numbers-race-row > *, .k-numbers-race-bar, .k-numbers-race-at, .k-numbers-race-note, .k-numbers-race-missing) {
+    transition: none !important;
+    animation: none !important;
+  }
+}

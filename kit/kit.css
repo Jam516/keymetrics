@@ -1,0 +1,630 @@
+/*
+ * keymetrics /trends kit: design tokens and the shared story parts.
+ *
+ * One look for every trend, and it is keymetrics.world's (Kofi, 2026-12-05):
+ * the site's header and footer, Inter for text, Fraunces (light) for display
+ * headings and big numbers, a white ground, ink #1f2328, muted #6b7280,
+ * rules #e5e7eb, and the writing reports' blue as the data accent. There are
+ * no skins: a project never restyles the page.
+ * Light theme only (dark mode is out of scope by Kofi's decision).
+ * Chart palettes are validated with the dataviz skill's validate_palette.js
+ * against --k-paper (see kit/palettes.ts).
+ */
+
+.kit {
+  /* neutrals: the writing reports' (content/reports/*.html :root) */
+  --k-paper: #ffffff;
+  --k-surface: #ffffff;
+  --k-panel: oklch(98.5% 0 0); /* the site's card ground, Tailwind neutral-50 */
+  --k-panel-hover: oklch(97% 0 0); /* neutral-100, the site's card hover */
+  --k-soft: #f0f1f3; /* the reports' highlighted row */
+  --k-ink: #1f2328; /* 15.8:1 on white */
+  --k-ink-2: #4b5563; /* 7.6:1: secondary text and the comparison mark */
+  --k-muted: #6b7280; /* 4.8:1: smallest text colour allowed */
+  --k-rule: #e5e7eb;
+  --k-grey: #d1d5db; /* context marks in charts (1.5:1, always direct-labelled) */
+  --k-focus: oklch(88.2% 0.059 254.128); /* the site's focus ring, blue-200 */
+
+  /* type: Inter and Fraunces, from next/font in app/(trends)/layout.tsx,
+     under the same variable names as the site (app/(site)/layout.tsx) */
+  --k-font-text: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  /* values and figures: Inter with tabular figures (the site has no mono) */
+  --k-font-mono: var(--k-font-text);
+  /* display headings and big numbers: Fraunces light, as the site's
+     "writing." heading, its card titles and the reports' big numbers */
+  --k-font-display: var(--font-serif), ui-serif, Georgia, serif;
+  --k-display-weight: 300;
+  --k-display-track: 0em;
+  --k-chart-label-font: var(--k-font-text);
+
+  /* type scale (px), tabular figures for every number */
+  --k-text-xs: 12px; /* floor for any text in the kit */
+  --k-text-sm: 14px; /* the site's text-sm */
+  --k-text-base: 16px;
+  --k-text-lg: 18px;
+  --k-text-xl: 20px;
+  --k-text-2xl: clamp(24px, 4vw, 30px);
+  --k-text-hero: clamp(34px, 6vw, 52px);
+
+  /* spacing: 4px base */
+  --k-1: 4px;
+  --k-2: 8px;
+  --k-3: 12px;
+  --k-4: 16px;
+  --k-5: 24px;
+  --k-6: 32px;
+  --k-7: 44px; /* the reports' section gap */
+  --k-8: 64px;
+
+  /* layout: the writing pages' reading column (760 px) for text and charts */
+  --k-column: 760px;
+  --k-measure: 760px;
+  --k-wide: 1040px; /* scrolly's two-column stage only */
+  --k-gutter: 4px; /* inside the site frame's own 32 px padding (px-1, as /writing/<slug>) */
+  --k-radius: 8px; /* the site's rounded-lg: panels, inputs, cards */
+  --k-radius-sm: 4px;
+
+  /* motion: 150–250 ms ease-out, never decorative */
+  --k-dur: 180ms;
+  --k-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* data colour: the writing reports' blue. #4f8df5 is 3.25:1 on white, so
+     it marks bars, lines and dots; text in the accent takes --k-accent-ink,
+     the ramp's #1c5cab (6.6:1). Highlight vs --k-grey: ΔE 23.8 normal
+     vision, 21.3 worst CVD (validate_palette.js, kit/palettes.ts). */
+  --k-accent: #4f8df5;
+  --k-accent-ink: #1c5cab;
+  --k-accent-soft: #e8f0fe; /* tints: a selected option, a highlighted row */
+  /* the comparison mark (RankedBars compare, the race): ink-2, never a
+     second accent */
+  --k-compare: var(--k-ink-2);
+  /* chart frame's top rule: none (the reports' figures sit under their
+     heading with no rule); kept as a token for project CSS */
+  --k-frame-rule: 0 solid transparent;
+
+  /* chart palettes (validated; see kit/palettes.ts) */
+  --k-cat-1: var(--k-accent);
+  --k-cat-2: #cc7d1b;
+  --k-cat-3: #009589;
+  --k-cat-4: #8a4fc9;
+  /* the reports' ramp #86b6ef → #0d366b, one step added before the dark end */
+  --k-seq-1: #86b6ef;
+  --k-seq-2: #5598e7;
+  --k-seq-3: #2a78d6;
+  --k-seq-4: #1c5cab;
+  --k-seq-5: #144a8c;
+  --k-seq-6: #0d366b;
+  --k-div-neg-3: #1c5cab;
+  --k-div-neg-2: #5598e7;
+  --k-div-neg-1: #b4d0f3;
+  --k-div-mid: #e5e7eb;
+  --k-div-pos-1: #e1a79f;
+  --k-div-pos-2: #d86357;
+  --k-div-pos-3: #be241f;
+
+  /* change judgement: colour means good or bad, never direction. Used only
+     when the caller says which direction is better (DeltaBadge, Ticker,
+     Waterfall `better`); otherwise a change is ▲/▼ and text in ink. */
+  --k-good: oklch(0.52 0.14 150); /* green, 5.1:1 on white */
+  --k-bad: oklch(0.44 0.16 8); /* brick crimson, 8.3:1 */
+
+  background: var(--k-paper);
+  color: var(--k-ink);
+  font-family: var(--k-font-text);
+  font-size: var(--k-text-base);
+  line-height: 1.6;
+}
+
+/* ================================ BASE ================================= */
+.kit *,
+.kit *::before,
+.kit *::after {
+  box-sizing: border-box;
+}
+.kit :where(h1, h2, h3, h4, p, figure, ol, ul) {
+  margin: 0;
+}
+.kit :focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--k-focus);
+  border-radius: var(--k-radius-sm);
+}
+.k-num {
+  font-family: var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.k-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit *,
+  .kit *::before,
+  .kit *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
+
+/* ============================ SERIES MARKS ============================= */
+.k-globe {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+.k-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 var(--k-text-xs) / 1.2 var(--k-font-text);
+  color: inherit;
+  text-decoration: none;
+}
+/* A quiet muted mark: the hub card's topic, the result card's series line. */
+.k-mark {
+  display: inline-block;
+  font: 500 var(--k-text-sm) / 1.4 var(--k-font-text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: var(--k-muted);
+  white-space: nowrap;
+}
+
+/* =============================== BACK ROW ============================== */
+/* "← Trends · 6 December 2026", as /writing/<slug> has "← Writing" and its date. */
+.k-back {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--k-4);
+  padding-bottom: var(--k-5);
+  font-size: var(--k-text-sm);
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+  color: var(--k-muted);
+}
+.k-back a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--k-dur) var(--k-ease);
+}
+.k-back a:hover,
+.k-back a:focus-visible {
+  color: var(--k-ink);
+}
+
+/* ============================ STORY HEADER ============================= */
+.k-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--k-2);
+  font: 500 var(--k-text-sm) / 1.4 var(--k-font-text);
+  letter-spacing: -0.01em;
+  color: var(--k-muted);
+}
+.k-headline {
+  margin-top: var(--k-2);
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  letter-spacing: var(--k-display-track);
+  font-size: var(--k-text-hero);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+/* figures in display text (<Figures>): no tracking, so "2.1" never closes up */
+.k-fig {
+  letter-spacing: 0;
+}
+.k-dek {
+  margin-top: var(--k-4);
+  max-width: var(--k-measure);
+  font-size: var(--k-text-lg);
+  line-height: 1.55;
+  color: var(--k-ink-2);
+  text-wrap: pretty;
+}
+.k-byline {
+  margin-top: var(--k-3);
+  font: var(--k-text-sm) / 1.4 var(--k-font-text);
+  color: var(--k-muted);
+}
+
+/* ============================ CHART FRAME ============================== */
+/* As the reports' figures: a heading (Inter 600, 18 px), a muted subtitle,
+   the chart, then a hairline and the source line. */
+.k-chart {
+  position: relative;
+  margin-top: var(--k-7);
+  border-top: var(--k-frame-rule);
+}
+.k-chart-title {
+  font: 600 18px / 1.35 var(--k-font-text);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.k-chart-sub {
+  margin-top: 2px;
+  font-size: var(--k-text-sm);
+  line-height: 1.45;
+  color: var(--k-muted);
+}
+.k-chart-note {
+  margin-top: var(--k-2);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--k-muted);
+}
+.k-chart-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px var(--k-4);
+  margin-top: var(--k-3);
+  padding-top: 10px;
+  border-top: 1px solid var(--k-rule);
+  font-size: var(--k-text-xs);
+  line-height: 1.45;
+  color: var(--k-muted);
+}
+
+/* ============================ RANKED BARS ============================== */
+.k-bars {
+  --name: 190px;
+  --gap: 8px;
+  --rowh: 12px;
+  --rowgap: 3px;
+  position: relative;
+  margin-top: var(--k-4);
+  padding: 52px 0 8px;
+}
+.k-bars-rows {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: var(--rowgap);
+  padding: 0;
+  list-style: none;
+}
+.k-bar-row {
+  display: grid;
+  grid-template-columns: var(--name) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gap);
+  height: var(--rowh);
+  font-size: 13px;
+  line-height: 1;
+}
+.k-bar-name {
+  overflow: hidden;
+  font-family: var(--k-chart-label-font);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--k-muted);
+}
+.k-bar-track {
+  position: relative;
+  height: 100%;
+}
+.k-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--k-grey);
+}
+/* The value label is a paper halo over the full row pitch, 1px into the row
+   below (whose bar is shorter, so never under it) so no sub-pixel seam is
+   left: the reference (median) line passes behind a column of labels, never
+   through them. */
+.k-bar-val {
+  position: absolute;
+  top: calc(var(--rowgap) / -2);
+  height: calc(var(--rowh) + var(--rowgap) + 1px);
+  display: flex;
+  align-items: center;
+  padding: 0 4px 0 5px;
+  background: var(--k-paper);
+  font: 12px/1 var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-muted);
+  white-space: nowrap;
+}
+.k-bar-row[data-hi] .k-bar-name {
+  color: var(--k-ink);
+  font-weight: 600;
+}
+.k-bar-row[data-hi] .k-bar {
+  background: var(--k-accent);
+}
+.k-bar-row[data-hi] .k-bar-val {
+  color: var(--k-accent-ink);
+  font-weight: 600;
+}
+.k-bar-row[data-you] .k-bar {
+  box-shadow: inset 0 0 0 1.5px var(--k-ink);
+}
+.k-bar-row[data-you] .k-bar-name {
+  color: var(--k-ink);
+  font-weight: 600;
+}
+.k-bar-row[data-you] .k-bar-name::after {
+  content: " ← you";
+  font-weight: 400;
+  color: var(--k-muted);
+}
+.k-bars-overlay {
+  position: absolute;
+  inset: 0 0 0 calc(var(--name) + var(--gap));
+  z-index: 1;
+  pointer-events: none;
+}
+.k-ref {
+  position: absolute;
+  top: 34px;
+  bottom: 0;
+  border-left: 1px dashed color-mix(in oklch, var(--k-ink) 60%, transparent);
+}
+.k-ref-top {
+  position: absolute;
+  font: 12px/1 var(--k-font-mono);
+  color: var(--k-ink);
+  white-space: nowrap;
+}
+/* sits under the bracket and above the first row, so the two never collide */
+.k-ref-top {
+  top: -2px;
+  right: 3px;
+  z-index: 2; /* above the bracket guide */
+  padding: 2px;
+  background: var(--k-paper);
+  color: var(--k-ink-2);
+}
+.k-bracket {
+  position: absolute;
+  top: 18px;
+  height: 8px;
+  border: 1.5px solid var(--k-accent);
+  border-bottom: none;
+}
+.k-bracket-guide {
+  /* drops from the bracket's left end to the bar it measures from */
+  position: absolute;
+  top: 26px;
+  bottom: 0;
+  border-left: 1.5px dotted var(--k-accent);
+}
+.k-bracket-label {
+  position: absolute;
+  bottom: 12px;
+  right: 0;
+  font: 12px/1 var(--k-font-mono);
+  color: var(--k-accent-ink);
+  white-space: nowrap;
+}
+.k-bracket-label b {
+  font-size: 14px;
+}
+@media (max-width: 480px) {
+  .k-bars {
+    --name: 46%; /* fits every borough name in full at 375px */
+    --rowh: 16px;
+    --rowgap: 5px;
+  }
+  .k-bar-row {
+    font-size: 13px;
+  }
+  .k-bar-name {
+    font-size: 12.5px;
+  }
+}
+
+/* =============================== LOOKUP ================================ */
+.k-lookup {
+  margin-top: var(--k-6);
+  padding: 20px;
+  border-radius: var(--k-radius);
+  background: var(--k-panel);
+}
+.k-lookup-label {
+  display: block;
+  font: 600 15px/1.3 var(--k-font-text);
+}
+.k-lookup-input {
+  width: 100%;
+  margin-top: var(--k-3);
+  padding: 14px;
+  border: 1px solid var(--k-grey);
+  border-radius: var(--k-radius);
+  background: var(--k-surface);
+  color: var(--k-ink);
+  font: 400 20px/1 var(--k-font-text);
+  outline: none;
+  transition: box-shadow var(--k-dur) var(--k-ease);
+}
+.k-lookup-input:focus {
+  box-shadow: 0 0 0 4px var(--k-focus);
+}
+.k-lookup-result {
+  margin-top: var(--k-4);
+  min-height: 108px;
+}
+/* No result yet (the server render, or an empty query): the result area is
+   only as tall as the hint. The card grows when a result appears, which only
+   happens after the reader types, so nothing shifts under them unasked.
+   (Was kit/components/lookup.css: a 52-byte stylesheet of its own cost every
+   page with a Lookup one more render-blocking request.) */
+.k-lookup-result:has(> .k-lookup-hint) {
+  min-height: 0;
+}
+.k-lookup-hint {
+  font-size: 14px;
+  color: var(--k-muted);
+}
+.k-lookup-num {
+  /* big numbers: Fraunces light, as the reports' headline figure */
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  font-size: 48px;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--k-ink); /* as the reports' big numbers */
+}
+.k-lookup-num small {
+  margin-left: 4px;
+  font: 14px var(--k-font-text);
+  letter-spacing: 0;
+  color: var(--k-muted);
+}
+.k-lookup-line {
+  margin-top: var(--k-2);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.k-lookup-url {
+  margin-top: 10px;
+  font: 12px/1.3 var(--k-font-mono);
+  color: var(--k-muted);
+  overflow-wrap: anywhere;
+}
+
+
+/* ============================ SOCIAL CARD ============================== */
+/*
+ * HTML preview of the 1200×630 card; container units scale it like the PNG
+ * (1cqw = 12px at 1200). Same box as the PNG (kit/share/og.tsx): padding
+ * 44/54/34/84 px, then head, body and credit as three grid rows. The body is
+ * the 1fr row and the credit its own auto row, so the sentence or the bars
+ * can never reach the credit line. On X it shows at ~350px wide.
+ * (The cards are redesigned in phase 2 of the site-look change.)
+ */
+.k-og-wrap {
+  container-type: inline-size;
+}
+.k-og {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  aspect-ratio: 1200 / 630;
+  padding: 3.67cqw 4.5cqw 2.83cqw 7cqw;
+  overflow: hidden;
+  border: 1px solid var(--k-rule);
+  border-radius: var(--k-radius);
+  background: var(--k-paper);
+  color: var(--k-ink);
+}
+.k-og::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2cqw;
+  background: var(--k-accent);
+}
+.k-og-top,
+.k-og-bot {
+  display: flex;
+  gap: 3cqw;
+  justify-content: space-between;
+  align-items: center;
+  font: 500 3.4cqw/1 var(--k-font-text);
+  color: var(--k-muted);
+}
+.k-og .k-mark {
+  font-size: 3.4cqw;
+}
+.k-og .k-globe {
+  width: 3cqw;
+  height: 3cqw;
+  margin-right: 1cqw;
+}
+.k-og-mark {
+  display: inline-flex;
+  align-items: center;
+  color: var(--k-ink);
+}
+.k-og-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 4cqw;
+  min-height: 0;
+  padding-top: 2cqw;
+}
+.k-og-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--og-gap, 1.2cqw);
+  align-self: center;
+}
+.k-og-line {
+  /* --og-line / --og-big / --og-gap: the PNG's fitted sizes, set by
+     SocialCard when asked to fit (kit/share/card-fit.ts) */
+  font: 600 var(--og-line, 4.5cqw) / 1.08 var(--k-font-text);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.k-og-big {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  font-size: var(--og-big, 19cqw);
+  line-height: 0.8;
+  font-variant-numeric: lining-nums;
+  color: var(--k-accent-ink);
+  white-space: nowrap;
+}
+.k-og[data-long] .k-og-big {
+  font-size: var(--og-big, calc(19cqw * 0.82));
+}
+.k-og-x {
+  margin-left: 0.04em;
+  font-size: 0.6em;
+}
+.k-og-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2.4cqw;
+}
+.k-og-bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: 1cqw;
+  min-width: 11.5cqw;
+  white-space: nowrap;
+  font: 600 3cqw/1.05 var(--k-font-text);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.k-og-bar i {
+  display: block;
+  height: var(--h); /* set in cqw by SocialCard (tallest bar 19cqw) */
+  border-radius: 0.33cqw 0.33cqw 0 0;
+  background: var(--k-grey);
+}
+.k-og-bar[data-hi] i {
+  background: var(--k-accent);
+}
+.k-og-bar span {
+  font-weight: 500;
+  color: var(--k-muted);
+}
+.k-og-bar b {
+  color: var(--k-muted);
+}
+.k-og-bar[data-hi] b {
+  color: var(--k-accent-ink);
+}
+.k-og-bot {
+  margin-top: 2.83cqw;
+}

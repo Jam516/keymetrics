@@ -1,0 +1,288 @@
+{
+  "slug": "tether",
+  "title": "Tether Sovereignty",
+  "hook": "Tether, the stablecoin company, keeps most of its reserves in US Treasury bills, short-term loans to the US government. I lined its bills up against every country’s in the Treasury’s own figures: Tether’s $122.8 billion is second only to the Cayman Islands.",
+  "topic": "Money",
+  "template": "chart-story",
+  "status": "draft",
+  "published": "2026-12-06",
+  "sources": [
+    {
+      "name": "US Treasury, TIC Table 3: U.S. Treasury Securities Held by Foreign Residents (all countries, total, long-term and short-term holdings)",
+      "url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table3.txt",
+      "period": "Jan 2020 – Sep 2026 (monthly, end of month)",
+      "retrieved": "2026-12-04",
+      "licence": "US government work, public domain",
+      "note": "Short-term holdings (for_st_treas_pos) are Treasury bills reported by US custodians on form BL-2."
+    },
+    {
+      "name": "Tether, quarterly reserves reports with independent accountant's assurance opinion (Moore Cayman Jun–Sep 2021, MHA Cayman Dec 2021–Mar 2022, BDO from Jun 2022)",
+      "url": "https://tether.to/en/transparency/",
+      "period": "30 Jun 2021 – 30 Sep 2026 (quarter-ends)",
+      "retrieved": "2026-12-04",
+      "licence": "Published by Tether; figures quoted for reporting, PDFs not redistributed",
+      "note": "Reports tab. Each figure's PDF and page are listed in data/public/stablecoin_tbills.json."
+    },
+    {
+      "name": "Circle, USDC monthly examination reports (Grant Thornton, then Deloitte)",
+      "url": "https://www.circle.com/transparency",
+      "period": "Sep 2022 – Sep 2026 (quarter-end months)",
+      "retrieved": "2026-12-04",
+      "licence": "Published by Circle; figures quoted for reporting, PDFs not redistributed"
+    },
+    {
+      "name": "SEC EDGAR, Circle Reserve Fund (BlackRock Funds, series S000077205) Form N-MFP3",
+      "url": "https://efts.sec.gov/LATEST/search-index?q=%22Circle%20Reserve%20Fund%22&forms=N-MFP3",
+      "period": "Jun 2024 – Sep 2026 (quarter-end months)",
+      "retrieved": "2026-12-04",
+      "licence": "US government filing system, public domain"
+    },
+    {
+      "name": "US Treasury, TIC Country, Area and Organizational Codes (revision of November 2022)",
+      "url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/fctry-nov2022.pdf",
+      "period": "Nov 2022 revision",
+      "retrieved": "2026-12-04",
+      "licence": "US government work, public domain",
+      "note": "Lists El Salvador (code 31089) under Latin America; Anguilla, Barbados, Jamaica and Trinidad and Tobago under Caribbean."
+    },
+    {
+      "name": "US Treasury, TIC Table 5: Major Foreign Holders of Treasury Securities, and its history (mfhhis01)",
+      "url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table5.txt",
+      "period": "Jan 2000 – Sep 2026 (monthly)",
+      "retrieved": "2026-12-04",
+      "licence": "US government work, public domain",
+      "note": "Used only to reconcile Table 3: Table 5 matches it in every month it covers (Sep 2025 – Sep 2026); the history file differs only by later revisions."
+    },
+    {
+      "name": "US Treasury, Foreign Portfolio Holdings of U.S. Securities as of June 28, 2024 (annual SHL benchmark survey), Appendix Table A7",
+      "url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/shl2024r.pdf",
+      "period": "28 June 2024",
+      "retrieved": "2026-12-04",
+      "licence": "US government work, public domain",
+      "note": "Table A7: Foreign Holdings of U.S. Treasury Securities, by Country and Type of Treasury Security, billions of dollars; column 'Treasury ST Debt'. '*' = more than zero but under $500 million."
+    },
+    {
+      "name": "US Treasury, Foreign Portfolio Holdings of U.S. Securities as of June 30, 2025 (annual SHL benchmark survey), Appendix Table A7",
+      "url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/shl2025r.pdf",
+      "period": "30 June 2025",
+      "retrieved": "2026-12-04",
+      "licence": "US government work, public domain",
+      "note": "As the June 2024 survey. Unlike the monthly Table 3, the survey has a row for El Salvador."
+    },
+    {
+      "name": "Tether, press release on its Q1 2026 reserves report, 1 May 2026",
+      "url": "https://tether.io/news/tether-posts-1-04b-q1-2026-profit-despite-highly-volatile-global-markets-reaches-all-time-highs-8-23b-reserve-buffer-and-maintains-u-s-treasury-heavy-backing/",
+      "period": "31 March 2026 figures, published 1 May 2026",
+      "retrieved": "2026-12-04",
+      "licence": "Published by Tether; quoted for reporting",
+      "note": "Quoted only for Tether's own rank claim (\"the 17th largest holder of U.S. Treasuries globally\")."
+    },
+    {
+      "name": "Tether, press release on its Q3 2026 reserves report, 30 October 2026",
+      "url": "https://tether.io/news/tether-generates-1-5-billion-in-q3-net-operating-profit-as-reserve-buffer-doubles-to-almost-8-billion/",
+      "period": "30 September 2026 figures, published 30 October 2026",
+      "retrieved": "2026-12-04",
+      "licence": "Published by Tether; quoted for reporting",
+      "note": "Quoted only for Tether's own headline figure (\"Direct and indirect holdings of U.S. Treasury bills total $132.4 billion\")."
+    }
+  ],
+  "methods": "Holdings mean Treasury securities owned outright. For Tether, the 'U.S. Treasury Bills' line of each quarterly reserves report, read from the PDF by hand and checked two ways: the figure appears on the cited page, and the cash-and-equivalents lines add up to the report's subtotal to the dollar. For Circle, Treasuries owned in the Circle Reserve Fund plus those held outside it, on the report date closest to month-end; each report's security-by-security rows add up to its totals, and the in-fund figure matches the fund's SEC filing. Reverse repos (cash lent against Treasury collateral) and money market fund shares are not counted. Countries come from TIC Table 3, every individual country (not regional totals or international organisations), compared at the same quarter-end month as the reports. A country's line sums every holder US custodians report there, so Tether, one company, is set against whole countries: the ranks are a measure of scale, not a league of holders. The main ranking compares Tether's bills with each country's short-term holdings (bills), matching on maturity; the total ranking uses all Treasuries. TIC records holdings by the country of the holder its custodian reports, so Tether appears to be inside the data already: in the monthly British Virgin Islands line from June 2024 to February 2025, and since March 2025 in what is left of 'Total Latin America' after the twelve countries TIC lists separately (El Salvador is not one of them). As a sensitivity, Tether's part is removed from the monthly British Virgin Islands line for June 2024 to February 2025 (the amount above the line's May 2024 level, capped at Tether's bills). The June 2024 annual survey cuts against that step (it counts $22 billion of BVI short-term Treasuries against the monthly line's $70.9 billion), and the removal changes none of Tether's ranks. The Latin American remainder is not a country and is not ranked. Before June 2024 most of Tether's bills do not show up in the British Virgin Islands line (in two quarters, the last of 2021 and the third of 2022, the Bahamas line rose about as much as they did), and nothing is removed. The annual benchmark surveys of June 2024 and June 2025 (Table A7, short-term Treasuries by country, El Salvador included) are read from the PDFs by build.py and compared with the monthly lines at the same month. Circle and its reserve fund are US residents, so TIC does not count their Treasuries as foreign; Circle appears only as a comparison.",
+  "claims": [
+    {
+      "id": "tether-tbills-2026q3",
+      "text": "Tether held $122.8 billion of US Treasury bills directly at 30 September 2026.",
+      "value": 122.84,
+      "unit": "US$ billion",
+      "derivation": "Tether International reserves report as of 30 Sep 2026 (BDO Advisory Services ISAE 3000R opinion, file ISAE_3000R_-_Opinion_Tether_International_Financial_Figure_30-09-2026.pdf on tether.to/en/transparency), PDF page 9, line 'U.S. Treasury Bills' = 122,839,738,995; divided by 1e9 and rounded.",
+      "sourceIndex": 1
+    },
+    {
+      "id": "tether-tbills-2021q2",
+      "text": "Tether held $15.3 billion of US Treasury bills at 30 June 2021.",
+      "value": 15.28,
+      "unit": "US$ billion",
+      "derivation": "Tether Holdings consolidated reserves report as of 30 Jun 2021 (Moore Cayman assurance, file tether_assuranceconsolidated_reserves_report_2021-06-30.pdf on tether.to/en/transparency), PDF page 5, line 'Treasury Bills' (footnote: U.S. treasury bills under 90 days) = $15,279,528,705; divided by 1e9.",
+      "sourceIndex": 1
+    },
+    {
+      "id": "tether-rank-bills",
+      "text": "Ranked against countries' holdings of short-term Treasuries, Tether would be 2nd in September 2026, behind only the Cayman Islands.",
+      "value": 2,
+      "unit": "rank",
+      "derivation": "TIC Table 3, date 2026-09, column for_st_treas_pos, individual countries only (no 'Total', 'Memo', 'All Countries', international or 'Of Which' rows; 60 countries with values). Largest: Cayman Islands 225,492; Ireland 105,915 ($ millions). Tether's 122,840 million (tether-tbills-2026q3) falls between them: 2nd. No adjustment applies in Sep 2026: Tether's bills are in the Latin America remainder, which is not a country row.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "tether-rank-total",
+      "text": "Ranked against countries' total Treasury holdings, Tether would be 19th in September 2026.",
+      "value": 19,
+      "unit": "rank",
+      "derivation": "As tether-rank-bills, using column for_treas_pos: 18 countries hold more than 122,840 million (the 18th, Saudi Arabia, holds 135,904 million; the next, Bermuda, holds 108,516 million), so Tether is 19th.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "bvi-drop-2025-03",
+      "text": "British Virgin Islands short-term Treasury holdings fell by $80.9 billion between February and March 2025.",
+      "value": -80.9,
+      "unit": "US$ billion",
+      "derivation": "TIC Table 3, British Virgin Islands (code 35807), for_st_treas_pos 2025-03 = 19,694 minus 2025-02 = 100,622 = -80,928 million; divided by 1000.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "latam-unlisted-rise-2025-03",
+      "text": "Short-term Treasuries held in Latin American countries TIC does not list separately, which include El Salvador, rose from $1.7 billion in February 2025 to $85.5 billion in March 2025.",
+      "value": 85.5,
+      "unit": "US$ billion",
+      "derivation": "TIC Table 3, for_st_treas_pos: Total Latin America (39942) minus Argentina, Brazil, Chile, Colombia, Costa Rica, Ecuador, Guatemala, Mexico, Panama, Peru, Uruguay, Venezuela. 2025-02: 49,344 - 47,639 = 1,705; 2025-03: 136,977 - 51,438 = 85,539 ($ millions). That these 12 are TIC's listed Latin American countries and that El Salvador (31089) is in the region: TIC country-code list, Nov 2022 (source 4).",
+      "sourceIndex": 0
+    },
+    {
+      "id": "circle-treasuries-2026-09",
+      "text": "Circle's USDC reserves held $27.1 billion of Treasuries directly at 30 September 2026.",
+      "value": 27.12,
+      "unit": "US$ billion",
+      "derivation": "Circle USDC examination report for September 2026 (file '2026 USDC_Examination Report September 26.pdf' on circle.com/transparency), report date 30 Sep 2026: TOTAL U.S. TREASURY SECURITIES in 'Circle Reserve Fund assets as of September 30, 2026' (PDF page 4) 25,361,578,416 plus TOTAL U.S. TREASURY SECURITIES in 'Other USDC reserve assets as of September 30, 2026' (PDF page 5) 1,757,678,272 = 27,119,256,688; excludes U.S. Treasury repurchase agreements (36,654,000,000) and cash. Divided by 1e9. The in-fund figure matches the fund's N-MFP3 for 30 Sep 2026 (U.S. Treasury Debt 25,361,578,415).",
+      "sourceIndex": 2
+    },
+    {
+      "id": "circle-first-itemised",
+      "text": "Circle: no itemised figure before Q3 2022",
+      "value": 2022,
+      "unit": "year (Q3)",
+      "derivation": "The race's missing-figure note for Circle; Q3 2022 is July to September 2022. Circle's monthly USDC reports on circle.com/transparency (Grant Thornton examinations, 2022 files named '2022 USDC Circle Grant Thornton Report <Month>.pdf'). The June 2022 report (as of June 30, 2022; 3 pages) gives no Treasury line: Circle's assertion on PDF page 3 states only USDC in circulation and the 'Total fair value of US Dollar denominated assets held on behalf of USDC holders', in accounts 'limited to cash and short-dated US government obligations' (that page's text layer is font-shifted: each letter is 3 places along the alphabet, e.g. '7RWDO' = 'Total'). The first report that itemises Treasuries is July 2022 (as of July 31, 2022; 5 pages): PDF page 4, 'U.S. TREASURY SECURITIES OWNED' listed by CUSIP, 'TOTAL U.S. TREASURY SECURITIES OWNED 42,373,557,970'. August 2022 has the same section. The race uses quarter-end months only, so Circle's first bar is September 2022 (as of September 30, 2022, PDF page 4: TOTAL U.S. TREASURY SECURITIES OWNED 38,266,665,983, i.e. $38.3bn) and the quarters before it in the race (Q2 2021 to Q2 2022) have no Circle figure. July 2022 falls in Q3 2022, so no itemised figure exists before Q3 2022.",
+      "sourceIndex": 2
+    },
+    {
+      "id": "race-period",
+      "text": "US Treasury bills held, US$ billion: every country in the US Treasury’s figures against Tether’s own reports, quarter-ends, Q2 2021 to Q3 2026",
+      "value": 22,
+      "unit": "quarter-ends",
+      "derivation": "The race's subtitle period. The race shows one frame per quarter-end month (March, June, September, December) of TIC Table 3, from 2021-06 (Q2 2021, the quarter of Tether's first T-bill figure, claim tether-tbills-2021q2) to 2026-09 (Q3 2026, the latest month in slt_table3.txt when retrieved on 2026-12-04, as in the sources entry 'Jan 2020 – Sep 2026'). 2021 has 3 quarter-ends from June (Jun, Sep, Dec), 2022 to 2025 are 4 years of 4 (16), and 2026 has 3 (Mar, Jun, Sep): 22 frames.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "tether-headline-2026q3",
+      "text": "Tether's release of 30 October 2026 puts its direct and indirect holdings of US Treasury bills at $132.4 billion at 30 September 2026; in its reserves report, that is its bills plus overnight reverse repos.",
+      "value": 132.4,
+      "unit": "US$ billion",
+      "derivation": "Tether press release, 30 October 2026 (source 'Tether, press release on its Q3 2026 reserves report'): 'Direct and indirect holdings of U.S. Treasury bills total $132.4 billion.' It matches Tether's reserves report for 30 Sep 2026 (tether.to/en/transparency, the Q3 2026 ISAE 3000R opinion PDF; file and page in data/public/stablecoin_tbills.json), PDF page 9: U.S. Treasury Bills 122,839,738,995 + Overnight Reverse Repurchase Agreements 9,518,706,336 = 132,358,445,331, i.e. 132.4 billion (term reverse repos are not included).",
+      "sourceIndex": 9
+    },
+    {
+      "id": "cayman-ireland-bills-2026-09",
+      "text": "In September 2026 the Cayman Islands held $225.5 billion of short-term Treasuries and Ireland $105.9 billion.",
+      "value": 225.49,
+      "unit": "US$ billion",
+      "derivation": "TIC Table 3, date 2026-09, column for_st_treas_pos: Cayman Islands 225,492 and Ireland 105,915 ($ millions); divided by 1000 and rounded to one decimal.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "tether-rank-bills-2021q2",
+      "text": "In June 2021, at its first figure, Tether would have ranked 14th among holders of short-term Treasuries: 13 countries held more.",
+      "value": 14,
+      "unit": "rank",
+      "derivation": "TIC Table 3, date 2021-06, for_st_treas_pos, individual countries only (as tether-rank-bills). Countries above Tether's 15,280 million (tether-tbills-2021q2), $ millions: Ireland 130,042; Cayman Islands 118,798; Luxembourg 101,523; United Kingdom 66,846; Japan 65,311; Bermuda 32,624; Belgium 31,523; Switzerland 31,184; United Arab Emirates 26,508; Saudi Arabia 23,946; Hong Kong 21,468; France 19,180; Canada 17,754. Next below: Mexico 13,437. 13 countries above, so Tether is 14th.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "tether-passed-countries",
+      "text": "Of the 13 countries ahead of Tether in June 2021, it had passed 12 by September 2026; only the Cayman Islands is still ahead.",
+      "value": 12,
+      "unit": "countries",
+      "derivation": "The 13 countries in tether-rank-bills-2021q2, compared with Tether's 122,840 million at 2026-09 (TIC Table 3, for_st_treas_pos 2026-09, $ millions): Cayman Islands 225,492 (still ahead); below Tether: Ireland 105,915, United Kingdom 105,567, Luxembourg 87,333, Belgium 79,911, Switzerland 59,590, United Arab Emirates 58,387, Bermuda 47,348, Canada 37,427, Japan 32,373, Hong Kong 30,972, Saudi Arabia 23,114, France 21,421. The quarter shown next to each country on the page is the first quarter-end from which Tether's bills stayed above that country's short-term holdings at every later quarter-end (Tether's quarterly reports against TIC Table 3 at the same month): Canada and France Q3 2021; United Arab Emirates and Saudi Arabia Q4 2021; Bermuda and Hong Kong Q1 2023; Switzerland Q3 2023; Belgium Q4 2023; United Kingdom Q3 2024; Luxembourg Q1 2025; Ireland Q2 2025; Japan Q2 2026.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "latam-unlisted-share-range",
+      "text": "At every quarter-end from March 2025 to September 2026, short-term Treasuries held in unlisted Latin America equalled between 76% and 87% of Tether's attested T-bills.",
+      "value": 76,
+      "unit": "%",
+      "derivation": "Latin America unlisted remainder (as latam-unlisted-2026-09: Total Latin America minus the 12 listed countries, for_st_treas_pos) divided by Tether's U.S. Treasury Bills for the same quarter-end, $ millions: 2025-03 85,539 / 98,524 = 86.82%; 2025-06 90,215 / 105,519 = 85.5%; 2025-09 89,155 / 112,417 = 79.3%; 2025-12 94,244 / 122,326 = 77.0%; 2026-03 91,422 / 117,036 = 78.1%; 2026-06 87,918 / 114,961 = 76.48%; 2026-09 104,362 / 122,840 = 85.0%. Range 76.48% to 86.82%, rounded to whole percent: 76% to 87%. Tether figures: each quarter's reserves report (data/public/stablecoin_tbills.json lists PDF and page).",
+      "sourceIndex": 0
+    },
+    {
+      "id": "tether-rank-history",
+      "text": "Tether ranked 3rd on short-term Treasuries, behind the Cayman Islands and Japan, at every quarter-end from June 2025 to March 2026, and has been 2nd since June 2026.",
+      "value": 3,
+      "unit": "rank",
+      "derivation": "As tether-rank-bills, at each quarter-end (TIC Table 3 for_st_treas_pos, $ millions, against Tether's U.S. Treasury Bills for the same date). Countries above Tether: 2025-06 (Tether 105,519): Cayman Islands 154,708, Japan 130,513. 2025-09 (112,417): Cayman 154,710, Japan 133,177. 2025-12 (122,326): Cayman 154,849, Japan 139,260. 2026-03 (117,036): Japan 151,794, Cayman 148,868. 2026-06 (114,961): Cayman 173,419 only (next, Ireland 108,811). 2026-09 (122,840): Cayman 225,492 only. In 2025-03 (98,524) it was 4th (Cayman 144,776, Japan 123,439, Ireland 103,863 above). No British Virgin Islands adjustment applies in these months.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "japan-bills-2026",
+      "text": "Japan's short-term Treasury holdings fell from $151.8 billion in March 2026 to $32.4 billion in September 2026, six months later.",
+      "value": 32.4,
+      "unit": "US$ billion",
+      "derivation": "TIC Table 3, Japan, for_st_treas_pos: 2026-03 = 151,794; 2026-06 = 70,452; 2026-09 = 32,373 ($ millions); divided by 1000 and rounded to one decimal. March to September is six months.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "tether-reserves-2026q3",
+      "text": "Tether's reserves totalled $191.5 billion at 30 September 2026, of which $122.8 billion was US Treasury bills (weighted average maturity under 90 days), its only US Treasury holding; the rest includes reverse repo, Bitcoin, gold, public equities and secured loans.",
+      "value": 191.45,
+      "unit": "US$ billion",
+      "derivation": "Tether reserves report 30 Sep 2026 (file as tether-tbills-2026q3), PDF page 9: 'Total Assets (1+2+3+4+5+6+7)' = 191,451,091,374, divided by 1e9. Same page lists U.S. Treasury Bills 122,839,738,995; Overnight and Term Reverse Repurchase Agreements 9,518,706,336 and 7,177,537,907; Non-US Treasury Bills 21,981,521; Cash & Bank Deposits 20,427,407; Corporate Bonds 63,881,392; Precious Metals 19,084,651,736; Bitcoin 8,367,170,264; Public Equities 4,177,803,686; Other Investments 6,004,074,506; Secured Loans 14,175,117,624. Footnote 4: the bills line is U.S. Treasury Bills with a weighted average maturity of less than 90 days; no other line is a US Treasury security.",
+      "sourceIndex": 1
+    },
+    {
+      "id": "tether-relocation-2025-01",
+      "text": "Tether's reports say its group moved from the British Virgin Islands to El Salvador in January 2025, two months before the March 2025 shift in the TIC lines.",
+      "value": 2025,
+      "unit": "year",
+      "derivation": "Tether consolidated reserves report as of 31 Dec 2024 (BDO opinion dated 31 Jan 2025, file ISAE_3000R_-_Opinion_on_Tether_Consolidated_Financials_Figures_31.12.2024.pdf on tether.to/en/transparency): 'successfully relocated from the British Virgin Islands to El Salvador in January 2025'. January to March 2025 is two months; the TIC shift is bvi-drop-2025-03 and latam-unlisted-rise-2025-03.",
+      "sourceIndex": 1
+    },
+    {
+      "id": "tether-assurance-type",
+      "text": "Tether's figures carry an accountant's reasonable-assurance opinion under ISAE 3000 (Revised) on one day's reserves report, from Moore Cayman and MHA Cayman up to March 2022 and from BDO since June 2022; it is not an audit.",
+      "value": 3000,
+      "unit": "standard number",
+      "derivation": "Signer of each of the 22 quarterly reports the page uses (tether.to/en/transparency, Reports tab): 30 Jun and 30 Sep 2021 Moore Cayman (tether_assuranceconsolidated_reserves_report_2021-06-30.pdf, tether-assurance-sept-30-2021.pdf); 31 Dec 2021 and 31 Mar 2022 MHA Cayman, 'the trading name for MHA MacIntyre Hudson Cayman Ltd' (Tether_Assurance-12-31-21.pdf, Tether_Assurance_Consolidated_Reserves_Report_2022-03-31__3_.pdf); 30 Jun 2022 to 30 Sep 2025 BDO Italia S.p.A. (first: Std_ISAE_3000R_Opinion_30-6-2022_RC134792022BD0303.pdf); 31 Dec 2025 to 30 Sep 2026 BDO Advisory Services S.r.l. Every one names ISAE 3000 (Revised) and says the work obtains 'reasonable assurance'; e.g. the 30 Sep 2026 opinion (file as tether-tbills-2026q3), page 1: 'engaged ... to perform a reasonable assurance' engagement under 'ISAE 3000 Revised'. Reporting date: 'limited to a point in time' (page 8). analysis/tether.py SIGNERS checks the signer, standard and phrase in every report on each build.",
+      "sourceIndex": 1
+    },
+    {
+      "id": "shl-elsalvador-2025-06",
+      "text": "The Treasury's June 2025 annual survey counts $88 billion of short-term Treasuries held in El Salvador, up from under $0.5 billion in the June 2024 survey.",
+      "value": 88,
+      "unit": "US$ billion",
+      "derivation": "shl2025r.pdf, Appendix Table A7 (Foreign Holdings of U.S. Treasury Securities, by Country and Type of Treasury Security, billions of dollars), row El Salvador: Total 89, Treasury ST Debt 88. shl2024r.pdf, Table A7, El Salvador: Total 1, ST Debt '*' (the table's footnote: greater than zero but less than $500 million).",
+      "sourceIndex": 7
+    }
+  ],
+  "card": {
+    "before": "Against every country’s T-bills, Tether ranks",
+    "big": "2",
+    "suffix": "nd",
+    "after": "behind only the Cayman Islands",
+    "bars": [
+      {
+        "label": "Cayman Islands",
+        "value": 225.5,
+        "display": "$225.5bn"
+      },
+      {
+        "label": "Tether",
+        "value": 122.8,
+        "display": "$122.8bn",
+        "hi": true
+      },
+      {
+        "label": "Ireland",
+        "value": 105.9,
+        "display": "$105.9bn"
+      }
+    ],
+    "source": "US TIC · Tether · Sep 2026",
+    "alt": "Ranked against every country’s US Treasury bills, Tether’s $122.8 billion is second only to the Cayman Islands. A rank chart, quarter by quarter from June 2021 to September 2026: Tether’s blue line climbs, with setbacks, from 14th to 2nd through grey lines for the 13 countries that held more bills in June 2021, passing all but the Cayman Islands."
+  },
+  "tools": [
+    {
+      "name": "Next.js 16",
+      "url": "https://nextjs.org"
+    },
+    {
+      "name": "Claude Code",
+      "url": "https://claude.com/claude-code"
+    }
+  ]
+}

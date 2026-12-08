@@ -1,0 +1,14 @@
+# Keep CLI preview uploads small: never upload raw data, local builds or worktrees.
+.claude/worktrees
+node_modules
+.next
+projects/*/data/raw
+projects/*/.crew
+projects/*/.judge
+projects/*/assets/*.mp4
+projects/*/assets/*.webm
+kit/demo/.raw
+test-results
+playwright-report
+.lighthouseci
+.env*

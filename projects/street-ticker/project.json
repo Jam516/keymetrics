@@ -1,0 +1,167 @@
+{
+  "slug": "street-ticker",
+  "title": "House Prices by Street",
+  "hook": "I ranked 2,136 postcode districts in England and Wales by how fast their house prices rose since 1995: Hackney’s E5 is joint first at 16.2 times, Middlesbrough’s TS1 joint last at 2.8 times. That’s before inflation; everyday prices rose 2.1 times over the same years.",
+  "topic": "Housing",
+  "template": "lookup",
+  "status": "draft",
+  "published": "2026-12-06",
+  "sources": [
+    {
+      "name": "HM Land Registry, Price Paid Data (complete file)",
+      "url": "https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads",
+      "period": "January 1995 to April 2026 (sales registered by the file of 27 November 2026; later months dropped as not yet fully registered)",
+      "retrieved": "2026-12-04",
+      "licence": "Open Government Licence v3.0 (Contains HM Land Registry data © Crown copyright and database right 2026); address data also subject to Royal Mail PAF and Ordnance Survey rights, used under Land Registry's terms for residential property price information"
+    },
+    {
+      "name": "ONS, CPI INDEX 00: ALL ITEMS 2015=100 (D7BT)",
+      "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt/mm23",
+      "period": "January 1995 to April 2026 (monthly series January 1988 to October 2026)",
+      "retrieved": "2026-12-04",
+      "licence": "Open Government Licence v3.0"
+    },
+    {
+      "name": "ONS, ONS Postcode Directory (November 2026)",
+      "url": "https://www.arcgis.com/home/item.html?id=c30935856807445cb57da840abf54b29",
+      "period": "November 2026 edition (live and terminated postcodes)",
+      "retrieved": "2026-12-04",
+      "licence": "Open Government Licence v3.0; contains OS data © Crown copyright and database right 2026 and Royal Mail data © Royal Mail copyright and database right 2026"
+    },
+    {
+      "name": "HM Land Registry and ONS, UK House Price Index (full file, September 2026)",
+      "url": "https://publicdata.landregistry.gov.uk/market-trend-data/house-price-index-data/UK-HPI-full-file-2026-09.csv",
+      "period": "January 1995 to September 2026 (annual means 1995 to 2025 used)",
+      "retrieved": "2026-12-04",
+      "licence": "Open Government Licence v3.0"
+    }
+  ],
+  "methods": "We used every sale in HM Land Registry's Price Paid file from January 1995 to April 2026: category A (standard sales at market value) only, houses (detached, semi-detached, terraced) and flats kept apart. Sales after April 2026 are left out because they are not yet fully registered. The same home is the same house number or name, flat number, street and postcode; each pair of consecutive sales of a home is a repeat sale. We dropped pairs held under six months, pairs where the property type or tenure changed, extreme price changes (five median absolute deviations from similar pairs), pairs whose first sale was a new build, and pairs where three or more new homes were sold in the same postcode between the two sales (a sign of rebuilding). Indices use the Case-Shiller weighted repeat-sales method. England and Wales is fitted on its own; each local authority as a deviation from England and Wales, and each postcode district as a deviation from its main local authority, the deviations pulled toward zero by an amount estimated from the data (empirical Bayes). Districts are ranked on the annualised change of their index from 1995 to January-April 2026 if they have at least 300 repeat sales of that kind of home, 30 first sold before 2002 and 30 resold since 2016; each district's 80% range is the middle 80% of its results over 200 refits of the whole chain on pairs resampled with replacement (a pairs bootstrap), and districts whose range reaches the leader's lower bound share first place (last place likewise). A street is a street name within a postcode district, split where its postcodes are more than 1 km apart. Its line is its district's index plus its own trend in four periods (1995-2001, 2002-07, 2008-15, 2016-26), shrunk toward the district in proportion to how little data it has, with a noise model that widens the band for low-priced first sales and for streets whose resales scatter more than their district's; pairs with a first price under 0.3 times the local median are left out of street lines, and the bands were widened until they held about 80% of estimates on held-out sales. A street needs 10 repeat sales of a kind of home for a line. A street clearly breaks away from its district when the 80% range of its gap a year with the district excludes zero. A street whose recent resales are all in postcodes with no early sales (old homes cleared, new ones built) keeps a flagged line but is left off the boards. Returns are price changes only: no rent, costs or improvements. Real values divide by the ONS CPI (D7BT), not CPIH, which contains housing costs. The street model's settings and the quantities its fit estimated are published with the project, and the street-level figures were checked by refitting the streets of a seeded random sample of postcode districts from them, not by refitting the whole country; the national street counts are sums of the published per-district counts. Checks: refits without low-priced first sales and without any pair spanning a new build in its postcode; district indices against the UK House Price Index where one district is most of a local authority; local-authority indices against the UK HPI; and a holdout test refitting on sales up to 2024 and predicting 2025-26 resales.",
+  "claims": [
+    {
+      "id": "pairs-total",
+      "text": "11,137,107 (11.1 million) repeat-sale pairs after filters (category A, flats and houses, 1995 to April 2026).",
+      "value": 11137107,
+      "unit": "pairs",
+      "derivation": "Price Paid complete file (27 Nov 2026), category A, property types D/S/T/F, sales to April 2026; key a home on normalised PAON + SAON + street + full postcode; pair consecutive sales; drop holds under 183 days, property-type changes and tenure changes; drop pairs whose log price ratio is more than 5 x 1.4826 x MAD from the median of their postcode district x group x first-sale year x resale year cell (postcode area when the cell has under 20 pairs); drop 2 pairs whose postcode district has no ONSPD local authority; drop pairs whose first sale is flagged new build (old/new = Y); drop pairs with 3 or more category A new-build sales (types D/S/T/F) in the same full postcode strictly between the two sale dates. 13,854,473 raw - 386,164 type changes - 113,880 tenure changes - 297,751 short holds - 210,339 outliers - 2 = 12,846,337; - 1,461,930 new-build first sales (1,038,275 houses, 423,655 flats) - 247,300 redevelopment-spanning (164,558 houses, 82,742 flats) = 11,137,107.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "districts-ranked",
+      "text": "2,136 postcode districts are ranked for houses and 1,229 for flats: each needs at least 300 repeat sales of that kind of home, 30 of them first sold before 2002 and 30 resold in 2016 or later; 80% ranges from 200 bootstrap refits.",
+      "value": 2136,
+      "unit": "districts",
+      "derivation": "District index: Case-Shiller three-stage weighted repeat sales on annual periods (1995 = 100), the postcode district (outward code) fitted as a deviation from its main local authority's index, itself a deviation from England and Wales, with the year-to-year deviations shrunk toward zero by an empirical-Bayes penalty (Paule-Mandel between-unit variance). Pairs as in pairs-total, houses (D/S/T) and flats (F) separately. Annualised change = (index Jan-Apr 2026 / index 1995) ^ (1 / 30.6667) - 1 (period midpoints: mid-1995 to the midpoint of January-April 2026). Ranked: districts with >= 300 pairs of that type, >= 30 with a first sale before 2002 and >= 30 with a resale in 2016 or later. 80% interval = 10th to 90th percentile of the annualised change over 200 pairs-bootstrap refits (all pairs resampled with replacement, seed 2026, the whole E&W -> LA -> district chain refitted each time, penalties re-estimated). Joint first = districts whose 80% upper bound is at or above the highest 80% lower bound among ranked districts; joint last likewise with the lowest upper bound.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "best-house-district",
+      "text": "Houses in E5 (Hackney) rose 9.5% a year from 1995 to January-April 2026 (80% range 9.4% to 9.7%), 16.2 times their 1995 price, on 1,590 repeat sales: first of 2,136, joint first with E8, SE15, SE22.",
+      "value": 16.2,
+      "unit": "times 1995 price",
+      "derivation": "District index: Case-Shiller three-stage weighted repeat sales on annual periods (1995 = 100), the postcode district (outward code) fitted as a deviation from its main local authority's index, itself a deviation from England and Wales, with the year-to-year deviations shrunk toward zero by an empirical-Bayes penalty (Paule-Mandel between-unit variance). Pairs as in pairs-total, houses (D/S/T) and flats (F) separately. Annualised change = (index Jan-Apr 2026 / index 1995) ^ (1 / 30.6667) - 1 (period midpoints: mid-1995 to the midpoint of January-April 2026). Ranked: districts with >= 300 pairs of that type, >= 30 with a first sale before 2002 and >= 30 with a resale in 2016 or later. 80% interval = 10th to 90th percentile of the annualised change over 200 pairs-bootstrap refits (all pairs resampled with replacement, seed 2026, the whole E&W -> LA -> district chain refitted each time, penalties re-estimated). Joint first = districts whose 80% upper bound is at or above the highest 80% lower bound among ranked districts; joint last likewise with the lowest upper bound.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "worst-house-district",
+      "text": "Houses in TS1 (Middlesbrough) rose 3.5% a year (80% range 3.3% to 3.5%), 2.8 times their 1995 price, on 4,274 repeat sales: last, joint last with DL4, TS3.",
+      "value": 2.8,
+      "unit": "times 1995 price",
+      "derivation": "District index: Case-Shiller three-stage weighted repeat sales on annual periods (1995 = 100), the postcode district (outward code) fitted as a deviation from its main local authority's index, itself a deviation from England and Wales, with the year-to-year deviations shrunk toward zero by an empirical-Bayes penalty (Paule-Mandel between-unit variance). Pairs as in pairs-total, houses (D/S/T) and flats (F) separately. Annualised change = (index Jan-Apr 2026 / index 1995) ^ (1 / 30.6667) - 1 (period midpoints: mid-1995 to the midpoint of January-April 2026). Ranked: districts with >= 300 pairs of that type, >= 30 with a first sale before 2002 and >= 30 with a resale in 2016 or later. 80% interval = 10th to 90th percentile of the annualised change over 200 pairs-bootstrap refits (all pairs resampled with replacement, seed 2026, the whole E&W -> LA -> district chain refitted each time, penalties re-estimated). Joint first = districts whose 80% upper bound is at or above the highest 80% lower bound among ranked districts; joint last likewise with the lowest upper bound.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "flat-districts",
+      "text": "Flats in E8 (Hackney) rose 8.5% a year, 12.1 times their 1995 price; in SR2 (Sunderland) 1.7%, 1.7 times. 3 flat districts share first place (E8, E5, E9) and 2 share last (SR2, SR5).",
+      "value": 12.1,
+      "unit": "times 1995 price",
+      "derivation": "District index: Case-Shiller three-stage weighted repeat sales on annual periods (1995 = 100), the postcode district (outward code) fitted as a deviation from its main local authority's index, itself a deviation from England and Wales, with the year-to-year deviations shrunk toward zero by an empirical-Bayes penalty (Paule-Mandel between-unit variance). Pairs as in pairs-total, flats (F). Annualised change = (index Jan-Apr 2026 / index 1995) ^ (1 / 30.6667) - 1 (period midpoints: mid-1995 to the midpoint of January-April 2026). Ranked: districts with >= 300 pairs of that type, >= 30 with a first sale before 2002 and >= 30 with a resale in 2016 or later. 80% interval = 10th to 90th percentile of the annualised change over 200 pairs-bootstrap refits (all pairs resampled with replacement, seed 2026, the whole E&W -> LA -> district chain refitted each time, penalties re-estimated). Joint first = districts whose 80% upper bound is at or above the highest 80% lower bound among ranked districts; joint last likewise with the lowest upper bound.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "typical-house",
+      "text": "A typical E5 house sold for £70,000 in 1995 and, on its district's index, would now be worth about £1.1 million; a typical TS1 house went from £25,000 to about £71,000.",
+      "value": 1136000,
+      "unit": "£",
+      "derivation": "Typical 1995 house = median price of category A sales of existing (old/new = N) houses (D/S/T) in the postcode district in calendar 1995 (E5: 171 sales; TS1: 319). Now = that median x the district index ratio (Jan-Apr 2026 / 1995, best-house-district and worst-house-district: 16.2278 and 2.8338), rounded to two significant figures on the page (£1,136,000 shown as £1.1 million; £71,000). An estimate of what the median 1995 house would fetch if it tracked its district's index.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "district-boards",
+      "text": "The landing page's four tables (the best and worst 5 house districts of 2,136 ranked and the best and worst 5 flat districts of 1,229) show each district's annualised change 1995 to January-April 2026 with its 80% range and its multiple of the 1995 price; # is the plain rank from the top (best) or bottom (worst), and \"joint first\" or \"joint last\" beside a district marks a tie with the end place.",
+      "value": 5,
+      "unit": "districts per table",
+      "derivation": "District index: Case-Shiller three-stage weighted repeat sales on annual periods (1995 = 100), the postcode district (outward code) fitted as a deviation from its main local authority's index, itself a deviation from England and Wales, with the year-to-year deviations shrunk toward zero by an empirical-Bayes penalty (Paule-Mandel between-unit variance). Pairs as in pairs-total, houses (D/S/T) and flats (F) separately. Annualised change = (index Jan-Apr 2026 / index 1995) ^ (1 / 30.6667) - 1 (period midpoints: mid-1995 to the midpoint of January-April 2026). Ranked: districts with >= 300 pairs of that type, >= 30 with a first sale before 2002 and >= 30 with a resale in 2016 or later. 80% interval = 10th to 90th percentile of the annualised change over 200 pairs-bootstrap refits (all pairs resampled with replacement, seed 2026, the whole E&W -> LA -> district chain refitted each time, penalties re-estimated). Joint first = districts whose 80% upper bound is at or above the highest 80% lower bound among ranked districts; joint last likewise with the lowest upper bound. Multiple = index Jan-Apr 2026 / 100.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "cpi-change",
+      "text": "Consumer prices rose 109.4% (2.1 times) over the same period.",
+      "value": 109.4,
+      "unit": "%",
+      "derivation": "ONS D7BT monthly CPI index: (mean of January-April 2026 / mean of the 12 months of 1995 - 1) x 100.",
+      "sourceIndex": 1
+    },
+    {
+      "id": "moves-with-district",
+      "text": "264,404 of 264,426 house streets measured since 1995 (99.99%) cannot be told apart from their own postcode district: the 80% range of their gap a year with the district includes zero. Flats: 38,441 of 40,252 (95.5%). The street model was checked by refitting a seeded random sample of districts; the national counts are the sum of published per-district counts.",
+      "value": 99.99,
+      "unit": "%",
+      "derivation": "Files: the Price Paid complete file (source 0), ONSPD (source 2, postcode lat/long), appendix/street_model.json (SM, every setting of the street model and the national quantities its fit estimated, written by the build from the code) and appendix/street_model_districts.json (SD, per-district counts). Steps: (1) pairs per SM.pairs.rules and SM.pairs.then_dropped, numbered in SM.pairs.order; (2) street series per SM.streets (street name within a district, postcodes chained within 1 km, >= 10 pairs after the low-price rule q < 0.3, q per SM.streets.low_price_rule) and 'measured since 1995' per SM.streets.measured_since_1995 (incl. the rebuilt rule); (3) fit every series of a district per SM.fit: residual r against the district log index and Case-Shiller weight from cs_a/cs_b in that district's SM.sample.districts[].district_chain_inputs, piecewise-linear design X over SM.fit.knots, ridge prior per region x group from SM.fit.full_sample (iteration 0, then 2 robust iterations, each with its own q_bin_ratio and prior_variance, phi with nu0 = 10), then Sigma x band_scale^2 (SM.fit.band_scale); (4) outputs per SM.outputs. The street model is checked by refitting a seeded sample of districts, not the whole country: SM.sample.districts (numpy default_rng(20).choice of 5 of the 2,257 districts with a street measured since 1995: E13, EX1, LN1, TQ6, TR14) holds, per district, the chain inputs and every street's expected annualised change, 80% range, excess over the district with its 80% range and verdict (6 dp) and the district's counts. The district index itself is the chain of the district claims (district-boards). Compare: for each sampled district, the number of series measured since 1995 by group and how many have an excess interval wholly above or below zero (SM.sample.districts[].counts and streets.rows). National: the sums over SD.districts of eligible_houses / above_houses / below_houses = 264,426 / 3 / 19 and eligible_flats / above_flats / below_flats = 40,252 / 384 / 1,427 (SD.totals; SM.national.breakaway); can't be told apart = eligible - above - below: 264,404 (99.99%) and 38,441 (95.5%).",
+      "sourceIndex": 0
+    },
+    {
+      "id": "breakaway-counts",
+      "text": "Only 3 house streets clearly beat their district and 19 clearly trail it; for flats 384 and 1,427 (street model checked on a seeded random sample of districts; national counts summed from per-district counts).",
+      "value": 22,
+      "unit": "house streets",
+      "derivation": "Files: the Price Paid complete file (source 0), ONSPD (source 2, postcode lat/long), appendix/street_model.json (SM, every setting of the street model and the national quantities its fit estimated, written by the build from the code) and appendix/street_model_districts.json (SD, per-district counts). Steps: (1) pairs per SM.pairs.rules and SM.pairs.then_dropped, numbered in SM.pairs.order; (2) street series per SM.streets (street name within a district, postcodes chained within 1 km, >= 10 pairs after the low-price rule q < 0.3, q per SM.streets.low_price_rule) and 'measured since 1995' per SM.streets.measured_since_1995 (incl. the rebuilt rule); (3) fit every series of a district per SM.fit: residual r against the district log index and Case-Shiller weight from cs_a/cs_b in that district's SM.sample.districts[].district_chain_inputs, piecewise-linear design X over SM.fit.knots, ridge prior per region x group from SM.fit.full_sample (iteration 0, then 2 robust iterations, each with its own q_bin_ratio and prior_variance, phi with nu0 = 10), then Sigma x band_scale^2 (SM.fit.band_scale); (4) outputs per SM.outputs. The street model is checked by refitting a seeded sample of districts, not the whole country: SM.sample.districts (numpy default_rng(20).choice of 5 of the 2,257 districts with a street measured since 1995: E13, EX1, LN1, TQ6, TR14) holds, per district, the chain inputs and every street's expected annualised change, 80% range, excess over the district with its 80% range and verdict (6 dp) and the district's counts. The district index itself is the chain of the district claims (district-boards). Beat = excess interval wholly above zero, trail = wholly below. Compare per sampled district (counts.above_*, below_*, streets.rows verdict). National: sums over SD.districts of above_houses, below_houses, above_flats, below_flats = 3, 19, 384, 1,427 (SD.totals).",
+      "sourceIndex": 0
+    },
+    {
+      "id": "flats-caveat",
+      "text": "Flat indices are less validated: across 317 local authorities ours rose a median 35.8% from 2005 to 2025 against 44.9% in the UK HPI flats index.",
+      "value": -7.94,
+      "unit": "pp",
+      "derivation": "For each local authority in both our data and the UK House Price Index (317), our flats repeat-sales index (fitted as a deviation from the England and Wales flats index) growth from its 2005 annual mean to its 2025 annual mean, against the UK HPI FlatIndex annual means for the same AreaCode; medians across the 317 authorities: 35.8% ours against 44.9% for the UK HPI (ours lower by a median 7.94 points).",
+      "sourceIndex": 3
+    },
+    {
+      "id": "page-figures",
+      "text": "Each street page shows the street's change to January-April 2026 from 1995 (if its own first sale is before 2002) or from its first-sale year, the annualised change with its 80% range, its gap a year to its postcode district and local authority over the same years with the gap's 80% range ('no clear gap' when that range includes zero; for a street whose line starts after 1995, the district's annualised change over the same years is shown beside it), its district's national rank, and England and Wales over the same years; each district page shows the district's change since 1995, annualised with its 80% range and rank, and every street in it. Nominal or deflated by CPI.",
+      "value": 80,
+      "unit": "% range",
+      "derivation": "From the district file (R2 v4): street index = cumulative sum of stored deltas; total, annualised, 80% interval and excess (with interval) as stored by build.py over the page span; rank and district interval as in districts-ranked; real = every series divided by calendar-year mean CPI D7BT (annualised x (CPI start / CPI end) ^ (1 / years)).",
+      "sourceIndex": 0
+    }
+  ],
+  "card": {
+    "before": "Since 1995, house prices in E5 (Hackney) rose",
+    "big": "16.2×",
+    "after": "In TS1 (Middlesbrough): 2.8×. Almost every street measured since 1995 can’t be told apart from its district.",
+    "source": "HM Land Registry · 1995–2026",
+    "alt": "A blue line for Hackney’s E5 climbs to 16.2 times its 1995 house price and a dark grey line for Middlesbrough’s TS1 to 2.8 times, in front of a faint grey fan: each of the 2,136 ranked postcode districts in England and Wales rising at its own yearly rate since 1995."
+  },
+  "tools": [
+    {
+      "name": "Next.js 16",
+      "url": "https://nextjs.org"
+    },
+    {
+      "name": "Claude Code",
+      "url": "https://claude.com/claude-code"
+    }
+  ],
+  "appendix": [
+    "data/public/street_model.json",
+    "data/public/street_model_districts.json"
+  ],
+  "lookup": {
+    "data": "lookup.ts",
+    "question": "How has your street done since 1995?",
+    "placeholder": "Postcode",
+    "hint": "England and Wales only. Try E8 4SH, M11 or E8 Amhurst.",
+    "noun": "street",
+    "sampleDerivation": "A data row the page at {page} renders from the project's derived data: {row}. Rebuild it from the Price Paid complete file (source 0) with project.json methods and the derivations of claims pairs-total and districts-ranked: take the repeat-sale pairs of that street (a street name within its postcode district) or of that postcode district, houses (D/S/T) or flats (F) as the row says. Exactly: the number of repeat sales (pairs after the filters in pairs-total), within 2%. Approximately, because the published figures come from a shrunk (empirical-Bayes) index: the yearly change (and the multiple since 1995, where shown) from a Case-Shiller weighted repeat-sales fit of those pairs on annual periods, 1995 to January-April 2026; it should fall inside the row's 80% range, or within 1 point a year where no range is shown, and a street's 'in line' or ahead/behind should agree with the sign of your street-minus-district gap. Ranks follow from every ranked district's yearly change: check one only if you computed the whole board. Figures: {figures}."
+  }
+}

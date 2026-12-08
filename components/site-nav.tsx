@@ -4,13 +4,42 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useLayoutEffect, useRef, useState } from "react"
 
-import { cn } from "@/lib/utils"
-
 const navItems = [
   { href: "/", label: "Home" },
   { href: "/projects", label: "Projects" },
   { href: "/writing", label: "Writing" },
+  { href: "/trends", label: "Trends" },
 ] as const
+
+/**
+ * Class names for each part of the nav. The default is the portfolio's
+ * Tailwind classes; /trends pages, which don't load Tailwind, pass the plain-CSS
+ * equivalents in kit/site.css (kitNavClasses in kit/components/site-frame.tsx).
+ */
+export type SiteNavClasses = {
+  header: string
+  nav: string
+  highlight: string
+  link: string
+  linkActive: string
+  linkIdle: string
+  social: string
+  socialLink: string
+}
+
+const tailwindClasses: SiteNavClasses = {
+  header:
+    "pointer-events-none sticky top-0 isolate z-10 flex items-center justify-center py-4 px-1 md:justify-between",
+  nav: "pointer-events-auto relative flex rounded-lg border border-neutral-200 bg-white/70 p-1 shadow-md backdrop-blur-md",
+  highlight:
+    "absolute left-0 -z-10 h-7 rounded bg-neutral-200 transition-[width,transform,opacity]",
+  link: "rounded py-1 px-2 text-sm tracking-tight transition-colors hover:text-neutral-900 focus-visible:ring-4 focus-visible:ring-blue-200",
+  linkActive: "text-neutral-900",
+  linkIdle: "text-neutral-400",
+  social: "pointer-events-auto hidden gap-4 md:flex",
+  socialLink:
+    "cursor-alias rounded text-sm tracking-tight text-neutral-400 transition-colors hover:text-neutral-900 focus-visible:ring-4 focus-visible:ring-blue-200",
+}
 
 function isActiveRoute(pathname: string, href: string) {
   return href === "/"
@@ -18,7 +47,11 @@ function isActiveRoute(pathname: string, href: string) {
     : pathname === href || pathname.startsWith(`${href}/`)
 }
 
-export function SiteNav() {
+export function SiteNav({
+  classes: c = tailwindClasses,
+}: {
+  classes?: SiteNavClasses
+} = {}) {
   const pathname = usePathname()
   const itemRefs = useRef(new Map<string, HTMLAnchorElement>())
   const [hoveredHref, setHoveredHref] = useState<string | null>(null)
@@ -54,16 +87,16 @@ export function SiteNav() {
   }, [activeHref, hoveredHref, pathname])
 
   return (
-    <header className="pointer-events-none sticky top-0 isolate z-10 flex items-center justify-center py-4 px-1 md:justify-between">
+    <header className={c.header}>
       {/* Plain nav avoids NavigationMenu's always-mounted popup portal and conflicting link styles. */}
       <nav
         aria-label="Primary navigation"
-        className="pointer-events-auto relative flex rounded-lg border border-neutral-200 bg-white/70 p-1 shadow-md backdrop-blur-md"
+        className={c.nav}
         onMouseLeave={() => setHoveredHref(null)}
       >
         <div
           aria-hidden="true"
-          className="absolute left-0 -z-10 h-7 rounded bg-neutral-200 transition-[width,transform,opacity]"
+          className={c.highlight}
           style={{
             opacity: highlight.opacity,
             transform: `translateX(${highlight.offsetLeft}px)`,
@@ -84,10 +117,7 @@ export function SiteNav() {
                 }
               }}
               href={href}
-              className={cn(
-                "rounded py-1 px-2 text-sm tracking-tight transition-colors hover:text-neutral-900 focus-visible:ring-4 focus-visible:ring-blue-200",
-                active ? "text-neutral-900" : "text-neutral-400"
-              )}
+              className={`${c.link} ${active ? c.linkActive : c.linkIdle}`}
               aria-current={active ? "page" : undefined}
               onMouseEnter={() => setHoveredHref(href)}
             >
@@ -97,12 +127,12 @@ export function SiteNav() {
         })}
       </nav>
 
-      <div className="pointer-events-auto hidden gap-4 md:flex">
+      <div className={c.social}>
         <a
           href="https://github.com/Jam516"
           target="_blank"
           rel="noreferrer"
-          className="cursor-alias rounded text-sm tracking-tight text-neutral-400 transition-colors hover:text-neutral-900 focus-visible:ring-4 focus-visible:ring-blue-200"
+          className={c.socialLink}
         >
           GitHub
         </a>
@@ -110,7 +140,7 @@ export function SiteNav() {
           href="https://x.com/0xKofi"
           target="_blank"
           rel="noreferrer"
-          className="cursor-alias rounded text-sm tracking-tight text-neutral-400 transition-colors hover:text-neutral-900 focus-visible:ring-4 focus-visible:ring-blue-200"
+          className={c.socialLink}
         >
           Twitter
         </a>

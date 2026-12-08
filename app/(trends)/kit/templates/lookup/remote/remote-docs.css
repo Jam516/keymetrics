@@ -1,0 +1,53 @@
+/* /kit/templates/lookup/remote only: the demo's result component (what a project supplies). Prefix: rd-. */
+.rd-result {
+  padding-top: var(--k-3);
+  border-top: 1px solid var(--k-rule);
+}
+.rd-group + .rd-group {
+  margin-top: var(--k-7);
+}
+.rd-stats {
+  margin-top: var(--k-3);
+  font-size: var(--k-text-base);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.rd-stats > b {
+  font-family: var(--k-font-display);
+  font-size: var(--k-text-2xl);
+  font-weight: var(--k-display-weight);
+  letter-spacing: var(--k-display-track);
+}
+.rd-muted {
+  color: var(--k-ink-2);
+}
+.rd-delta {
+  display: block;
+  margin-top: var(--k-1);
+}
+.rd-result .k-chart {
+  margin-top: var(--k-4);
+}
+.rd-list {
+  margin-top: var(--k-7);
+  font-size: var(--k-text-base);
+  line-height: 1.6;
+}
+.rd-list h2 {
+  font-family: var(--k-font-display);
+  font-weight: var(--k-display-weight);
+  letter-spacing: var(--k-display-track);
+  font-size: var(--k-text-xl);
+}
+.rd-list ul {
+  margin-top: var(--k-3);
+  padding-left: var(--k-4);
+}
+.rd-list li + li {
+  margin-top: var(--k-2);
+}
+.rd-list a {
+  color: var(--k-ink);
+  text-decoration-color: var(--k-grey);
+  text-underline-offset: 3px;
+}
