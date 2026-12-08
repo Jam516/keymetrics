@@ -35,6 +35,9 @@ jobs:
     env:
       CI: "true"
       NEXT_TELEMETRY_DISABLED: "1"
+      # street-ticker reads its district data from the public R2 bucket (not a
+      # secret: browsers fetch the same files through /trends/street-ticker/data).
+      STREET_TICKER_DATA_URL: "https://pub-8b56e409d2b94e92944cb842fa94a36f.r2.dev"
     steps:
       - uses: actions/checkout@v4
 
