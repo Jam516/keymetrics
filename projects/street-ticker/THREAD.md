@@ -10,7 +10,7 @@
 
 Since 1995, house prices rose 16.2 times in Hackney’s E5 and 2.8 times in Middlesbrough’s TS1.
 
-I ranked 2,136 postcodes in England and Wales: E5 is joint first, TS1 joint last. All before inflation; everyday prices rose 2.1 times.
+I ranked 2,136 postcodes (the first half of a full postcode) in England and Wales: E5 is joint first, TS1 joint last. All before inflation; everyday prices rose 2.1 times.
 
 ## 2/4
 

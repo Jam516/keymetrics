@@ -79,7 +79,7 @@ const remote = remoteLookup<DistrictFile, TickerResult>({
       "We have no street lines in {part}. Either it isn’t a postcode in England or Wales (Scotland and Northern Ireland keep their own registers, so their sales aren’t in this data), or none of its streets has 10 repeat sales of the same kind of home.",
     partition: "{count} streets in {part} have a line. Type your full postcode, or start typing the street’s name.",
     noExact:
-      "We don’t have a line for {q}’s street: it has fewer than 10 repeat sales of the same kind of home, or that postcode is new or retired.",
+      "We don’t have a line for {q}’s street: it has fewer than 10 repeat sales of the same kind of home, or that full postcode is new or retired.",
     overviewLink: "See {part} and every street in it.",
     noMatch:
       "Nothing matched that. Type a postcode in England or Wales, e.g. E8 4SH or M11, or a postcode and a street, e.g. E8 Amhurst.",
