@@ -297,6 +297,12 @@
       "lever": "outside-judge",
       "change": "PASS (re-run after postcode should-fixes: hook anchor, dialog definition first, methods one voice, full postcode in lookup message); 0 must-fix",
       "date": "2026-12-11"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "PASS (re-run after dropping \"like E5\" from the hook); 0 must-fix",
+      "date": "2026-12-11"
     }
   ],
   "overrides": [],
