@@ -1,7 +1,7 @@
 {
   "slug": "street-ticker",
   "title": "Postcode Price League",
-  "hook": "I ranked 2,136 postcodes like E5 (the first half of a full postcode) in England and Wales by how fast their house prices rose since 1995: Hackney’s E5 is joint first at 16.2 times, Middlesbrough’s TS1 joint last at 2.8 times. That’s before inflation; everyday prices rose 2.1 times over the same years.",
+  "hook": "I ranked 2,136 postcodes (the first half of a full postcode) in England and Wales by how fast their house prices rose since 1995: Hackney’s E5 is joint first at 16.2 times, Middlesbrough’s TS1 joint last at 2.8 times. That’s before inflation; everyday prices rose 2.1 times over the same years.",
   "topic": "Housing",
   "template": "lookup",
   "status": "live",
