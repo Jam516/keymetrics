@@ -109,50 +109,50 @@
       "model": "claude-opus-5-5",
       "tree": "885c3e75febdacfbc6b96e6dfa271e69c5911552"
     },
-    "sample-d6c34f1aa0": {
-      "fingerprint": "45d43892ad1891b7",
+    "sample-24c8cf7eeb": {
+      "fingerprint": "de2a8aaa13d99570",
       "status": "PASS",
-      "value_found": "Tavistock Avenue, E17, houses: 30 repeat sales; 8.77% a year; street-minus-district gap about 0",
-      "how": "pp-complete.csv (Last-Modified 27 Nov 2026) → my pair pipeline, which gives 11,136,348 pairs nationally against 11,137,107 claimed (−0.007%). In E17, houses, TAVISTOCK AVENUE (E17 6HP/6HR, within 1 km) has 31 pairs. 30 remain after dropping pairs whose first price is under 0.3× the district same-year median, per the appendix low_price_rule. E17 houses Case-Shiller 3-stage fit on annual periods gives 8.77% a year (10,693 pairs; the page shows 10,692). The appendix street fit, using the London houses prior variance (iteration 2, about 1e-6), gives 8.77% for the street. That rounds to 8.8%, and the posterior gap is about 0, which fits 'no clear gap'.",
+      "value_found": "28 repeat sales (flats); 8.28% a year; gap with E2 +0.18 pts, 80% range -0.22 to +0.58 (no clear gap)",
+      "how": "pp-complete.csv (HMLR, downloaded 2026-12-11), rebuilt pairs per pairs-total (cat A, D/S/T/F, to Apr 2026, normalised PAON+SAON+street+postcode, drop <183d, type/tenure change, 5x1.4826 MAD trim by district x group x y1 x y2 cell with area fallback <20, new-build first sale, >=3 new builds in postcode between). E2 flats: 4,578 pairs, own CS 3-stage fit gives 8.10%/yr. Roberta Street E2 flats: 28 pairs, all q>=0.3 (postcodes E2 6AN/6AW/6NU). Street fit per appendix street_model.json (district-residual r, knots 1995/2002/2008/2016, CS weights, London flats prior_variance iterations 0-2, q_bin_ratio noise, phi nu0=10): street 8.28%, so 8.2% is within 1 pt; the excess interval includes zero.",
       "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "36ca8c40cff43074268bb15b8d05cef2c76ee56f"
+      "tree": "81f28991ad3aa53c76f90b3eab12d8b344cda1df"
     },
-    "sample-80181dbdab": {
-      "fingerprint": "9d8bcf2a6d6b6ecd",
+    "sample-abbd3c9bca": {
+      "fingerprint": "b2704a8e1cba8534",
       "status": "PASS",
-      "value_found": "E5 flats: 8.39% a year; 11.8× since 1995 (my unshrunk fit)",
-      "how": "E5 flats has 3,367 pairs (1,005 first sold before 2002, 1,413 resold 2016 or later). The CS 3-stage weighted fit on annual periods gives (index 2026 / index 1995)^(1/30.6667) − 1 = 8.391%, inside the stated 8.19–8.47%. My multiple is exp(2.471) = 11.83× against the published 11.6×. Mine is a district-only fit with no shrinkage toward Hackney, so it is within the stated tolerance. The joint-first label is consistent with the board: E5's upper bound 8.47 is at or above the top lower bound, E8's 8.36. Rank #2 is not checked because I did not compute the full board.",
+      "value_found": "843 repeat sales (flats); unshrunk CS fit 1.98x nominal, real -5.4% since 1995, -0.18%/yr real (to the 2025 level: 1.73x, real -17%, -0.62%/yr); CPI Jan-Apr 2026 / 1995 = 2.094",
+      "how": "SR2 flats pairs as above: 843 against the published 846 (0.4% off, within 2%). An unshrunk CS fit lands slightly outside the published range (-0.18%/yr against -1.0 to -0.4). That comes from the Jan-Apr 2026 period, which rests on only 4 resales (one 70k to 109.5k) and lifts the log index from 0.549 (2025) to 0.683. Through 2025 the index gives 1.73x, real -17%, -0.62%/yr, consistent with the published empirical-Bayes figures (-18.8%, -0.7%, range -1.0 to -0.4), where that thin 2026 deviation is shrunk. Real terms: D7BT mean Jan-Apr 2026 (140.675) / mean 1995 (67.183). Rank 'joint last of 1,229' not checked (whole board not computed).",
       "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "36ca8c40cff43074268bb15b8d05cef2c76ee56f"
+      "tree": "81f28991ad3aa53c76f90b3eab12d8b344cda1df"
     },
-    "sample-6a31c504f0": {
-      "fingerprint": "1ccf2f032afe0c3c",
+    "sample-e7c612bb31": {
+      "fingerprint": "b51a3606622e90c8",
       "status": "PASS",
-      "value_found": "E9 flats: 2,933 repeat sales; nominal 8.32% a year (11.60×); real 5.74% a year, +454%",
-      "how": "The E9 flats pair count is exactly 2,933. CS fit: 11.60× nominal, 8.319% a year. CPI D7BT: mean of Jan–Apr 2026 = 140.675; 1995 annual mean = 67.142; ratio 2.0952. Real: 11.60 / 2.0952 = 5.536×, which is +454%. 1.08319 / 2.0952^(1/30.6667) − 1 = 5.74%, inside 5.6–5.8%. The count of 1,229 flat districts and 'No. 3 on its central estimate' come from the full board, which I did not refit. The board row (E9 flats #3, 8.18–8.43%) is consistent.",
+      "value_found": "E10 flats: 3,544 repeat sales; unshrunk CS fit 8.22%/yr, 11.28x since 1995",
+      "how": "E10 flats pairs as above (3,544 against 3,543 on the E10 page). CS 3-stage annual fit: 8.22%/yr, 0.02 pts above the row's 80% range (7.99-8.20%); published 8.1%, 10.8x. The published index is shrunk toward Waltham Forest (borough flats index 939, lower). On E13, where the appendix publishes the chain index, my unshrunk fit is within 0.13 pts of the published shrunk value (pairs 1,293 = 1,293; houses 3,194 against 3,195), so a gap this size is expected. Rank 4 (flats board) not checked.",
       "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "36ca8c40cff43074268bb15b8d05cef2c76ee56f"
+      "tree": "81f28991ad3aa53c76f90b3eab12d8b344cda1df"
     },
-    "sample-256c6ce5f7": {
-      "fingerprint": "987b866c3f133ee1",
+    "sample-346fc04bb3": {
+      "fingerprint": "23598efab27770af",
       "status": "PASS",
-      "value_found": "Grizedale Avenue, FY6, houses: 11 repeat sales; 4.53% a year (district 4.82%)",
-      "how": "In FY6, houses, GRIZEDALE AVENUE (all in FY6 7EB) has 11 pairs, all with q ≥ 0.3. FY6 houses CS fit gives 4.82% a year (6,214 pairs; the page shows 6,213). The appendix street posterior, using the North West houses prior variance (iteration 2), gives 4.53% a year. That is within 1 point of 4.6%, and the shrunk gap is small, which fits 'no clear gap'.",
+      "value_found": "11 repeat sales (houses); 4.42% a year; gap with FY6 -0.40 pts, 80% range -0.95 to +0.16 (no clear gap)",
+      "how": "FY6 houses pairs as above (6,215; district CS fit 4.82%/yr). Wyresdale Road FY6 houses: 11 pairs, all in FY6 0DE, all q>=0.3. Street model per appendix (North West houses prior variances, noise iterations): 4.42%, matching 4.4%; excess interval includes zero.",
       "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "36ca8c40cff43074268bb15b8d05cef2c76ee56f"
+      "tree": "81f28991ad3aa53c76f90b3eab12d8b344cda1df"
     },
-    "sample-2161663b8a": {
-      "fingerprint": "0ddb38bcfceb64f0",
+    "sample-394d07818d": {
+      "fingerprint": "48261b839ad5b50d",
       "status": "PASS",
-      "value_found": "DN31 houses: 3.58% a year (3.579%), 2.94× (my unshrunk fit); 2,155 repeat sales",
-      "how": "DN31 houses pair count is 2,155, the same as the page. The CS 3-stage fit gives 3.579% a year, which rounds to 3.58, the lower bound of 3.58–3.83%. My multiple is 2.94× against the published 3.1×. I did not fit the empirical-Bayes shrinkage toward North East Lincolnshire. Per the page chart, the borough (391) rose faster than DN31 (307), so the shrinkage should push DN31 up toward the published 3.7%. The page's 'rose 207%' (3.07×) agrees with 3.1×. The row is not joint last, which is consistent: its lower bound 3.58 is above the lowest upper bound, TS1's 3.55.",
+      "value_found": "3,339 repeat sales (houses); unshrunk CS fit 3.36x nominal, real +60.3% since 1995, 1.55%/yr real",
+      "how": "TS8 houses pairs as above: 3,339 against 3,341 (within 2%). CS 3-stage fit 1995 to Jan-Apr 2026, deflated by D7BT ratio 2.094: real 1.55%/yr, inside the 80% range 1.4-1.6% (shown as 1.5%). Real total +60.3% against the published +57.3% (shrunk index; same annual rate to 0.1 pt). The row's figures are the after-inflation panel. Rank 'No. 9 from the bottom of 2,136' not checked (whole board not computed).",
       "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "36ca8c40cff43074268bb15b8d05cef2c76ee56f"
+      "tree": "81f28991ad3aa53c76f90b3eab12d8b344cda1df"
     }
   }
 }
