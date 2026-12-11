@@ -229,7 +229,7 @@ function Group({ r, s, real, first }: { r: StreetResult; s: StreetSeries; real: 
       </p>
       {s.rebuilt ? (
         <p className="st-note">
-          This street’s early and late sales are in different postcodes, as when old homes are cleared and
+          This street’s early and late sales are in different full postcodes, as when old homes are cleared and
           new ones built, so its line joins two sets of homes. It is left out of the rankings.
         </p>
       ) : null}
@@ -443,9 +443,9 @@ export function DistrictResultView({ result: r }: { result: DistrictResult }) {
       if (returns(file, s).vsDistrict?.clear) n.clear++
     }
   return (
-    <article className="st-result" data-k-data="" aria-label={`Postcode district ${file.district}`}>
+    <article className="st-result" data-k-data="" aria-label={`Postcode ${file.district}`}>
       <p className="st-place">
-        Postcode district {file.district} · {file.la.name}
+        Postcode {file.district} · {file.la.name}
       </p>
       <h2 className="st-lead">{h.sentence}</h2>
       {groups.length ? <Toggle /> : null}
@@ -468,7 +468,7 @@ export function DistrictResultView({ result: r }: { result: DistrictResult }) {
       {n.all ? (
         <p className="st-note">
           {n.clear === 0
-            ? `None of the ${int(n.all)} street lines here clearly differs from ${file.district}: for each, the 80% range of its gap with the district includes zero.`
+            ? `None of the ${int(n.all)} street lines here clearly differs from ${file.district}: for each, the 80% range of its gap with the postcode includes zero.`
             : `${int(n.clear)} of the ${int(n.all)} street lines here clearly differ from ${file.district} (the 80% range of the gap excludes zero); the rest can’t be told apart from it.`}
         </p>
       ) : null}

@@ -352,9 +352,9 @@ export function districtRank(district: string, g: Group): DistrictRank | undefin
   }
 }
 
-/** "No. 1 of 2,136 house districts (joint first)" */
+/** "Joint first of 2,136 house postcodes in England and Wales" */
 export function rankText(r: DistrictRank, g: Group) {
-  const where = `${groupNoun(g)} districts in England and Wales`
+  const where = `${groupNoun(g)} postcodes in England and Wales`
   const fromEnd = r.rank <= r.of / 2 ? r.rank : r.of - r.rank + 1
   // Joint: the 80% range overlaps the leader's (or the last place's), so the
   // order inside the tie is not known; the central estimate's place is noted.

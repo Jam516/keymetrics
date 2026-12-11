@@ -11,7 +11,7 @@ import "./street-ticker.css"
  * street-ticker: Street Ticker, a one-thing page (kit/project/story-shell.tsx). The
  * shell gives the headline (project.json title) and description (hook); the
  * lookup sits under them; this default export is what follows the lookup on
- * the landing page: the best and worst five districts in England and Wales,
+ * the landing page: the best and worst five postcodes (postcode districts) in England and Wales,
  * for houses and for flats. The method and caveats live in the Methodology
  * dialog (methodology() below). Every number comes from data/public/
  * (build.py) and is a claim in project.json.
@@ -64,14 +64,14 @@ function DistrictTable({ g, side }: { g: Group; side: "best" | "worst" }) {
   return (
     <table className="st-table" data-k-data="">
       <caption data-k-text="">
-        {word(g)}: the {rows.length} {side} of {int(b.eligible)} districts
+        {word(g)}: the {rows.length} {side} of {int(b.eligible)} postcodes
       </caption>
       <thead>
         <tr>
           <th scope="col" className="st-n">
             #
           </th>
-          <th scope="col">District</th>
+          <th scope="col">Postcode</th>
           <th scope="col" className="st-n">
             A year
           </th>
@@ -108,7 +108,7 @@ export default function Story({ resultKey }: StoryProps) {
   return (
     <section className="st-boards" aria-labelledby="st-boards-h">
       <h2 id="st-boards-h" className="st-boards-h">
-        The best and worst districts
+        The best and worst postcodes
       </h2>
       <div className="st-boards-grid">
         {(["houses", "flats"] as const).flatMap((g) =>
@@ -137,19 +137,20 @@ export function methodology({ project }: StoryProps): MethodologyParts {
           When the same home sells twice, the change in its price shows how prices moved around it. I took every
           such pair in HM Land Registry’s Price Paid data for England and Wales, January {D.span[0]} to{" "}
           {monthLong(s.cutoff_month)}: {int(s.pairs_used)} pairs, houses and flats kept apart, new builds’ first
-          sales left out. From them each postcode district gets a price line (a repeat-sales index, Case and
-          Shiller’s method), pulled toward its local authority’s where it has few sales.
+          sales left out. From them each postcode gets a price line (a repeat-sales index, Case and
+          Shiller’s method), pulled toward its local authority’s where it has few sales. By postcode I mean
+          the first half of a postcode, the postcode district (E5 in E5 8AB).
         </p>
         <p>
-          A district is ranked once it has at least {int(s.district_board.min_pairs.pairs)} repeat sales of that kind of home, with
-          at least {s.district_board.min_pairs.early} first sold before 2002 and {s.district_board.min_pairs.late} resold since 2016: {int(hh.houses.eligible)} districts for houses, {int(hh.flats.eligible)} for flats. Its 80% range
+          A postcode is ranked once it has at least {int(s.district_board.min_pairs.pairs)} repeat sales of that kind of home, with
+          at least {s.district_board.min_pairs.early} first sold before 2002 and {s.district_board.min_pairs.late} resold since 2016: {int(hh.houses.eligible)} postcodes for houses, {int(hh.flats.eligible)} for flats. Its 80% range
           comes from refitting everything {s.district_board.bootstrap_reps} times on resampled pairs (a bootstrap).
-          Districts whose range reaches the leader’s are joint first; joint last likewise.
+          Postcodes whose range reaches the leader’s are joint first; joint last likewise.
         </p>
         <p>
-          A street’s line starts from its district’s and moves only as far as its own sales justify: for{" "}
+          A street’s line starts from its postcode’s and moves only as far as its own sales justify: for{" "}
           {movers("houses")} of the {int(brk.houses.eligible)} house streets measured since {D.span[0]}, the data
-          can’t tell the street apart from its district. The street model, its holdout tests and the robustness
+          can’t tell the street apart from its postcode. The street model, its holdout tests and the robustness
           checks are in the code: <a href={code}>fetch.py, build.py and analysis/ on GitHub</a>.
         </p>
       </>
