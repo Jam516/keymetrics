@@ -1,23 +1,23 @@
 ---
 verdict: PASS
-tree: c69ef17a29cd5eb064c2728eb5234417bcab0785
+tree: 36ca8c40cff43074268bb15b8d05cef2c76ee56f
 mode: rerun
-base: 559ef2dfb24f56245162bcdaa07d9d5ed1736bde
+base: 7088b0e272beb5ee7753d8b55672e8e0a5ac116e
 date: 2026-12-11
 ---
 
 # JUDGE: Postcode Price League
 
-Re-run after the rename (commit 7be11e3): title "House Prices by Street" became "Postcode Price League", and reader-facing copy now calls an outward code (E5, TS1, the postcode district) a "postcode", defined once in the Methodology dialog and in project.json methods ("the first half of a postcode, the postcode district (E5 in E5 8AB)"). Places that mean a full postcode say "full postcode". Streets, URL slugs, identifiers, data keys and claims are unchanged. Social images regenerated with the new title. Design and copy were reviewed by independent subagents (data-viz-designer and editor, review mode) given only the diff, the screenshots, the assets and the previous must-fixes.
+Re-run after three copy should-fixes from the last judge (commit 87af37a): the hook anchors "postcode" at first mention ("2,136 postcodes like E5 (the first half of a full postcode)"), and THREAD.md tweet 1 mirrors it; the Methodology dialog's definition ("By postcode I mean the first half of a full postcode, the postcode district (E5 in E5 8AB).") now comes before its first use and is no longer circular; project.json `methods` uses the same wording and one voice ("I"); and the lookup no-exact message says "that full postcode is new or retired". No URLs, identifiers, data, claims or kit/app code changed. The social images draw on `card`, not the hook, so they were not regenerated. Design and copy were reviewed by independent subagents (data-viz-designer and editor, in review mode). They were given only the diff, the screenshots (`.judge/screens/should-fixes-2026-12-11/`), the assets and the previous must-fixes.
 
 | Check | Result | Details |
 | --- | --- | --- |
 | AIM.md present | PASS | |
 | CREW.md present | PASS | |
-| Numbers | PASS | 17 of 17 claims PASS (12 claims plus 5 seeded data-row samples), 0 unclaimed (FACTCHECK.md verdict: PASS, tree c69ef17a = this tree): 5 verified, 12 reused. Cost $4.65. |
-| Design | PASS | 0 must-fix. New title renders cleanly at 375 and 1440; no reader-visible "district" left; table header, captions and "Postcode E5 · Hackney" fit at 375; regenerated og/hero/portrait carry the new title. Should-fix: lookup copy "that postcode is new or retired" could say "full postcode", and noMatch could say "a full postcode or its first half"; the hook's "2,136 postcodes" has no definition in view (e.g. "postcodes like E5", or a note under the boards); hero and portrait carry no number; the boards heading could echo the title ("league"). Unchanged content: houses vs flats chart framing on the postcode page; mixed precision in ranges; sparse x ticks on the 375 street chart; card fan mixes smooth curves with real index paths. |
-| Copy | PASS | 0 must-fix, no overclaim. Title 3 words, no number, accurate; hook states the finding (2,136; 16.2×; 2.8×; 2.1× CPI) with its inflation caveat; tweet 1 stands alone; every full-postcode use says so; "street" only means a street; no sentence became false. Should-fix: put the definition before its first use in the dialog and avoid the circular "first half of a postcode"; optionally anchor "2,136 postcodes, like E5" in the hook, tweet 1 and card; methods' new sentence says "I" where the rest says "We". Unchanged content: the /e5-district slug no longer matches the vocabulary (a routing change; keep a redirect if ever changed). |
-| Performance / a11y | PASS | Lighthouse mobile /trends/street-ticker: performance 0.94/0.96/0.95 (median passes 0.95), LCP 970 ms median (budget 1,200 ms), accessibility 1.0. ci:budget 156 KB of 210 KB (landing and result pages); ci:a11y 29 passed; ci:links 18 passed (85 internal URLs, 0 broken). Outside this project: lhci still flags /trends/london-rent (0.90) and /trends/tether (0.88) performance, and ci:visual fails 2 /kit snapshots (/kit/live @375, /kit/templates/lookup/remote @1440); none is a street-ticker URL or touched by this diff. |
+| Numbers | PASS | 17 of 17 claims PASS (12 claims plus 5 seeded data-row samples), 0 unclaimed. FACTCHECK.md verdict: PASS, and its tree 36ca8c40 matches this tree. 5 verified, 12 reused. Cost $5.22. |
+| Design | PASS | 0 must-fix. The hook is one line longer at 375 px and the lookup still sits above the fold. The dialog definition precedes its first use. The no-exact message wraps cleanly at 375 and 1440. Should-fix: the edited lookup message opens with "We" while the hook and methods say "I" (so does noPartition); "like E5" is followed directly by "Hackney's E5"; tweet 1 is near the limit (267 of 280). Unchanged content: mixed 2- and 3-decimal ranges; the "See E5 and every street in it" link is redundant on the E5 page itself, and its underline should be checked in the DOM; the source line appears under the flats chart but not the houses chart on the postcode page. |
+| Copy | PASS | 0 must-fix, no overclaim. The title is 3 words with no number. The hook states the finding (2,136; 16.2×; 2.8×; 2.1× CPI) and its inflation caveat. Tweet 1 stands alone. The dialog definition precedes its use and is not circular. Methods is all "I". The no-exact message reads correctly. Should-fix: tweet 1 could be trimmed below 200 characters. Unchanged content: noMatch calls "E8 4SH" a postcode (it is a full postcode); the lookup messages say "We" where the rest of the page says "I"; range precision is inconsistent. |
+| Performance / a11y | PASS | Lighthouse mobile /trends/street-ticker: performance 1.0, 1.0 and 1.0; LCP 912 ms median (budget 1,200 ms); accessibility 1.0. All lhci assertions passed on 6 URLs. ci:budget: 156 KB of 210 KB (landing and result pages). ci:a11y: 29 passed. ci:links: 18 passed (85 internal URLs, 0 broken). |
 
 ## Failures to fix
 - None.

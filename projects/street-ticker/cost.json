@@ -291,6 +291,12 @@
       "lever": "outside-judge",
       "change": "Re-run after the Postcode Price League rename (district -> postcode copy): PASS, 0 must-fix (design and copy should-fixes recorded), 17/17 claims (5 verified, 12 reused), LCP 970 ms",
       "date": "2026-12-11"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "PASS (re-run after postcode should-fixes: hook anchor, dialog definition first, methods one voice, full postcode in lookup message); 0 must-fix",
+      "date": "2026-12-11"
     }
   ],
   "overrides": [],
