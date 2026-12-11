@@ -109,50 +109,50 @@
       "model": "claude-opus-5-5",
       "tree": "885c3e75febdacfbc6b96e6dfa271e69c5911552"
     },
-    "sample-377139b0b5": {
-      "fingerprint": "c52eabf012f62010",
+    "sample-d6c34f1aa0": {
+      "fingerprint": "45d43892ad1891b7",
       "status": "PASS",
-      "value_found": "10 repeat sales (houses); about 4.95% a year; gap with SR8 +0.90 pts a year, 80% range -0.49 to +2.29 pts, which includes zero (no clear gap)",
-      "how": "pp-complete.csv (27 Nov 2026 file, 5,557,070,694 bytes). Pairs built per pairs-total: category A; types D/S/T/F; sales to Apr 2026; key = normalised PAON+SAON+street+postcode; type, tenure and <183-day pairs dropped; 5-MAD outlier trim on district x group x y1 x y2 cells (area fallback under 20); new-build first sales and redevelopment-spanning pairs dropped. SR8 houses: 6,069 pairs, raw Case-Shiller annual index 4.01% a year. SEASIDE LANE in SR8 has 25 house pairs, 1 with q<0.3. The Easington-village postcodes (SR8 3AS 3 pairs, SR8 3TW 7 pairs, all q>=0.3) give 10, a cluster separate from the Easington Colliery postcodes (14 kept). Street rate = district index plus the street's weighted (CS-variance) excess slope on its residuals: 4.95%. That is within 1 pt of the 4.1% shown.",
+      "value_found": "Tavistock Avenue, E17, houses: 30 repeat sales; 8.77% a year; street-minus-district gap about 0",
+      "how": "pp-complete.csv (Last-Modified 27 Nov 2026) → my pair pipeline, which gives 11,136,348 pairs nationally against 11,137,107 claimed (−0.007%). In E17, houses, TAVISTOCK AVENUE (E17 6HP/6HR, within 1 km) has 31 pairs. 30 remain after dropping pairs whose first price is under 0.3× the district same-year median, per the appendix low_price_rule. E17 houses Case-Shiller 3-stage fit on annual periods gives 8.77% a year (10,693 pairs; the page shows 10,692). The appendix street fit, using the London houses prior variance (iteration 2, about 1e-6), gives 8.77% for the street. That rounds to 8.8%, and the posterior gap is about 0, which fits 'no clear gap'.",
       "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "c69ef17a29cd5eb064c2728eb5234417bcab0785"
+      "tree": "36ca8c40cff43074268bb15b8d05cef2c76ee56f"
     },
-    "sample-8ded41d1ac": {
-      "fingerprint": "557bd5307108a5e7",
+    "sample-80181dbdab": {
+      "fingerprint": "9d8bcf2a6d6b6ecd",
       "status": "PASS",
-      "value_found": "10,691 repeat sales; +1,215.8% since 1995 (13.16x); 8.77% a year (inside 8.7-8.9%)",
-      "how": "Same pair build. E17 houses (D/S/T): 10,691 pairs (vs 10,692, within 2%); 4,542 first sold before 2002 and 3,951 resold 2016 or later, so it is eligible. Three-stage Case-Shiller WLS on annual dummies 1995-2026 (2026 = Jan-Apr): index ratio 13.158, (13.158)^(1/30.6667)-1 = 8.767%. Rank 8 of 2,136 not checked: that needs the whole board.",
+      "value_found": "E5 flats: 8.39% a year; 11.8× since 1995 (my unshrunk fit)",
+      "how": "E5 flats has 3,367 pairs (1,005 first sold before 2002, 1,413 resold 2016 or later). The CS 3-stage weighted fit on annual periods gives (index 2026 / index 1995)^(1/30.6667) − 1 = 8.391%, inside the stated 8.19–8.47%. My multiple is exp(2.471) = 11.83× against the published 11.6×. Mine is a district-only fit with no shrinkage toward Hackney, so it is within the stated tolerance. The joint-first label is consistent with the board: E5's upper bound 8.47 is at or above the top lower bound, E8's 8.36. Rank #2 is not checked because I did not compute the full board.",
       "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "c69ef17a29cd5eb064c2728eb5234417bcab0785"
+      "tree": "36ca8c40cff43074268bb15b8d05cef2c76ee56f"
     },
-    "sample-4ced61c16f": {
-      "fingerprint": "c37574884d843c61",
+    "sample-6a31c504f0": {
+      "fingerprint": "1ccf2f032afe0c3c",
       "status": "PASS",
-      "value_found": "DL4 houses: 2.86x since 1995 (rounds to 2.9x); 3.49% a year, inside 3.38-3.63%",
-      "how": "Same pair build. DL4 houses: 1,842 pairs (619 first sold before 2002, 756 resold 2016 or later). Raw Case-Shiller index ratio 2.862, so 3.489% a year. That is inside the shown 80% range; the page's shrunk index is 293 (3.57%, shown as 3.6%). Joint last agrees with the already-verified worst-house-district claim (TS1, joint last with DL4 and TS3). Plain rank 2 from the bottom not checked: that needs the whole board.",
+      "value_found": "E9 flats: 2,933 repeat sales; nominal 8.32% a year (11.60×); real 5.74% a year, +454%",
+      "how": "The E9 flats pair count is exactly 2,933. CS fit: 11.60× nominal, 8.319% a year. CPI D7BT: mean of Jan–Apr 2026 = 140.675; 1995 annual mean = 67.142; ratio 2.0952. Real: 11.60 / 2.0952 = 5.536×, which is +454%. 1.08319 / 2.0952^(1/30.6667) − 1 = 5.74%, inside 5.6–5.8%. The count of 1,229 flat districts and 'No. 3 on its central estimate' come from the full board, which I did not refit. The board row (E9 flats #3, 8.18–8.43%) is consistent.",
       "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "c69ef17a29cd5eb064c2728eb5234417bcab0785"
+      "tree": "36ca8c40cff43074268bb15b8d05cef2c76ee56f"
     },
-    "sample-9ea41009ce": {
-      "fingerprint": "a25816099e1cc078",
+    "sample-256c6ce5f7": {
+      "fingerprint": "987b866c3f133ee1",
       "status": "PASS",
-      "value_found": "31 repeat sales (houses); about 3.62% a year; gap with TS8 -0.39 pts a year, 80% range -0.85 to +0.07 pts, which includes zero (no clear gap)",
-      "how": "Same pair build. TS8 houses: 3,341 pairs, raw Case-Shiller 4.03% a year. BARBERRY in TS8, houses, after dropping q<0.3 (q = first price / exp(median log first price of TS8 house pairs with the same first-sale year)): 31 pairs. Street rate = district index plus the weighted excess slope of the street's residuals: 3.62%, within 1 pt of the 3.8% shown. The gap interval includes zero, which agrees with 'no clear gap'.",
+      "value_found": "Grizedale Avenue, FY6, houses: 11 repeat sales; 4.53% a year (district 4.82%)",
+      "how": "In FY6, houses, GRIZEDALE AVENUE (all in FY6 7EB) has 11 pairs, all with q ≥ 0.3. FY6 houses CS fit gives 4.82% a year (6,214 pairs; the page shows 6,213). The appendix street posterior, using the North West houses prior variance (iteration 2), gives 4.53% a year. That is within 1 point of 4.6%, and the shrunk gap is small, which fits 'no clear gap'.",
       "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "c69ef17a29cd5eb064c2728eb5234417bcab0785"
+      "tree": "36ca8c40cff43074268bb15b8d05cef2c76ee56f"
     },
-    "sample-a30025e7ce": {
-      "fingerprint": "92550e4868a376e2",
+    "sample-2161663b8a": {
+      "fingerprint": "0ddb38bcfceb64f0",
       "status": "PASS",
-      "value_found": "806 repeat sales (flats); nominal 1.96x (2.22% a year); after CPI 0.937x, i.e. -6.3% since 1995 and -0.21% a year (shown range -0.2% to 0.01%)",
-      "how": "Same pair build. DL3 flats (F): exactly 806 pairs (188 first sold before 2002, 412 resold 2016 or later). Raw Case-Shiller index ratio 1.9623, deflated by the CPI ratio 2.094 (verified cpi-change, D7BT): 0.937, so -0.21% a year. That is at the lower edge of the shown range at the precision shown (-0.2%). The page's -3.1% (-0.1% a year) comes from the index shrunk toward Darlington; raw and shrunk differ by about 0.1 pt a year, within the stated approximate tolerance. Rank 5 from the bottom of 1,229 not checked: that needs the whole board.",
+      "value_found": "DN31 houses: 3.58% a year (3.579%), 2.94× (my unshrunk fit); 2,155 repeat sales",
+      "how": "DN31 houses pair count is 2,155, the same as the page. The CS 3-stage fit gives 3.579% a year, which rounds to 3.58, the lower bound of 3.58–3.83%. My multiple is 2.94× against the published 3.1×. I did not fit the empirical-Bayes shrinkage toward North East Lincolnshire. Per the page chart, the borough (391) rose faster than DN31 (307), so the shrinkage should push DN31 up toward the published 3.7%. The page's 'rose 207%' (3.07×) agrees with 3.1×. The row is not joint last, which is consistent: its lower bound 3.58 is above the lowest upper bound, TS1's 3.55.",
       "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "c69ef17a29cd5eb064c2728eb5234417bcab0785"
+      "tree": "36ca8c40cff43074268bb15b8d05cef2c76ee56f"
     }
   }
 }
