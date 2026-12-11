@@ -10,22 +10,22 @@
 
 Since 1995, house prices rose 16.2 times in Hackney’s E5 and 2.8 times in Middlesbrough’s TS1.
 
-I ranked 2,136 postcode districts in England and Wales: E5 is joint first, TS1 joint last. All before inflation; everyday prices rose 2.1 times.
+I ranked 2,136 postcodes in England and Wales: E5 is joint first, TS1 joint last. All before inflation; everyday prices rose 2.1 times.
 
 ## 2/4
 
-In money: a typical E5 house sold for £70,000 in 1995 and would be worth about £1.1 million now if it kept pace with its district. A typical TS1 house: £25,000 to about £71,000.
+In money: a typical E5 house sold for £70,000 in 1995 and would be worth about £1.1 million now if it kept pace with its postcode. A typical TS1 house: £25,000 to about £71,000.
 
 For flats, E8 rose 12.1 times and Sunderland’s SR2 1.7 times.
 
 ## 3/4
 
-And your street? For 264,404 of the 264,426 house streets measured since 1995, the data can’t tell the street’s prices apart from its district’s.
+And your street? For 264,404 of the 264,426 house streets measured since 1995, the data can’t tell the street’s prices apart from its postcode’s.
 
-Only 3 are clearly ahead of their district and 19 clearly behind it.
+Only 3 are clearly ahead of their postcode and 19 clearly behind it.
 
 ## 4/4
 
-Look up your postcode for your district’s rank and your street’s price line, each with an 80% range. Data: HM Land Registry, ONS.
+Look up your postcode for its rank and your street’s price line, each with an 80% range. Data: HM Land Registry, ONS.
 
 0xTrends: https://keymetrics.world/trends/street-ticker

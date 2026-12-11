@@ -109,50 +109,50 @@
       "model": "claude-opus-5-5",
       "tree": "885c3e75febdacfbc6b96e6dfa271e69c5911552"
     },
-    "sample-46a6c8ce0c": {
-      "fingerprint": "41a61ee53f244b9b",
+    "sample-377139b0b5": {
+      "fingerprint": "c52eabf012f62010",
       "status": "PASS",
-      "value_found": "24 repeat sales (flats, Nunhead Grove, SE15); CS fit 8.82% a year (page 8.1%, within 1 pt); street-minus-SE15 gap +0.68 pts (page: no clear gap)",
-      "how": "pp-complete.csv (downloaded 2026-12-06). Kept category A, types D/S/T/F, sales to 2026-04-30. Home key = normalised PAON|SAON|street|postcode; paired consecutive sales. Dropped type and tenure changes, holds under 183 days, and 5×1.4826×MAD outliers by district×group×y1×y2 cell (postcode-area fallback when the cell has under 20 pairs). Dropped new-build first sales and pairs with 3 or more new-build sales in the postcode strictly between the two dates. SE15 flats: 4,687 pairs. Street NUNHEAD GROVE: 24 pairs, none with q<0.3 (q = first price / district first-year median), postcodes SE15 3LS/3LX/3LY. Three-stage Case-Shiller on annual periods 1995–2026, using ln ratio and residual² regressed on years held. Annualised = mult^(1/30.6667)-1.",
-      "checked": "2026-12-06",
+      "value_found": "10 repeat sales (houses); about 4.95% a year; gap with SR8 +0.90 pts a year, 80% range -0.49 to +2.29 pts, which includes zero (no clear gap)",
+      "how": "pp-complete.csv (27 Nov 2026 file, 5,557,070,694 bytes). Pairs built per pairs-total: category A; types D/S/T/F; sales to Apr 2026; key = normalised PAON+SAON+street+postcode; type, tenure and <183-day pairs dropped; 5-MAD outlier trim on district x group x y1 x y2 cells (area fallback under 20); new-build first sales and redevelopment-spanning pairs dropped. SR8 houses: 6,069 pairs, raw Case-Shiller annual index 4.01% a year. SEASIDE LANE in SR8 has 25 house pairs, 1 with q<0.3. The Easington-village postcodes (SR8 3AS 3 pairs, SR8 3TW 7 pairs, all q>=0.3) give 10, a cluster separate from the Easington Colliery postcodes (14 kept). Street rate = district index plus the street's weighted (CS-variance) excess slope on its residuals: 4.95%. That is within 1 pt of the 4.1% shown.",
+      "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "d007e4931bd25e6d2f96ceb85f3d3dd4ade269e0"
+      "tree": "c69ef17a29cd5eb064c2728eb5234417bcab0785"
     },
-    "sample-443d3b0612": {
-      "fingerprint": "e87671cd828be671",
+    "sample-8ded41d1ac": {
+      "fingerprint": "557bd5307108a5e7",
       "status": "PASS",
-      "value_found": "191 repeat sales, Mar 1995 to Apr 2026 (exact match); real annualised −0.97% (inside −1.9% to −0.7%); real total −25.8% (page −33.2%, from the shrunk index); gap with NE3 −1.81 pts real (page −2.5; sign agrees, behind)",
-      "how": "Same pairs. NE3 flats: 2,870 pairs. Street HIGH STREET in NE3: 198 pairs, 191 after dropping q<0.3; postcodes NE3 1HH and NE3 1LL; first sale 1995-03-24, last 2026-04-28. Street CS multiple 1.553 nominal. Real = ×CPI1995 / CPI Jan–Apr 2026 (D7BT 67.183 / 140.675) = 0.742. Real annualised = 0.742^(1/30.6667)-1. Unshrunk NE3 flats CS: 3.30% nominal, 0.84% real. The gap is street minus district. Not recomputed: the rank (120 of 1,229) and E&W flats 3.0% real, which need the full national board and fit, and the Newcastle LA gap.",
-      "checked": "2026-12-06",
+      "value_found": "10,691 repeat sales; +1,215.8% since 1995 (13.16x); 8.77% a year (inside 8.7-8.9%)",
+      "how": "Same pair build. E17 houses (D/S/T): 10,691 pairs (vs 10,692, within 2%); 4,542 first sold before 2002 and 3,951 resold 2016 or later, so it is eligible. Three-stage Case-Shiller WLS on annual dummies 1995-2026 (2026 = Jan-Apr): index ratio 13.158, (13.158)^(1/30.6667)-1 = 8.767%. Rank 8 of 2,136 not checked: that needs the whole board.",
+      "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "d007e4931bd25e6d2f96ceb85f3d3dd4ade269e0"
+      "tree": "c69ef17a29cd5eb064c2728eb5234417bcab0785"
     },
-    "sample-be05dc4dcb": {
-      "fingerprint": "cd041469085f644a",
+    "sample-4ced61c16f": {
+      "fingerprint": "c37574884d843c61",
       "status": "PASS",
-      "value_found": "SE22 houses: annualised 9.12% (inside 9.08–9.36%); multiple 14.54× (page 14.9×, approximate, from the shrunk index); 3,939 pairs; 1,500 first sold before 2002, 1,449 resold since 2016 (meets the ranking thresholds)",
-      "how": "Same pairs, SE22 houses (D/S/T). Unshrunk three-stage CS fit 1995 → 2026 (Jan–Apr) gives mult 14.541; (14.541)^(1/30.6667)-1 = 9.12%. Rank #5 and joint-first status not checked: that needs the whole board with bootstrap bounds.",
-      "checked": "2026-12-06",
+      "value_found": "DL4 houses: 2.86x since 1995 (rounds to 2.9x); 3.49% a year, inside 3.38-3.63%",
+      "how": "Same pair build. DL4 houses: 1,842 pairs (619 first sold before 2002, 756 resold 2016 or later). Raw Case-Shiller index ratio 2.862, so 3.489% a year. That is inside the shown 80% range; the page's shrunk index is 293 (3.57%, shown as 3.6%). Joint last agrees with the already-verified worst-house-district claim (TS1, joint last with DL4 and TS3). Plain rank 2 from the bottom not checked: that needs the whole board.",
+      "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "d007e4931bd25e6d2f96ceb85f3d3dd4ade269e0"
+      "tree": "c69ef17a29cd5eb064c2728eb5234417bcab0785"
     },
-    "sample-ad96f232ef": {
-      "fingerprint": "7895c336402cca24",
+    "sample-9ea41009ce": {
+      "fingerprint": "a25816099e1cc078",
       "status": "PASS",
-      "value_found": "33 repeat sales (houses, Canterbury Road, E10); CS fit 9.02% a year (page 8.6%, within 1 pt); gap with E10 +0.35 pts (page: no clear gap)",
-      "how": "Same pairs. E10 houses: 2,811 pairs. Street CANTERBURY ROAD: 33 pairs, none with q<0.3; postcodes E10 6EE/6EF/6EH; 1995-04-03 to 2026-02-06. CS annual fit, mult 14.125, annualised over 30.6667 years.",
-      "checked": "2026-12-06",
+      "value_found": "31 repeat sales (houses); about 3.62% a year; gap with TS8 -0.39 pts a year, 80% range -0.85 to +0.07 pts, which includes zero (no clear gap)",
+      "how": "Same pair build. TS8 houses: 3,341 pairs, raw Case-Shiller 4.03% a year. BARBERRY in TS8, houses, after dropping q<0.3 (q = first price / exp(median log first price of TS8 house pairs with the same first-sale year)): 31 pairs. Street rate = district index plus the weighted excess slope of the street's residuals: 3.62%, within 1 pt of the 3.8% shown. The gap interval includes zero, which agrees with 'no clear gap'.",
+      "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "d007e4931bd25e6d2f96ceb85f3d3dd4ade269e0"
+      "tree": "c69ef17a29cd5eb064c2728eb5234417bcab0785"
     },
-    "sample-818f121167": {
-      "fingerprint": "3e41c7c569d862b1",
+    "sample-a30025e7ce": {
+      "fingerprint": "92550e4868a376e2",
       "status": "PASS",
-      "value_found": "85 repeat sales, Mar 1998 to Dec 2025 (exact match); since 1995 +54.7% (page +60.7%, approximate); annualised 1.43% (inside 0.6–2.5%); gap with SK9 −2.53 pts (inside −3.3 to −1.5)",
-      "how": "Same pairs. SK9 flats: 2,097 pairs, CS 3.96% a year. Street CHURCH STREET: 85 pairs, none with q<0.3, all in postcode SK9 1AW; 1998-03-23 to 2025-12-11. Line = SK9 district index 1995→1998 × street CS 1998→2026 (Jan–Apr), annualised over 30.6667 years. Not recomputed: the Cheshire East gap, the rank (226 of 1,229) and the E&W flats 5.5%.",
-      "checked": "2026-12-06",
+      "value_found": "806 repeat sales (flats); nominal 1.96x (2.22% a year); after CPI 0.937x, i.e. -6.3% since 1995 and -0.21% a year (shown range -0.2% to 0.01%)",
+      "how": "Same pair build. DL3 flats (F): exactly 806 pairs (188 first sold before 2002, 412 resold 2016 or later). Raw Case-Shiller index ratio 1.9623, deflated by the CPI ratio 2.094 (verified cpi-change, D7BT): 0.937, so -0.21% a year. That is at the lower edge of the shown range at the precision shown (-0.2%). The page's -3.1% (-0.1% a year) comes from the index shrunk toward Darlington; raw and shrunk differ by about 0.1 pt a year, within the stated approximate tolerance. Rank 5 from the bottom of 1,229 not checked: that needs the whole board.",
+      "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "d007e4931bd25e6d2f96ceb85f3d3dd4ade269e0"
+      "tree": "c69ef17a29cd5eb064c2728eb5234417bcab0785"
     }
   }
 }
