@@ -137,9 +137,9 @@ export function methodology({ project }: StoryProps): MethodologyParts {
           When the same home sells twice, the change in its price shows how prices moved around it. I took every
           such pair in HM Land Registry’s Price Paid data for England and Wales, January {D.span[0]} to{" "}
           {monthLong(s.cutoff_month)}: {int(s.pairs_used)} pairs, houses and flats kept apart, new builds’ first
-          sales left out. From them each postcode gets a price line (a repeat-sales index, Case and
-          Shiller’s method), pulled toward its local authority’s where it has few sales. By postcode I mean
-          the first half of a postcode, the postcode district (E5 in E5 8AB).
+          sales left out. By postcode I mean the first half of a full postcode, the postcode district (E5 in
+          E5 8AB). From these pairs each postcode gets a price line (a repeat-sales index, Case and
+          Shiller’s method), pulled toward its local authority’s where it has few sales.
         </p>
         <p>
           A postcode is ranked once it has at least {int(s.district_board.min_pairs.pairs)} repeat sales of that kind of home, with

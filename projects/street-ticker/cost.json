@@ -1,8 +1,8 @@
 {
   "started": "2026-12-04T14:28:12Z",
   "minutes": 6324,
-  "tokens": 241875316,
-  "usd": 122.6358,
+  "tokens": 266127185,
+  "usd": 133.8947,
   "ambition": [
     {
       "command": "aim",
@@ -290,6 +290,18 @@
       "command": "judge",
       "lever": "outside-judge",
       "change": "Re-run after the Postcode Price League rename (district -> postcode copy): PASS, 0 must-fix (design and copy should-fixes recorded), 17/17 claims (5 verified, 12 reused), LCP 970 ms",
+      "date": "2026-12-11"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "PASS (re-run after postcode should-fixes: hook anchor, dialog definition first, methods one voice, full postcode in lookup message); 0 must-fix",
+      "date": "2026-12-11"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "PASS (re-run after dropping \"like E5\" from the hook); 0 must-fix",
       "date": "2026-12-11"
     }
   ],
@@ -625,6 +637,42 @@
         }
       },
       "seconds": 729,
+      "verified": 5,
+      "reused": 12,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-11",
+      "model": "claude-opus-5-5",
+      "tokens": 10984598,
+      "usd": 5.2183,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 10984598,
+          "usd": 5.2183
+        }
+      },
+      "seconds": 923,
+      "verified": 5,
+      "reused": 12,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-11",
+      "model": "claude-opus-5-5",
+      "tokens": 13267271,
+      "usd": 6.0406,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 13267271,
+          "usd": 6.0406
+        }
+      },
+      "seconds": 5009,
       "verified": 5,
       "reused": 12,
       "unclaimed": 0,

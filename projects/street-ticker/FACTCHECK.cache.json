@@ -109,50 +109,50 @@
       "model": "claude-opus-5-5",
       "tree": "885c3e75febdacfbc6b96e6dfa271e69c5911552"
     },
-    "sample-377139b0b5": {
-      "fingerprint": "c52eabf012f62010",
+    "sample-24c8cf7eeb": {
+      "fingerprint": "de2a8aaa13d99570",
       "status": "PASS",
-      "value_found": "10 repeat sales (houses); about 4.95% a year; gap with SR8 +0.90 pts a year, 80% range -0.49 to +2.29 pts, which includes zero (no clear gap)",
-      "how": "pp-complete.csv (27 Nov 2026 file, 5,557,070,694 bytes). Pairs built per pairs-total: category A; types D/S/T/F; sales to Apr 2026; key = normalised PAON+SAON+street+postcode; type, tenure and <183-day pairs dropped; 5-MAD outlier trim on district x group x y1 x y2 cells (area fallback under 20); new-build first sales and redevelopment-spanning pairs dropped. SR8 houses: 6,069 pairs, raw Case-Shiller annual index 4.01% a year. SEASIDE LANE in SR8 has 25 house pairs, 1 with q<0.3. The Easington-village postcodes (SR8 3AS 3 pairs, SR8 3TW 7 pairs, all q>=0.3) give 10, a cluster separate from the Easington Colliery postcodes (14 kept). Street rate = district index plus the street's weighted (CS-variance) excess slope on its residuals: 4.95%. That is within 1 pt of the 4.1% shown.",
+      "value_found": "28 repeat sales (flats); 8.28% a year; gap with E2 +0.18 pts, 80% range -0.22 to +0.58 (no clear gap)",
+      "how": "pp-complete.csv (HMLR, downloaded 2026-12-11), rebuilt pairs per pairs-total (cat A, D/S/T/F, to Apr 2026, normalised PAON+SAON+street+postcode, drop <183d, type/tenure change, 5x1.4826 MAD trim by district x group x y1 x y2 cell with area fallback <20, new-build first sale, >=3 new builds in postcode between). E2 flats: 4,578 pairs, own CS 3-stage fit gives 8.10%/yr. Roberta Street E2 flats: 28 pairs, all q>=0.3 (postcodes E2 6AN/6AW/6NU). Street fit per appendix street_model.json (district-residual r, knots 1995/2002/2008/2016, CS weights, London flats prior_variance iterations 0-2, q_bin_ratio noise, phi nu0=10): street 8.28%, so 8.2% is within 1 pt; the excess interval includes zero.",
       "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "c69ef17a29cd5eb064c2728eb5234417bcab0785"
+      "tree": "81f28991ad3aa53c76f90b3eab12d8b344cda1df"
     },
-    "sample-8ded41d1ac": {
-      "fingerprint": "557bd5307108a5e7",
+    "sample-abbd3c9bca": {
+      "fingerprint": "b2704a8e1cba8534",
       "status": "PASS",
-      "value_found": "10,691 repeat sales; +1,215.8% since 1995 (13.16x); 8.77% a year (inside 8.7-8.9%)",
-      "how": "Same pair build. E17 houses (D/S/T): 10,691 pairs (vs 10,692, within 2%); 4,542 first sold before 2002 and 3,951 resold 2016 or later, so it is eligible. Three-stage Case-Shiller WLS on annual dummies 1995-2026 (2026 = Jan-Apr): index ratio 13.158, (13.158)^(1/30.6667)-1 = 8.767%. Rank 8 of 2,136 not checked: that needs the whole board.",
+      "value_found": "843 repeat sales (flats); unshrunk CS fit 1.98x nominal, real -5.4% since 1995, -0.18%/yr real (to the 2025 level: 1.73x, real -17%, -0.62%/yr); CPI Jan-Apr 2026 / 1995 = 2.094",
+      "how": "SR2 flats pairs as above: 843 against the published 846 (0.4% off, within 2%). An unshrunk CS fit lands slightly outside the published range (-0.18%/yr against -1.0 to -0.4). That comes from the Jan-Apr 2026 period, which rests on only 4 resales (one 70k to 109.5k) and lifts the log index from 0.549 (2025) to 0.683. Through 2025 the index gives 1.73x, real -17%, -0.62%/yr, consistent with the published empirical-Bayes figures (-18.8%, -0.7%, range -1.0 to -0.4), where that thin 2026 deviation is shrunk. Real terms: D7BT mean Jan-Apr 2026 (140.675) / mean 1995 (67.183). Rank 'joint last of 1,229' not checked (whole board not computed).",
       "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "c69ef17a29cd5eb064c2728eb5234417bcab0785"
+      "tree": "81f28991ad3aa53c76f90b3eab12d8b344cda1df"
     },
-    "sample-4ced61c16f": {
-      "fingerprint": "c37574884d843c61",
+    "sample-e7c612bb31": {
+      "fingerprint": "b51a3606622e90c8",
       "status": "PASS",
-      "value_found": "DL4 houses: 2.86x since 1995 (rounds to 2.9x); 3.49% a year, inside 3.38-3.63%",
-      "how": "Same pair build. DL4 houses: 1,842 pairs (619 first sold before 2002, 756 resold 2016 or later). Raw Case-Shiller index ratio 2.862, so 3.489% a year. That is inside the shown 80% range; the page's shrunk index is 293 (3.57%, shown as 3.6%). Joint last agrees with the already-verified worst-house-district claim (TS1, joint last with DL4 and TS3). Plain rank 2 from the bottom not checked: that needs the whole board.",
+      "value_found": "E10 flats: 3,544 repeat sales; unshrunk CS fit 8.22%/yr, 11.28x since 1995",
+      "how": "E10 flats pairs as above (3,544 against 3,543 on the E10 page). CS 3-stage annual fit: 8.22%/yr, 0.02 pts above the row's 80% range (7.99-8.20%); published 8.1%, 10.8x. The published index is shrunk toward Waltham Forest (borough flats index 939, lower). On E13, where the appendix publishes the chain index, my unshrunk fit is within 0.13 pts of the published shrunk value (pairs 1,293 = 1,293; houses 3,194 against 3,195), so a gap this size is expected. Rank 4 (flats board) not checked.",
       "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "c69ef17a29cd5eb064c2728eb5234417bcab0785"
+      "tree": "81f28991ad3aa53c76f90b3eab12d8b344cda1df"
     },
-    "sample-9ea41009ce": {
-      "fingerprint": "a25816099e1cc078",
+    "sample-346fc04bb3": {
+      "fingerprint": "23598efab27770af",
       "status": "PASS",
-      "value_found": "31 repeat sales (houses); about 3.62% a year; gap with TS8 -0.39 pts a year, 80% range -0.85 to +0.07 pts, which includes zero (no clear gap)",
-      "how": "Same pair build. TS8 houses: 3,341 pairs, raw Case-Shiller 4.03% a year. BARBERRY in TS8, houses, after dropping q<0.3 (q = first price / exp(median log first price of TS8 house pairs with the same first-sale year)): 31 pairs. Street rate = district index plus the weighted excess slope of the street's residuals: 3.62%, within 1 pt of the 3.8% shown. The gap interval includes zero, which agrees with 'no clear gap'.",
+      "value_found": "11 repeat sales (houses); 4.42% a year; gap with FY6 -0.40 pts, 80% range -0.95 to +0.16 (no clear gap)",
+      "how": "FY6 houses pairs as above (6,215; district CS fit 4.82%/yr). Wyresdale Road FY6 houses: 11 pairs, all in FY6 0DE, all q>=0.3. Street model per appendix (North West houses prior variances, noise iterations): 4.42%, matching 4.4%; excess interval includes zero.",
       "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "c69ef17a29cd5eb064c2728eb5234417bcab0785"
+      "tree": "81f28991ad3aa53c76f90b3eab12d8b344cda1df"
     },
-    "sample-a30025e7ce": {
-      "fingerprint": "92550e4868a376e2",
+    "sample-394d07818d": {
+      "fingerprint": "48261b839ad5b50d",
       "status": "PASS",
-      "value_found": "806 repeat sales (flats); nominal 1.96x (2.22% a year); after CPI 0.937x, i.e. -6.3% since 1995 and -0.21% a year (shown range -0.2% to 0.01%)",
-      "how": "Same pair build. DL3 flats (F): exactly 806 pairs (188 first sold before 2002, 412 resold 2016 or later). Raw Case-Shiller index ratio 1.9623, deflated by the CPI ratio 2.094 (verified cpi-change, D7BT): 0.937, so -0.21% a year. That is at the lower edge of the shown range at the precision shown (-0.2%). The page's -3.1% (-0.1% a year) comes from the index shrunk toward Darlington; raw and shrunk differ by about 0.1 pt a year, within the stated approximate tolerance. Rank 5 from the bottom of 1,229 not checked: that needs the whole board.",
+      "value_found": "3,339 repeat sales (houses); unshrunk CS fit 3.36x nominal, real +60.3% since 1995, 1.55%/yr real",
+      "how": "TS8 houses pairs as above: 3,339 against 3,341 (within 2%). CS 3-stage fit 1995 to Jan-Apr 2026, deflated by D7BT ratio 2.094: real 1.55%/yr, inside the 80% range 1.4-1.6% (shown as 1.5%). Real total +60.3% against the published +57.3% (shrunk index; same annual rate to 0.1 pt). The row's figures are the after-inflation panel. Rank 'No. 9 from the bottom of 2,136' not checked (whole board not computed).",
       "checked": "2026-12-11",
       "model": "claude-opus-5-5",
-      "tree": "c69ef17a29cd5eb064c2728eb5234417bcab0785"
+      "tree": "81f28991ad3aa53c76f90b3eab12d8b344cda1df"
     }
   }
 }
