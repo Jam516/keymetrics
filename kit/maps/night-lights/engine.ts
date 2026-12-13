@@ -16,11 +16,12 @@ import type { NightManifest, NightPlace, NightView } from "@/kit/maps/night-ligh
  *      RGBA8 target holding r = light on the encoded log scale (decoded per
  *      FRAMES.md, bilinear over valid pixels only, cross-faded between two
  *      months), g = veil (where this month has no data), b = land mask,
- *      a = coverage. A city's no-data pixels are never filled: they let the
- *      coarse layer underneath show through (that year's annual composite),
- *      and the veil marks them, so the composite draws them desaturated and
- *      dimmed under a fine hatch. The veil is the no-data mask, dilated one
- *      pixel and blurred (veil.ts), so a gap reads as cloud, not as a block.
+ *      a = coverage. A city's no-data pixels are never filled, and at city
+ *      zoom the coarse layer underneath is wiped there too (it read as
+ *      dimmed light): the veil marks them, so the composite draws a fine
+ *      hatch over black ("no clear view"). Pulled out to the coast, the
+ *      coarse layer shows through again. The veil is the no-data mask,
+ *      dilated one pixel and blurred (veil.ts), so a gap reads as cloud.
  *   2. bloom: a bright pass through the night ramp at half resolution, then
  *      Gaussian blurs at 1/2, 1/4 and 1/8 resolution; the wide halo grows as
  *      the camera pulls out, so at the coast's zoom each city glows.
@@ -38,6 +39,8 @@ import type { NightManifest, NightPlace, NightView } from "@/kit/maps/night-ligh
 
 export type SafeRect = { left: number; top: number; right: number; bottom: number }
 export type LabelPoint = { id: string; x: number; y: number; on: boolean }
+/** Screen x = (lon − x) · scale + w / 2; screen y = (y − lat) · scale + h / 2 (CSS px). */
+export type CameraState = { x: number; y: number; scale: number; w: number; h: number }
 /** Colours from the page's tokens, as 0..1 RGB. */
 export type EngineColours = { paper: number[]; land: number[]; coast: number[]; veil: number[] }
 
@@ -59,9 +62,12 @@ export type EngineOptions = {
   /** The part of the canvas (CSS px) not covered by the panel or the timeline: where views are framed. */
   safe: () => SafeRect
   onLabels?: (points: LabelPoint[]) => void
+  /** Every drawn frame: the camera (centre lon/lat, CSS px per degree) and the canvas size, for overlays (district outlines). */
+  onCamera?: (cam: CameraState) => void
   /** Playback position (months, fractional) on every frame while playing. */
   onTime?: (pos: number) => void
-  onEnd?: () => void
+  /** Playback reached its end month (index). */
+  onEnd?: (at: number) => void
   /** First frame drawn with the start view's light loaded. */
   onReady?: () => void
   onLost?: () => void
@@ -71,11 +77,11 @@ export type Engine = {
   /** Cross-fade to month index `i` over `ms` (0: cut). Stops playback. */
   showMonth: (i: number, ms?: number) => void
   /**
-   * Play from `from` to the last month. `rate` is in pace units a second;
-   * `pace[i]` is how long month i lasts (default 1 for every month), so a
-   * stretch with a higher pace plays slower.
+   * Play from `from` to `to` (default: the last month). `rate` is in pace
+   * units a second; `pace[i]` is how long month i lasts (default 1 for every
+   * month), so a stretch with a higher pace plays slower.
    */
-  play: (from: number, rate: number, pace?: Float32Array) => void
+  play: (from: number, rate: number, pace?: Float32Array, to?: number) => void
   pause: () => void
   /** Fly the camera to a view (cinematic zoom-out/pan/zoom-in), or cut when `instant`. */
   flyTo: (viewId: string, instant?: boolean) => Promise<void>
@@ -85,6 +91,8 @@ export type Engine = {
   sweep: (ms: number) => Promise<void>
   /** End the opening now: everything drawn and lit. */
   reveal: () => void
+  /** Draw again (an overlay changed and needs onCamera / onLabels). */
+  redraw: () => void
   destroy: () => void
 }
 
@@ -135,7 +143,8 @@ uniform float uAlpha;
 uniform float uK;       // frame px per device px (> 1: minified)
 uniform float uGain;    // encoded-scale offset (the coarse layer's calibration)
 uniform float uStale;   // this view shows another period than the month's: veil it
-uniform float uPass;    // 0: base view (all channels); 1: light, mask, coverage; 2: veil
+uniform float uPass;    // 0: base view (all channels); 1: light, mask, coverage; 2: veil; 3: wipe the light under the veil
+uniform float uDrop;    // pass 3: how much of the coarse layer to wipe under this view's gaps (1 at city zoom)
 varying vec2 vUv;
 
 float texel(sampler2D t, vec4 a, vec2 q) {
@@ -193,7 +202,8 @@ void main() {
   }
   if (uPass < 0.5) gl_FragColor = vec4(s, veil, m, alpha);
   else if (uPass < 1.5) gl_FragColor = vec4(s, 0.0, m, alpha * (1.0 - veil));
-  else gl_FragColor = vec4(0.0, veil, 0.0, alpha);
+  else if (uPass < 2.5) gl_FragColor = vec4(0.0, veil, 0.0, alpha);
+  else gl_FragColor = vec4(0.0, 0.0, 0.0, alpha * veil * uDrop);
 }`
 
 // shared by the bright pass and the composite: the tone curve and the reveal
@@ -687,7 +697,7 @@ export function createEngine(o: EngineOptions): Engine | null {
   let fb = o.month
   let t = 0
   let fade: { start: number; dur: number } | null = null
-  let playing: { pos: number; rate: number; pace?: Float32Array } | null = null
+  let playing: { pos: number; rate: number; pace?: Float32Array; to: number } | null = null
   let expo = o.exposure
   let expoAnim: { from: number; to: number; start: number; dur: number; done: () => void } | null = null
   // the reveal fronts (lon): the coastline drawn west of `drawLon`, the lights lit west of `litLon`
@@ -762,16 +772,17 @@ export function createEngine(o: EngineOptions): Engine | null {
       dirty = true
     }
     if (playing) {
-      playing.pos = Math.min(n - 1, playing.pos + (dt * playing.rate) / paceAt(playing.pace, playing.pos))
+      const end = playing.to
+      playing.pos = Math.min(end, playing.pos + (dt * playing.rate) / paceAt(playing.pace, playing.pos))
       fa = Math.floor(playing.pos)
       fb = Math.min(n - 1, fa + 1)
       t = playing.pos - fa
       o.onTime?.(playing.pos)
-      if (playing.pos >= n - 1) {
+      if (playing.pos >= end) {
         playing = null
-        fa = fb = n - 1
+        fa = fb = end
         t = 0
-        o.onEnd?.()
+        o.onEnd?.(end)
       } else animating = true
       dirty = true
     } else if (fade) {
@@ -843,6 +854,8 @@ export function createEngine(o: EngineOptions): Engine | null {
     gl.uniform1i(progView.u("uMask"), 2)
     gl.uniform1i(progView.u("uVeilA"), 3)
     gl.uniform1i(progView.u("uVeilB"), 4)
+    // how far out the camera is: 0 at a city, 1 at the whole coast
+    const zoomOut = wide ? smooth(Math.log(0.08), Math.log(0.7), Math.log(cam.w / (WE - WW))) : 0
     let startDrawn = false
     views.forEach((s, i) => {
       const [w, so, e, no] = s.v.bbox
@@ -891,14 +904,17 @@ export function createEngine(o: EngineOptions): Engine | null {
         gl.uniform1f(progView.u("uPass"), 2)
         gl.colorMask(false, true, false, false)
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+        // at city zoom, no coarse light under the gaps (it read as dimmed light): hatch over black
+        gl.uniform1f(progView.u("uPass"), 3)
+        gl.uniform1f(progView.u("uDrop"), 1 - zoomOut)
+        gl.colorMask(true, false, false, false)
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
         gl.colorMask(true, true, true, true)
       }
       if (s.v.id === viewId || i === 0) startDrawn = true
     })
     gl.disable(gl.BLEND)
 
-    // how far out the camera is: 0 at a city, 1 at the whole coast
-    const zoomOut = wide ? smooth(Math.log(0.08), Math.log(0.7), Math.log(cam.w / (WE - WW))) : 0
     const lonL = cam.x - cam.w / 2
     const lonR = cam.x + cam.w / 2
     const tone = (p: ReturnType<typeof compile>) => {
@@ -974,6 +990,7 @@ export function createEngine(o: EngineOptions): Engine | null {
     gl.uniform2f(progComp.u("uCss"), cssW, cssH)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
 
+    o.onCamera?.({ x: cam.x, y: cam.y, scale: vw.scale, w: cssW, h: cssH })
     if (o.onLabels) {
       o.onLabels(
         o.places
@@ -1048,9 +1065,9 @@ export function createEngine(o: EngineOptions): Engine | null {
       dirty = true
       kick()
     },
-    play(from, rate, pace) {
+    play(from, rate, pace, to = n - 1) {
       fade = null
-      playing = { pos: from, rate, pace }
+      playing = { pos: from, rate, pace, to: Math.max(from, Math.min(n - 1, to)) }
       kick()
     },
     pause() {
@@ -1120,6 +1137,10 @@ export function createEngine(o: EngineOptions): Engine | null {
         done()
       }
       drawLon = litLon = ALL
+      dirty = true
+      kick()
+    },
+    redraw() {
       dirty = true
       kick()
     },

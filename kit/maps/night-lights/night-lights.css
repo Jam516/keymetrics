@@ -10,9 +10,11 @@
   --nl-left: 16px;
   --nl-right: 16px;
   --nl-bottom: calc(var(--peek, 0px) + 8px);
+  /* below the site's sticky header (MapStory's --map-top) */
+  --nl-top: var(--map-top, 0px);
 }
 .k-mapstory:has(.k-nl) {
-  --peek: 30%;
+  --peek: 26%;
 }
 .k-nl-empty {
   display: grid;
@@ -34,7 +36,7 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(to bottom, var(--k-paper), transparent 72px),
+    linear-gradient(to bottom, var(--k-paper) var(--nl-top), transparent calc(var(--nl-top) + 56px)),
     linear-gradient(to top, var(--k-paper), transparent 48px);
 }
 .k-mapstory:has(.k-nl) {
@@ -54,7 +56,7 @@
 }
 .k-nl-poster {
   position: absolute;
-  inset: 56px var(--nl-right) calc(var(--nl-bottom) + 200px) var(--nl-left);
+  inset: calc(var(--nl-top) + 56px) var(--nl-right) calc(var(--nl-bottom) + 228px) var(--nl-left);
   display: grid;
   place-items: center;
   container-type: size;
@@ -96,6 +98,9 @@
 }
 .k-nl-frames[data-n="2"] .k-nl-frame svg {
   width: min(100cqw, (50cqh - 2 * var(--cap) - var(--gap)) * var(--arn));
+}
+.k-nl-frame-art {
+  position: relative;
 }
 .k-nl-frame figcaption {
   font: 500 12.5px/1.2 var(--k-font-text);
@@ -212,10 +217,113 @@
   opacity: 1;
 }
 
+/* ------------------------------------------------- district overlay */
+/* outlines for every district; ranked ones filled in the accent, stronger
+   where dimmer (--rg: 0..1); laid over the camera by the island */
+.k-nl-regions {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 250ms var(--k-ease);
+}
+.k-nl:not([data-live]) .k-nl-regions {
+  display: none;
+}
+.k-nl-regions[data-on] {
+  opacity: 1;
+}
+.k-nl-rg path {
+  fill: none;
+  stroke: color-mix(in oklch, var(--k-ink) 32%, transparent);
+  stroke-width: 0.75;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.k-nl-rg path[data-ranked] {
+  fill: var(--k-accent);
+  fill-opacity: calc(0.08 + 0.52 * var(--rg, 0));
+  stroke: color-mix(in oklch, var(--k-ink) 75%, transparent);
+}
+/* the one direct label: a pill, as the place labels */
+.k-nl-rg-callout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font: 600 12.5px/1 var(--k-font-text);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-ink);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 250ms var(--k-ease);
+}
+.k-nl-rg-callout > span {
+  display: inline-block;
+  padding: 5px 9px;
+  border: 1px solid var(--k-accent);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--k-paper) 80%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.k-nl[data-live] .k-nl-rg-callout[data-on] {
+  opacity: 1;
+}
+/* the poster's: placed in % of the frame, centred on the district */
+.k-nl-rg-callout.k-nl-rg-poster {
+  top: auto;
+  left: auto;
+  transform: translate(-50%, -50%);
+  opacity: 1;
+}
+
+/* a month the satellite could not see through: said in words, not only hatched */
+.k-nl-cloud {
+  position: absolute;
+  top: calc(var(--nl-top) + 52px);
+  left: var(--nl-left);
+  right: var(--nl-right);
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms var(--k-ease);
+}
+.k-nl-cloud::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  margin: 2px 6px 0 0;
+  border: 1px solid var(--k-rule);
+  background: repeating-linear-gradient(-45deg, var(--k-ink-2) 0 1px, transparent 1px 4px);
+  opacity: 0.8;
+}
+.k-nl-cloud {
+  font: 500 12.5px/1.2 var(--k-font-text);
+  color: var(--k-ink-2);
+  text-shadow: 0 0 6px var(--k-paper), 0 0 2px var(--k-paper);
+}
+.k-nl[data-live] .k-nl-cloud[data-on] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-nl-regions,
+  .k-nl-rg-callout,
+  .k-nl-cloud {
+    transition: none;
+  }
+}
+
 /* ------------------------------------------------------- place buttons */
 .k-nl-places {
   position: absolute;
-  top: 12px;
+  top: calc(var(--nl-top) + 8px);
   left: var(--nl-left);
   right: var(--nl-right);
   z-index: 1;
@@ -301,18 +409,16 @@
   opacity: 0.6;
   cursor: default;
 }
+/* the month hugs the play button; the box keeps "September 2015"'s width, so the caption never jumps */
 .k-nl-readout {
   flex: none;
+  min-width: 7.1em;
   font: var(--k-display-weight) clamp(26px, 3.4vw, 40px) / 1 var(--k-font-display);
   font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0;
   white-space: nowrap;
 }
-.k-nl-month {
-  display: inline-block;
-  min-width: 4.7em; /* "September": the year never jumps as months tick */
-  text-align: right;
-}
+
 .k-nl-caption {
   min-width: 0;
   font-size: 13px;
@@ -324,7 +430,7 @@
 }
 .k-nl-track {
   position: relative;
-  margin-top: 8px;
+  margin-top: 4px;
   padding: 4px 0;
   cursor: pointer;
   touch-action: pan-y;
@@ -336,16 +442,16 @@
   box-shadow: 0 0 0 2px var(--k-paper), 0 0 0 4px var(--k-focus);
   border-radius: var(--k-radius-sm);
 }
+/* the place's light on a log scale: 64px of line (48 on a phone) under its label row */
 .k-nl-line {
   position: relative;
-  height: 52px;
+  height: 64px;
 }
 .k-nl-line svg {
   position: absolute;
-  top: 16px;
-  left: 0;
+  inset: 0;
   width: 100%;
-  height: calc(100% - 16px);
+  height: 100%;
   overflow: visible;
 }
 .k-nl-line path {
@@ -359,6 +465,73 @@
   fill: color-mix(in oklch, var(--k-ink) 4%, transparent);
   stroke: none;
 }
+/* what it was expected to be: dashed, the comparison colour */
+.k-nl-line .k-nl-exp {
+  stroke: var(--k-ink-2);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
+}
+/* the shortfall under it, in the accent */
+.k-nl-line .k-nl-short {
+  fill: color-mix(in oklch, var(--k-accent) 60%, transparent);
+  stroke: none;
+}
+/* direct labels on the line (placed by the island; tabular, haloed over the lines) */
+.k-nl-note,
+.k-nl-exp-label {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  font-size: 12px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 0 3px var(--k-surface), 0 0 3px var(--k-surface), 0 0 1px var(--k-surface);
+}
+.k-nl-note {
+  font-weight: 600;
+  color: var(--k-accent-ink);
+}
+.k-nl-exp-label {
+  display: none;
+  color: var(--k-ink-2);
+}
+.k-nl-exp-label[data-placed] {
+  display: block;
+}
+.k-nl-exp-row {
+  display: inline-block; /* wraps whole onto its own line on a phone */
+  margin-left: 10px;
+  white-space: nowrap;
+  color: var(--k-ink-2);
+}
+.k-nl-exp-row i {
+  display: inline-block;
+  width: 14px;
+  margin-right: 4px;
+  vertical-align: 3px;
+  border-top: 1.25px dashed var(--k-ink-2);
+}
+.k-nl-note-dot {
+  position: absolute;
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--k-accent);
+  box-shadow: 0 0 0 2px var(--k-surface);
+  pointer-events: none;
+}
+.k-nl-note-dot::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 3px;
+  height: var(--tick, 0px);
+  border-left: 1px solid var(--k-accent);
+}
 /* the months already played, lit up to the playhead: the story's line */
 .k-nl-line .k-nl-lit {
   clip-path: inset(-4px calc(100% - var(--pos, 0%)) -4px -4px);
@@ -371,11 +544,9 @@
   fill: color-mix(in oklch, var(--k-ink) 11%, transparent);
 }
 .k-nl-line-label {
-  position: absolute;
-  top: -2px;
-  left: 0;
+  margin-top: 6px;
   font-size: 12px;
-  line-height: 1;
+  line-height: 14px;
   color: var(--k-muted);
 }
 .k-nl-bands {
@@ -424,7 +595,7 @@
 }
 .k-nl-head {
   position: absolute;
-  top: 20px; /* below the line label */
+  top: 0;
   bottom: 0;
   width: 2px;
   margin-left: -1px;
@@ -446,6 +617,13 @@
   position: relative;
   height: 16px;
   margin-top: 2px;
+}
+/* a tick at each new year; the year's label is centred in its span */
+.k-nl-years i {
+  position: absolute;
+  top: 0;
+  height: 4px;
+  border-left: 1px solid var(--k-rule);
 }
 .k-nl-years span {
   position: absolute;
@@ -496,6 +674,9 @@
   .k-nl-time {
     padding: 8px 12px 6px;
   }
+  .k-nl-years span[data-short] {
+    display: none;
+  }
   .k-nl-play {
     width: 36px;
     height: 36px;
@@ -504,7 +685,7 @@
     font-size: 26px;
   }
   .k-nl-line {
-    height: 40px;
+    height: 48px;
   }
   .k-nl-bands {
     height: 14px;
@@ -520,14 +701,17 @@
     --nl-bottom: 24px;
   }
   .k-nl-places {
-    top: 24px;
+    top: calc(var(--nl-top) + 12px);
     justify-content: flex-end;
   }
   .k-nl-place {
     padding: 0 12px;
   }
   .k-nl-poster {
-    inset: 76px var(--nl-right) calc(var(--nl-bottom) + 170px) var(--nl-left);
+    inset: calc(var(--nl-top) + 60px) var(--nl-right) calc(var(--nl-bottom) + 210px) var(--nl-left);
+  }
+  .k-nl-cloud {
+    top: calc(var(--nl-top) + 60px);
   }
   .k-nl-years span {
     display: block !important;
@@ -566,7 +750,10 @@
   font-weight: 500;
   color: var(--k-ink-2);
 }
-/* the end labels stay inside the timeline */
-.k-nl-years span:first-child {
-  transform: none;
+.k-nl-key [data-kind="cloud"]::before {
+  height: 9px;
+  border: 1px solid var(--k-rule);
+  background: repeating-linear-gradient(-45deg, var(--k-ink-2) 0 1px, transparent 1px 4px);
+  opacity: 0.8;
+  vertical-align: -1px;
 }

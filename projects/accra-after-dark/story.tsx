@@ -94,7 +94,13 @@ export default function Story() {
           ]}
           outages={outages}
           outagesLabel="Ghana's power cuts"
-          regions={{ url: `${BASE}accra-districts.geojson`, view: "accra", months: ["2015-07"], format: "pct" }}
+          regions={{
+            url: `${BASE}accra-districts.geojson`,
+            view: "accra",
+            months: ["2015-07"],
+            format: "pct",
+            label: "Change in light by district, 2015 against the average of 2014 and 2016",
+          }}
         />
       }
     >
@@ -113,7 +119,7 @@ export default function Story() {
       <MapStep title="2024: out of sight" view="accra" month="2024-04">
         The cuts returned in 2024, without a published timetable. The power company put them in the evening, before the satellite passes, and the clear nights show no drop, so I can&apos;t measure them.
       </MapStep>
-      <MapStep title="Growing anyway" view="coast" month="2025-12" play="2012-01:2025-12">
+      <MapStep title="Growing anyway" view="coast" play="2012-01:2025-12">
         Since 2012 Accra&apos;s light has grown {times(x.accra)} times, faster than Abidjan ({times(x.abidjan)}), Dakar ({times(x.dakar)}) or Lagos ({times(x.lagos)}).
       </MapStep>
     </MapStory>

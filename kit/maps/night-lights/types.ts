@@ -22,7 +22,10 @@ export type NightView = {
   atlases: NightAtlas[]
   /** Land mask PNG (255 land, 0 water), width × height. */
   mask?: string
+  /** Per period: the share of the view's pixels with a fresh view (0..1). Server only (the client gets `clear`). */
   valid?: number[]
+  /** Per month of the timeline (aligned with `months`): at least half the view was seen clearly. Set by the server for the client. */
+  clear?: boolean[]
 }
 
 /** frames.json (FRAMES.md). */
@@ -68,6 +71,50 @@ export type NightSeries = {
   /** Text before the line, e.g. "Accra's light". */
   label: string
   values: (number | null)[]
+  /**
+   * What the place was expected to be each month (same units, aligned with
+   * `months`; null where there is no expectation). Drawn as a dashed ink-2
+   * line; months where `values` falls below it are shaded in the accent.
+   */
+  expected?: (number | null)[]
+  /** Direct label for the expected line, e.g. "expected from its growth and seasons". */
+  expectedLabel?: string
+  /** One annotation on the line at `month` ("YYYY-MM"), e.g. "July 2015: 27% below July 2014". */
+  note?: { month: string; text: string }
+}
+
+/**
+ * Areas drawn over one view (district outlines, filled by a value). The file
+ * at `url` (under public/) is a GeoJSON FeatureCollection in lon/lat whose
+ * features carry `{ name, dim, urban }`: `dim` a % change (negative = dimmer,
+ * null = not ranked). Its top-level `labelFeature` names the feature to label.
+ */
+export type NightRegions = {
+  url: string
+  /** The view (id) they belong to: shown only while it is in view. */
+  view: string
+  /** Show only in these months ("YYYY-MM"); default: whenever the view is shown. */
+  months?: string[]
+  /** How `dim` reads: "pct" → "−33%". */
+  format?: "pct"
+  /** What the values are, for screen readers, e.g. "Change in light by district, July 2015 against July 2014". */
+  label?: string
+}
+
+/** One area, projected for drawing: `d` is an SVG path in the view's local units (REGION_UNIT per degree, from its north-west corner). */
+export type RegionShape = { name: string; dim: number | null; urban: boolean; d: string }
+/** Regions ready to draw: the shapes, the labelled one's anchor (local units) and its text. */
+export type RegionData = {
+  view: string
+  months?: string[]
+  label: string
+  shapes: RegionShape[]
+  /** Ranked areas, dimmest first: what screen readers hear. */
+  list: { name: string; value: string }[]
+  /** The direct label on the map. */
+  callout: { x: number; y: number; text: string } | null
+  /** The largest |dim| among ranked areas (fills scale to it). */
+  maxDim: number
 }
 
 /** Serialisable props the client island receives from the server component. */
@@ -83,4 +130,6 @@ export type NightStageProps = {
   outages: NightOutage[]
   /** Name of the outage row, e.g. "Ghana's outages". */
   outagesLabel: string
+  /** District overlay: projected by the server when the file is on disk; else the island fetches `url`. */
+  regions?: { spec: NightRegions; data: RegionData | null }
 }

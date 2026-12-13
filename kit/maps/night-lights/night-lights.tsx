@@ -6,8 +6,9 @@ import { cleanMask } from "@/kit/maps/night-lights/mask"
 import { readGrey, writeGreyAlpha, type Grey } from "@/kit/maps/night-lights/png"
 import { veilFrame } from "@/kit/maps/night-lights/veil"
 import { monthLabel } from "@/kit/maps/night-lights/format"
+import { prepareRegions, REGION_UNIT, type RegionsFile } from "@/kit/maps/night-lights/regions"
 import { NightStage } from "@/kit/maps/night-lights/stage"
-import type { NightManifest, NightOutage, NightPlace, NightSeries, NightView } from "@/kit/maps/night-lights/types"
+import type { NightManifest, NightOutage, NightPlace, NightRegions, NightSeries, NightView, RegionData } from "@/kit/maps/night-lights/types"
 
 import "./night-lights.css"
 
@@ -23,9 +24,12 @@ import "./night-lights.css"
  *     feComponentTransfer table that samples the kit's one night ramp
  *     (kit/palettes.ts), with an SVG glow and a coastline from the land mask:
  *     the LCP element, a few KB per month. Where the month has no data its
- *     alpha falls to 0 through a soft veil (veil.ts, as the WebGL map), and
- *     that year's coarse layer shows through underneath, desaturated and
- *     dimmed under a faint hatch: never filled with the month's data;
+ *     alpha falls to 0 through a soft veil (veil.ts, as the WebGL map) and a
+ *     faint hatch over the black marks it ("no clear view"): never filled,
+ *     and no coarser layer shows through at city zoom (it read as dimming);
+ *   - `regions` (optional): district outlines filled by a value, drawn on
+ *     the poster too when its months match, with a hidden list for screen
+ *     readers (regions.ts);
  *   - the timeline, the readout and the place buttons (stage.tsx, a client
  *     island rendered on the server).
  * The island then loads the WebGL engine (engine.ts) near the viewport and
@@ -52,6 +56,8 @@ export type NightLightsProps = {
   outages?: NightOutage[]
   /** Name of the outage row, e.g. "Ghana's outages". */
   outagesLabel?: string
+  /** District overlay over one view (GeoJSON under public/, see NightRegions). */
+  regions?: NightRegions
 }
 
 function loadManifest(base: string): NightManifest | null {
@@ -115,47 +121,6 @@ function frameImage(base: string, v: NightView, period: string) {
   return { src: png(v.width, v.height, ga), veil: gaps ? png(v.width, v.height, vg) : null }
 }
 
-/**
- * The coarse (widest) view's frame for the same year, cropped to a fine
- * view's box: what shows through where the month has no data. Its place in
- * the fine view's pixels comes with it.
- */
-function underlay(base: string, wide: NightView, v: NightView, month: string) {
-  if (wide === v) return null
-  const year = month.slice(0, 4)
-  const period = wide.cadence === "annual" ? year : month
-  const f = frameAt(base, wide, period)
-  if (!f) return null
-  const [cw, cs, ce, cn] = wide.bbox
-  const [w, s, e, n] = v.bbox
-  const x0 = Math.max(0, Math.floor(((w - cw) / (ce - cw)) * wide.width))
-  const x1 = Math.min(wide.width, Math.ceil(((e - cw) / (ce - cw)) * wide.width))
-  const y0 = Math.max(0, Math.floor(((cn - n) / (cn - cs)) * wide.height))
-  const y1 = Math.min(wide.height, Math.ceil(((cn - s) / (cn - cs)) * wide.height))
-  const bw = x1 - x0
-  const bh = y1 - y0
-  if (bw < 2 || bh < 2) return null
-  const ga = new Uint8Array(bw * bh * 2)
-  for (let y = 0; y < bh; y++)
-    for (let x = 0; x < bw; x++) {
-      const val = f.img.data[(f.oy + y0 + y) * f.img.width + f.ox + x0 + x]
-      ga[(y * bw + x) * 2] = val === 255 ? 0 : val
-      ga[(y * bw + x) * 2 + 1] = val === 255 ? 0 : 255
-    }
-  // the crop's edges, in the fine view's pixels
-  const lon = (px: number) => cw + (px / wide.width) * (ce - cw)
-  const lat = (py: number) => cn - (py / wide.height) * (cn - cs)
-  const sx = v.width / (e - w)
-  const sy = v.height / (n - s)
-  return {
-    src: png(bw, bh, ga),
-    x: (lon(x0) - w) * sx,
-    y: (n - lat(y0)) * sy,
-    w: (lon(x1) - lon(x0)) * sx,
-    h: (lat(y0) - lat(y1)) * sy,
-  }
-}
-
 function maskImage(base: string, v: NightView) {
   if (!v.mask) return null
   const file = join(process.cwd(), "public", base, v.mask)
@@ -170,12 +135,44 @@ function maskImage(base: string, v: NightView) {
   return `data:image/png;base64,${writeGreyAlpha(m.width, m.height, ga).toString("base64")}`
 }
 
-function Poster({ id, base, view, wide, months }: { id: string; base: string; view: NightView; wide: NightView; months: string[] }) {
+function loadRegions(spec: NightRegions | undefined, manifest: NightManifest): RegionData | null {
+  if (!spec) return null
+  const v = manifest.views.find((x) => x.id === spec.view)
+  const file = join(process.cwd(), "public", spec.url)
+  if (!v || !existsSync(file)) return null
+  try {
+    return prepareRegions(JSON.parse(readFileSync(file, "utf8")) as RegionsFile, spec, v.bbox)
+  } catch {
+    return null
+  }
+}
+
+/** The regions on a poster frame: outlines and fills by value (the callout is HTML beside it, so it stays ≥12 px). */
+function PosterRegions({ view, data }: { view: NightView; data: RegionData }) {
+  const [w, s, e, n] = view.bbox
+  const sx = view.width / ((e - w) * REGION_UNIT)
+  const sy = view.height / ((n - s) * REGION_UNIT)
+  return (
+    <g className="k-nl-rg" transform={`scale(${sx.toFixed(5)} ${sy.toFixed(5)})`}>
+      {data.shapes.map((r, i) => (
+        <path
+          key={i}
+          d={r.d}
+          data-ranked={r.dim !== null ? "" : undefined}
+          style={r.dim !== null ? { ["--rg" as string]: (Math.max(0, -r.dim) / data.maxDim).toFixed(3) } : undefined}
+        />
+      ))}
+    </g>
+  )
+}
+
+function Poster({ id, base, view, months, regions }: { id: string; base: string; view: NightView; months: string[]; regions: RegionData | null }) {
   const [r, g, b] = rampTables()
   const mask = maskImage(base, view)
   const period = (m: string) => (view.cadence === "annual" ? m.slice(0, 4) : m)
+  const rg = regions && regions.view === view.id ? regions : null
   const frames = months
-    .map((m) => ({ m, img: frameImage(base, view, period(m)), under: underlay(base, wide, view, m) }))
+    .map((m) => ({ m, img: frameImage(base, view, period(m)), rg: rg && (!rg.months || rg.months.includes(m)) ? rg : null }))
     .filter((f) => f.img)
   const { width: w, height: h } = view
   const fid = `${id}-ramp`
@@ -183,63 +180,61 @@ function Poster({ id, base, view, wide, months }: { id: string; base: string; vi
     <div className="k-nl-frames" data-n={frames.length} style={{ ["--ar" as string]: `${w} / ${h}`, ["--arn" as string]: (w / h).toFixed(4) }}>
       {frames.map((f, i) => (
         <figure key={f.m} className="k-nl-frame">
-          <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
-            {i === 0 ? (
-              <defs>
-                <pattern id={`${id}-hatch`} width="2.5" height="2.5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
-                  <rect width="0.45" height="2.5" fill="var(--k-ink-2)" opacity="0.22" />
-                </pattern>
-                {/* no data: the coarse layer, through the ramp, desaturated and dimmed */}
-                <filter id={`${id}-under`} colorInterpolationFilters="sRGB">
-                  <feComponentTransfer>
-                    <feFuncR type="table" tableValues={r} />
-                    <feFuncG type="table" tableValues={g} />
-                    <feFuncB type="table" tableValues={b} />
-                  </feComponentTransfer>
-                  <feColorMatrix type="saturate" values="0" />
-                  <feComponentTransfer>
-                    <feFuncR type="linear" slope="0.45" />
-                    <feFuncG type="linear" slope="0.45" />
-                    <feFuncB type="linear" slope="0.45" />
-                  </feComponentTransfer>
-                </filter>
-                <filter id={fid} x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
-                  <feComponentTransfer in="SourceGraphic" result="lit">
-                    <feFuncR type="table" tableValues={r} />
-                    <feFuncG type="table" tableValues={g} />
-                    <feFuncB type="table" tableValues={b} />
-                  </feComponentTransfer>
-                  <feComponentTransfer in="lit" result="hot">
-                    <feFuncR type="gamma" amplitude="1" exponent="2.4" offset="0" />
-                    <feFuncG type="gamma" amplitude="1" exponent="2.4" offset="0" />
-                    <feFuncB type="gamma" amplitude="1" exponent="2.4" offset="0" />
-                  </feComponentTransfer>
-                  <feGaussianBlur in="hot" stdDeviation="1.2" result="g1" />
-                  <feGaussianBlur in="hot" stdDeviation="4" result="g2" />
-                  <feComposite in="g1" in2="lit" operator="arithmetic" k2="0.7" k3="1" result="a" />
-                  <feComposite in="g2" in2="a" operator="arithmetic" k2="0.9" k3="1" />
-                </filter>
-                <filter id={`${id}-coast`} colorInterpolationFilters="sRGB">
-                  <feConvolveMatrix order="3" kernelMatrix="0 -1 0 -1 4 -1 0 -1 0" edgeMode="duplicate" preserveAlpha="true" />
-                  <feColorMatrix type="matrix" values="0 0 0 0 0.36  0 0 0 0 0.42  0 0 0 0 0.52  0.5 0 0 0 0" />
-                </filter>
-              </defs>
+          <div className="k-nl-frame-art">
+            <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+              {i === 0 ? (
+                <defs>
+                  <pattern id={`${id}-hatch`} width="2.5" height="2.5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+                    <rect width="0.45" height="2.5" fill="var(--k-ink-2)" opacity="0.22" />
+                  </pattern>
+                  <filter id={fid} x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
+                    <feComponentTransfer in="SourceGraphic" result="lit">
+                      <feFuncR type="table" tableValues={r} />
+                      <feFuncG type="table" tableValues={g} />
+                      <feFuncB type="table" tableValues={b} />
+                    </feComponentTransfer>
+                    <feComponentTransfer in="lit" result="hot">
+                      <feFuncR type="gamma" amplitude="1" exponent="2.4" offset="0" />
+                      <feFuncG type="gamma" amplitude="1" exponent="2.4" offset="0" />
+                      <feFuncB type="gamma" amplitude="1" exponent="2.4" offset="0" />
+                    </feComponentTransfer>
+                    <feGaussianBlur in="hot" stdDeviation="1.2" result="g1" />
+                    <feGaussianBlur in="hot" stdDeviation="4" result="g2" />
+                    <feComposite in="g1" in2="lit" operator="arithmetic" k2="0.7" k3="1" result="a" />
+                    <feComposite in="g2" in2="a" operator="arithmetic" k2="0.9" k3="1" />
+                  </filter>
+                  <filter id={`${id}-coast`} colorInterpolationFilters="sRGB">
+                    <feConvolveMatrix order="3" kernelMatrix="0 -1 0 -1 4 -1 0 -1 0" edgeMode="duplicate" preserveAlpha="true" />
+                    <feColorMatrix type="matrix" values="0 0 0 0 0.36  0 0 0 0 0.42  0 0 0 0 0.52  0.5 0 0 0 0" />
+                  </filter>
+                </defs>
+              ) : null}
+              <rect width={w} height={h} fill="var(--k-paper)" />
+              {f.img!.veil ? (
+                <>
+                  <mask id={`${id}-veil-${i}`}>
+                    <image href={f.img!.veil} width={w} height={h} preserveAspectRatio="none" />
+                  </mask>
+                  <rect width={w} height={h} fill={`url(#${id}-hatch)`} mask={`url(#${id}-veil-${i})`} />
+                </>
+              ) : null}
+              <image href={f.img!.src} width={w} height={h} filter={`url(#${fid})`} preserveAspectRatio="none" />
+              {mask ? <image href={mask} width={w} height={h} filter={`url(#${id}-coast)`} preserveAspectRatio="none" /> : null}
+              {f.rg ? <PosterRegions view={view} data={f.rg} /> : null}
+            </svg>
+            {f.rg?.callout ? (
+              <span
+                className="k-nl-rg-callout k-nl-rg-poster"
+                aria-hidden="true"
+                style={{
+                  left: `${((f.rg.callout.x / REGION_UNIT / (view.bbox[2] - view.bbox[0])) * 100).toFixed(2)}%`,
+                  top: `${((f.rg.callout.y / REGION_UNIT / (view.bbox[3] - view.bbox[1])) * 100).toFixed(2)}%`,
+                }}
+              >
+                <span>{f.rg.callout.text}</span>
+              </span>
             ) : null}
-            <rect width={w} height={h} fill="var(--k-paper)" />
-            {f.under ? (
-              <image href={f.under.src} x={f.under.x} y={f.under.y} width={f.under.w} height={f.under.h} filter={`url(#${id}-under)`} preserveAspectRatio="none" />
-            ) : null}
-            {f.img!.veil ? (
-              <>
-                <mask id={`${id}-veil-${i}`}>
-                  <image href={f.img!.veil} width={w} height={h} preserveAspectRatio="none" />
-                </mask>
-                <rect width={w} height={h} fill={`url(#${id}-hatch)`} mask={`url(#${id}-veil-${i})`} />
-              </>
-            ) : null}
-            <image href={f.img!.src} width={w} height={h} filter={`url(#${fid})`} preserveAspectRatio="none" />
-            {mask ? <image href={mask} width={w} height={h} filter={`url(#${id}-coast)`} preserveAspectRatio="none" /> : null}
-          </svg>
+          </div>
           {months.length > 1 ? <figcaption>{monthLabel(f.m)}</figcaption> : null}
         </figure>
       ))}
@@ -258,6 +253,7 @@ export function NightLights({
   series = [],
   outages = [],
   outagesLabel = "Outages",
+  regions,
 }: NightLightsProps) {
   const manifest = loadManifest(base)
   if (!manifest)
@@ -267,10 +263,15 @@ export function NightLights({
       </div>
     )
   const pv = manifest.views.find((v) => v.id === (poster?.view ?? start.view)) ?? manifest.views[0]
-  const bboxArea = (v: NightView) => (v.bbox[2] - v.bbox[0]) * (v.bbox[3] - v.bbox[1])
-  const wide = [...manifest.views].sort((a, b) => bboxArea(b) - bboxArea(a))[0]
-  // the client needs no per-frame valid shares: keep the payload small
-  const slim: NightManifest = { ...manifest, views: manifest.views.map((v) => ({ ...v, valid: undefined })) }
+  // the client needs no per-frame valid shares, only whether each month was seen clearly (≥ half the view)
+  const clearOf = (v: NightView) =>
+    manifest.months.map((m) => {
+      const k = v.periods.indexOf(v.cadence === "annual" ? m.slice(0, 4) : m)
+      const share = k >= 0 ? v.valid?.[k] : undefined
+      return share === undefined || share >= 0.5
+    })
+  const slim: NightManifest = { ...manifest, views: manifest.views.map((v) => ({ ...v, valid: undefined, clear: clearOf(v) })) }
+  const rdata = loadRegions(regions, manifest)
   return (
     <NightStage
       id={id}
@@ -283,7 +284,8 @@ export function NightLights({
       outages={outages}
       outagesLabel={outagesLabel}
       alt={alt}
-      poster={<Poster id={id} base={base} view={pv} wide={wide} months={poster?.months ?? [start.month]} />}
+      regions={regions ? { spec: regions, data: rdata } : undefined}
+      poster={<Poster id={id} base={base} view={pv} months={poster?.months ?? [start.month]} regions={rdata} />}
     />
   )
 }

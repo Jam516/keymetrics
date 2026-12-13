@@ -16,7 +16,11 @@ import "./maps.css"
  * - Put a <Lookup chartId={id} param={map.param}> and/or <MapStep>s in the panel.
  * - Or give `stage` instead of `fallback` + `map`: any full-bleed map that
  *   renders its own server fallback, e.g. <NightLights> (kit/maps/night-lights).
- *   Its MapSteps take `view` and/or `month` instead of `focus`.
+ *   Its MapSteps take `view`, `month` and/or `play` instead of `focus`, and
+ *   follow the timeline: the step whose month the playhead is on (or last
+ *   passed) gets aria-current and an accent title.
+ * - The site's sticky header (--k-site-header-h, kit/site.css) can sit over
+ *   the top of the map: the sheet, the controls and the camera start below it.
  * - The steps scroll when the story is taller than the map. `source` ends
  *   the panel with the keymetrics.world credit; on desktop it sits below the
  *   scrolling steps (never over them), so the citation stays on screen
@@ -76,13 +80,16 @@ export function MapStory({
  * One story step in the MapStory panel. With `focus`, a "Show on map" button
  * (visible once the live map has loaded) fits the map to those areas. On a
  * NightLights stage, `view` (a place id) and/or `month` ("YYYY-MM") make the
- * button fly the camera there and set the timeline ("Show March 2015").
+ * button fly the camera there and set the timeline ("Show March 2015");
+ * `play` ("YYYY-MM:YYYY-MM") plays that stretch instead ("Play 2012–2025",
+ * about 120 ms a month; a cut to its end under reduced motion).
  */
 export function MapStep({
   title,
   focus,
   view,
   month,
+  play,
   children,
 }: {
   title: string
@@ -92,21 +99,32 @@ export function MapStep({
   view?: string
   /** NightLights: the month to show, "YYYY-MM". */
   month?: string
+  /** NightLights: play this stretch of the timeline, "YYYY-MM:YYYY-MM" (oldest first). */
+  play?: string
   children: ReactNode
 }) {
+  const range = play?.split(":")
+  const ranged = range?.length === 2 && /^\d{4}-\d{2}$/.test(range[0]) && /^\d{4}-\d{2}$/.test(range[1]) ? range : null
+  // the month the step stands for on the timeline: its own, else where its play ends
+  const at = month ?? ranged?.[1]
   return (
-    <section className="k-mapstory-step">
+    <section className="k-mapstory-step" data-nl-at={at} data-nl-step-view={view}>
       <h3>{title}</h3>
       <div className="k-mapstory-step-body">{children}</div>
-      {view || month ? (
+      {view || month || ranged ? (
         <button
           type="button"
           className="k-mapstory-show"
           data-nl-view={view}
-          data-nl-month={month}
+          data-nl-month={ranged ? undefined : month}
+          data-nl-play={ranged ? ranged.join(":") : undefined}
           aria-pressed="false"
         >
-          {month ? `Show ${monthLabel(month)}` : "Show on map"}
+          {ranged
+            ? `Play ${ranged[0].slice(0, 4)}\u2013${ranged[1].slice(0, 4)}`
+            : month
+              ? `Show ${monthLabel(month)}`
+              : "Show on map"}
         </button>
       ) : focus?.length ? (
         <button

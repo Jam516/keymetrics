@@ -171,6 +171,8 @@
   --panel-w: 380px;
   --panel-x: max(24px, calc(50vw - 620px));
   --peek: 40%;
+  /* the site's sticky header can sit over the map's top: everything starts below it */
+  --map-top: var(--k-site-header-h, 0px);
   position: relative;
   width: 100vw;
   margin-inline: calc(50% - 50vw);
@@ -184,9 +186,13 @@
   position: absolute;
   inset: 0;
 }
+/* focus moving into the map never parks a control under the sticky header */
+.k-mapstory :is(button, [tabindex]) {
+  scroll-margin-top: calc(var(--map-top) + 8px);
+}
 .k-mapstory-fallback {
   position: absolute;
-  inset: 16px 16px calc(var(--peek) + 8px);
+  inset: calc(var(--map-top) + 16px) 16px calc(var(--peek) + 8px);
   display: grid;
   place-items: center;
   container-type: size;
@@ -227,7 +233,7 @@
 /* mobile: bottom sheet, snapping between peek and open with scroll-snap */
 .k-mapstory-sheet {
   position: absolute;
-  inset: 0;
+  inset: var(--map-top) 0 0;
   z-index: 2;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -287,6 +293,11 @@
 .k-mapstory-step h3 {
   font: 700 17px/1.3 var(--k-font-text);
   letter-spacing: -0.01em;
+  transition: color var(--k-dur) var(--k-ease);
+}
+/* the step the map's timeline is on (NightLights sets aria-current) */
+.k-mapstory-step[aria-current] h3 {
+  color: var(--k-accent-ink);
 }
 .k-mapstory-step-body {
   margin-top: var(--k-1);
@@ -339,14 +350,14 @@ border: 1px solid var(--k-grey);
 /* desktop: the panel floats over the map's left edge */
 @media (min-width: 768px) {
   .k-mapstory-fallback {
-    inset: 32px 32px 32px calc(var(--panel-x) + var(--panel-w) + 32px);
+    inset: calc(var(--map-top) + 24px) 32px 32px calc(var(--panel-x) + var(--panel-w) + 32px);
   }
   /* the sheet is a column: the steps scroll, the foot stays under them */
   .k-mapstory-sheet {
-    inset: 24px auto 24px var(--panel-x);
+    inset: calc(var(--map-top) + 8px) auto 24px var(--panel-x);
     width: var(--panel-w);
     height: auto;
-    max-height: calc(100% - 48px);
+    max-height: calc(100% - var(--map-top) - 32px);
     display: flex;
     flex-direction: column;
     overflow: hidden;

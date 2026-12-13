@@ -377,12 +377,17 @@ export default function MapsKitPage() {
     start={{ view: "accra", month: "2015-03" }}  // where it opens
     poster={{ view: "accra", months: ["2014-03", "2015-03"] }}  // static frame(s)
     alt="The finding, in words"                // the canvas is aria-hidden
-    series={[{ view: "accra", label: "Accra's light", values }]}  // per month, from data/public
+    series={[{ view: "accra", label: "Accra's light", values,      // per month, from data/public; log scale
+               expected, expectedLabel: "expected from its growth and seasons",  // dashed; shortfall shaded
+               note: { month: "2015-07", text: "July 2015: …" } }]}  // one annotation (a claim)
     outages={[{ start, end, kind: "overnight" | "evening" | "unknown", label }]}
     outagesLabel="Ghana's outages"
-    intro                                      // default true
+    regions={{ url: "/trends-data/…/districts.geojson",  // lon/lat; properties { name, dim, urban }, labelFeature
+               view: "accra", months: ["2015-07"], format: "pct", label: "Change in light by district, …" }}
+    intro                                      // default true; starts when the timeline is in view
   />}>
   <MapStep title="…" view="accra" month="2015-03">One sentence.</MapStep>
+  <MapStep title="…" view="coast" play="2012-01:2025-12">Plays the stretch.</MapStep>
 </MapStory>`}</pre>
       </section>
 

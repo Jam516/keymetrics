@@ -1,10 +1,11 @@
 "use client"
 
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 
 import { monthLabel, shortMonthLabel as shortLabel } from "@/kit/maps/night-lights/format"
-import type { Engine, EngineColours, LabelPoint } from "@/kit/maps/night-lights/engine"
-import type { NightStageProps } from "@/kit/maps/night-lights/types"
+import { prepareRegions, REGION_UNIT, type RegionsFile } from "@/kit/maps/night-lights/regions"
+import type { CameraState, Engine, EngineColours, LabelPoint } from "@/kit/maps/night-lights/engine"
+import type { NightSeries, NightStageProps, RegionData } from "@/kit/maps/night-lights/types"
 
 /*
  * The night-lights island. Server-rendered (the timeline, the place buttons
@@ -13,18 +14,21 @@ import type { NightStageProps } from "@/kit/maps/night-lights/types"
  * WebGL engine (engine.ts, its own chunk) with import() once the map is near
  * the viewport. Without WebGL the poster stays and the timeline still works.
  *
- * Story steps: any button inside the same .k-mapstory with data-nl-view
- * and/or data-nl-month (MapStep `view` / `month`) moves the camera and the
- * month.
+ * Story steps: any button inside the same .k-mapstory with data-nl-view,
+ * data-nl-month or data-nl-play (MapStep `view` / `month` / `play`) moves the
+ * camera and the month, or plays a stretch; the steps follow the playhead
+ * (aria-current on the step whose month it is on or last passed).
  */
-
 
 /** Seconds for the timelapse, first month to last: the play button's, and the opening's. */
 const PLAY_SECONDS = 18
 const INTRO_SECONDS = 12.5
+/** A step's `play`: ms a month. */
+const STEP_MS = 120
 /** The opening's coastline sweep, ms. */
 const SWEEP_MS = 3400
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const isDesktop = () => window.matchMedia("(min-width: 768px)").matches
 
 /** A token's colour as 0..1 RGB (any CSS colour, normalised by a 2D canvas). */
 function tokenRgb(el: Element, name: string, fallback: number[]): number[] {
@@ -39,6 +43,72 @@ function tokenRgb(el: Element, name: string, fallback: number[]): number[] {
   return m && m.length >= 3 ? m.slice(0, 3).map((x) => +x / 255) : fallback
 }
 const mixRgb = (a: number[], b: number[], k: number) => a.map((x, i) => x + (b[i] - x) * k)
+
+/**
+ * The timeline's line on a log scale (growth reads as a slope, a dip as a
+ * dent), in a viewBox of months × 100: the place's light, its area, the
+ * expected line and the shortfall between them.
+ */
+function lineGeometry(line: NightSeries | undefined) {
+  if (!line) return null
+  const exp = line.expected ?? []
+  const pos = [...line.values, ...exp].filter((v): v is number => v !== null && v > 0)
+  if (!pos.length) return null
+  const lo = Math.log10(Math.min(...pos))
+  const hi = Math.log10(Math.max(...pos))
+  const y = (v: number) => 92 - ((Math.log10(Math.max(v, 1e-9)) - lo) / Math.max(1e-9, hi - lo)) * 84
+  const ok = (v: number | null | undefined): v is number => v !== null && v !== undefined && v > 0
+  const f = (v: number) => v.toFixed(1)
+  let path = ""
+  let area = ""
+  let run: [number, string][] = []
+  const close = () => {
+    if (run.length) area += `M${run[0][0]} 100L${run.map(([i, yy]) => `${i} ${yy}`).join("L")}L${run[run.length - 1][0]} 100Z`
+    run = []
+  }
+  line.values.forEach((v, i) => {
+    if (!ok(v)) return close()
+    const yy = f(y(v))
+    path += `${run.length ? "L" : "M"}${i} ${yy}`
+    run.push([i, yy])
+  })
+  close()
+  // expected: dashed, one segment per run of months it covers
+  let expected = ""
+  let prev = false
+  exp.forEach((v, i) => {
+    if (!ok(v)) return void (prev = false)
+    expected += `${prev ? "L" : "M"}${i} ${f(y(v))}`
+    prev = true
+  })
+  // the shortfall: between the expected line (above) and min(actual, expected), per run where both exist
+  let short = ""
+  let pair: number[] = []
+  const flush = () => {
+    if (pair.length > 1 && pair.some((i) => line.values[i]! < exp[i]!)) {
+      const top = pair.map((i) => `${i} ${f(y(exp[i]!))}`)
+      const bot = pair
+        .slice()
+        .reverse()
+        .map((i) => `${i} ${f(y(Math.min(line.values[i]!, exp[i]!)))}`)
+      short += `M${top.join("L")}L${bot.join("L")}Z`
+    }
+    pair = []
+  }
+  line.values.forEach((v, i) => (ok(v) && ok(exp[i]) ? pair.push(i) : flush()))
+  flush()
+  const expIdx = exp.flatMap((v, i) => (ok(v) ? [i] : []))
+  return {
+    path,
+    area,
+    expected,
+    short,
+    /** y (0..100) of the actual and expected line at month i, or null. */
+    at: (i: number) => ({ a: ok(line.values[i]) ? y(line.values[i]!) : null, e: ok(exp[i]) ? y(exp[i]!) : null }),
+    expFirst: expIdx[0] ?? -1,
+    expLast: expIdx[expIdx.length - 1] ?? -1,
+  }
+}
 
 export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: ReactNode; alt: string }) {
   const { manifest, places, outages, series } = p
@@ -80,12 +150,21 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
   const [view, setView] = useState(p.start.view)
   const [playing, setPlaying] = useState(false)
   const [live, setLive] = useState(false)
+  const [rdata, setRdata] = useState<RegionData | null>(p.regions?.data ?? null)
 
   const root = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const head = useRef<HTMLSpanElement>(null)
   const track = useRef<HTMLDivElement>(null)
+  const lineBox = useRef<HTMLDivElement>(null)
+  const expRow = useRef<HTMLSpanElement>(null)
   const labels = useRef(new Map<string, HTMLSpanElement>())
+  const rgG = useRef<SVGGElement>(null)
+  const rgCall = useRef<HTMLSpanElement>(null)
+  const rgBox = useRef<{ l: number; r: number; t: number; b: number } | null>(null)
+  const rgOnRef = useRef(false)
+  const rgView = useRef<[number, number, number, number] | null>(null)
+  const rgAt = useRef<{ x: number; y: number } | null>(null)
   const engine = useRef<Engine | null>(null)
   const monthRef = useRef(month)
   const introRun = useRef(0) // > 0 while the opening runs; bumping it cancels it
@@ -135,6 +214,18 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
     void engine.current?.flyTo(id)
   }
 
+  /** A step's `play`: months a..z at STEP_MS a month; a cut to z under reduced motion. */
+  const playRange = (a: number, z: number) => {
+    takeOver()
+    const e = engine.current
+    if (!e || reduced.current) return go(z, 0)
+    e.showMonth(a, 0)
+    setM(a)
+    setHead(a)
+    setPlaying(true)
+    e.play(a, 1000 / STEP_MS, undefined, z)
+  }
+
   const togglePlay = () => {
     takeOver()
     const e = engine.current
@@ -161,6 +252,7 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
     let ready = false
 
     const opening = p.intro && !reduced.current
+    /** The part of the canvas no control covers (the place buttons, the timeline, the panel), CSS px. */
     const safe = () => {
       const c = cv.getBoundingClientRect()
       const r = { left: 0, top: 0, right: c.width, bottom: c.height }
@@ -169,7 +261,7 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
       const time = el.querySelector(".k-nl-time")?.getBoundingClientRect()
       if (top) r.top = top.bottom - c.top + pad
       if (time) r.bottom = time.top - c.top - pad
-      if (window.matchMedia("(min-width: 768px)").matches) {
+      if (isDesktop()) {
         const panel = story?.querySelector(".k-mapstory-sheet")?.getBoundingClientRect()
         if (panel) r.left = panel.right - c.left + 32
         r.right -= 32
@@ -183,15 +275,15 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
     /*
      * Direct labels: the story's place first, then west to east. Each tries
      * right of its point, then left, above and below, and takes the first
-     * spot that stays on the map, covers no other lit point and meets no
-     * label already placed; a label that fits nowhere hides rather than
-     * overlap.
+     * spot that stays inside the safe area (never under the panel, the place
+     * buttons or the timeline), covers no other lit point and meets no label
+     * already placed (the district callout included); a label that fits
+     * nowhere hides rather than overlap.
      */
     type Box = { l: number; r: number; t: number; b: number }
     const pills = new Map<string, number>()
     const onLabels = (pts: LabelPoint[]) => {
-      const cw = cv.clientWidth
-      const ch = cv.clientHeight
+      const sr = safe()
       const shown = pts
         .filter((pt) => pt.on && labels.current.has(pt.id))
         .sort((a, b) => (b.id === p.start.view ? 1 : 0) - (a.id === p.start.view ? 1 : 0) || a.x - b.x)
@@ -200,7 +292,7 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
         if (!w) pills.set(id, (w = (labels.current.get(id)!.firstElementChild as HTMLElement | null)?.offsetWidth || 72))
         return w
       }
-      const placed: Box[] = []
+      const placed: Box[] = rgOnRef.current && rgBox.current ? [rgBox.current] : []
       const where = new Map<string, "r" | "l" | "u" | "d">()
       for (const pt of shown) {
         const w = pill(pt.id)
@@ -212,10 +304,10 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
           ["d", { l: x - w / 2, r: x + w / 2, t: y - 4, b: y + 40 }],
         ]
         const free = (bx: Box) =>
-          bx.l > 2 &&
-          bx.r < cw - 2 &&
-          bx.t > 2 &&
-          bx.b < ch - 2 &&
+          bx.l > sr.left - 8 &&
+          bx.r < sr.right + 8 &&
+          bx.t > sr.top - 8 &&
+          bx.b < sr.bottom + 8 &&
           !placed.some((o) => bx.l < o.r + 4 && bx.r > o.l - 4 && bx.t < o.b + 2 && bx.b > o.t - 2) &&
           !shown.some((q) => q !== pt && q.x > bx.l - 6 && q.x < bx.r + 6 && q.y > bx.t - 6 && q.y < bx.b + 6)
         const spot = spots.find(([, bx]) => free(bx))
@@ -235,12 +327,36 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
       }
     }
 
+    /** The district overlay follows the camera: one transform for the outlines, the callout kept in the safe area. */
+    const onCamera = (cam: CameraState) => {
+      const g = rgG.current
+      const v = rgView.current
+      if (!g || !v) return
+      const [w, , , nn] = v
+      const k = cam.scale / REGION_UNIT
+      const tx = (w - cam.x) * cam.scale + cam.w / 2
+      const ty = (cam.y - nn) * cam.scale + cam.h / 2
+      g.setAttribute("transform", `matrix(${k.toFixed(5)} 0 0 ${k.toFixed(5)} ${tx.toFixed(1)} ${ty.toFixed(1)})`)
+      const c = rgCall.current
+      const at = rgAt.current
+      if (c && at) {
+        const sr = safe()
+        const cw = c.offsetWidth || 120
+        const x = Math.min(Math.max(tx + at.x * k, sr.left + cw / 2), sr.right - cw / 2)
+        const y = Math.min(Math.max(ty + at.y * k, sr.top + 14), sr.bottom - 14)
+        c.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`
+        rgBox.current = { l: x - cw / 2, r: x + cw / 2, t: y - 14, b: y + 14 }
+      }
+    }
+
     /*
      * The opening (never under reduced motion; any touch, click or key ends
      * it): black, then the coastline draws itself west to east with the
      * cities lighting up behind it (Dakar first, Lagos last), the camera
      * glides down to the start view, and the timelapse runs 2012 to the end,
      * slowing through the long outage periods and holding on the start month.
+     * It waits until the timeline card is in view, so the month ticks where
+     * the reader can see it.
      */
     const runIntro = async () => {
       const e = engine.current
@@ -288,15 +404,16 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
         hidden: opening,
         safe,
         onLabels,
+        onCamera,
         onTime: (pos) => {
           setHead(pos)
           setM(Math.floor(pos))
         },
-        onEnd: () => {
+        onEnd: (at) => {
           introPlay.current = false
           setPlaying(false)
-          setM(last)
-          setHead(last)
+          setM(at)
+          setHead(at)
         },
         onReady: () => {
           ready = true
@@ -315,6 +432,16 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
         return
       }
       engine.current = e
+      // the district overlay, when the server could not read it from disk
+      const spec = p.regions?.spec
+      const bbox = manifest.views.find((v) => v.id === spec?.view)?.bbox
+      if (spec && bbox && !p.regions?.data)
+        fetch(spec.url)
+          .then((r) => (r.ok ? (r.json() as Promise<RegionsFile>) : null))
+          .then((f) => {
+            if (f && !cancelled) setRdata(prepareRegions(f, spec, bbox))
+          })
+          .catch(() => {})
     }
 
     const near = new IntersectionObserver(
@@ -327,30 +454,36 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
       { rootMargin: "400px 0px" }
     )
     near.observe(el)
+    const time = el.querySelector(".k-nl-time") ?? el
     const inView = new IntersectionObserver(
       (es) => {
-        const v = es.some((x) => x.isIntersecting)
+        const v = es.some((x) => x.isIntersecting && x.intersectionRatio >= 0.85)
         if (v && !seen) {
           seen = true
+          inView.disconnect()
           if (ready) void runIntro()
         }
       },
-      { threshold: 0.35 }
+      { threshold: [0.5, 0.9, 1] }
     )
-    inView.observe(el)
+    inView.observe(time)
 
-    // story steps: buttons with data-nl-view / data-nl-month in the same MapStory
+    // story steps: buttons with data-nl-view / data-nl-month / data-nl-play in the same MapStory
     const onStep = (ev: Event) => {
-      const b = (ev.target as HTMLElement).closest<HTMLButtonElement>("[data-nl-view],[data-nl-month]")
+      const b = (ev.target as HTMLElement).closest<HTMLButtonElement>("[data-nl-view],[data-nl-month],[data-nl-play]")
       if (!b || !story?.contains(b)) return
-      story.querySelectorAll("[data-nl-view],[data-nl-month]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)))
+      story.querySelectorAll("[data-nl-view],[data-nl-month],[data-nl-play]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)))
       const m = b.dataset.nlMonth
       const v = b.dataset.nlView
-      if (m) {
+      const pl = b.dataset.nlPlay?.split(":").map((x) => months.indexOf(x))
+      if (m && !pl) {
         const i = months.indexOf(m)
         if (i >= 0) go(i, 600)
       }
       if (v) fly(v)
+      if (pl && pl[0] >= 0 && pl[1] >= pl[0]) playRange(pl[0], pl[1])
+      // phone: the sheet slides back down to its peek, so the map is in sight
+      if (!isDesktop()) story.querySelector(".k-mapstory-sheet")?.scrollTo({ top: 0, behavior: reduced.current ? "auto" : "smooth" })
     }
     story?.addEventListener("click", onStep)
     // any touch, click or key on the map or its story ends the opening
@@ -383,6 +516,43 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
     else delete story.dataset.live
   }, [live])
 
+  /*
+   * The steps follow the playhead: a step is current from its month until
+   * the next step's month, for a year at most (so a month far from every
+   * step lights none); its view breaks a tie between steps on one month.
+   */
+  useEffect(() => {
+    const story = root.current?.closest<HTMLElement>(".k-mapstory")
+    if (!story || !live) return
+    const steps = [...story.querySelectorAll<HTMLElement>(".k-mapstory-step[data-nl-at]")]
+    const at = steps.map((s) => months.indexOf(s.dataset.nlAt ?? ""))
+    let best: HTMLElement | null = null
+    let score = -1
+    for (const [k, s] of steps.entries()) {
+      const i = at[k]
+      if (i < 0 || i > month) continue
+      const next = Math.min(i + 12, ...at.filter((j) => j > i))
+      if (month >= next) continue
+      const sc = i * 2 + (s.dataset.nlStepView === view ? 1 : 0)
+      if (sc > score) {
+        score = sc
+        best = s
+      }
+    }
+    for (const s of steps) {
+      if (s === best) s.setAttribute("aria-current", "step")
+      else s.removeAttribute("aria-current")
+    }
+    // while it plays, the desktop panel keeps the current step in sight (the panel scrolls, never the page)
+    const list = story.querySelector<HTMLElement>(".k-mapstory-steps")
+    if (best && list && playing && isDesktop() && list.scrollHeight > list.clientHeight) {
+      const lr = list.getBoundingClientRect()
+      const br = best.getBoundingClientRect()
+      if (br.top < lr.top || br.bottom > lr.bottom)
+        list.scrollTo({ top: list.scrollTop + br.top - lr.top - 16, behavior: reduced.current ? "auto" : "smooth" })
+    }
+  }, [month, view, live, playing, months])
+
   // ---------------------------------------------------------- the scrubber
   const fromX = (x: number) => {
     const r = track.current!.getBoundingClientRect()
@@ -414,35 +584,126 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
   // ---------------------------------------------------------- geometry
   const at = (i: number) => (i / Math.max(1, last)) * 100
   const line = series.find((s) => s.view === view) ?? series[0]
-  // the line and, under it, its area (one closed shape per run of months with data)
-  const { path, area } = (() => {
-    if (!line) return { path: "", area: "" }
-    const vals = line.values.filter((v): v is number => v !== null)
-    const lo = Math.min(...vals)
-    const hi = Math.max(...vals)
-    let d = ""
-    let a = ""
-    let run: [number, string][] = []
-    const close = () => {
-      if (run.length) a += `M${run[0][0]} 100L${run.map(([i, y]) => `${i} ${y}`).join("L")}L${run[run.length - 1][0]} 100Z`
-      run = []
-    }
-    line.values.forEach((v, i) => {
-      if (v === null) {
-        close()
-        return
+  const geo = lineGeometry(line)
+  const noteI = line?.note ? months.indexOf(line.note.month) : -1
+  const noteAt = geo && noteI >= 0 ? geo.at(noteI) : null
+  const hasExp = !!(geo && geo.expected && line?.expectedLabel)
+
+  /*
+   * The line's direct labels, placed once the line has a size: the note sits
+   * above both lines over its own width, right of its month (else left); the
+   * expected line's label sits on the dashed line, above it at its end (else
+   * at its start), never over the note or the line's own label. With no room
+   * (or no JS) the expected label stays in the line's label row.
+   */
+  useLayoutEffect(() => {
+    const box = lineBox.current
+    if (!box || !geo) return
+    const place = () => {
+      const W = box.clientWidth
+      const H = box.clientHeight
+      const X = (i: number) => (i / Math.max(1, last)) * W
+      const Y = (v: number) => (v / 100) * H
+      /** The highest point (smallest y, px) of either line between x0 and x1. */
+      const ceil = (x0: number, x1: number) => {
+        let m = Infinity
+        const i0 = Math.max(0, Math.floor((x0 / W) * last) - 1)
+        const i1 = Math.min(last, Math.ceil((x1 / W) * last) + 1)
+        for (let i = i0; i <= i1; i++) {
+          const { a, e } = geo.at(i)
+          if (a !== null) m = Math.min(m, Y(a))
+          if (e !== null) m = Math.min(m, Y(e))
+        }
+        return m
       }
-      const y = (92 - ((v - lo) / Math.max(1e-9, hi - lo)) * 84).toFixed(1)
-      d += `${run.length ? "L" : "M"}${i} ${y}`
-      run.push([i, y])
-    })
-    close()
-    return { path: d, area: a }
-  })()
-  const years = months.flatMap((m, i) => (m.endsWith("-01") ? [{ y: m.slice(0, 4), i }] : []))
+      type B = { l: number; r: number; t: number; b: number }
+      const hit = (a: B, b: B) => a.l < b.r + 6 && a.r > b.l - 6 && a.t < b.b + 2 && a.b > b.t - 2
+      const obstacles: B[] = []
+      const note = box.querySelector<HTMLElement>(".k-nl-note")
+      const dot = box.querySelector<HTMLElement>(".k-nl-note-dot")
+      if (note && noteAt && noteI >= 0) {
+        const w = note.offsetWidth
+        const h = note.offsetHeight
+        const x = X(noteI)
+        const tries = [x - 3, x + 3 - w].map((l) => {
+          const lc = Math.max(0, Math.min(W - w, l))
+          const top = Math.min(ceil(lc, lc + w), Y(Math.min(noteAt.a ?? 100, noteAt.e ?? 100))) - 5 - h
+          return { l: lc, r: lc + w, t: top, b: top + h }
+        })
+        const ok = tries.filter((b) => !obstacles.some((o) => hit(b, o)))
+        const b = (ok.length ? ok : tries).reduce((p, q) => (q.t > p.t ? q : p))
+        b.t = Math.max(0, b.t)
+        b.b = b.t + h
+        note.style.right = "auto"
+        note.style.left = `${b.l}px`
+        note.style.top = `${b.t}px`
+        note.dataset.placed = ""
+        obstacles.push(b)
+        if (dot && noteAt.a !== null) {
+          dot.style.left = `${x}px`
+          dot.style.top = `${Y(noteAt.a)}px`
+          // the tick from the note down to the line's top at the month
+          dot.style.setProperty("--tick", `${Math.max(0, Y(noteAt.a) - b.b - 2)}px`)
+        }
+      }
+      const lab = box.querySelector<HTMLElement>(".k-nl-exp-label")
+      const row = expRow.current
+      if (lab && row) {
+        const w = lab.offsetWidth
+        const h = lab.offsetHeight
+        const cands: B[] = []
+        if (geo.expLast >= 0) {
+          const l = Math.max(0, X(geo.expLast) - w)
+          const t = ceil(l, l + w) - 4 - h
+          cands.push({ l, r: l + w, t, b: t + h })
+        }
+        if (geo.expFirst >= 0) {
+          const l = Math.min(W - w, X(geo.expFirst) + 2)
+          const t = ceil(l, l + w) - 4 - h
+          cands.push({ l, r: l + w, t, b: t + h })
+        }
+        const fit = cands.find((b) => b.t >= 0 && b.l >= 0 && b.r <= W && !obstacles.some((o) => hit(b, o)))
+        if (fit) {
+          lab.style.left = `${fit.l}px`
+          lab.style.top = `${fit.t}px`
+          lab.dataset.placed = ""
+          row.hidden = true
+        } else {
+          delete lab.dataset.placed
+          row.hidden = false
+        }
+      }
+    }
+    place()
+    const ro = new ResizeObserver(place)
+    ro.observe(box)
+    return () => ro.disconnect()
+    // placed again only when the line changes or resizes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [line])
+
+  // the year axis: each label centred in its year, a tick at each January
+  const years = months.flatMap((m, i) => {
+    if (!m.endsWith("-01") && i !== 0) return []
+    let j = i
+    while (j + 1 <= last && months[j + 1].slice(0, 4) === m.slice(0, 4)) j++
+    return [{ y: m.slice(0, 4), i, j }]
+  })
   const firstYear = years[0] ? +years[0].y : 0
   const inBand = bands.find((b) => month >= b.s && month <= b.e)
-  const valueText = `${monthLabel(months[month])}${inBand ? `, ${inBand.label}` : ""}`
+  const cur = manifest.views.find((v) => v.id === view)
+  const cloudy = !!cur?.clear && cur.clear[month] === false
+  const anyCloud = manifest.views.some((v) => v.clear?.some((c) => !c))
+  const valueText = `${monthLabel(months[month])}${inBand ? `, ${inBand.label}` : ""}${cloudy ? ", too cloudy to see" : ""}`
+
+  // the district overlay: shown while its view is in view (and in its months)
+  const rgOn = !!rdata && view === rdata.view && (!rdata.months || rdata.months.includes(months[month]))
+  useEffect(() => {
+    rgView.current = rdata ? (manifest.views.find((v) => v.id === rdata.view)?.bbox ?? null) : null
+    rgAt.current = rdata?.callout ?? null
+    rgOnRef.current = rgOn
+    engine.current?.redraw()
+  }, [rdata, rgOn, manifest])
 
   return (
     <div ref={root} className="k-nl" data-live={live ? "" : undefined} data-view={view}>
@@ -450,6 +711,20 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
       <div className="k-nl-map">
         <div className="k-nl-poster">{poster}</div>
         <canvas ref={canvas} className="k-nl-canvas" aria-hidden="true" />
+        {rdata ? (
+          <svg className="k-nl-regions" data-on={rgOn ? "" : undefined} aria-hidden="true">
+            <g ref={rgG} className="k-nl-rg">
+              {rdata.shapes.map((r, i) => (
+                <path
+                  key={i}
+                  d={r.d}
+                  data-ranked={r.dim !== null ? "" : undefined}
+                  style={r.dim !== null ? { ["--rg" as string]: (Math.max(0, -r.dim) / rdata.maxDim).toFixed(3) } : undefined}
+                />
+              ))}
+            </g>
+          </svg>
+        ) : null}
         <div className="k-nl-labels" aria-hidden="true">
           {places
             .filter((pl) => pl.mapLabel !== false)
@@ -467,8 +742,25 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
                 <span>{pl.label}</span>
               </span>
             ))}
+          {rdata?.callout ? (
+            <span ref={rgCall} className="k-nl-rg-callout" data-on={rgOn ? "" : undefined}>
+              <span>{rdata.callout.text}</span>
+            </span>
+          ) : null}
         </div>
+        <p className="k-nl-cloud" data-on={cloudy ? "" : undefined} aria-hidden="true">
+          Too cloudy to see this month
+        </p>
       </div>
+      {rdata?.list.length ? (
+        <ul className="k-sr" aria-label={rdata.label} data-k-data="">
+          {rdata.list.map((r) => (
+            <li key={r.name} data-k-row="">
+              {r.name}: {r.value}
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       <div className="k-nl-places" role="group" aria-label="Fly the map to">
         {places.map((pl) => (
@@ -506,6 +798,18 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
             {inBand ? inBand.label : ""}
           </p>
         </div>
+        {line && geo ? (
+          <p className="k-nl-line-label" aria-hidden="true">
+            {line.label}
+            {hasExp ? (
+              <span ref={expRow} className="k-nl-exp-row">
+                {" "}
+                <i />
+                {line.expectedLabel}
+              </span>
+            ) : null}
+          </p>
+        ) : null}
         <div
           ref={track}
           className="k-nl-track"
@@ -521,18 +825,31 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
         >
-          {line ? (
-            <div className="k-nl-line">
-              <span className="k-nl-line-label">{line.label}</span>
-              <svg viewBox={`0 0 ${last} 100`} preserveAspectRatio="none" aria-hidden="true">
-                <path className="k-nl-area" d={area} />
-                <path d={path} />
+          {line && geo ? (
+            <div ref={lineBox} className="k-nl-line" aria-hidden="true">
+              <svg viewBox={`0 0 ${last} 100`} preserveAspectRatio="none">
+                {geo.short ? <path className="k-nl-short" d={geo.short} /> : null}
+                <path className="k-nl-area" d={geo.area} />
+                <path d={geo.path} />
+                {geo.expected ? <path className="k-nl-exp" d={geo.expected} /> : null}
               </svg>
               {/* the months already played: the same line, lit, clipped at the playhead */}
-              <svg className="k-nl-lit" viewBox={`0 0 ${last} 100`} preserveAspectRatio="none" aria-hidden="true">
-                <path className="k-nl-area" d={area} />
-                <path d={path} />
+              <svg className="k-nl-lit" viewBox={`0 0 ${last} 100`} preserveAspectRatio="none">
+                <path className="k-nl-area" d={geo.area} />
+                <path d={geo.path} />
               </svg>
+              {hasExp ? <span className="k-nl-exp-label">{line.expectedLabel}</span> : null}
+              {line.note && noteAt ? (
+                <>
+                  <span className="k-nl-note-dot" style={{ left: `${at(noteI)}%`, top: `${(noteAt.a ?? 50).toFixed(1)}%` }} />
+                  <span
+                    className="k-nl-note"
+                    style={noteI > last / 2 ? { right: `${(100 - at(noteI)).toFixed(2)}%` } : { left: `${at(noteI).toFixed(2)}%` }}
+                  >
+                    {line.note.text}
+                  </span>
+                </>
+              ) : null}
             </div>
           ) : null}
           {bands.length ? (
@@ -551,12 +868,21 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
           <span ref={head} className="k-nl-head" style={{ left: `${at(month)}%` }} aria-hidden="true" />
         </div>
         <div className="k-nl-years" aria-hidden="true">
-          {years.map(({ y, i }) => (
-            <span key={y} style={{ left: `${at(i)}%` }} data-major={(+y - firstYear) % 3 === 0 ? "" : undefined}>
+          {years.map(({ y, i, j }) => (
+            <span
+              key={y}
+              style={{ left: `${at((i + j) / 2)}%` }}
+              data-major={(+y - firstYear) % 3 === 0 ? "" : undefined}
+              data-short={j - i < 5 ? "" : undefined}
+            >
               {y}
             </span>
           ))}
+          {years.slice(1).map(({ y, i }) => (
+            <i key={`t${y}`} style={{ left: `${at(i - 0.5)}%` }} />
+          ))}
         </div>
+        {line?.note ? <p className="k-sr">{line.note.text}</p> : null}
         {bands.length ? (
           <ul className="k-sr" aria-label={p.outagesLabel}>
             {bands.map((b) => (
@@ -567,9 +893,9 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
             ))}
           </ul>
         ) : null}
-        {bands.length ? (
+        {bands.length || anyCloud ? (
           <p className="k-nl-key" aria-hidden="true">
-            <b>{p.outagesLabel}</b>
+            {bands.length ? <b>{p.outagesLabel}</b> : null}
             {(["overnight", "evening", "unknown"] as const)
               .filter((k) => bands.some((b) => b.kind === k))
               .map((k) => (
@@ -577,6 +903,7 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
                   {k === "overnight" ? "overnight cuts" : k === "evening" ? "not overnight" : "hours unknown"}
                 </span>
               ))}
+            {anyCloud ? <span data-kind="cloud">no clear view (cloud)</span> : null}
           </p>
         ) : null}
       </div>
