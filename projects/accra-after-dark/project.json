@@ -16,7 +16,80 @@
     }
   ],
   "methods": "DRAFT: how the numbers were made, in plain words (the Methodology dialog's fallback when story.tsx has no methodology()).",
-  "claims": [],
+  "claims": [
+    {
+      "id": "accra-2015-deepest",
+      "text": "DRAFT: Accra's night light in its deepest 2015 month, against what it would have been without dumsor.",
+      "value": -30,
+      "unit": "%",
+      "derivation": "DRAFT: first-look value from rough boxes (AIM.md); build.py recomputes it on GHSL polygons, gap-filled pixels excluded, and this derivation is rewritten. First look: March 2015 vs March 2014, year on year, not yet against the counterfactual.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "accra-2015-months-below",
+      "text": "DRAFT: months Accra spent below its counterfactual in 2014–2016, and months to recovery.",
+      "value": 0,
+      "unit": "months",
+      "derivation": "DRAFT: not computed yet (needs the counterfactual).",
+      "sourceIndex": 0
+    },
+    {
+      "id": "abidjan-2015-same-months",
+      "text": "DRAFT: Abidjan's change over Accra's dip months.",
+      "value": -7,
+      "unit": "%",
+      "derivation": "DRAFT: first-look value from rough boxes (AIM.md); build.py recomputes it on GHSL polygons, gap-filled pixels excluded, and this derivation is rewritten. First look: Abidjan July 2015 vs July 2014.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "accra-2024",
+      "text": "DRAFT: Accra's April 2024 change against its counterfactual, or the null.",
+      "value": -11,
+      "unit": "%",
+      "derivation": "DRAFT: first-look value from rough boxes (AIM.md); build.py recomputes it on GHSL polygons, gap-filled pixels excluded, and this derivation is rewritten. First look: April 2024 vs April 2023.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "accra-growth",
+      "text": "DRAFT: Accra's lit-area growth, first to latest full year.",
+      "value": 4.0,
+      "unit": "x",
+      "derivation": "DRAFT: first-look value from rough boxes (AIM.md); build.py recomputes it on GHSL polygons, gap-filled pixels excluded, and this derivation is rewritten. First look: mean monthly summed radiance 2025 / 2012 (radiance, not yet lit area).",
+      "sourceIndex": 0
+    },
+    {
+      "id": "lagos-growth",
+      "text": "DRAFT: Lagos growth over the same years (the possible surprise).",
+      "value": 1.4,
+      "unit": "x",
+      "derivation": "DRAFT: first-look value from rough boxes (AIM.md); build.py recomputes it on GHSL polygons, gap-filled pixels excluded, and this derivation is rewritten. First look: mean monthly summed radiance 2025 / 2012.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "district-2015",
+      "text": "DRAFT: the Greater Accra districts that dimmed most and least in 2015.",
+      "value": 0,
+      "unit": "%",
+      "derivation": "DRAFT: not computed yet (GADM level 2).",
+      "sourceIndex": 0
+    },
+    {
+      "id": "noaa20-agreement",
+      "text": "DRAFT: NOAA-20 against Suomi NPP for Accra, 2018–2026.",
+      "value": 0,
+      "unit": "r",
+      "derivation": "DRAFT: not computed yet (VJ146A3).",
+      "sourceIndex": 0
+    },
+    {
+      "id": "outage-periods",
+      "text": "DRAFT: dated Ghana outage periods on the timeline, and how many were overnight.",
+      "value": 0,
+      "unit": "periods",
+      "derivation": "DRAFT: counted from analysis/outages.csv once built.",
+      "sourceIndex": 0
+    }
+  ],
   "card": {
     "before": "DRAFT: card line before the number",
     "big": "?",

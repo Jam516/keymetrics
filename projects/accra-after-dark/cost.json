@@ -3,7 +3,74 @@
   "minutes": 0,
   "tokens": 0,
   "usd": 0,
-  "ambition": [],
+  "ambition": [
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Outcome set: an independent satellite record of dumsor that Ghanaian newsrooms and energy-policy groups can cite; durable leftover: open monthly city and district series plus kit dark theme and GPU raster time-series layer.",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Near-nadir composite as the measure, all-angle as sensitivity (viewing-angle bias in dense cities).",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Exclude gap-filled pixels everywhere (first look: Feb 2015 +14% with 64% gap-filled vs Mar 2015 -30%); good+poor as measure, good-only as sensitivity.",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Dip measured against seasonal adjustment and a synthetic control from West African cities Ghana did not supply, with placebo runs.",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "01:30 overpass rule: outage periods flagged overnight / evening / unknown; only overnight ones tested.",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "GHSL Urban Centre Database R2024A boundaries for all cities; lit area with threshold sensitivity.",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Greater Accra district dimming scores (GADM level 2).",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "NOAA-20 (VJ146A3) vs Suomi NPP cross-check over 2018-2026.",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Outage timeline from dated primary sources, every period, each with a URL and an overnight flag.",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Range-read pipeline from Earthdata Cloud with a process pool (~0.5 MB per tile-month).",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Unreasonable target: every month 2012-latest at native resolution for the coast, as a GPU light field, within map budgets and axe in the dark theme.",
+      "date": "2026-12-13"
+    }
+  ],
   "overrides": [],
   "runs": []
 }
