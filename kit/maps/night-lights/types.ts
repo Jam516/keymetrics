@@ -93,12 +93,18 @@ export type NightRegions = {
   url: string
   /** The view (id) they belong to: shown only while it is in view. */
   view: string
-  /** Show only in these months ("YYYY-MM"); default: whenever the view is shown. */
+  /**
+   * Show only in these months ("YYYY-MM"). Ignored when any MapStep has
+   * `regions`: then the overlay shows only while such a step is current
+   * (the right default when the value is not the month's).
+   */
   months?: string[]
   /** How `dim` reads: "pct" → "−33%". */
   format?: "pct"
   /** What the values are, for screen readers, e.g. "Change in light by district, July 2015 against July 2014". */
   label?: string
+  /** Shown under the map's callout, the fill's key: short, e.g. "2015 vs the average of 2014 and 2016". */
+  caption?: string
 }
 
 /** One area, projected for drawing: `d` is an SVG path in the view's local units (REGION_UNIT per degree, from its north-west corner). */
@@ -108,6 +114,7 @@ export type RegionData = {
   view: string
   months?: string[]
   label: string
+  caption?: string
   shapes: RegionShape[]
   /** Ranked areas, dimmest first: what screen readers hear. */
   list: { name: string; value: string }[]

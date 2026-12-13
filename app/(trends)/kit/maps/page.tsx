@@ -383,10 +383,13 @@ export default function MapsKitPage() {
     outages={[{ start, end, kind: "overnight" | "evening" | "unknown", label }]}
     outagesLabel="Ghana's outages"
     regions={{ url: "/trends-data/…/districts.geojson",  // lon/lat; properties { name, dim, urban }, labelFeature
-               view: "accra", months: ["2015-07"], format: "pct", label: "Change in light by district, …" }}
+               view: "accra", format: "pct",
+               label: "Change in light by district, …",       // screen readers
+               caption: "2015 vs the average of 2014 and 2016" }}  // printed under the callout: the fill's key
     intro                                      // default true; starts when the timeline is in view
   />}>
   <MapStep title="…" view="accra" month="2015-03">One sentence.</MapStep>
+  <MapStep title="…" view="accra" month="2015-07" regions showLabel="Show 2015">The overlay shows only while this step is current.</MapStep>
   <MapStep title="…" view="coast" play="2012-01:2025-12">Plays the stretch.</MapStep>
 </MapStory>`}</pre>
       </section>

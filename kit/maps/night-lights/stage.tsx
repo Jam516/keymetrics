@@ -17,7 +17,9 @@ import type { NightSeries, NightStageProps, RegionData } from "@/kit/maps/night-
  * Story steps: any button inside the same .k-mapstory with data-nl-view,
  * data-nl-month or data-nl-play (MapStep `view` / `month` / `play`) moves the
  * camera and the month, or plays a stretch; the steps follow the playhead
- * (aria-current on the step whose month it is on or last passed).
+ * (aria-current on the step whose month it is on or last passed, or the
+ * step whose button was pressed, while the map stays on it). The district
+ * overlay shows only while a step with `regions` (data-nl-regions) is current.
  */
 
 /** Seconds for the timelapse, first month to last: the play button's, and the opening's. */
@@ -29,6 +31,65 @@ const STEP_MS = 120
 const SWEEP_MS = 3400
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const isDesktop = () => window.matchMedia("(min-width: 768px)").matches
+
+/**
+ * True when WebGL would run on the CPU (SwiftShader, llvmpipe, a "software"
+ * or basic-render driver) or the browser flags a major performance caveat:
+ * the map would then cost seconds of main-thread time, so the stage keeps the
+ * static poster and the timeline. `?nl-gl` in the URL forces WebGL (tests).
+ */
+function softwareGL(): boolean {
+  const c = document.createElement("canvas")
+  const gl = (c.getContext("webgl", { failIfMajorPerformanceCaveat: true }) ??
+    c.getContext("experimental-webgl", { failIfMajorPerformanceCaveat: true })) as WebGLRenderingContext | null
+  if (!gl) return true
+  const ext = gl.getExtension("WEBGL_debug_renderer_info")
+  const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER))
+  gl.getExtension("WEBGL_lose_context")?.loseContext()
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name)
+}
+
+/**
+ * The same question asked in the engine's worker (prep.worker.ts), so the
+ * probe's context creation (hundreds of ms under SwiftShader) stays off the
+ * main thread; on the main thread only where workers can't tell.
+ */
+function probeGL(worker: Worker | null): Promise<boolean> {
+  if (new URLSearchParams(location.search).has("nl-gl")) return Promise.resolve(false)
+  if (!worker) return Promise.resolve(softwareGL())
+  return new Promise((resolve) => {
+    const id = -1
+    const done = (soft: boolean) => {
+      worker.removeEventListener("message", on)
+      resolve(soft)
+    }
+    const on = (ev: MessageEvent<{ id: number; soft?: boolean | null; phase: string }>) => {
+      if (ev.data.id !== id) return
+      done(ev.data.phase === "done" && typeof ev.data.soft === "boolean" ? ev.data.soft : softwareGL())
+    }
+    worker.addEventListener("message", on)
+    worker.postMessage({ id, kind: "probe" })
+  })
+}
+
+function makeWorker(): Worker | null {
+  if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined") return null
+  try {
+    return new Worker(new URL("./prep.worker.ts", import.meta.url), { type: "module" })
+  } catch {
+    return null
+  }
+}
+
+/** Run `fn` when the main thread is idle (at most `ms` later); returns a cancel. */
+function whenIdle(fn: () => void, ms: number) {
+  if ("requestIdleCallback" in window) {
+    const h = window.requestIdleCallback(fn, { timeout: ms })
+    return () => window.cancelIdleCallback(h)
+  }
+  const h = setTimeout(fn, 200)
+  return () => clearTimeout(h)
+}
 
 /** A token's colour as 0..1 RGB (any CSS colour, normalised by a 2D canvas). */
 function tokenRgb(el: Element, name: string, fallback: number[]): number[] {
@@ -163,6 +224,11 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
   const rgCall = useRef<HTMLSpanElement>(null)
   const rgBox = useRef<{ l: number; r: number; t: number; b: number } | null>(null)
   const rgOnRef = useRef(false)
+  const rgSvg = useRef<SVGSVGElement>(null)
+  /** The step whose button was pressed: current while the map stays on its month and view. */
+  const pinned = useRef<HTMLElement | null>(null)
+  /** Bumped by every step click: a click on a step at the map's month and view changes neither. */
+  const [stepTick, setStepTick] = useState(0)
   const rgView = useRef<[number, number, number, number] | null>(null)
   const rgAt = useRef<{ x: number; y: number } | null>(null)
   const engine = useRef<Engine | null>(null)
@@ -342,10 +408,11 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
       if (c && at) {
         const sr = safe()
         const cw = c.offsetWidth || 120
+        const ch = (c.offsetHeight || 28) / 2
         const x = Math.min(Math.max(tx + at.x * k, sr.left + cw / 2), sr.right - cw / 2)
-        const y = Math.min(Math.max(ty + at.y * k, sr.top + 14), sr.bottom - 14)
+        const y = Math.min(Math.max(ty + at.y * k, sr.top + ch), sr.bottom - ch)
         c.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`
-        rgBox.current = { l: x - cw / 2, r: x + cw / 2, t: y - 14, b: y + 14 }
+        rgBox.current = { l: x - cw / 2, r: x + cw / 2, t: y - ch, b: y + ch }
       }
     }
 
@@ -381,8 +448,20 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
     }
 
     const start = async () => {
+      // a CPU-rendered map would block the page for seconds: keep the poster and the timeline
+      const worker = makeWorker()
+      // probe first: a CPU-rendered page never downloads the engine
+      const soft = await probeGL(worker)
+      if (cancelled || soft) {
+        worker?.terminate()
+        if (soft) el.dataset.gl = "soft"
+        return
+      }
       const mod = await import("@/kit/maps/night-lights/engine")
-      if (cancelled) return
+      if (cancelled) {
+        worker?.terminate()
+        return
+      }
       const paper = tokenRgb(el, "--k-paper", [0.02, 0.024, 0.03])
       const colours: EngineColours = {
         paper,
@@ -392,6 +471,7 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
       }
       const e = mod.createEngine({
         canvas: cv,
+        worker,
         base: p.base,
         manifest,
         places,
@@ -428,6 +508,7 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
         onLost: () => setLive(false),
       })
       if (!e) {
+        worker?.terminate()
         el.dataset.gl = "none"
         return
       }
@@ -444,11 +525,13 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
           .catch(() => {})
     }
 
+    // the engine boots once the stage is near the viewport and the main thread is idle
+    let unIdle = () => {}
     const near = new IntersectionObserver(
       (es) => {
         if (es.some((x) => x.isIntersecting)) {
           near.disconnect()
-          void start()
+          unIdle = whenIdle(() => void start(), 2000)
         }
       },
       { rootMargin: "400px 0px" }
@@ -473,6 +556,8 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
       const b = (ev.target as HTMLElement).closest<HTMLButtonElement>("[data-nl-view],[data-nl-month],[data-nl-play]")
       if (!b || !story?.contains(b)) return
       story.querySelectorAll("[data-nl-view],[data-nl-month],[data-nl-play]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)))
+      pinned.current = b.closest<HTMLElement>(".k-mapstory-step")
+      setStepTick((t) => t + 1)
       const m = b.dataset.nlMonth
       const v = b.dataset.nlView
       const pl = b.dataset.nlPlay?.split(":").map((x) => months.indexOf(x))
@@ -496,6 +581,7 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
 
     return () => {
       cancelled = true
+      unIdle()
       near.disconnect()
       inView.disconnect()
       story?.removeEventListener("click", onStep)
@@ -519,16 +605,24 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
   /*
    * The steps follow the playhead: a step is current from its month until
    * the next step's month, for a year at most (so a month far from every
-   * step lights none); its view breaks a tie between steps on one month.
+   * step lights none); its view breaks a tie between steps on one month. A
+   * step whose button was pressed stays current while the map stays on its
+   * month and view (two steps can share a month). The district overlay
+   * follows: on only while a step with `regions` is current (else, with no
+   * such step in the story, whenever its view is shown in its `months`).
    */
   useEffect(() => {
     const story = root.current?.closest<HTMLElement>(".k-mapstory")
-    if (!story || !live) return
+    if (!story) return
     const steps = [...story.querySelectorAll<HTMLElement>(".k-mapstory-step[data-nl-at]")]
     const at = steps.map((s) => months.indexOf(s.dataset.nlAt ?? ""))
     let best: HTMLElement | null = null
     let score = -1
-    for (const [k, s] of steps.entries()) {
+    const pin = pinned.current
+    if (pin && pin.dataset.nlAt === months[month] && (!pin.dataset.nlStepView || pin.dataset.nlStepView === view)) best = pin
+    else pinned.current = null
+    if (!best)
+      for (const [k, s] of steps.entries()) {
       const i = at[k]
       if (i < 0 || i > month) continue
       const next = Math.min(i + 12, ...at.filter((j) => j > i))
@@ -539,6 +633,18 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
         best = s
       }
     }
+    const scoped = !!story.querySelector(".k-mapstory-step[data-nl-regions]")
+    const rgOn =
+      live &&
+      !!rdata &&
+      view === rdata.view &&
+      (scoped ? !!best?.hasAttribute("data-nl-regions") : !rdata.months || rdata.months.includes(months[month]))
+    if (rgOnRef.current !== rgOn) {
+      rgOnRef.current = rgOn
+      for (const n of [rgSvg.current, rgCall.current]) n?.toggleAttribute("data-on", rgOn)
+      engine.current?.redraw()
+    }
+    if (!live) return
     for (const s of steps) {
       if (s === best) s.setAttribute("aria-current", "step")
       else s.removeAttribute("aria-current")
@@ -551,7 +657,7 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
       if (br.top < lr.top || br.bottom > lr.bottom)
         list.scrollTo({ top: list.scrollTop + br.top - lr.top - 16, behavior: reduced.current ? "auto" : "smooth" })
     }
-  }, [month, view, live, playing, months])
+  }, [month, view, live, playing, months, rdata, stepTick])
 
   // ---------------------------------------------------------- the scrubber
   const fromX = (x: number) => {
@@ -625,13 +731,14 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
         const w = note.offsetWidth
         const h = note.offsetHeight
         const x = X(noteI)
-        const tries = [x - 3, x + 3 - w].map((l) => {
+        // end-anchored left of its tick (the playhead on the note's month never crosses it), else right of it
+        const tries = [x - 6 - w, x + 6].map((l) => {
           const lc = Math.max(0, Math.min(W - w, l))
           const top = Math.min(ceil(lc, lc + w), Y(Math.min(noteAt.a ?? 100, noteAt.e ?? 100))) - 5 - h
           return { l: lc, r: lc + w, t: top, b: top + h }
         })
-        const ok = tries.filter((b) => !obstacles.some((o) => hit(b, o)))
-        const b = (ok.length ? ok : tries).reduce((p, q) => (q.t > p.t ? q : p))
+        const clear = (b: B) => b.t >= 0 && (b.r <= x - 4 || b.l >= x + 4) && !obstacles.some((o) => hit(b, o))
+        const b = tries.find(clear) ?? tries.reduce((p, q) => (q.t > p.t ? q : p))
         b.t = Math.max(0, b.t)
         b.b = b.t + h
         note.style.right = "auto"
@@ -696,14 +803,12 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
   const anyCloud = manifest.views.some((v) => v.clear?.some((c) => !c))
   const valueText = `${monthLabel(months[month])}${inBand ? `, ${inBand.label}` : ""}${cloudy ? ", too cloudy to see" : ""}`
 
-  // the district overlay: shown while its view is in view (and in its months)
-  const rgOn = !!rdata && view === rdata.view && (!rdata.months || rdata.months.includes(months[month]))
+  // the district overlay's geometry for onCamera (whether it shows is the step effect's call)
   useEffect(() => {
     rgView.current = rdata ? (manifest.views.find((v) => v.id === rdata.view)?.bbox ?? null) : null
     rgAt.current = rdata?.callout ?? null
-    rgOnRef.current = rgOn
     engine.current?.redraw()
-  }, [rdata, rgOn, manifest])
+  }, [rdata, manifest])
 
   return (
     <div ref={root} className="k-nl" data-live={live ? "" : undefined} data-view={view}>
@@ -712,7 +817,7 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
         <div className="k-nl-poster">{poster}</div>
         <canvas ref={canvas} className="k-nl-canvas" aria-hidden="true" />
         {rdata ? (
-          <svg className="k-nl-regions" data-on={rgOn ? "" : undefined} aria-hidden="true">
+          <svg ref={rgSvg} className="k-nl-regions" aria-hidden="true">
             <g ref={rgG} className="k-nl-rg">
               {rdata.shapes.map((r, i) => (
                 <path
@@ -743,8 +848,11 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
               </span>
             ))}
           {rdata?.callout ? (
-            <span ref={rgCall} className="k-nl-rg-callout" data-on={rgOn ? "" : undefined}>
-              <span>{rdata.callout.text}</span>
+            <span ref={rgCall} className="k-nl-rg-callout">
+              <span>
+                <b>{rdata.callout.text}</b>
+                {rdata.caption ? <small>{rdata.caption}</small> : null}
+              </span>
             </span>
           ) : null}
         </div>

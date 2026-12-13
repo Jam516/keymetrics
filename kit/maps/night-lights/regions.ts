@@ -91,6 +91,7 @@ export function prepareRegions(file: RegionsFile, spec: NightRegions, bbox: [num
     view: spec.view,
     months: spec.months,
     label: spec.label ?? "Districts",
+    caption: spec.caption,
     shapes: shapes.map(({ name, dim, urban, d }) => ({ name, dim, urban, d })),
     list: ranked.map((s) => ({ name: s.name, value: fmt(s.dim!) })),
     callout:

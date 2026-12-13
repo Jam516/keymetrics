@@ -46,6 +46,8 @@ export type EngineColours = { paper: number[]; land: number[]; coast: number[]; 
 
 export type EngineOptions = {
   canvas: HTMLCanvasElement
+  /** A prep.worker.ts worker the stage already made (for its WebGL probe); else the engine makes its own. */
+  worker?: Worker | null
   base: string
   manifest: NightManifest
   places: NightPlace[]
@@ -435,6 +437,21 @@ export function createEngine(o: EngineOptions): Engine | null {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, w, h, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, px)
     return t
   }
+  /** A big texture uploaded in strips of ~0.5 Mpx, yielding between them (no long task on a slow phone). */
+  const greyTextureSliced = async (filter: number, w: number, h: number, px: Uint8Array) => {
+    if (w * h <= 6e5) return greyTexture(filter, w, h, px)
+    const t = texture(filter)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, w, h, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, null)
+    const rows = Math.max(1, Math.floor(5e5 / w))
+    for (let y = 0; y < h; y += rows) {
+      const r = Math.min(rows, h - y)
+      gl.bindTexture(gl.TEXTURE_2D, t)
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, w, r, gl.LUMINANCE, gl.UNSIGNED_BYTE, px.subarray(y * w, (y + r) * w))
+      await yieldNow()
+      if (dead) break
+    }
+    return t
+  }
 
   // the ramp, once, from kit/palettes.ts
   const lut = texture(gl.LINEAR)
@@ -519,6 +536,56 @@ export function createEngine(o: EngineOptions): Engine | null {
   }
   const yieldNow = () => new Promise<void>((r) => setTimeout(r, 0))
 
+  /*
+   * The decoding and the per-frame statistics run in a worker (prep.worker.ts)
+   * so the main thread only uploads textures; where workers or OffscreenCanvas
+   * are missing, or the worker fails, the same work runs here in slices.
+   */
+  type WorkerMsg = {
+    id: number
+    phase: "grey" | "done" | "error"
+    w: number
+    h: number
+    px?: Uint8Array
+    p97?: Int16Array
+    nd?: Float32Array
+    box?: Record<string, Int16Array>
+    veil?: Uint8Array | null
+    message?: string
+  }
+  let worker: Worker | null = o.worker ?? null
+  if (!worker && typeof Worker !== "undefined" && typeof OffscreenCanvas !== "undefined") {
+    try {
+      worker = new Worker(new URL("./prep.worker.ts", import.meta.url), { type: "module" })
+    } catch {
+      worker = null
+    }
+  }
+  const waiting = new Map<number, (m: WorkerMsg) => void>()
+  let reqId = 0
+  if (worker)
+    worker.addEventListener("message", (ev: MessageEvent<WorkerMsg>) => {
+      waiting.get(ev.data.id)?.(ev.data)
+    })
+  /** Ask the worker; `onMsg` sees every message for the request, the promise ends with "done" (or throws). */
+  const ask = (req: Record<string, unknown>, onMsg: (m: WorkerMsg) => void) =>
+    new Promise<WorkerMsg>((resolve, reject) => {
+      const id = ++reqId
+      waiting.set(id, (m) => {
+        if (m.phase === "error") {
+          waiting.delete(id)
+          reject(new Error(m.message))
+          return
+        }
+        onMsg(m)
+        if (m.phase === "done") {
+          waiting.delete(id)
+          resolve(m)
+        }
+      })
+      worker!.postMessage({ id, url: new URL(o.base + (req.file as string), location.href).href, ...req })
+    })
+
   const jobs: (() => Promise<void>)[] = []
   const queued = new Set<string>()
   const enqueue = (s: ViewState, first: boolean) => {
@@ -528,6 +595,18 @@ export function createEngine(o: EngineOptions): Engine | null {
     if (s.v.mask) {
       const file = s.v.mask
       list.push(async () => {
+        if (worker) {
+          try {
+            const m = await ask({ kind: "mask", file }, () => {})
+            if (dead || !m.px) return
+            s.mask = greyTexture(gl.LINEAR, m.w, m.h, m.px)
+            dirty = true
+            kick()
+            return
+          } catch (e) {
+            console.warn("night-lights: worker failed, decoding on the main thread", e)
+          }
+        }
         const g = greyOf(await decode(file))
         if (dead || !g) return
         // clean the specks out of the coastline, then soften it so its contour runs smooth
@@ -538,6 +617,51 @@ export function createEngine(o: EngineOptions): Engine | null {
     }
     s.v.atlases.forEach((a, i) =>
       list.push(async () => {
+        if (worker) {
+          const boxes =
+            s === wide
+              ? views.flatMap((f) => {
+                  const b = f === wide ? null : boxOf(f.v, s.v)
+                  return b ? [{ id: f.v.id, ...b }] : []
+                })
+              : []
+          try {
+            let up: Promise<WebGLTexture | null> | null = null
+            const m = await ask({ kind: "atlas", file: a.file, first: a.first, count: a.count, cols: a.cols, fw: s.v.width, fh: s.v.height, boxes }, (g) => {
+              if (g.phase !== "grey" || dead || !g.px) return
+              const px = g.px
+              up = greyTextureSliced(gl.NEAREST, g.w, g.h, px).then((t) => {
+                if (dead) return null
+                s.atlases[i] = { tex: t, veil: clearVeil, vw: 1, vh: 1 }
+                dirty = true
+                kick()
+                return t
+              })
+            })
+            const tex = up ? await up : null
+            if (dead || !tex) return
+            for (let j = 0; j < a.count; j++) {
+              s.p97[a.first + j] = m.p97![j]
+              s.nd[a.first + j] = m.nd![j]
+            }
+            for (const [id, arr] of Object.entries(m.box ?? {})) {
+              let all = s.boxP97.get(id)
+              if (!all) s.boxP97.set(id, (all = new Int16Array(s.v.periods.length).fill(-1)))
+              for (let j = 0; j < a.count; j++) all[a.first + j] = arr[j]
+            }
+            if (m.veil) {
+              const veil = await greyTextureSliced(gl.LINEAR, m.w, m.h, m.veil)
+              if (dead) return
+              s.atlases[i] = { tex, veil, vw: m.w, vh: m.h }
+            }
+            recalibrate()
+            dirty = true
+            kick()
+            return
+          } catch (e) {
+            console.warn("night-lights: worker failed, decoding on the main thread", e)
+          }
+        }
         const g = greyOf(await decode(a.file))
         if (dead || !g) return
         const tex = greyTexture(gl.NEAREST, g.w, g.h, g.grey)
@@ -1149,6 +1273,8 @@ export function createEngine(o: EngineOptions): Engine | null {
       cancelAnimationFrame(raf)
       ro.disconnect()
       io.disconnect()
+      worker?.terminate()
+      waiting.clear()
       document.removeEventListener("visibilitychange", onVis)
       canvas.removeEventListener("webglcontextlost", onLost)
       gl.getExtension("WEBGL_lose_context")?.loseContext()

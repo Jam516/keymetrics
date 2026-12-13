@@ -63,7 +63,10 @@ export function MapStory({
       <div className="k-mapstory-sheet">
         <div className="k-mapstory-panel">
           <span className="k-mapstory-grip" aria-hidden="true" />
-          <div className="k-mapstory-steps">{children}</div>
+          {/* focusable: the steps scroll, and their buttons are hidden until the map is live (keyboard scrolling, axe) */}
+          <div className="k-mapstory-steps" role="region" aria-label="Map panel" tabIndex={0}>
+            {children}
+          </div>
           {source ? (
             <footer className="k-mapstory-foot">
               <span>Source: {source}</span>{" "}
@@ -90,6 +93,8 @@ export function MapStep({
   view,
   month,
   play,
+  regions,
+  showLabel,
   children,
 }: {
   title: string
@@ -101,6 +106,10 @@ export function MapStep({
   month?: string
   /** NightLights: play this stretch of the timeline, "YYYY-MM:YYYY-MM" (oldest first). */
   play?: string
+  /** NightLights: show its district overlay while this step is current (and only then). */
+  regions?: boolean
+  /** The button's text, e.g. "Show 2015" (default "Show July 2015", "Play 2012–2025" or "Show on map"). */
+  showLabel?: string
   children: ReactNode
 }) {
   const range = play?.split(":")
@@ -108,7 +117,7 @@ export function MapStep({
   // the month the step stands for on the timeline: its own, else where its play ends
   const at = month ?? ranged?.[1]
   return (
-    <section className="k-mapstory-step" data-nl-at={at} data-nl-step-view={view}>
+    <section className="k-mapstory-step" data-nl-at={at} data-nl-step-view={view} data-nl-regions={regions ? "" : undefined}>
       <h3>{title}</h3>
       <div className="k-mapstory-step-body">{children}</div>
       {view || month || ranged ? (
@@ -120,11 +129,12 @@ export function MapStep({
           data-nl-play={ranged ? ranged.join(":") : undefined}
           aria-pressed="false"
         >
-          {ranged
-            ? `Play ${ranged[0].slice(0, 4)}\u2013${ranged[1].slice(0, 4)}`
-            : month
-              ? `Show ${monthLabel(month)}`
-              : "Show on map"}
+          {showLabel ??
+            (ranged
+              ? `Play ${ranged[0].slice(0, 4)}\u2013${ranged[1].slice(0, 4)}`
+              : month
+                ? `Show ${monthLabel(month)}`
+                : "Show on map")}
         </button>
       ) : focus?.length ? (
         <button
@@ -133,7 +143,7 @@ export function MapStep({
           data-focus={focus.join("|")}
           aria-pressed="false"
         >
-          Show on map
+          {showLabel ?? "Show on map"}
         </button>
       ) : null}
     </section>
