@@ -430,7 +430,7 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
             {bands.map((b) => (
               <li key={`${b.start}-${b.kind}-sr`}>
                 {b.label}: {shortLabel(b.start)} to {shortLabel(b.end)} (
-                {b.kind === "overnight" ? "overnight cuts" : b.kind === "evening" ? "evening cuts only" : "hours not known"})
+                {b.kind === "overnight" ? "overnight cuts" : b.kind === "evening" ? "cuts outside the night" : "hours not known"})
               </li>
             ))}
           </ul>
@@ -442,7 +442,7 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
               .filter((k) => bands.some((b) => b.kind === k))
               .map((k) => (
                 <span key={k} data-kind={k}>
-                  {k === "overnight" ? "overnight cuts" : k === "evening" ? "evening only" : "hours unknown"}
+                  {k === "overnight" ? "overnight cuts" : k === "evening" ? "not overnight" : "hours unknown"}
                 </span>
               ))}
           </p>

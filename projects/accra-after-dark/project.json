@@ -1,102 +1,181 @@
 {
   "slug": "accra-after-dark",
-  "title": "DRAFT: Accra After Dark",
-  "hook": "DRAFT: the finding under the title, with its key number (also the hub, the card and the thread): 1–3 plain sentences, first person, no jargon or how-to",
-  "topic": "DRAFT: topic",
+  "title": "Accra After Dark",
+  "hook": "I turned every month of NASA's night-time satellite photos of West Africa since 2012 into a record of Ghana's power cuts. In July 2015, at the height of dumsor, Accra was 30% darker than other cities in the region said it should be, and it was back to normal by January 2016, the month after the cuts were declared over. Its light has grown 3.7 times since 2012 anyway.",
+  "topic": "Energy",
   "template": "map-story",
   "theme": "dark",
   "status": "draft",
   "published": "2026-12-13",
   "sources": [
     {
-      "name": "DRAFT: publisher, dataset title",
-      "url": "https://example.org/draft-source",
-      "period": "DRAFT: period the data covers",
+      "name": "NASA Black Marble VNP46A3 Collection 2 (Suomi NPP VIIRS monthly night lights)",
+      "url": "https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VNP46A3",
+      "period": "Jan 2012 – Oct 2026",
       "retrieved": "2026-12-13",
-      "licence": "DRAFT: licence"
+      "licence": "NASA Earth science data: open, no restrictions; cite Román et al. (2018), doi:10.1016/j.rse.2018.03.017",
+      "note": "Tiles h16v07, h16v08, h17v07, h17v08, h18v07, h18v08, read from NASA Earthdata Cloud"
+    },
+    {
+      "name": "NASA Black Marble VJ146A3 Collection 2 (NOAA-20 VIIRS monthly night lights)",
+      "url": "https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VJ146A3",
+      "period": "Jan 2018 – Nov 2026",
+      "retrieved": "2026-12-13",
+      "licence": "NASA Earth science data: open, no restrictions; cite Román et al. (2018)"
+    },
+    {
+      "name": "NASA Black Marble VNP46A4 Collection 2 (Suomi NPP VIIRS annual night lights)",
+      "url": "https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VNP46A4",
+      "period": "2012 – 2025",
+      "retrieved": "2026-12-13",
+      "licence": "NASA Earth science data: open, no restrictions; cite Román et al. (2018)",
+      "note": "The coast map view only"
+    },
+    {
+      "name": "GHSL Urban Centre Database R2024A (Sub-Saharan Africa, V1-2), European Commission JRC",
+      "url": "https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php",
+      "period": "2025 extent",
+      "retrieved": "2026-12-13",
+      "licence": "CC BY 4.0 (copyright.txt in the JRC download folder)"
+    },
+    {
+      "name": "geoBoundaries gbOpen Ghana ADM2 (districts; source Ghana Statistical Service)",
+      "url": "https://www.geoboundaries.org/countryDownloads.html",
+      "period": "2019 boundaries",
+      "retrieved": "2026-12-13",
+      "licence": "CC BY 4.0",
+      "note": "GADM 4.1 Ghana level 2 (non-commercial licence) used only to select the districts in Greater Accra; not republished"
+    },
+    {
+      "name": "Ghana load-shedding periods compiled from dated reports (analysis/outages.csv)",
+      "url": "https://github.com/Jam516/keymetrics/blob/master/projects/accra-after-dark/analysis/outages.csv",
+      "period": "Aug 2012 – Nov 2026",
+      "retrieved": "2026-12-13",
+      "licence": "Facts compiled from cited news and official sources; each row carries its own URL"
     }
   ],
-  "methods": "DRAFT: how the numbers were made, in plain words (the Methodology dialog's fallback when story.tsx has no methodology()).",
+  "methods": "Monthly NASA Black Marble night-light composites (VNP46A3), gap-filled pixels removed, summed inside each city's GHSL urban-centre outline. Accra's dimming is measured against a synthetic Accra built from nine West African cities that Ghana's grid does not supply, fitted on months with no reported cuts. Outage periods come from dated Ghanaian news and official sources.",
   "claims": [
     {
-      "id": "accra-2015-deepest",
-      "text": "DRAFT: Accra's night light in its deepest 2015 month, against what it would have been without dumsor.",
-      "value": -30,
+      "id": "accra-deepest-gap",
+      "text": "In July 2015, at the height of dumsor, Accra's night light was 30% below what the comparison cities suggested it should be.",
+      "value": -30.0,
       "unit": "%",
-      "derivation": "DRAFT: first-look value from rough boxes (AIM.md); build.py recomputes it on GHSL polygons, gap-filled pixels excluded, and this derivation is rewritten. First look: March 2015 vs March 2014, year on year, not yet against the counterfactual.",
+      "derivation": "Sum of lights (SOL): for each month, take the VNP46A3 Collection 2 NearNadir_Composite_Snow_Free radiance of every 15-arc-second pixel whose centre lies inside Accra's GHSL Urban Centre Database R2024A polygon (ID_UC_G0 3175, 2025 extent; tiles h17v08 and h18v08). Use pixels with quality flag 0 or 1; for the others add each pixel's median valid radiance in that calendar year times the month's ratio of valid radiance to those pixels' medians. A month with under 50% valid pixels is a gap. Counterfactual: regress log SOL of Accra on the log SOL of 9 donor cities (weights >= 0 summing to 1, given in model.json) plus an intercept, a linear trend and two annual harmonics (sin and cos of 2pi m/12 and 4pi m/12), by least squares over the months of Jan 2012-Dec 2018 outside Aug 2012-Dec 2015 and outside every outage period in outages.csv; donor gaps filled by linear interpolation of log SOL in time; months with under 50% valid pixels in Accra not fitted. Gap = log(actual) - log(counterfactual), shown as exp(gap) - 1. The deepest month of 2014-2015 is 2015-07.",
       "sourceIndex": 0
     },
     {
-      "id": "accra-2015-months-below",
-      "text": "DRAFT: months Accra spent below its counterfactual in 2014–2016, and months to recovery.",
-      "value": 0,
+      "id": "accra-2015-mean-gap",
+      "text": "Across 2015, Accra's night light ran on average 14% below what the comparison cities suggested.",
+      "value": -13.6,
+      "unit": "%",
+      "derivation": "Sum of lights (SOL): for each month, take the VNP46A3 Collection 2 NearNadir_Composite_Snow_Free radiance of every 15-arc-second pixel whose centre lies inside Accra's GHSL Urban Centre Database R2024A polygon (ID_UC_G0 3175, 2025 extent; tiles h17v08 and h18v08). Use pixels with quality flag 0 or 1; for the others add each pixel's median valid radiance in that calendar year times the month's ratio of valid radiance to those pixels' medians. A month with under 50% valid pixels is a gap. Counterfactual: regress log SOL of Accra on the log SOL of 9 donor cities (weights >= 0 summing to 1, given in model.json) plus an intercept, a linear trend and two annual harmonics (sin and cos of 2pi m/12 and 4pi m/12), by least squares over the months of Jan 2012-Dec 2018 outside Aug 2012-Dec 2015 and outside every outage period in outages.csv; donor gaps filled by linear interpolation of log SOL in time; months with under 50% valid pixels in Accra not fitted. Gap = log(actual) - log(counterfactual), shown as exp(gap) - 1. Mean of the monthly log gaps over the valid months of 2015, shown as exp(mean) - 1.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "accra-months-to-recovery",
+      "text": "Accra was back inside the expected range by January 2016, six months after its deepest month and the month after the cuts were declared over.",
+      "value": 6,
       "unit": "months",
-      "derivation": "DRAFT: not computed yet (needs the counterfactual).",
+      "derivation": "Sum of lights (SOL): for each month, take the VNP46A3 Collection 2 NearNadir_Composite_Snow_Free radiance of every 15-arc-second pixel whose centre lies inside Accra's GHSL Urban Centre Database R2024A polygon (ID_UC_G0 3175, 2025 extent; tiles h17v08 and h18v08). Use pixels with quality flag 0 or 1; for the others add each pixel's median valid radiance in that calendar year times the month's ratio of valid radiance to those pixels' medians. A month with under 50% valid pixels is a gap. Counterfactual: regress log SOL of Accra on the log SOL of 9 donor cities (weights >= 0 summing to 1, given in model.json) plus an intercept, a linear trend and two annual harmonics (sin and cos of 2pi m/12 and 4pi m/12), by least squares over the months of Jan 2012-Dec 2018 outside Aug 2012-Dec 2015 and outside every outage period in outages.csv; donor gaps filled by linear interpolation of log SOL in time; months with under 50% valid pixels in Accra not fitted. Gap = log(actual) - log(counterfactual), shown as exp(gap) - 1. Months from the deepest month to the first month whose gap is back above the band's lower edge and stays there for three valid months in a row (2016-01).",
       "sourceIndex": 0
     },
     {
-      "id": "abidjan-2015-same-months",
-      "text": "DRAFT: Abidjan's change over Accra's dip months.",
-      "value": -7,
-      "unit": "%",
-      "derivation": "DRAFT: first-look value from rough boxes (AIM.md); build.py recomputes it on GHSL polygons, gap-filled pixels excluded, and this derivation is rewritten. First look: Abidjan July 2015 vs July 2014.",
-      "sourceIndex": 0
-    },
-    {
-      "id": "accra-2024",
-      "text": "DRAFT: Accra's April 2024 change against its counterfactual, or the null.",
-      "value": -11,
-      "unit": "%",
-      "derivation": "DRAFT: first-look value from rough boxes (AIM.md); build.py recomputes it on GHSL polygons, gap-filled pixels excluded, and this derivation is rewritten. First look: April 2024 vs April 2023.",
-      "sourceIndex": 0
-    },
-    {
-      "id": "accra-growth",
-      "text": "DRAFT: Accra's lit-area growth, first to latest full year.",
-      "value": 4.0,
+      "id": "accra-light-x-2012-2025",
+      "text": "Accra's mean night light in 2025 was 3.7 times its 2012 level.",
+      "value": 3.71,
       "unit": "x",
-      "derivation": "DRAFT: first-look value from rough boxes (AIM.md); build.py recomputes it on GHSL polygons, gap-filled pixels excluded, and this derivation is rewritten. First look: mean monthly summed radiance 2025 / 2012 (radiance, not yet lit area).",
+      "derivation": "Mean of Accra's valid monthly SOL in 2025 (11 months) divided by the same in 2012 (12 months). SOL as defined for Accra, on that city's GHSL polygon.",
       "sourceIndex": 0
     },
     {
-      "id": "lagos-growth",
-      "text": "DRAFT: Lagos growth over the same years (the possible surprise).",
-      "value": 1.4,
+      "id": "abidjan-light-x-2012-2025",
+      "text": "Abidjan's mean night light in 2025 was 2.6 times its 2012 level.",
+      "value": 2.58,
       "unit": "x",
-      "derivation": "DRAFT: first-look value from rough boxes (AIM.md); build.py recomputes it on GHSL polygons, gap-filled pixels excluded, and this derivation is rewritten. First look: mean monthly summed radiance 2025 / 2012.",
+      "derivation": "Mean of Abidjan's valid monthly SOL in 2025 (8 months) divided by the same in 2012 (11 months). SOL as defined for Accra, on that city's GHSL polygon.",
       "sourceIndex": 0
     },
     {
-      "id": "district-2015",
-      "text": "DRAFT: the Greater Accra districts that dimmed most and least in 2015.",
-      "value": 0,
+      "id": "dakar-light-x-2012-2025",
+      "text": "Dakar's mean night light in 2025 was 2.3 times its 2012 level.",
+      "value": 2.31,
+      "unit": "x",
+      "derivation": "Mean of Dakar's valid monthly SOL in 2025 (11 months) divided by the same in 2012 (11 months). SOL as defined for Accra, on that city's GHSL polygon.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "lagos-light-x-2012-2025",
+      "text": "Lagos's mean night light in 2025 was 1.6 times its 2012 level.",
+      "value": 1.61,
+      "unit": "x",
+      "derivation": "Mean of Lagos's valid monthly SOL in 2025 (12 months) divided by the same in 2012 (8 months). SOL as defined for Accra, on that city's GHSL polygon.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "accra-yoy-deepest",
+      "text": "Year on year, Accra's night light in July 2015 was 27% below July 2014.",
+      "value": -26.59,
       "unit": "%",
-      "derivation": "DRAFT: not computed yet (GADM level 2).",
+      "derivation": "Sum of lights (SOL): for each month, take the VNP46A3 Collection 2 NearNadir_Composite_Snow_Free radiance of every 15-arc-second pixel whose centre lies inside Accra's GHSL Urban Centre Database R2024A polygon (ID_UC_G0 3175, 2025 extent; tiles h17v08 and h18v08). Use pixels with quality flag 0 or 1; for the others add each pixel's median valid radiance in that calendar year times the month's ratio of valid radiance to those pixels' medians. A month with under 50% valid pixels is a gap. Change in Accra's SOL from the same month a year earlier.",
       "sourceIndex": 0
     },
     {
-      "id": "noaa20-agreement",
-      "text": "DRAFT: NOAA-20 against Suomi NPP for Accra, 2018–2026.",
-      "value": 0,
+      "id": "placebo-space-rank-2015",
+      "text": "Run through the same test, Accra's 2015 gap ranks third of ten cities; two comparison cities show bigger gaps.",
+      "value": 3,
+      "unit": "rank of 10",
+      "derivation": "Rank of Accra's 2015 mean gap (1 = most negative) among Accra and the 9 donors, each fitted as if treated on the other donors (model.json placebosSpace).",
+      "sourceIndex": 0
+    },
+    {
+      "id": "accra-mean-good-share",
+      "text": "Only 16% of Accra's pixel-months are flagged good quality.",
+      "value": 16.2,
+      "unit": "%",
+      "derivation": "Mean over all months of the share of Accra polygon pixels with NearNadir quality flag 0.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "noaa20-r",
+      "text": "NOAA-20 and Suomi NPP agree month to month over Accra since 2018: correlation 0.96.",
+      "value": 0.96,
       "unit": "r",
-      "derivation": "DRAFT: not computed yet (VJ146A3).",
+      "derivation": "Pearson correlation of log monthly SOL for Accra from VJ146A3 C2 (NOAA-20) and VNP46A3 C2 (Suomi NPP), same polygon and rules, over the months both are valid.",
       "sourceIndex": 0
     },
     {
-      "id": "outage-periods",
-      "text": "DRAFT: dated Ghana outage periods on the timeline, and how many were overnight.",
-      "value": 0,
-      "unit": "periods",
-      "derivation": "DRAFT: counted from analysis/outages.csv once built.",
+      "id": "accra-gap-2024-04",
+      "text": "The monthly picture dips in 2024 (April 15% below the comparison) but no good-quality pixels exist for those months and clear nights show no drop, so the page calls 2024 unresolved.",
+      "value": -15.09,
+      "unit": "%",
+      "derivation": "Sum of lights (SOL): for each month, take the VNP46A3 Collection 2 NearNadir_Composite_Snow_Free radiance of every 15-arc-second pixel whose centre lies inside Accra's GHSL Urban Centre Database R2024A polygon (ID_UC_G0 3175, 2025 extent; tiles h17v08 and h18v08). Use pixels with quality flag 0 or 1; for the others add each pixel's median valid radiance in that calendar year times the month's ratio of valid radiance to those pixels' medians. A month with under 50% valid pixels is a gap. Counterfactual: regress log SOL of Accra on the log SOL of 9 donor cities (weights >= 0 summing to 1, given in model.json) plus an intercept, a linear trend and two annual harmonics (sin and cos of 2pi m/12 and 4pi m/12), by least squares over the months of Jan 2021 to the latest month outside every outage period in outages.csv; donor gaps filled by linear interpolation of log SOL in time; months with under 50% valid pixels in Accra not fitted. Gap = log(actual) - log(counterfactual), shown as exp(gap) - 1. Gap in 2024-04 (out of sample: excluded from the fit; weights in model.json tests.lateFit). Below band: True.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "daily-mar-apr2024-vs-may-jun2024",
+      "text": "Clear nights in March–April 2024 were not darker than those of May–June 2024 (8.5% brighter).",
+      "value": 8.469,
+      "unit": "%",
+      "derivation": "VNP46A2 C2 daily DNB_BRDF-Corrected_NTL over Accra's GHSL polygon: nightly SOL (pixels with Mandatory_Quality_Flag 0 or 1; ratio estimator; nights under 50% valid dropped). Mean over the clear nights of 2024-03-01..2024-04-28 (26 of 58) divided by the mean over 2024-05-01..2024-06-30 (12 of 56), minus 1.",
+      "sourceIndex": 0
+    },
+    {
+      "id": "donor-count",
+      "text": "The synthetic Accra is a weighted mix of nine West African cities; ten cities in all go through the placebo test.",
+      "value": 9,
+      "unit": "cities",
+      "derivation": "model.json donors: Abidjan, Dakar, Lagos, Ibadan, Abuja, Kano, Port Harcourt, Douala, Bamako (9). Accra plus the 9 donors = 10 cities in the in-space placebo test (model.json placeboSpaceRanks). Freetown and Monrovia were dropped (Ebola shock 2014–16); Lomé, Cotonou, Ouagadougou and Niamey excluded as importers of Ghanaian/regional power (model.json donorPool).",
       "sourceIndex": 0
     }
   ],
   "card": {
-    "before": "DRAFT: card line before the number",
-    "big": "?",
-    "after": "DRAFT: card line after the number",
-    "source": "DRAFT: short source line",
-    "alt": "DRAFT: card alt text stating the finding"
+    "before": "In July 2015, during Ghana's power cuts, Accra's night light was",
+    "big": "30",
+    "suffix": "%",
+    "after": "darker than other West African cities said it should be",
+    "source": "NASA Black Marble · 2012–2026",
+    "alt": "Accra at night from space. In July 2015, during Ghana's power cuts, the city was 30% darker than other West African cities suggested it should be."
   },
   "tools": [
     {
@@ -108,5 +187,7 @@
       "url": "https://claude.com/claude-code"
     }
   ],
-  "appendix": []
+  "appendix": [
+    "data/public/model.json"
+  ]
 }
