@@ -22,6 +22,15 @@ range reads from NASA Earthdata Cloud, ~2.7 GB transferred for VNP46A3 (1,074 gr
 `uv run projects/accra-after-dark/build.py` (~1 min) and
 `uv run python projects/accra-after-dark/analysis/draft_claims.py`.
 
+Crew revisions (13 Dec 2026, CREW.md changes 1-12): fetch.py's `a2` stage now also reads Jun-Jul 2014,
+Jun-Aug 2016 and Jun-Aug 2017 for Greater Accra and the same spans for Abidjan (`abidjan_daily` window, files
+`<granule>.abidjan_daily.npz`). build.py ports the crew's scratch work (`.crew/`, gitignored) into the pipeline:
+the robustness grid (model.json `sensitivity.grid`), year-on-year ranks (`yearOnYear`), the daily dark-pixel
+share (`darkShare`), NOAA-20 detrended and month-to-month correlations and 2018-2025 growth, the time-placebo
+count, the growth-adjusted district ranking and the map overlay `accra-districts.geojson`. series.json `index`
+is now on the 2012 calendar-year mean (the base of the growth multiples), with `expected` on the same base and
+the counterfactual lines only for 2012-2018; outages.json rows carry `inAccra`.
+
 Model choices tried and rejected (see `data/public/model.json` sensitivity):
 - One fit over every clean month 2012-2026 with month dummies and no trend: Accra's faster growth after 2016 put the
   whole 2014-2016 period ~30% below and left 2024/2026 +15-48% "above" (trend bias). Replaced by local fits (3 years

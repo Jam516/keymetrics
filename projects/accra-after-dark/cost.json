@@ -69,6 +69,90 @@
       "lever": "altitude",
       "change": "Unreasonable target: every month 2012-latest at native resolution for the coast, as a GPU light field, within map budgets and axe in the dark theme.",
       "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Hook and card lead with the model-free year-on-year drop (deepest of the record); recovery date and 'other cities' attribution dropped",
+      "raised_by": "forensic-accountant, investigative-journalist",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Site nav no longer covers the map's controls (header-height token)",
+      "raised_by": "data-viz-designer",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Timeline shows the dip: log line, expected line 2012-2018, shaded shortfall, annotated July 2015",
+      "raised_by": "data-viz-designer, forensic-accountant",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Daily VNP46A2 dark-pixel share (Roman et al. 2019) with an Abidjan control, extended daily windows",
+      "raised_by": "remote-sensing scientist",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Methodology rewritten: model attribution, robustness range from a variant grid in build.py, placebo reframed, NOAA-20 as growth check, compositing caveat",
+      "raised_by": "all four",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "No-data keyed and captioned; no coarse underlay at city zoom",
+      "raised_by": "data-viz-designer",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Steps 3 and 2024 rewritten model-free with the real reason (evening cut hours)",
+      "raised_by": "forensic-accountant, investigative-journalist",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Card shows the shortfall, not two near-identical frames",
+      "raised_by": "data-viz-designer",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Opening waits for the timeline to be in view",
+      "raised_by": "data-viz-designer",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Phone: step buttons reveal the map",
+      "raised_by": "data-viz-designer",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Greater Accra districts overlay, growth-adjusted dimming, ties as joint",
+      "raised_by": "data-viz-designer, investigative-journalist",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "build.py hygiene: good-only sensitivity marked untestable, one index base, outages scoped to Accra",
+      "raised_by": "forensic-accountant, remote-sensing scientist, investigative-journalist",
+      "date": "2026-12-13"
     }
   ],
   "overrides": [],

@@ -12,7 +12,9 @@ Stages (default: all except a2, in this order):
   a3          VNP46A3 C2 monthly (Suomi NPP), every month, every city/donor window
   vj          VJ146A3 C2 monthly (NOAA-20), from 2018, the Accra window
   a4          VNP46A4 C2 annual (Suomi NPP), the coast Dakar to Lagos (rows only)
-  a2          VNP46A2 C2 daily, Greater Accra, Aug 2014-Mar 2016 and Jan-Jun 2024
+  a2          VNP46A2 C2 daily: Greater Accra, Jun 2014-Mar 2016, Jun-Aug 2016, Jun-Aug 2017
+              and Jan-Jun 2024 (A2_WINDOWS); Abidjan (the control city for the per-pixel
+              dark share), Jun 2014-Mar 2016, Jun-Aug 2016 and Jun-Aug 2017 (A2_ABIDJAN)
 Options: --only <window,...>  --workers N (default 24)
 
 How the NASA files are read: each granule is an HDF5 file on NASA Earthdata
@@ -97,7 +99,12 @@ CITIES: dict[str, dict] = {
 MAP_MARGIN = 0.2  # degrees beyond the urban centre for the map views
 DONOR_MARGIN = 0.02
 COAST = (-17.6, 4.2, 4.0, 15.0)  # west, south, east, north (annual coast view)
-A2_WINDOWS = [("2014-08-01", "2016-03-31"), ("2024-01-01", "2024-06-30")]
+# VNP46A2 daily windows. Jun 2014 onward gives every month of the 2014-2015 dumsor a same-month
+# baseline; Jul 2016 and Jul 2017 (with Jul 2014) are the per-pixel baseline of the dark-pixel share.
+A2_WINDOWS = [("2014-06-01", "2016-03-31"), ("2016-06-01", "2016-08-31"), ("2017-06-01", "2017-08-31"),
+              ("2024-01-01", "2024-06-30")]
+# Abidjan, the control under the same West African monsoon weather (not in Ghana's grid)
+A2_ABIDJAN = [("2014-06-01", "2016-03-31"), ("2016-06-01", "2016-08-31"), ("2017-06-01", "2017-08-31")]
 
 A3_FIELDS = [
     "NearNadir_Composite_Snow_Free",
@@ -241,6 +248,8 @@ def write_windows() -> None:
         }
     wins["coast"] = snap(*COAST) | {"role": "coast", "name": "Coast"}
     wins["greater_accra"] = snap(ga[0] - 0.02, ga[1] - 0.02, ga[2] + 0.02, ga[3] + 0.02) | {"role": "daily"}
+    ab = polys["abidjan"]["geom"].bounds  # the daily control: Abidjan's GHSL polygon plus 0.02 degrees
+    wins["abidjan_daily"] = snap(ab[0] - 0.02, ab[1] - 0.02, ab[2] + 0.02, ab[3] + 0.02) | {"role": "daily"}
     (RAW / "windows.json").write_text(json.dumps(wins, indent=1), encoding="utf-8")
     for k, v in wins.items():
         log(f"window {k}: {v['r1'] - v['r0']} x {v['c1'] - v['c0']} px, bbox {[round(x, 4) for x in v['bbox']]}")
@@ -248,7 +257,7 @@ def write_windows() -> None:
 
 def windows() -> dict:
     p = RAW / "windows.json"
-    if not p.exists():
+    if not p.exists() or "abidjan_daily" not in json.loads(p.read_text(encoding="utf-8")):
         write_windows()
     return json.loads(p.read_text(encoding="utf-8"))
 
@@ -454,14 +463,17 @@ def stage_a4(tok: str, workers: int) -> None:
 
 
 def stage_a2(tok: str, workers: int) -> None:
+    """Greater Accra granules go to <granule>.npz, Abidjan's to <granule>.abidjan_daily.npz (one
+    window per file, so adding Abidjan does not invalidate the Greater Accra cache)."""
     wins = windows()
     jobs = []
-    for tile, s in tiles_for(wins["greater_accra"]):
-        for date, href in granules("VNP46A2", tile):
-            if not any(a <= date <= b for a, b in A2_WINDOWS):
-                continue
-            jobs.append({"href": href, "token": tok, "wins": {"greater_accra": s}, "fields": A2_FIELDS,
-                         "dest": str(RAW / "vnp46a2" / tile / (Path(href).stem + ".npz"))})
+    for key, spans, suffix in (("greater_accra", A2_WINDOWS, ".npz"), ("abidjan_daily", A2_ABIDJAN, ".abidjan_daily.npz")):
+        for tile, s in tiles_for(wins[key]):
+            for date, href in granules("VNP46A2", tile):
+                if not any(a <= date <= b for a, b in spans):
+                    continue
+                jobs.append({"href": href, "token": tok, "wins": {key: s}, "fields": A2_FIELDS,
+                             "dest": str(RAW / "vnp46a2" / tile / (Path(href).stem + suffix))})
     run_jobs(jobs, "a2", workers)
 
 
