@@ -875,7 +875,7 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
               data-major={(+y - firstYear) % 3 === 0 ? "" : undefined}
               data-short={j - i < 5 ? "" : undefined}
             >
-              {y}
+              {y}{" "}
             </span>
           ))}
           {years.slice(1).map(({ y, i }) => (
@@ -884,9 +884,9 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
         </div>
         {line?.note ? <p className="k-sr">{line.note.text}</p> : null}
         {bands.length ? (
-          <ul className="k-sr" aria-label={p.outagesLabel}>
+          <ul className="k-sr" aria-label={p.outagesLabel} data-k-data="">
             {bands.map((b) => (
-              <li key={`${b.start}-${b.kind}-sr`}>
+              <li key={`${b.start}-${b.kind}-sr`} data-k-row="">
                 {b.label}: {shortLabel(b.start)} to {shortLabel(b.end)} (
                 {b.kind === "overnight" ? "overnight cuts" : b.kind === "evening" ? "cuts outside the night" : "hours not known"})
               </li>

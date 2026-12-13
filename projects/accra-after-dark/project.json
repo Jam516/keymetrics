@@ -14,7 +14,7 @@
       "period": "Jan 2012 – Oct 2026",
       "retrieved": "2026-12-13",
       "licence": "NASA Earth science data: open, no restrictions; cite Román et al. (2018), doi:10.1016/j.rse.2018.03.017",
-      "note": "Tiles h16v07, h16v08, h17v07, h17v08, h18v07, h18v08, read from NASA Earthdata Cloud"
+      "note": "Tiles h16v07, h16v08, h17v07, h17v08, h18v07, h18v08, read from NASA Earthdata Cloud. Downloads need a free NASA Earthdata login: send the bearer token in the EARTHDATA_TOKEN environment variable (Authorization: Bearer) to https://ladsweb.modaps.eosdis.nasa.gov/archive/allData/5200/<product>/ or the Earthdata Cloud (LP DAAC/LAADS) S3 HTTPS links."
     },
     {
       "name": "NASA Black Marble VNP46A2 Collection 2 (Suomi NPP VIIRS daily night lights, BRDF and lunar corrected)",
@@ -22,14 +22,15 @@
       "period": "Jun 2014 – Mar 2016, Jun–Aug 2016, Jun–Aug 2017, Jan–Jun 2024",
       "retrieved": "2026-12-13",
       "licence": "NASA Earth science data: open, no restrictions; cite Román et al. (2018)",
-      "note": "Greater Accra and Abidjan windows"
+      "note": "Greater Accra and Abidjan windows. Downloads need a free NASA Earthdata login: send the bearer token in the EARTHDATA_TOKEN environment variable (Authorization: Bearer) to https://ladsweb.modaps.eosdis.nasa.gov/archive/allData/5200/<product>/ or the Earthdata Cloud (LP DAAC/LAADS) S3 HTTPS links."
     },
     {
       "name": "NASA Black Marble VJ146A3 Collection 2 (NOAA-20 VIIRS monthly night lights)",
       "url": "https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VJ146A3",
       "period": "Jan 2018 – Nov 2026",
       "retrieved": "2026-12-13",
-      "licence": "NASA Earth science data: open, no restrictions; cite Román et al. (2018)"
+      "licence": "NASA Earth science data: open, no restrictions; cite Román et al. (2018)",
+      "note": "Downloads need a free NASA Earthdata login: send the bearer token in the EARTHDATA_TOKEN environment variable (Authorization: Bearer) to https://ladsweb.modaps.eosdis.nasa.gov/archive/allData/5200/<product>/ or the Earthdata Cloud (LP DAAC/LAADS) S3 HTTPS links."
     },
     {
       "name": "NASA Black Marble VNP46A4 Collection 2 (Suomi NPP VIIRS annual night lights)",
@@ -37,7 +38,7 @@
       "period": "2012 – 2025",
       "retrieved": "2026-12-13",
       "licence": "NASA Earth science data: open, no restrictions; cite Román et al. (2018)",
-      "note": "The coast map view only"
+      "note": "The coast map view only. Downloads need a free NASA Earthdata login: send the bearer token in the EARTHDATA_TOKEN environment variable (Authorization: Bearer) to https://ladsweb.modaps.eosdis.nasa.gov/archive/allData/5200/<product>/ or the Earthdata Cloud (LP DAAC/LAADS) S3 HTTPS links."
     },
     {
       "name": "GHSL Urban Centre Database R2024A (Sub-Saharan Africa, V1-2), European Commission JRC",
@@ -59,7 +60,8 @@
       "url": "https://github.com/Jam516/keymetrics/blob/master/projects/accra-after-dark/analysis/outages.csv",
       "period": "Aug 2012 – Nov 2026",
       "retrieved": "2026-12-13",
-      "licence": "Facts compiled from cited news and official sources; each row carries its own URL"
+      "licence": "Facts compiled from cited news and official sources; each row carries its own URL",
+      "note": "The same list is in the appendix as data/public/outages.json (each row cites the news or official source it was dated from); the GitHub copy goes live when the project is published."
     }
   ],
   "methods": "Monthly NASA Black Marble night-light composites (VNP46A3), gap-filled pixels removed, summed inside each city's GHSL urban-centre outline. The headline compares July 2015 with July 2014; NASA's daily pictures (VNP46A2) and a model of Accra's expected light (its growth, the seasons and nine comparison cities in West and Central Africa) back it. Outage periods come from dated Ghanaian news and official sources.",
@@ -317,7 +319,9 @@
   ],
   "appendix": [
     "data/public/model.json",
-    "data/public/districts.json"
+    "data/public/districts.json",
+    "data/public/outages.json"
   ],
-  "sampleDerivation": "The rows are Greater Accra districts ({row}) with the change in night light shown ({figures}). Re-derive from NASA Black Marble VNP46A3 C2 near-nadir radiance (quality 0 or 1, gap-filled excluded) summed over the district's geoBoundaries ADM2 polygon (pixel centres inside): the district's 2015 total over the months valid in 2014, 2015 and 2016, against the average of its 2014 and 2016 totals over the same months; the months used per district and the totals are in the appendix (data/public/districts.json via model.json) — see district-most-dimmed for the full rule."
+  "sampleDerivation": "Two kinds of row. (1) A Greater Accra district with the change in night light shown ({row}; figures {figures}): re-derive from NASA Black Marble VNP46A3 C2 near-nadir radiance (quality 0 or 1, gap-filled excluded) summed over the district's geoBoundaries ADM2 polygon (pixel centres inside): the district's 2015 total over the months valid in 2014, 2015 and 2016, against the average of its 2014 and 2016 totals over the same months; districts.json in the appendix lists each district's months and totals; see the claim district-most-dimmed for the full rule. (2) A Ghana load-shedding period ({row}; figures {figures}): its title, dates and the hours it describes come from the source named 'Ghana load-shedding periods' (appendix outages.json), each row citing the Ghanaian news or official source it was dated from; check the figures against that row and its cited source. 'overnight cuts', 'cuts outside the night' or 'hours not known' is whether the published hours covered the satellite's pass at about 01:30.",
+  "sampleSourceIndex": 0
 }
