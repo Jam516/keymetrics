@@ -265,8 +265,12 @@
   border-radius: 2px;
   background: var(--k-grey);
 }
-.k-mapstory-panel > :first-child + * {
+.k-mapstory-steps > :first-child {
   margin-top: 0;
+}
+.k-mapstory-steps > .k-mapstory-step:first-child {
+  padding-top: 0;
+  border-top: none;
 }
 .k-mapstory-panel .k-lookup {
   margin-top: var(--k-4);
@@ -290,8 +294,8 @@
   line-height: 1.5;
   color: var(--k-ink-2);
 }
-/* source and credit at the end of the panel; on desktop pinned to the foot
-   of the scrolling panel (on a phone the sheet scrolls to it, and a pinned
+/* source and credit at the end of the panel; on desktop below the scrolling
+   steps, never over them (on a phone the sheet scrolls to it, and a pinned
    foot would fill the peek) */
 .k-mapstory-foot {
   display: flex;
@@ -304,6 +308,13 @@
   font-size: 12px;
   line-height: 1.4;
   color: var(--k-muted);
+}
+/* phone: a snap point at the end too, so a story taller than the sheet
+   scrolls all the way to its credit */
+@media (max-width: 767.98px) {
+  .k-mapstory-foot {
+    scroll-snap-align: end;
+  }
 }
 .k-mapstory-foot .k-wordmark {
   font-size: 12px;
@@ -330,13 +341,16 @@ border: 1px solid var(--k-grey);
   .k-mapstory-fallback {
     inset: 32px 32px 32px calc(var(--panel-x) + var(--panel-w) + 32px);
   }
+  /* the sheet is a column: the steps scroll, the foot stays under them */
   .k-mapstory-sheet {
     inset: 24px auto 24px var(--panel-x);
     width: var(--panel-w);
     height: auto;
     max-height: calc(100% - 48px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     scroll-snap-type: none;
-    scrollbar-width: thin; /* the panel scrolls when the story is long: show it */
     pointer-events: auto;
     border: 1px solid var(--k-rule);
     border-radius: var(--k-radius);
@@ -346,25 +360,44 @@ border: 1px solid var(--k-grey);
   .k-mapstory-sheet::before {
     display: none;
   }
-  .k-mapstory-sheet::-webkit-scrollbar {
-    display: block;
-    width: 8px;
-  }
-  .k-mapstory-sheet::-webkit-scrollbar-thumb {
-    background: var(--k-grey);
-  }
   .k-mapstory-panel {
+    display: flex;
+    flex-direction: column;
     min-height: 0;
+    max-height: 100%;
+    padding: 0;
     border-top: none;
     box-shadow: none;
+  }
+  .k-mapstory-steps {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--k-5) var(--k-5) var(--k-5);
+    scrollbar-width: thin; /* the steps scroll when the story is long: show it */
+    scrollbar-color: var(--k-grey) transparent;
+  }
+  .k-mapstory-steps::-webkit-scrollbar {
+    width: 8px;
+  }
+  .k-mapstory-steps::-webkit-scrollbar-thumb {
+    background: var(--k-grey);
+    border-radius: 4px;
   }
   .k-mapstory-grip {
     display: none;
   }
   .k-mapstory-foot {
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
+    flex: none;
+    margin: 0;
+  }
+}
+
+/* a tablet: a narrower panel leaves the map room */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .k-mapstory {
+    --panel-w: 320px;
   }
 }
 

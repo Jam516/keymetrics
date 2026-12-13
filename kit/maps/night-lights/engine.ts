@@ -1,4 +1,5 @@
-import { cleanMask } from "@/kit/maps/night-lights/mask"
+import { cleanMask, softMask } from "@/kit/maps/night-lights/mask"
+import { frameStats, calibrate, veilFrame } from "@/kit/maps/night-lights/veil"
 import { nightAt } from "@/kit/palettes"
 import type { NightManifest, NightPlace, NightView } from "@/kit/maps/night-lights/types"
 
@@ -11,19 +12,34 @@ import type { NightManifest, NightPlace, NightView } from "@/kit/maps/night-ligh
  * Per frame, on demand (the loop sleeps when nothing moves, and while the map
  * is offscreen or the tab is hidden):
  *   1. scene: every view in sight, coarse first, fine city views on top
- *      (feathered edges, faded out when they would be minified), into an
+ *      (wide feathered edges, faded out when they would be minified), into an
  *      RGBA8 target holding r = light on the encoded log scale (decoded per
  *      FRAMES.md, bilinear over valid pixels only, cross-faded between two
- *      months), g = no-data weight, b = land mask, a = coverage;
- *   2. bloom: a bright pass through the night ramp at half resolution, two
- *      separable Gaussian blurs at 1/2 and 1/4 resolution;
- *   3. composite: land/sea ground, the ramp (kit/palettes.ts `night`, as a
- *      256×1 LUT), the glow, a faint hatch where there is no data (never
- *      filled), a faint coastline from the land mask, vignette and dither.
+ *      months), g = veil (where this month has no data), b = land mask,
+ *      a = coverage. A city's no-data pixels are never filled: they let the
+ *      coarse layer underneath show through (that year's annual composite),
+ *      and the veil marks them, so the composite draws them desaturated and
+ *      dimmed under a fine hatch. The veil is the no-data mask, dilated one
+ *      pixel and blurred (veil.ts), so a gap reads as cloud, not as a block.
+ *   2. bloom: a bright pass through the night ramp at half resolution, then
+ *      Gaussian blurs at 1/2, 1/4 and 1/8 resolution; the wide halo grows as
+ *      the camera pulls out, so at the coast's zoom each city glows.
+ *   3. composite: land/sea ground (the page's tokens), the ramp (kit/palettes.ts
+ *      `night`, as a 256×1 LUT), the glow, the veil, a faint coastline from the
+ *      land mask that can draw itself west to east (the opening), a vignette
+ *      into the paper and dither.
+ *
+ * The coarse (coast) layer is a 3×3 block mean, so its gain is calibrated in
+ * the client from the data: the median, over every city and year, of the gap
+ * between the city frames' 97th percentile and the coast's 97th percentile
+ * inside that city's box (veil.ts `calibrate`). One offset for every year, so
+ * years stay comparable.
  */
 
 export type SafeRect = { left: number; top: number; right: number; bottom: number }
 export type LabelPoint = { id: string; x: number; y: number; on: boolean }
+/** Colours from the page's tokens, as 0..1 RGB. */
+export type EngineColours = { paper: number[]; land: number[]; coast: number[]; veil: number[] }
 
 export type EngineOptions = {
   canvas: HTMLCanvasElement
@@ -31,12 +47,15 @@ export type EngineOptions = {
   manifest: NightManifest
   places: NightPlace[]
   reduced: boolean
-  /** Where it opens: a view id, a month index and the exposure (0 for an opening that blooms in). */
+  colours: EngineColours
+  /** Where it opens: a view id, a month index and the exposure. */
   view: string
   /** The view to load right after the opening one (where the camera goes next). */
   next?: string
   month: number
   exposure: number
+  /** Start dark, coastline and lights hidden until sweep() (the opening). */
+  hidden?: boolean
   /** The part of the canvas (CSS px) not covered by the panel or the timeline: where views are framed. */
   safe: () => SafeRect
   onLabels?: (points: LabelPoint[]) => void
@@ -51,13 +70,21 @@ export type EngineOptions = {
 export type Engine = {
   /** Cross-fade to month index `i` over `ms` (0: cut). Stops playback. */
   showMonth: (i: number, ms?: number) => void
-  /** Play from `from` to the last month at `rate` months a second. */
-  play: (from: number, rate: number) => void
+  /**
+   * Play from `from` to the last month. `rate` is in pace units a second;
+   * `pace[i]` is how long month i lasts (default 1 for every month), so a
+   * stretch with a higher pace plays slower.
+   */
+  play: (from: number, rate: number, pace?: Float32Array) => void
   pause: () => void
   /** Fly the camera to a view (cinematic zoom-out/pan/zoom-in), or cut when `instant`. */
   flyTo: (viewId: string, instant?: boolean) => Promise<void>
   /** Animate the global exposure (0 dark … 1 full) over `ms`. */
   expose: (to: number, ms: number) => Promise<void>
+  /** The opening: the coastline draws itself west to east over `ms`, the lights bloom in behind it. */
+  sweep: (ms: number) => Promise<void>
+  /** End the opening now: everything drawn and lit. */
+  reveal: () => void
   destroy: () => void
 }
 
@@ -66,6 +93,8 @@ type Cam = { x: number; y: number; w: number }
 type Target = { fb: WebGLFramebuffer; tex: WebGLTexture; w: number; h: number }
 
 const QUAD = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])
+/** Far past either edge of any view: the reveal fronts when nothing is hidden. */
+const ALL = 1e4
 
 const VS_FULL = `
 attribute vec2 aPos;
@@ -89,9 +118,13 @@ const FS_VIEW = `
 precision highp float;
 uniform sampler2D uTexA;
 uniform sampler2D uTexB;
+uniform sampler2D uVeilA;
+uniform sampler2D uVeilB;
 uniform sampler2D uMask;
 uniform vec4 uA;        // frame A: origin x, y in its atlas (px), atlas w, h
 uniform vec4 uB;
+uniform vec2 uVA;       // veil atlas w, h for A (1 × 1 when the atlas has no gaps)
+uniform vec2 uVB;
 uniform vec2 uSize;     // frame w, h (px)
 uniform float uT;       // 0 = A, 1 = B
 uniform float uHasA;
@@ -100,6 +133,9 @@ uniform float uHasMask;
 uniform float uFeather; // edge feather, frame px (0 = none)
 uniform float uAlpha;
 uniform float uK;       // frame px per device px (> 1: minified)
+uniform float uGain;    // encoded-scale offset (the coarse layer's calibration)
+uniform float uStale;   // this view shows another period than the month's: veil it
+uniform float uPass;    // 0: base view (all channels); 1: light, mask, coverage; 2: veil
 varying vec2 vUv;
 
 float texel(sampler2D t, vec4 a, vec2 q) {
@@ -111,52 +147,81 @@ vec2 sampleFrame(sampler2D t, vec4 a, vec2 uv) {
   vec2 p = uv * uSize - 0.5;
   vec2 i = floor(p);
   vec2 f = p - i;
-  float sv = 0.0; float sw = 0.0; float nd = 0.0;
+  float sv = 0.0; float sw = 0.0; float nd = 0.0; float mx = 0.0;
   if (uK > 1.25) {
-    // minified: a 2×2 box over the footprint instead of bilinear
+    // minified: a 2×2 box over the footprint, leaning to its brightest
+    // sample so a town's point of light survives the zoom-out
     float r = 0.25 * uK;
     vec2 c = uv * uSize - 0.5;
     for (int k = 0; k < 4; k++) {
       vec2 d = vec2(k == 1 || k == 3 ? r : -r, k >= 2 ? r : -r);
       float v = texel(t, a, floor(c + d + 0.5));
-      if (v > 254.5) nd += 0.25; else { sv += 0.25 * v / 254.0; sw += 0.25; }
+      if (v > 254.5) nd += 0.25; else { sv += 0.25 * v / 254.0; sw += 0.25; mx = max(mx, v / 254.0); }
     }
-  } else {
-    for (int k = 0; k < 4; k++) {
-      vec2 d = vec2(k == 1 || k == 3 ? 1.0 : 0.0, k >= 2 ? 1.0 : 0.0);
-      float w = mix(1.0 - f.x, f.x, d.x) * mix(1.0 - f.y, f.y, d.y);
-      float v = texel(t, a, i + d);
-      if (v > 254.5) nd += w; else { sv += w * v / 254.0; sw += w; }
-    }
+    float mean = sw > 0.0001 ? sv / sw : 0.0;
+    return vec2(mix(mean, mx, 0.55), nd);
+  }
+  for (int k = 0; k < 4; k++) {
+    vec2 d = vec2(k == 1 || k == 3 ? 1.0 : 0.0, k >= 2 ? 1.0 : 0.0);
+    float w = mix(1.0 - f.x, f.x, d.x) * mix(1.0 - f.y, f.y, d.y);
+    float v = texel(t, a, i + d);
+    if (v > 254.5) nd += w; else { sv += w * v / 254.0; sw += w; }
   }
   return vec2(sw > 0.0001 ? sv / sw : 0.0, nd);
+}
+float veilAt(sampler2D v, vec4 a, vec2 va, vec2 uv) {
+  if (va.x < 1.5) return 0.0;
+  vec2 p = a.xy + clamp(uv * uSize, vec2(0.5), uSize - 0.5);
+  return texture2D(v, p / va).r;
 }
 void main() {
   vec2 a = uHasA > 0.5 ? sampleFrame(uTexA, uA, vUv) : vec2(0.0, 1.0);
   vec2 b = uHasB > 0.5 ? sampleFrame(uTexB, uB, vUv) : vec2(0.0, 1.0);
+  float va = uHasA > 0.5 ? max(veilAt(uVeilA, uA, uVA, vUv), a.y) : 1.0;
+  float vb = uHasB > 0.5 ? max(veilAt(uVeilB, uB, uVB, vUv), b.y) : 1.0;
   float wa = (1.0 - uT) * (1.0 - a.y);
   float wb = uT * (1.0 - b.y);
   float s = (wa * a.x + wb * b.x) / max(wa + wb, 0.0001);
-  float nd = mix(a.y, b.y, uT);
+  s = s > 0.0 ? min(1.0, s + uGain * smoothstep(0.0, 0.3, s)) : 0.0;
+  float veil = max(mix(va, vb, uT), uStale);
   float m = uHasMask > 0.5 ? texture2D(uMask, vUv).r : 1.0;
   float alpha = uAlpha;
   if (uFeather > 0.0) {
-    vec2 e = min(vUv, 1.0 - vUv) * uSize;
-    alpha *= smoothstep(0.0, uFeather, min(e.x, e.y));
+    // a wide, rounded feather: the city's sharp frame melts into the coast
+    vec2 e = min(vUv, 1.0 - vUv) * uSize / uFeather;
+    alpha *= smoothstep(0.0, 1.0, e.x) * smoothstep(0.0, 1.0, e.y);
   }
-  gl_FragColor = vec4(s, nd, m, alpha);
+  if (uPass < 0.5) gl_FragColor = vec4(s, veil, m, alpha);
+  else if (uPass < 1.5) gl_FragColor = vec4(s, 0.0, m, alpha * (1.0 - veil));
+  else gl_FragColor = vec4(0.0, veil, 0.0, alpha);
+}`
+
+// shared by the bright pass and the composite: the tone curve and the reveal
+const TONE = `
+uniform float uExpo;
+uniform float uLift;   // extra light for small, far-off cities (grows as the camera pulls out)
+uniform vec4 uLon;     // lon at the left and right edges of the canvas, the lights' front, the coastline's front
+float litAt(vec2 uv) {
+  float lon = mix(uLon.x, uLon.y, uv.x);
+  return 1.0 - smoothstep(uLon.z - 1.8, uLon.z, lon);
+}
+float tone(float s, float lit) {
+  s += uLift * smoothstep(0.12, 0.75, s);
+  return clamp(s * uExpo * lit, 0.0, 1.0);
 }`
 
 const FS_BRIGHT = `
 precision mediump float;
 uniform sampler2D uScene;
 uniform sampler2D uLut;
-uniform float uExpo;
+uniform float uThresh;
 varying vec2 vUv;
+${TONE}
 void main() {
-  float s = texture2D(uScene, vUv).r * uExpo;
+  vec4 sc = texture2D(uScene, vUv);
+  float s = tone(sc.r, litAt(vUv));
   vec3 c = texture2D(uLut, vec2(s, 0.5)).rgb;
-  gl_FragColor = vec4(c * smoothstep(0.4, 0.95, s), 1.0);
+  gl_FragColor = vec4(c * smoothstep(uThresh, 0.95, s) * (1.0 - 0.9 * sc.g * sc.a) * smoothstep(0.0, 0.5, sc.a), 1.0);
 }`
 
 // 9-tap Gaussian with linear sampling (5 fetches)
@@ -179,40 +244,64 @@ precision mediump float;
 uniform sampler2D uScene;
 uniform sampler2D uG1;
 uniform sampler2D uG2;
+uniform sampler2D uG3;
 uniform sampler2D uLut;
 uniform vec2 uPx;      // one device px in uv
-uniform float uExpo;
-uniform float uGlow;
+uniform vec3 uGlow;    // weights of the three halos
 uniform float uDpr;
 uniform float uSeed;
+uniform vec3 uPaper;
+uniform vec3 uLand;
+uniform vec3 uCoast;
+uniform vec3 uVeil;
+uniform vec4 uRect;    // the widest view's box on the canvas (uv: left, bottom, right, top)
+uniform vec2 uCss;     // the canvas, CSS px
 varying vec2 vUv;
+${TONE}
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + uSeed) * 43758.5453); }
 void main() {
   vec4 sc = texture2D(uScene, vUv);
   float cov = sc.a;
-  float s = sc.r * uExpo;
-  vec3 ground = mix(vec3(0.010, 0.013, 0.020), vec3(0.030, 0.032, 0.040), sc.b) * cov;
-  vec3 light = texture2D(uLut, vec2(s, 0.5)).rgb * cov;
-  vec3 glow = (texture2D(uG1, vUv).rgb * 0.55 + texture2D(uG2, vUv).rgb * 0.85) * uGlow;
-  // coastline: the land mask's edge, about one CSS px wide
+  float veil = sc.g * cov;
+  float lit = litAt(vUv);
+  float s = tone(sc.r, lit);
+  float lon = mix(uLon.x, uLon.y, vUv.x);
+  float drawn = 1.0 - smoothstep(uLon.w - 0.35, uLon.w, lon);
+  // the land's tint fades out well inside the widest view's edges (no box), and in behind the coastline's front
+  vec2 rim = min(vUv - uRect.xy, uRect.zw - vUv) * uCss / 90.0;
+  float rimK = smoothstep(0.0, 1.0, rim.x) * smoothstep(0.0, 1.0, rim.y);
+  float landK = rimK * (1.0 - smoothstep(uLon.w - 2.5, uLon.w, lon));
+  // the veil marks land (or light) only, never open sea, and never the box's edge
+  veil *= rimK * max(sc.b, smoothstep(0.05, 0.3, sc.r));
+  vec3 ground = mix(uPaper, uLand, sc.b * cov * landK);
+  vec3 light = texture2D(uLut, vec2(s, 0.5)).rgb * smoothstep(0.0, 0.5, cov);
+  // where this month has no data: the layer underneath, desaturated and dimmed
+  float lum = dot(light, vec3(0.2126, 0.7152, 0.0722));
+  light = mix(light, vec3(lum) * 0.3, veil * 0.9);
+  vec3 glow = texture2D(uG1, vUv).rgb * uGlow.x + texture2D(uG2, vUv).rgb * uGlow.y + texture2D(uG3, vUv).rgb * uGlow.z;
+  // coastline: the land mask's edge, about one CSS px wide, drawn up to its front
   vec2 o = uPx * uDpr;
   vec4 tl = texture2D(uScene, vUv - vec2(o.x, 0.0));
   vec4 tr = texture2D(uScene, vUv + vec2(o.x, 0.0));
   vec4 td = texture2D(uScene, vUv - vec2(0.0, o.y));
   vec4 tu = texture2D(uScene, vUv + vec2(0.0, o.y));
-  // only inside the data: the edge of a view is not a coast
   float inside = step(0.98, min(min(tl.a, tr.a), min(td.a, tu.a)));
-  float edge = smoothstep(0.12, 0.5, abs(tr.b - tl.b) + abs(tu.b - td.b)) * inside;
-  // no data: a faint diagonal hatch, never a fill
-  float h = mod(gl_FragCoord.x + gl_FragCoord.y, 7.0 * uDpr);
-  float hatch = (1.0 - smoothstep(0.6 * uDpr, 1.4 * uDpr, h)) * smoothstep(0.15, 0.6, sc.g) * cov;
+  // an anti-aliased line along the mask's 0.5 contour: distance (CSS px) = offset / gradient
+  float grad = 0.5 * (abs(tr.b - tl.b) + abs(tu.b - td.b));
+  float dist = abs(sc.b - 0.5) / max(grad, 0.001);
+  float edge = (1.0 - smoothstep(0.3, 1.1, dist)) * smoothstep(0.015, 0.06, grad) * inside;
+  float tip = exp(-pow((lon - uLon.w + 0.25) / 0.45, 2.0));
   vec3 col = ground + light + glow;
-  col += vec3(0.20, 0.24, 0.31) * edge * 0.55;
-  col = mix(col, max(col, vec3(0.17, 0.18, 0.21)), hatch);
+  col += uCoast * edge * drawn * (0.55 + 1.4 * tip);
+  // the veil: a fine hatch, faint, soft-edged with the veil itself
+  float h = mod(gl_FragCoord.x - gl_FragCoord.y, 5.0 * uDpr);
+  float line = 1.0 - smoothstep(0.45 * uDpr, 1.25 * uDpr, h);
+  col = mix(col, uVeil, veil * (0.035 + 0.075 * line));
+  // vignette into the paper
   vec2 v = vUv - 0.5;
-  col *= mix(1.0, 0.78, smoothstep(0.35, 0.85, length(v * vec2(1.25, 1.0))));
+  col = mix(col, uPaper, 0.6 * smoothstep(0.42, 0.9, length(v * vec2(1.15, 1.0))));
   col += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
-  gl_FragColor = vec4(min(col, vec3(1.0)), 1.0);
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`
 
 function compile(gl: GL, vs: string, fs: string) {
@@ -269,14 +358,30 @@ function zoomPath(a: Cam, b: Cam) {
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 const easeOut = (t: number) => 1 - (1 - t) ** 3
+const sine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, t)))
+
+type AtlasState = {
+  tex: WebGLTexture
+  /** Blurred no-data mask, same layout; 1 × 1 (all clear) when the atlas has no gaps. */
+  veil: WebGLTexture
+  vw: number
+  vh: number
+}
 
 type ViewState = {
   v: NightView
   area: number
   monthToFrame: Int32Array
-  atlases: (WebGLTexture | null)[]
+  /** 1 where the month's frame is another period's (an annual view past its last year). */
+  stale: Uint8Array
+  atlases: (AtlasState | null)[]
   mask: WebGLTexture | null
   maxSide: boolean
+  /** Per frame: the 97th percentile of valid lit pixels (encoded 1..254), -1 unknown; and the no-data share. */
+  p97: Int16Array
+  nd: Float32Array
+  /** Coarse view only: per fine view id, per frame, the 97th percentile inside that view's box. */
+  boxP97: Map<string, Int16Array>
 }
 
 export function createEngine(o: EngineOptions): Engine | null {
@@ -315,6 +420,11 @@ export function createEngine(o: EngineOptions): Engine | null {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
     return t
   }
+  const greyTexture = (filter: number, w: number, h: number, px: Uint8Array) => {
+    const t = texture(filter)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, w, h, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, px)
+    return t
+  }
 
   // the ramp, once, from kit/palettes.ts
   const lut = texture(gl.LINEAR)
@@ -324,6 +434,7 @@ export function createEngine(o: EngineOptions): Engine | null {
     lutPx.set([r, g, b, 255], i * 4)
   }
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, lutPx)
+  const clearVeil = greyTexture(gl.NEAREST, 1, 1, new Uint8Array([0]))
 
   // views, coarse (largest) first; month → frame lookups
   const n = manifest.months.length
@@ -331,16 +442,40 @@ export function createEngine(o: EngineOptions): Engine | null {
     .map((v) => {
       const idx = new Map(v.periods.map((p, i) => [p, i]))
       const monthToFrame = new Int32Array(n).fill(-1)
+      const stale = new Uint8Array(n)
       manifest.months.forEach((m, i) => {
         const k = idx.get(v.cadence === "annual" ? m.slice(0, 4) : m)
         if (k !== undefined) monthToFrame[i] = k
+        else if (v.cadence === "annual" && v.periods.length) {
+          // an annual layer past (or before) its years: the nearest year, veiled as not this period's
+          const y = +m.slice(0, 4)
+          let best = 0
+          v.periods.forEach((p, j) => {
+            if (Math.abs(+p - y) < Math.abs(+v.periods[best] - y)) best = j
+          })
+          monthToFrame[i] = best
+          stale[i] = 1
+        }
       })
       const [w, s, e, nn] = v.bbox
       const maxSide = v.atlases.every((a) => a.cols * v.width <= maxTex && Math.ceil(a.count / a.cols) * v.height <= maxTex)
-      return { v, area: (e - w) * (nn - s), monthToFrame, atlases: v.atlases.map(() => null), mask: null, maxSide }
+      return {
+        v,
+        area: (e - w) * (nn - s),
+        monthToFrame,
+        stale,
+        atlases: v.atlases.map(() => null),
+        mask: null,
+        maxSide,
+        p97: new Int16Array(v.periods.length).fill(-1),
+        nd: new Float32Array(v.periods.length),
+        boxP97: new Map(),
+      }
     })
     .sort((a, b) => b.area - a.area)
   const byId = new Map(views.map((s) => [s.v.id, s]))
+  const wide = views[0]
+  const [WW, , WE] = wide?.v.bbox ?? [0, 0, 1, 0]
 
   // ------------------------------------------------------------ loading
   let dead = false
@@ -355,12 +490,25 @@ export function createEngine(o: EngineOptions): Engine | null {
     await img.decode()
     return img
   }
-  const upload = (src: ImageBitmap | HTMLImageElement, filter: number) => {
-    const t = texture(filter)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, src)
-    if ("close" in src) src.close()
-    return t
+  /** A decoded greyscale PNG's first channel, read back through a 2D canvas. */
+  const greyOf = (img: ImageBitmap | HTMLImageElement) => {
+    const w = img.width
+    const h = img.height
+    const c = document.createElement("canvas")
+    c.width = w
+    c.height = h
+    const ctx = c.getContext("2d", { willReadFrequently: true })
+    if (!ctx) return null
+    ctx.drawImage(img, 0, 0)
+    const rgba = ctx.getImageData(0, 0, w, h).data
+    if ("close" in img) img.close()
+    const grey = new Uint8Array(w * h)
+    for (let i = 0; i < w * h; i++) grey[i] = rgba[i * 4]
+    c.width = c.height = 0
+    return { w, h, grey }
   }
+  const yieldNow = () => new Promise<void>((r) => setTimeout(r, 0))
+
   const jobs: (() => Promise<void>)[] = []
   const queued = new Set<string>()
   const enqueue = (s: ViewState, first: boolean) => {
@@ -370,30 +518,52 @@ export function createEngine(o: EngineOptions): Engine | null {
     if (s.v.mask) {
       const file = s.v.mask
       list.push(async () => {
-        const img = await decode(file)
-        if (dead) return
-        // read the pixels back to clean the specks out of the coastline
-        const w = img.width
-        const h = img.height
-        const c = document.createElement("canvas")
-        c.width = w
-        c.height = h
-        const ctx = c.getContext("2d", { willReadFrequently: true })
-        if (!ctx) return
-        ctx.drawImage(img, 0, 0)
-        const rgba = ctx.getImageData(0, 0, w, h).data
-        const grey = new Uint8Array(w * h)
-        for (let i = 0; i < w * h; i++) grey[i] = rgba[i * 4]
-        const t = texture(gl.LINEAR)
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, w, h, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, cleanMask(grey, w, h))
-        s.mask = t
+        const g = greyOf(await decode(file))
+        if (dead || !g) return
+        // clean the specks out of the coastline, then soften it so its contour runs smooth
+        s.mask = greyTexture(gl.LINEAR, g.w, g.h, softMask(cleanMask(g.grey, g.w, g.h), g.w, g.h))
         dirty = true
+        kick()
       })
     }
     s.v.atlases.forEach((a, i) =>
       list.push(async () => {
-        const img = await decode(a.file)
-        if (!dead) s.atlases[i] = upload(img, gl.NEAREST)
+        const g = greyOf(await decode(a.file))
+        if (dead || !g) return
+        const tex = greyTexture(gl.NEAREST, g.w, g.h, g.grey)
+        s.atlases[i] = { tex, veil: clearVeil, vw: 1, vh: 1 }
+        dirty = true
+        kick()
+        // the frames' statistics (for the coarse layer's gain) and their veils
+        const { width: fw, height: fh } = s.v
+        const veil = new Uint8Array(g.w * g.h)
+        let gaps = false
+        for (let j = 0; j < a.count; j++) {
+          const k = a.first + j
+          const ox = (j % a.cols) * fw
+          const oy = Math.floor(j / a.cols) * fh
+          const st = frameStats(g.grey, g.w, ox, oy, fw, fh)
+          s.p97[k] = st.p97
+          s.nd[k] = st.nd
+          if (s === wide) {
+            for (const f of views) {
+              if (f === wide) continue
+              const box = boxOf(f.v, s.v)
+              if (!box) continue
+              let arr = s.boxP97.get(f.v.id)
+              if (!arr) s.boxP97.set(f.v.id, (arr = new Int16Array(s.v.periods.length).fill(-1)))
+              arr[k] = frameStats(g.grey, g.w, ox + box.x, oy + box.y, box.w, box.h).p97
+            }
+          }
+          if (st.nd > 0) {
+            veilFrame(g.grey, veil, g.w, ox, oy, fw, fh)
+            gaps = true
+          }
+          if (j % 6 === 5) await yieldNow()
+          if (dead) return
+        }
+        if (gaps) s.atlases[i] = { tex, veil: greyTexture(gl.LINEAR, g.w, g.h, veil), vw: g.w, vh: g.h }
+        recalibrate()
         dirty = true
         kick()
       })
@@ -401,6 +571,38 @@ export function createEngine(o: EngineOptions): Engine | null {
     if (first) jobs.unshift(...list)
     else jobs.push(...list)
   }
+  /** A fine view's box in the coarse view's pixels. */
+  const boxOf = (f: NightView, c: NightView) => {
+    const [cw, cs, ce, cn] = c.bbox
+    const [w, s, e, nn] = f.bbox
+    const x = Math.max(0, Math.round(((w - cw) / (ce - cw)) * c.width))
+    const x1 = Math.min(c.width, Math.round(((e - cw) / (ce - cw)) * c.width))
+    const y = Math.max(0, Math.round(((cn - nn) / (cn - cs)) * c.height))
+    const y1 = Math.min(c.height, Math.round(((cn - s) / (cn - cs)) * c.height))
+    return x1 - x >= 4 && y1 - y >= 4 ? { x, y, w: x1 - x, h: y1 - y } : null
+  }
+  let gain = 0
+  let gainTarget = 0
+  const recalibrate = () => {
+    if (!wide) return
+    const pairs: { coast: number; city: number[] }[] = []
+    for (const f of views) {
+      if (f === wide) continue
+      const arr = wide.boxP97.get(f.v.id)
+      if (!arr) continue
+      wide.v.periods.forEach((period, k) => {
+        if (arr[k] < 0) return
+        const city: number[] = []
+        f.v.periods.forEach((p, j) => {
+          if (p.startsWith(period) && f.p97[j] >= 0 && f.nd[j] < 0.5) city.push(f.p97[j])
+        })
+        if (city.length) pairs.push({ coast: arr[k], city })
+      })
+    }
+    gainTarget = calibrate(pairs)
+    kick()
+  }
+
   let running = 0
   const pump = () => {
     while (running < 2 && jobs.length && !dead) {
@@ -430,7 +632,7 @@ export function createEngine(o: EngineOptions): Engine | null {
     return { fb, tex, w, h }
   }
   let targets: Target[] = []
-  let scene!: Target, h1a!: Target, h1b!: Target, h2a!: Target, h2b!: Target
+  let scene!: Target, h1a!: Target, h1b!: Target, h2a!: Target, h2b!: Target, h3a!: Target, h3b!: Target
   const resize = () => {
     const r = canvas.getBoundingClientRect()
     cssW = Math.max(1, r.width)
@@ -454,7 +656,9 @@ export function createEngine(o: EngineOptions): Engine | null {
     h1b = mkTarget(hw, hh)
     h2a = mkTarget(Math.max(1, hw >> 1), Math.max(1, hh >> 1))
     h2b = mkTarget(Math.max(1, hw >> 1), Math.max(1, hh >> 1))
-    targets = [scene, h1a, h1b, h2a, h2b]
+    h3a = mkTarget(Math.max(1, hw >> 2), Math.max(1, hh >> 2))
+    h3b = mkTarget(Math.max(1, hw >> 2), Math.max(1, hh >> 2))
+    targets = [scene, h1a, h1b, h2a, h2b, h3a, h3b]
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     if (!flight) cam = fit(viewId)
     dirty = true
@@ -468,8 +672,9 @@ export function createEngine(o: EngineOptions): Engine | null {
     const r = o.safe()
     const sw = Math.max(40, r.right - r.left)
     const sh = Math.max(40, r.bottom - r.top)
-    const wide = s === views[0]
-    const scale = Math.min(sw / (e - w), sh / (no - so)) * (wide ? 0.98 : 0.9)
+    const isWide = s === views[0]
+    // a city keeps a margin of its own frame's feather around it
+    const scale = Math.min(sw / (e - w), sh / (no - so)) * (isWide ? 0.98 : 1.08)
     const x = (w + e) / 2 - ((r.left + r.right) / 2 - cssW / 2) / scale
     const y = (so + no) / 2 + ((r.top + r.bottom) / 2 - cssH / 2) / scale
     return { x, y, w: cssW / scale }
@@ -482,9 +687,13 @@ export function createEngine(o: EngineOptions): Engine | null {
   let fb = o.month
   let t = 0
   let fade: { start: number; dur: number } | null = null
-  let playing: { pos: number; rate: number } | null = null
+  let playing: { pos: number; rate: number; pace?: Float32Array } | null = null
   let expo = o.exposure
   let expoAnim: { from: number; to: number; start: number; dur: number; done: () => void } | null = null
+  // the reveal fronts (lon): the coastline drawn west of `drawLon`, the lights lit west of `litLon`
+  let drawLon = o.hidden ? -ALL : ALL
+  let litLon = o.hidden ? -ALL : ALL
+  let sweepAnim: { start: number; dur: number; done: () => void } | null = null
 
   // ------------------------------------------------------------ loop
   let dirty = true
@@ -496,6 +705,14 @@ export function createEngine(o: EngineOptions): Engine | null {
 
   const kick = () => {
     if (!raf && visible && !dead && !document.hidden) raf = requestAnimationFrame(frame)
+  }
+
+  const paceAt = (p: Float32Array | undefined, pos: number) => {
+    if (!p) return 1
+    const i = Math.min(p.length - 1, Math.max(0, Math.floor(pos)))
+    const j = Math.min(p.length - 1, i + 1)
+    const f = pos - Math.floor(pos)
+    return Math.max(0.05, p[i] + (p[j] - p[i]) * f)
   }
 
   const frame = (now: number) => {
@@ -523,8 +740,29 @@ export function createEngine(o: EngineOptions): Engine | null {
       } else animating = true
       dirty = true
     }
+    if (sweepAnim) {
+      const k = Math.min(1, (now - sweepAnim.start) / sweepAnim.dur)
+      // the coastline over the first 70%, the lights behind it from 22% to the end
+      drawLon = WW - 0.5 + (WE - WW + 1) * sine(k / 0.7)
+      litLon = WW - 2 + (WE - WW + 4) * sine((k - 0.22) / 0.78)
+      if (k >= 1) {
+        drawLon = litLon = ALL
+        const done = sweepAnim.done
+        sweepAnim = null
+        done()
+      } else animating = true
+      dirty = true
+    }
+    if (Math.abs(gainTarget - gain) > 0.0005) {
+      gain += (gainTarget - gain) * Math.min(1, dt * 5 || 0.2)
+      animating = true
+      dirty = true
+    } else if (gain !== gainTarget) {
+      gain = gainTarget
+      dirty = true
+    }
     if (playing) {
-      playing.pos = Math.min(n - 1, playing.pos + dt * playing.rate)
+      playing.pos = Math.min(n - 1, playing.pos + (dt * playing.rate) / paceAt(playing.pace, playing.pos))
       fa = Math.floor(playing.pos)
       fb = Math.min(n - 1, fa + 1)
       t = playing.pos - fa
@@ -566,19 +804,20 @@ export function createEngine(o: EngineOptions): Engine | null {
 
   const where = (s: ViewState, month: number) => {
     const k = s.monthToFrame[month]
-    if (k < 0) return { has: false, tex: null as WebGLTexture | null, x: 0, y: 0, aw: 1, ah: 1, loaded: true }
+    if (k < 0) return { has: false, a: null as AtlasState | null, x: 0, y: 0, aw: 1, ah: 1, loaded: true, stale: 0 }
     const ai = s.v.atlases.findIndex((a) => k >= a.first && k < a.first + a.count)
     const a = s.v.atlases[ai]
     const j = k - a.first
     const rows = Math.ceil(a.count / a.cols)
     return {
       has: true,
-      tex: s.atlases[ai],
+      a: s.atlases[ai],
       x: (j % a.cols) * s.v.width,
       y: Math.floor(j / a.cols) * s.v.height,
       aw: a.cols * s.v.width,
       ah: rows * s.v.height,
       loaded: !!s.atlases[ai],
+      stale: s.stale[month],
     }
   }
 
@@ -587,6 +826,7 @@ export function createEngine(o: EngineOptions): Engine | null {
     gl.viewport(0, 0, target ? target.w : W, target ? target.h : H)
   }
 
+  const c = o.colours
   const draw = () => {
     const vw = visibleWorld()
     // 1. scene
@@ -601,6 +841,8 @@ export function createEngine(o: EngineOptions): Engine | null {
     gl.uniform1i(progView.u("uTexA"), 0)
     gl.uniform1i(progView.u("uTexB"), 1)
     gl.uniform1i(progView.u("uMask"), 2)
+    gl.uniform1i(progView.u("uVeilA"), 3)
+    gl.uniform1i(progView.u("uVeilB"), 4)
     let startDrawn = false
     views.forEach((s, i) => {
       const [w, so, e, no] = s.v.bbox
@@ -614,24 +856,57 @@ export function createEngine(o: EngineOptions): Engine | null {
       if (!A.loaded && !B.loaded) return
       if (!A.loaded) A = B
       if (!B.loaded) B = A
-      bindTex(0, A.tex)
-      bindTex(1, B.tex)
+      const uT = fa === fb ? 0 : t
+      bindTex(0, A.a?.tex ?? null)
+      bindTex(1, B.a?.tex ?? null)
       bindTex(2, s.mask)
+      bindTex(3, A.a?.veil ?? clearVeil)
+      bindTex(4, B.a?.veil ?? clearVeil)
       gl.uniform4f(progView.u("uBBox"), w, so, e, no)
       gl.uniform4f(progView.u("uA"), A.x, A.y, A.aw, A.ah)
       gl.uniform4f(progView.u("uB"), B.x, B.y, B.aw, B.ah)
+      gl.uniform2f(progView.u("uVA"), A.a?.vw ?? 1, A.a?.vh ?? 1)
+      gl.uniform2f(progView.u("uVB"), B.a?.vw ?? 1, B.a?.vh ?? 1)
       gl.uniform2f(progView.u("uSize"), s.v.width, s.v.height)
-      gl.uniform1f(progView.u("uT"), fa === fb ? 0 : t)
+      gl.uniform1f(progView.u("uT"), uT)
       gl.uniform1f(progView.u("uHasA"), A.has ? 1 : 0)
       gl.uniform1f(progView.u("uHasB"), B.has ? 1 : 0)
       gl.uniform1f(progView.u("uHasMask"), s.mask ? 1 : 0)
-      gl.uniform1f(progView.u("uFeather"), i === 0 ? 0 : Math.min(s.v.width, s.v.height) * 0.06)
+      gl.uniform1f(progView.u("uFeather"), Math.min(s.v.width, s.v.height) * (i === 0 ? 0.008 : 0.22))
       gl.uniform1f(progView.u("uAlpha"), alpha)
       gl.uniform1f(progView.u("uK"), pxPerCss / dpr)
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+      gl.uniform1f(progView.u("uGain"), i === 0 ? gain : 0)
+      gl.uniform1f(progView.u("uStale"), (A.stale * (1 - uT) + B.stale * uT) * 0.45)
+      if (i === 0) {
+        // the base view writes straight in: light unweighted, its feather in coverage (the ground fades, not the cities)
+        gl.disable(gl.BLEND)
+        gl.uniform1f(progView.u("uPass"), 0)
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+        gl.enable(gl.BLEND)
+      } else {
+        // light, mask and coverage where this month has data; then the veil over the whole frame
+        gl.uniform1f(progView.u("uPass"), 1)
+        gl.colorMask(true, false, true, true)
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+        gl.uniform1f(progView.u("uPass"), 2)
+        gl.colorMask(false, true, false, false)
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+        gl.colorMask(true, true, true, true)
+      }
       if (s.v.id === viewId || i === 0) startDrawn = true
     })
     gl.disable(gl.BLEND)
+
+    // how far out the camera is: 0 at a city, 1 at the whole coast
+    const zoomOut = wide ? smooth(Math.log(0.08), Math.log(0.7), Math.log(cam.w / (WE - WW))) : 0
+    const lonL = cam.x - cam.w / 2
+    const lonR = cam.x + cam.w / 2
+    const tone = (p: ReturnType<typeof compile>) => {
+      // far out, a city is a few pixels: expose it a little brighter so it reads as it does up close
+      gl.uniform1f(p.u("uExpo"), expo * (1 + 0.22 * zoomOut))
+      gl.uniform1f(p.u("uLift"), 0.15 * zoomOut)
+      gl.uniform4f(p.u("uLon"), lonL, lonR, litLon, drawLon)
+    }
 
     // 2. bloom
     gl.useProgram(progBright.p)
@@ -640,7 +915,8 @@ export function createEngine(o: EngineOptions): Engine | null {
     bindTex(1, lut)
     gl.uniform1i(progBright.u("uScene"), 0)
     gl.uniform1i(progBright.u("uLut"), 1)
-    gl.uniform1f(progBright.u("uExpo"), expo)
+    gl.uniform1f(progBright.u("uThresh"), 0.42 - 0.18 * zoomOut)
+    tone(progBright)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
     gl.useProgram(progBlur.p)
     gl.uniform1i(progBlur.u("uSrc"), 0)
@@ -654,11 +930,16 @@ export function createEngine(o: EngineOptions): Engine | null {
     blur(h1a, h1b, r1, 0)
     blur(h1b, h1a, 0, r1)
     blur(h1a, h2a, 0, 0) // downsample
-    const r2 = Math.max(1, dpr * 1.6)
-    blur(h2a, h2b, r2, 0)
-    blur(h2b, h2a, 0, r2)
-    blur(h2a, h2b, r2 * 1.8, 0)
-    blur(h2b, h2a, 0, r2 * 1.8)
+    // several narrow passes rather than one wide one: a wide tap spacing leaves blocks
+    for (const r of [1, 1.5, 2]) {
+      blur(h2a, h2b, r, 0)
+      blur(h2b, h2a, 0, r)
+    }
+    blur(h2a, h3a, 0.5, 0.5) // downsample (a 4-texel average)
+    for (const r of [1, 1.4, 1.8, 2.2]) {
+      blur(h3a, h3b, r, 0)
+      blur(h3b, h3a, 0, r)
+    }
 
     // 3. composite
     bindTarget(null)
@@ -666,17 +947,31 @@ export function createEngine(o: EngineOptions): Engine | null {
     bindTex(0, scene.tex)
     bindTex(1, h1a.tex)
     bindTex(2, h2a.tex)
-    bindTex(3, lut)
+    bindTex(3, h3a.tex)
+    bindTex(4, lut)
     gl.uniform1i(progComp.u("uScene"), 0)
     gl.uniform1i(progComp.u("uG1"), 1)
     gl.uniform1i(progComp.u("uG2"), 2)
-    gl.uniform1i(progComp.u("uLut"), 3)
+    gl.uniform1i(progComp.u("uG3"), 3)
+    gl.uniform1i(progComp.u("uLut"), 4)
     gl.uniform2f(progComp.u("uPx"), 1 / W, 1 / H)
-    gl.uniform1f(progComp.u("uExpo"), expo)
-    gl.uniform1f(progComp.u("uGlow"), Math.pow(expo, 1.5) * 0.85)
+    tone(progComp)
+    const g = Math.pow(Math.max(0, expo), 1.5)
+    gl.uniform3f(progComp.u("uGlow"), g * (0.5 + 0.9 * zoomOut), g * (0.75 + 3.2 * zoomOut), g * (0.22 + 5 * zoomOut))
     gl.uniform1f(progComp.u("uDpr"), dpr)
     seed = (seed + 1) % 97
     gl.uniform1f(progComp.u("uSeed"), seed)
+    gl.uniform3fv(progComp.u("uPaper"), c.paper)
+    gl.uniform3fv(progComp.u("uLand"), c.land)
+    gl.uniform3fv(progComp.u("uCoast"), c.coast)
+    gl.uniform3fv(progComp.u("uVeil"), c.veil)
+    if (wide) {
+      const [bw, bs, be, bn] = wide.v.bbox
+      const ux = (lon: number) => ((lon - cam.x) * vw.scale + cssW / 2) / cssW
+      const uy = (lat: number) => ((lat - cam.y) * vw.scale + cssH / 2) / cssH
+      gl.uniform4f(progComp.u("uRect"), ux(bw), uy(bs), ux(be), uy(bn))
+    } else gl.uniform4f(progComp.u("uRect"), -9, -9, 9, 9)
+    gl.uniform2f(progComp.u("uCss"), cssW, cssH)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
 
     if (o.onLabels) {
@@ -690,7 +985,7 @@ export function createEngine(o: EngineOptions): Engine | null {
             const lat = p.lat ?? (so + no) / 2
             const x = (lon - cam.x) * vw.scale + cssW / 2
             const y = (cam.y - lat) * vw.scale + cssH / 2
-            return { id: p.id, x, y, on: x > 8 && x < cssW - 8 && y > 8 && y < cssH - 8 }
+            return { id: p.id, x, y, on: x > 8 && x < cssW - 8 && y > 8 && y < cssH - 8 && lon < litLon - 1.2 }
           })
       )
     }
@@ -753,9 +1048,9 @@ export function createEngine(o: EngineOptions): Engine | null {
       dirty = true
       kick()
     },
-    play(from, rate) {
+    play(from, rate, pace) {
       fade = null
-      playing = { pos: from, rate }
+      playing = { pos: from, rate, pace }
       kick()
     },
     pause() {
@@ -784,7 +1079,7 @@ export function createEngine(o: EngineOptions): Engine | null {
         return Promise.resolve()
       }
       const path = zoomPath(cam, to)
-      const dur = Math.min(2000, Math.max(1200, path.S * 900))
+      const dur = Math.min(2200, Math.max(1300, path.S * 950))
       return new Promise((done) => {
         flight = { path, start: performance.now(), dur, done }
         kick()
@@ -803,6 +1098,30 @@ export function createEngine(o: EngineOptions): Engine | null {
         expoAnim = { from: expo, to, start: performance.now(), dur: ms, done }
         kick()
       })
+    },
+    sweep(ms) {
+      if (sweepAnim) sweepAnim.done()
+      if (o.reduced || ms <= 0 || !wide) {
+        sweepAnim = null
+        drawLon = litLon = ALL
+        dirty = true
+        kick()
+        return Promise.resolve()
+      }
+      return new Promise((done) => {
+        sweepAnim = { start: performance.now(), dur: ms, done }
+        kick()
+      })
+    },
+    reveal() {
+      if (sweepAnim) {
+        const done = sweepAnim.done
+        sweepAnim = null
+        done()
+      }
+      drawLon = litLon = ALL
+      dirty = true
+      kick()
     },
     destroy() {
       dead = true

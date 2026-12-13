@@ -37,3 +37,26 @@ export function cleanMask(src: Uint8Array, w: number, h: number, minShare = 0.01
   fill((v) => v === 255, n * minShare * 0.5, 0)
   return out
 }
+
+/**
+ * Soften a cleaned mask for the WebGL coastline: two 3 × 3 box passes, so
+ * the 0.5 contour the engine traces runs smooth instead of stepping along
+ * pixel edges when a view is magnified. Drawing only.
+ */
+export function softMask(src: Uint8Array, w: number, h: number): Uint8Array {
+  let a = Float32Array.from(src)
+  let b = new Float32Array(w * h)
+  for (let pass = 0; pass < 2; pass++) {
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        let acc = 0
+        for (let dy = -1; dy <= 1; dy++) {
+          const yy = Math.min(h - 1, Math.max(0, y + dy)) * w
+          for (let dx = -1; dx <= 1; dx++) acc += a[yy + Math.min(w - 1, Math.max(0, x + dx))]
+        }
+        b[y * w + x] = acc / 9
+      }
+    ;[a, b] = [b, a]
+  }
+  return Uint8Array.from(a, (v) => Math.round(v))
+}

@@ -17,9 +17,10 @@ import "./maps.css"
  * - Or give `stage` instead of `fallback` + `map`: any full-bleed map that
  *   renders its own server fallback, e.g. <NightLights> (kit/maps/night-lights).
  *   Its MapSteps take `view` and/or `month` instead of `focus`.
- * - The panel scrolls when its story is taller than the map. `source` ends
- *   the panel with the keymetrics.world credit; on desktop it is pinned to
- *   the panel's foot, so the citation stays on screen however long the story.
+ * - The steps scroll when the story is taller than the map. `source` ends
+ *   the panel with the keymetrics.world credit; on desktop it sits below the
+ *   scrolling steps (never over them), so the citation stays on screen
+ *   however long the story.
  */
 export function MapStory({
   id,
@@ -58,7 +59,7 @@ export function MapStory({
       <div className="k-mapstory-sheet">
         <div className="k-mapstory-panel">
           <span className="k-mapstory-grip" aria-hidden="true" />
-          {children}
+          <div className="k-mapstory-steps">{children}</div>
           {source ? (
             <footer className="k-mapstory-foot">
               <span>Source: {source}</span>{" "}
