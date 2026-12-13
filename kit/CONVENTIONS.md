@@ -7,6 +7,10 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
 - Next.js 16 App Router only. Read `node_modules/next/dist/docs/` before
   writing Next-specific code. No Astro.
 - Light theme only. No dark mode, no `prefers-color-scheme`, no `next-themes`.
+  One exception (Kofi, 2026-12-13): `accra-after-dark` is a fixed dark page,
+  because night-light imagery reads on black. It goes through a kit-level
+  per-project theme (dark token values in `kit/kit.css`, chosen by
+  project.json), never through project CSS, and must still pass axe contrast.
 - Look: keymetrics.world's own (Kofi, 2026-12-05; the earlier "Instrument"
   brand and its skins were removed). Every /trends page sits in the site's frame
   (SiteNav and Footer, rendered with plain kit CSS in `kit/site.css`, never

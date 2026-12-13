@@ -3,6 +3,7 @@ import type { CardModule, StoryModule } from "@/kit/project/story"
 import type { LookupModule } from "@/kit/templates/lookup/project"
 
 export const storyRegistry: Record<string, () => Promise<StoryModule>> = {
+  "accra-after-dark": () => import("@/projects/accra-after-dark/story"),
   "london-rent": () => import("@/projects/example-london-rent/story"),
   "rent-finder": () => import("@/projects/example-rent-finder/story"),
   "street-ticker": () => import("@/projects/street-ticker/story"),
@@ -17,6 +18,7 @@ export const lookupRegistry: Record<string, () => Promise<LookupModule>> = {
 
 /** slug → the project's card.tsx (its social cards' visual), when it has one. */
 export const cardRegistry: Record<string, () => Promise<CardModule>> = {
+  "accra-after-dark": () => import("@/projects/accra-after-dark/card"),
   "street-ticker": () => import("@/projects/street-ticker/card"),
   "tether": () => import("@/projects/tether/card"),
 }

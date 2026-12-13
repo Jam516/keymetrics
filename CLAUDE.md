@@ -52,7 +52,7 @@ Before reporting any /trends change: `pnpm typecheck`, `pnpm lint`, `pnpm build`
 
 ### Design rules and chart grammar (brief; the full rules are `kit/CONVENTIONS.md`)
 
-- Light theme only, everywhere: no dark mode, no `prefers-color-scheme`.
+- Light theme only, everywhere: no dark mode, no `prefers-color-scheme`. One exception (Kofi, 2026-12-13): `accra-after-dark` is a fixed dark page (night lights read on black), through a kit-level per-project theme switch, never project CSS.
 - One look, keymetrics.world's (no skins, since 2026-12-05): the site's header and footer, Inter for text, Fraunces light for headings and big numbers, the writing pages' 760 px column and back-link/date row, and the reports' blue (`--k-accent`) as the one data accent. A project never restyles the page.
 - Components read tokens only (`--k-*` in `kit/kit.css`); never hard-code a colour or font.
 - Every page is a one-thing page (`kit/project/story-shell.tsx`, after walzr.com): back row ("← Trends · 6 December 2026": the hub, then `published`; no numbering) → topic → the short title (`title`: 2–4 words, no number, e.g. "Tether Sovereignty") → the finding (`hook`: 1–3 plain, first-person sentences with the key number, no jargon, no how-to) → the one viz or tool → a row with the Methodology button and the source credit (`card.source`) → the Methodology dialog (method and caveats from story.tsx `methodology()`, sources, how I built this). No prose sections, bylines, reading time or prev/next.
@@ -71,7 +71,7 @@ Headless Chrome against the dev server (`pnpm dev`):
   --virtual-time-budget=20000 --window-size=1440,3000 --screenshot=<abs path>.png http://localhost:3000/trends/<slug>
 ```
 
-Chrome's window can't go below about 500 px, so for 375 px screenshot a local HTML file holding `<iframe src="http://localhost:3000/trends/<slug>" width="375" height="3000" style="border:0">` with `--window-size=375,3000`. Light theme only. Look at every screenshot before calling a page done.
+Chrome's window can't go below about 500 px, so for 375 px screenshot a local HTML file holding `<iframe src="http://localhost:3000/trends/<slug>" width="375" height="3000" style="border:0">` with `--window-size=375,3000`. Light theme only (except `accra-after-dark`, fixed dark). Look at every screenshot before calling a page done.
 
 ### The fact-check gate
 

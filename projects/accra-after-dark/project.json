@@ -1,0 +1,38 @@
+{
+  "slug": "accra-after-dark",
+  "title": "DRAFT: Accra After Dark",
+  "hook": "DRAFT: the finding under the title, with its key number (also the hub, the card and the thread): 1–3 plain sentences, first person, no jargon or how-to",
+  "topic": "DRAFT: topic",
+  "template": "map-story",
+  "status": "draft",
+  "published": "2026-12-13",
+  "sources": [
+    {
+      "name": "DRAFT: publisher, dataset title",
+      "url": "https://example.org/draft-source",
+      "period": "DRAFT: period the data covers",
+      "retrieved": "2026-12-13",
+      "licence": "DRAFT: licence"
+    }
+  ],
+  "methods": "DRAFT: how the numbers were made, in plain words (the Methodology dialog's fallback when story.tsx has no methodology()).",
+  "claims": [],
+  "card": {
+    "before": "DRAFT: card line before the number",
+    "big": "?",
+    "after": "DRAFT: card line after the number",
+    "source": "DRAFT: short source line",
+    "alt": "DRAFT: card alt text stating the finding"
+  },
+  "tools": [
+    {
+      "name": "Next.js 16",
+      "url": "https://nextjs.org"
+    },
+    {
+      "name": "Claude Code",
+      "url": "https://claude.com/claude-code"
+    }
+  ],
+  "appendix": []
+}
