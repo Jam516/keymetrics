@@ -1,7 +1,6 @@
 import { MapStep, MapStory } from "@/kit/maps/map-story"
 import { NightLights } from "@/kit/maps/night-lights/night-lights"
 import type { NightOutage } from "@/kit/maps/night-lights/types"
-import type { StoryProps } from "@/kit/project/story"
 import type { MethodologyParts } from "@/kit/story/methods-dialog"
 
 import outagesJson from "./data/public/outages.json"
