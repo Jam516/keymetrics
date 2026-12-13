@@ -48,9 +48,18 @@ export function StoryShell({
   )
 }
 
+/**
+ * The back row, plus the page theme marker: with project.json `theme: "dark"`
+ * an empty [data-k-theme-page="dark"] element that kit/kit.css reads with
+ * :has() to give the whole page (site frame and dialog too) the dark tokens.
+ * Every template renders ShellBackRow, so every template gets the theme.
+ */
 export function ShellBackRow({ project }: { project: LoadedProject }) {
   return (
-    <BackRow date={project.published} status={project.status === "draft" ? "Draft" : undefined} />
+    <>
+      {project.theme === "dark" ? <span hidden data-k-theme-page="dark" /> : null}
+      <BackRow date={project.published} status={project.status === "draft" ? "Draft" : undefined} />
+    </>
   )
 }
 

@@ -11,6 +11,13 @@ Rules for anyone (human or agent) adding to `kit/`. Read `AGENTS.md` first.
   because night-light imagery reads on black. It goes through a kit-level
   per-project theme (dark token values in `kit/kit.css`, chosen by
   project.json), never through project CSS, and must still pass axe contrast.
+  The switch is `"theme": "dark"` in project.json: ShellBackRow renders a
+  `[data-k-theme-page="dark"]` marker and `kit/kit.css` swaps every `--k-*`
+  token (site frame included, via `--k-site-*`) with `:has()`; a docs
+  specimen scopes it with `data-k-theme="dark"`. Ratios are recorded in
+  kit.css. Night-light maps (`kit/maps/night-lights`, MapStory `stage`) use
+  the `night` ramp in `kit/palettes.ts`, defined once for the WebGL LUT and
+  the server's static frame.
 - Look: keymetrics.world's own (Kofi, 2026-12-05; the earlier "Instrument"
   brand and its skins were removed). Every /trends page sits in the site's frame
   (SiteNav and Footer, rendered with plain kit CSS in `kit/site.css`, never

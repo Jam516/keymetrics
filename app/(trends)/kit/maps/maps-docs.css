@@ -57,3 +57,15 @@
   line-height: 1.4;
   color: var(--k-muted);
 }
+.m-ramp {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  max-width: 480px;
+  height: 20px;
+  margin-top: var(--k-4);
+  border: 1px solid var(--k-rule);
+}
+.m-dark {
+  margin-top: var(--k-6);
+}

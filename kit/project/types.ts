@@ -38,6 +38,9 @@ export type TemplateId =
 
 export type ProjectStatus = "draft" | "ready" | "live"
 
+/** project.json `theme`: only "dark" exists; omit it for the light look. */
+export type ProjectTheme = "dark"
+
 export type ProjectSource = {
   name: string
   url: string
@@ -126,6 +129,13 @@ export type Project = {
   /** Kicker topic, e.g. "Housing". */
   topic: string
   template: TemplateId
+  /**
+   * The page theme. Omitted: the one light look. "dark" is the single
+   * exception (Kofi, 2026-12-13; accra-after-dark, where night-light imagery
+   * reads on black): the whole page, site header and footer included, takes
+   * the dark token values in kit/kit.css. Fixed, never prefers-color-scheme.
+   */
+  theme?: ProjectTheme
   status: ProjectStatus
   /**
    * ISO date shown on the page ("← Trends · 6 December 2026") and the

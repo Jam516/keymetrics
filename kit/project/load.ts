@@ -104,6 +104,9 @@ function validate(raw: unknown, dir: string, file: string): LoadedProject {
     c.fail("template", `must be one of ${TEMPLATES.join(", ")}, got "${template}"`)
   // Skins were removed on 2026-12-05: every trend has the one site look.
   if ("skin" in p) c.fail("skin", "is no longer a field: skins were removed, every trend has the site's one look")
+  // The one theme exception (2026-12-13): "dark", fixed, from kit/kit.css. Omit it for the light look.
+  if (p.theme !== undefined && p.theme !== "dark")
+    c.fail("theme", `must be "dark" or left out (the light look), got ${JSON.stringify(p.theme)}`)
   const status = c.str(p, "status", "")
   if (status !== undefined && !STATUSES.includes(status as ProjectStatus))
     c.fail("status", `must be one of ${STATUSES.join(", ")}, got "${status}"`)
