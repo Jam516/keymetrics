@@ -1,21 +1,43 @@
+import { nightFrameDataUrl } from "@/kit/maps/night-lights/card-frame"
 import type { CardVisualProps } from "@/kit/project/story"
-import { DefaultCardVisual } from "@/kit/share/card-visual"
 
 /*
- * The visual of accra-after-dark's social cards (/trends/accra-after-dark/card, /card/hero,
- * /card/portrait and its tile on the hub's card). The kit's frame adds the
- * short title, "0xTrends", the date and keymetrics.world; this fills the rest.
- *
- * For now it is the kit's default: project.json card.bars as columns (the
- * `hi` one in the accent), or card.big set large. Replace it with art drawn
- * from this project's own data/public files: no axes, few or no labels, the
- * one highlight in ink.accent and the rest ink.grey, and no number that is
- * not already a claim. The contract (Satori: flexbox and inline SVG, sizes,
- * colours) is CardModule in kit/project/story.ts; the tether and
- * street-ticker trends are examples (projects/tether/card.tsx,
- * projects/street-ticker/card.tsx).
- * Look at it with pnpm dev at /trends/accra-after-dark/card, then update card.alt.
+ * The social cards' visual (kit/project/story.ts CardModule): Accra from
+ * space at night, July 2014 beside July 2015, the deepest month of dumsor
+ * (public/trends-data/accra-after-dark/v1/, NASA Black Marble VNP46A3),
+ * coloured with the kit's night ramp. No labels: card.alt and the thread
+ * name the months.
  */
-export default function Card(props: CardVisualProps) {
-  return <DefaultCardVisual {...props} />
+
+const BASE = "/trends-data/accra-after-dark/v1/"
+const MONTHS = ["2014-07", "2015-07"]
+const AR = 214 / 156
+
+export default function AccraCard({ width, height }: CardVisualProps) {
+  const gap = Math.round(Math.min(width, height) * 0.03)
+  const portrait = height > width
+  const n = MONTHS.length
+  const fw = portrait ? Math.min(width, (height - gap) / n * AR) : Math.min((width - gap) / n, height * AR)
+  const fh = fw / AR
+  const frames = MONTHS.map((m) => nightFrameDataUrl(BASE, "accra", m, 3))
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: portrait ? "column" : "row",
+        width,
+        height,
+        alignItems: "center",
+        justifyContent: "center",
+        gap,
+      }}
+    >
+      {frames.map((src, i) =>
+        src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={MONTHS[i]} src={src} width={fw} height={fh} style={{ borderRadius: Math.round(gap / 2) }} alt="" />
+        ) : null
+      )}
+    </div>
+  )
 }
