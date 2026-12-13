@@ -28,7 +28,7 @@ Verify these {{CLAIMS}} claims, by `id`: {{VERIFY}}. {{REUSED}}
    - **CANNOT VERIFY**: you could not get or read the source, or the derivation cannot be followed. Give the reason.
    Also check the claim's `text` says what the number is (a FAIL if the sentence misdescribes a correct number, for example "average" for a median).
 3. A script already scans the rendered page, card and thread for numbers no claim covers, and that scan decides; you do not need to repeat it. Spot-check a few chart data rows in PAGE.txt against the source. If you see a number readers are told that no claim covers, or a data row that does not match its source, you may list it under `unclaimed` (advisory).
-4. Do not write FACTCHECK.md: the CLI renders it from your reply. When you finish, reply with exactly one fenced `json` block and nothing else, in this schema:
+4. Do not write FACTCHECK.md: the CLI renders it from your reply. When you finish, first write the result to `REVIEW.json` in the workspace root (the same JSON, no fences), then reply with exactly one fenced `json` block holding it and nothing else, in this schema:
 
 ```json
 {
@@ -47,5 +47,7 @@ Verify these {{CLAIMS}} claims, by `id`: {{VERIFY}}. {{REUSED}}
 - `notes`: anything else the author should know, one string each. Empty list if none.
 
 Use plain strings for every value (no Markdown tables, no extra keys needed). The verdict, counts and date are computed by the CLI ({{DATE}}): PASS only when every claim is PASS and the script's scan finds no unclaimed number.
+
+Leave nothing running in the background when you reply: wait for every download or job to finish first (a job that ends after your reply wakes you again, and that later reply would replace your result). If you ever reply again, repeat the JSON block.
 
 Be exact and terse. Your whole reply is the JSON block.

@@ -855,10 +855,16 @@ export function reviewFromTable(md = "") {
   }
 }
 
-/** The review from the reply (JSON, else a table), else from a FACTCHECK.md the reviewer wrote. */
-export function parseReview(replyText, factcheckMd) {
+/**
+ * The review from the reply (JSON, else a table), else from the REVIEW.json the
+ * reviewer wrote (its reply can be a later, shorter one when a background job
+ * woke it after it answered), else from a FACTCHECK.md it wrote.
+ */
+export function parseReview(replyText, factcheckMd, reviewJson) {
   const fromJson = reviewFromJson(replyText)
   if (fromJson) return { review: fromJson, format: "json" }
+  const fromReviewFile = reviewJson ? reviewFromJson(reviewJson) : null
+  if (fromReviewFile) return { review: fromReviewFile, format: "json (REVIEW.json)" }
   const fromReply = reviewFromTable(replyText)
   if (fromReply) return { review: fromReply, format: "table (reply)" }
   const fromFile = factcheckMd ? reviewFromTable(factcheckMd) : null
@@ -1081,11 +1087,11 @@ const NO_REVIEW = { claims: [], unclaimed: [], notes: [] }
  * Raw result (or none, when every claim was reused) → validated
  * FACTCHECK.md. Returns { ok, md, errors, data, format, review }.
  */
-export function factcheckFromResult({ replyText, factcheckMd, project, scan = [], tree, date, reused = [] }) {
+export function factcheckFromResult({ replyText, factcheckMd, reviewJson, project, scan = [], tree, date, reused = [] }) {
   let review = NO_REVIEW
   let format = "cache (no reviewer run)"
-  if (replyText !== undefined || factcheckMd !== undefined) {
-    const parsed = parseReview(replyText, factcheckMd)
+  if (replyText !== undefined || factcheckMd !== undefined || reviewJson !== undefined) {
+    const parsed = parseReview(replyText, factcheckMd, reviewJson)
     if (!parsed) return { ok: false, errors: ["no JSON result block and no claims table (with id and status columns) in the reviewer's output"], md: null, data: null, format: null, review: null }
     review = parsed.review
     format = parsed.format
@@ -1379,19 +1385,22 @@ export function parseArgs(argv) {
 /** The workspace a saved `<ws>.result.json` belongs to (it may hold a FACTCHECK.md an older reviewer wrote). */
 export const workspaceOf = (resultFile) => resultFile.replace(/\.result\.json$/i, "")
 
+/** The REVIEW.json the reviewer wrote in its workspace, if any. */
+export const readReviewJson = (ws) => (existsSync(join(ws, "REVIEW.json")) ? readFileSync(join(ws, "REVIEW.json"), "utf8") : undefined)
+
 /**
  * Re-parse a saved result (`<ws>.result.json`) for projects/<name> at `tree`,
  * without calling claude. Refused unless the result records the same tree
  * (staleResult). Uses the scan and reused claims the run recorded. Returns
  * factcheckFromResult's output (plus verifyIds), or { ok: false, refused }.
  */
-export function reparse(saved, { project, name, tree, factcheckMd }) {
+export function reparse(saved, { project, name, tree, factcheckMd, reviewJson }) {
   const refused = staleResult(saved, name, tree)
   if (refused) return { ok: false, refused, errors: [refused] }
   const k = saved.kit_check
   const reused = k.reused ?? []
   const verifyIds = new Set(k.verify ?? (project.claims ?? []).filter((c) => !reused.some((r) => r.id === c.id)).map((c) => c.id))
-  return { ...factcheckFromResult({ replyText: saved.result, factcheckMd, project, scan: k.scan ?? [], tree, date: k.date, reused }), verifyIds, reused }
+  return { ...factcheckFromResult({ replyText: saved.result, factcheckMd, reviewJson, project, scan: k.scan ?? [], tree, date: k.date, reused }), verifyIds, reused }
 }
 
 function report(proj, v, run, cost) {
@@ -1420,8 +1429,9 @@ async function mainFrom(opts, proj, project) {
   const tree = workingTree(proj.name)
   const wsFile = join(workspaceOf(file), "FACTCHECK.md")
   const factcheckMd = existsSync(wsFile) ? readFileSync(wsFile, "utf8") : undefined
+  const reviewJson = readReviewJson(workspaceOf(file))
   project = withSamples(project, saved?.kit_check?.samples ?? [])
-  const v = reparse(saved, { project, name: proj.name, tree, factcheckMd })
+  const v = reparse(saved, { project, name: proj.name, tree, factcheckMd, reviewJson })
   if (v.refused) {
     console.error(`check --from: refused: ${basename(file)}: ${v.refused}`)
     return 2
@@ -1520,7 +1530,7 @@ async function main() {
     console.error(`workspace kept: ${ws}`)
     return 2
   }
-  const v = factcheckFromResult({ replyText: json.result, factcheckMd, project, scan, tree, date, reused })
+  const v = factcheckFromResult({ replyText: json.result, factcheckMd, reviewJson: readReviewJson(ws), project, scan, tree, date, reused })
   if (!v.ok) {
     recordRun(proj.dir, { ...run, verdict: "INVALID" })
     console.error(
