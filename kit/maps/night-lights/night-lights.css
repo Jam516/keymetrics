@@ -99,9 +99,6 @@
 .k-nl-frames[data-n="2"] .k-nl-frame svg {
   width: min(100cqw, (50cqh - 2 * var(--cap) - var(--gap)) * var(--arn));
 }
-.k-nl-frame-art {
-  position: relative;
-}
 .k-nl-frame figcaption {
   font: 500 12.5px/1.2 var(--k-font-text);
   font-variant-numeric: tabular-nums;
@@ -271,13 +268,6 @@
   -webkit-backdrop-filter: blur(6px);
 }
 .k-nl[data-live] .k-nl-rg-callout[data-on] {
-  opacity: 1;
-}
-/* the poster's: placed in % of the frame, centred on the district */
-.k-nl-rg-callout.k-nl-rg-poster {
-  top: auto;
-  left: auto;
-  transform: translate(-50%, -50%);
   opacity: 1;
 }
 

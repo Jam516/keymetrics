@@ -432,10 +432,10 @@ export function NightStage({ poster, alt, ...p }: NightStageProps & { poster: Re
         return
       }
       engine.current = e
-      // the district overlay, when the server could not read it from disk
+      // the district outlines: never in the page (path data would weigh it twice, HTML and RSC); fetched with the engine
       const spec = p.regions?.spec
       const bbox = manifest.views.find((v) => v.id === spec?.view)?.bbox
-      if (spec && bbox && !p.regions?.data)
+      if (spec && bbox && !p.regions?.data?.shapes.length)
         fetch(spec.url)
           .then((r) => (r.ok ? (r.json() as Promise<RegionsFile>) : null))
           .then((f) => {

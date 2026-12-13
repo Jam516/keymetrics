@@ -5,7 +5,7 @@ import { deflateSync, inflateSync } from "node:zlib"
  * node:zlib, no dependency). Reads 8-bit, non-interlaced PNGs of colour type
  * 0 (grey), 2 (RGB), 4 (grey + alpha) or 6 (RGBA) and keeps the first channel:
  * the frame atlases are 8-bit greyscale (FRAMES.md). Writes 8-bit grey +
- * alpha (colour type 4).
+ * alpha (colour type 4) and RGB (colour type 2, the poster frames).
  */
 
 export type Grey = { width: number; height: number; data: Uint8Array }
@@ -99,5 +99,35 @@ export function writeGreyAlpha(width: number, height: number, ga: Uint8Array): B
   ihdr.writeUInt32BE(height, 4)
   ihdr[8] = 8
   ihdr[9] = 4
+  return Buffer.concat([SIG, chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw, { level: 9 })), chunk("IEND", Buffer.alloc(0))])
+}
+
+/**
+ * Encode width × height RGB pixels (interleaved, 3 bytes each) as a PNG, each
+ * row with the Paeth filter (smooth fields compress far better).
+ */
+export function writeRGB(width: number, height: number, rgb: Uint8Array): Buffer {
+  const stride = width * 3
+  const raw = Buffer.alloc((stride + 1) * height)
+  for (let y = 0; y < height; y++) {
+    const o = y * (stride + 1)
+    const row = y * stride
+    raw[o] = 4
+    for (let i = 0; i < stride; i++) {
+      const a = i >= 3 ? rgb[row + i - 3] : 0
+      const b = y > 0 ? rgb[row - stride + i] : 0
+      const c = i >= 3 && y > 0 ? rgb[row - stride + i - 3] : 0
+      const p = a + b - c
+      const pa = Math.abs(p - a)
+      const pb = Math.abs(p - b)
+      const pc = Math.abs(p - c)
+      raw[o + 1 + i] = (rgb[row + i] - (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255
+    }
+  }
+  const ihdr = Buffer.alloc(13)
+  ihdr.writeUInt32BE(width, 0)
+  ihdr.writeUInt32BE(height, 4)
+  ihdr[8] = 8
+  ihdr[9] = 2
   return Buffer.concat([SIG, chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw, { level: 9 })), chunk("IEND", Buffer.alloc(0))])
 }

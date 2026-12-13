@@ -130,6 +130,6 @@ export type NightStageProps = {
   outages: NightOutage[]
   /** Name of the outage row, e.g. "Ghana's outages". */
   outagesLabel: string
-  /** District overlay: projected by the server when the file is on disk; else the island fetches `url`. */
+  /** District overlay: the server sends the list and callout (no shapes); the island fetches `url` for the outlines. */
   regions?: { spec: NightRegions; data: RegionData | null }
 }
