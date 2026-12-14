@@ -1,7 +1,7 @@
 {
   "slug": "accra-after-dark",
   "title": "Accra After Dark",
-  "hook": "I turned every month of NASA's night-time satellite photos of West Africa since 2012 into a record of Ghana's power cuts, as seen from space. In July 2015, during dumsor, Ghana's power crisis, Accra was 27% darker than in July 2014; no other month on record fell even 17% below the year before. Its light has grown 3.7 times since 2012 anyway.",
+  "hook": "In NASA's night-time satellite photos, Accra was 27% darker in July 2015, during dumsor, Ghana's power crisis, than in July 2014: its deepest year-on-year drop since 2012, with the next deepest 17%. Even so, by 2025 its night light was 3.7 times as bright as in 2012.",
   "topic": "Energy",
   "template": "map-story",
   "theme": "dark",
@@ -76,7 +76,7 @@
     },
     {
       "id": "accra-yoy-next-deepest",
-      "text": "No other month on record fell even 17% below the same month a year earlier (the next deepest is May 2015).",
+      "text": "The next deepest drop on record was 17% below the same month a year earlier (May 2015).",
       "value": -16.75,
       "unit": "%",
       "derivation": "Sum of lights (SOL): for each month, take the VNP46A3 Collection 2 NearNadir_Composite_Snow_Free radiance of every 15-arc-second pixel whose centre lies inside Accra's GHSL Urban Centre Database R2024A polygon (ID_UC_G0 3175, 2025 extent; tiles h17v08 and h18v08). Use pixels with quality flag 0 or 1; for the others add each pixel's median valid radiance in that calendar year times the month's ratio of valid radiance to those pixels' medians. A month with under 50% valid pixels is a gap. Year-on-year change: a month's SOL / the SOL of the same calendar month a year earlier - 1, for every month from Jan 2013 to the latest where both months are valid. The second lowest of the 131 (the lowest is 2015-07, -26.59%); every change in model.json yearOnYear.byMonth.",
@@ -124,7 +124,7 @@
     },
     {
       "id": "district-most-dimmed",
-      "text": "Across 2015, Ga East dimmed most of Greater Accra's mostly-urban districts: 25% below the average of 2014 and 2016.",
+      "text": "Across 2015, Ga East dimmed more than any other mostly urban district in Greater Accra: 25% below the average of 2014 and 2016.",
       "value": -24.95,
       "unit": "%",
       "derivation": "Most dimmed: Ga East. District SOL: as SOL for the city, over the 15-arc-second pixels whose centre lies inside the district's geoBoundaries gbOpen GHA ADM2 polygon (the district's own reference medians and its own 50% coverage rule). For each district, take the months of 2015 in which its SOL is valid in 2015, 2014 and 2016; change = sum of its 2015 SOL over those months / ((sum over the same calendar months of 2014 + sum over the same months of 2016) / 2) - 1. Ranked among districts with at least 20 pixels, at least half of them inside Accra's GHSL urban centre (21 districts); most dimmed = the most negative, with districts equal at whole per cent joint. Ga East (shapeID 2480657B24635332146555): months 01, 02, 03, 04, 07, 09, 10, 11, 12 of 2015, sums 2015 33513.78, 2014 41953.18, 2016 47363.28, change -24.95%. Next: Okaikwei North Municipal -22.54%.",
@@ -132,7 +132,7 @@
     },
     {
       "id": "accra-2016-vs-2015",
-      "text": "In 2016, Accra's mean night light was 20% above 2015's.",
+      "text": "In 2016, Accra's mean night light was 20% above 2015's: recovery and a year's growth together.",
       "value": 20.09,
       "unit": "%",
       "derivation": "Sum of lights (SOL): for each month, take the VNP46A3 Collection 2 NearNadir_Composite_Snow_Free radiance of every 15-arc-second pixel whose centre lies inside Accra's GHSL Urban Centre Database R2024A polygon (ID_UC_G0 3175, 2025 extent; tiles h17v08 and h18v08). Use pixels with quality flag 0 or 1; for the others add each pixel's median valid radiance in that calendar year times the month's ratio of valid radiance to those pixels' medians. A month with under 50% valid pixels is a gap. Mean of Accra's valid monthly SOL in 2016 (10 months, 74930.0) / the same in 2015 (10 months, 62390.0) - 1.",
@@ -140,7 +140,7 @@
     },
     {
       "id": "accra-light-x-2012-2025",
-      "text": "Accra's mean night light in 2025 was 3.7 times its 2012 level.",
+      "text": "Accra's mean night light in 2025 was 3.7 times as bright as in 2012.",
       "value": 3.71,
       "unit": "x",
       "derivation": "Mean of Accra's valid monthly SOL in 2025 (11 months) divided by the same in 2012 (12 months). SOL as defined for Accra, on that city's GHSL polygon.",
@@ -303,9 +303,9 @@
     "before": "In July 2015, during Ghana's power cuts, Accra's night light was",
     "big": "27",
     "suffix": "%",
-    "after": "below July 2014, the deepest drop in NASA's record since 2012",
+    "after": "below July 2014, Accra's deepest year-on-year drop since 2012",
     "source": "NASA Black Marble · 2012–2026",
-    "alt": "Accra from space at night in July 2015, during Ghana's power cuts, beside a line of its night light since 2012 that falls below its expected path in 2015. That July the city was 27% darker than a year before, the deepest drop in its record."
+    "alt": "Accra from space at night in July 2015, during Ghana's power cuts, beside a line of its night light since 2012 that falls below its expected path in 2015. That July the city was 27% darker than a year before, its deepest year-on-year drop since 2012."
   },
   "tools": [
     {
