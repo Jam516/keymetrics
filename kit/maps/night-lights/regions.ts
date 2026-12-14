@@ -17,9 +17,10 @@ export type RegionsFile = { type: "FeatureCollection"; features: Feature[]; labe
 
 const MINUS = "−"
 
-/** "−33%", "+4%", "0%". */
+/** "−33%", "+4%", "0%". Halves round away from zero (−22.5 → −23%), as
+ *  printed figures do; Math.round alone would turn −22.5 into −22. */
 export function formatPct(v: number) {
-  const r = Math.round(v)
+  const r = Math.sign(v) * Math.round(Math.abs(v))
   return r < 0 ? `${MINUS}${-r}%` : r > 0 ? `+${r}%` : "0%"
 }
 

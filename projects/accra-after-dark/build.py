@@ -1390,7 +1390,7 @@ def write_district_geojson(feats: list[dict], dist: list[dict], most: list[dict]
         d = by[f["properties"]["shapeID"]]
         g = shapely.geometry.mapping(shapely.geometry.shape(f["geometry"]).simplify(0.0015, preserve_topology=True))
         out.append({"type": "Feature",
-                    "properties": {"name": d["name"], "dim": round(d["changePct"], 1) if d["ranked"] else None,
+                    "properties": {"name": d["name"], "dim": round(d["changePct"], 2) if d["ranked"] else None,
                                    "urban": d["urban"]},
                     "geometry": {"type": g["type"], "coordinates": rnd_coords(g["coordinates"])}})
     doc = {"type": "FeatureCollection", "labelFeature": most[0]["name"] if most else None,
