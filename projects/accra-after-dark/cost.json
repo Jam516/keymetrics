@@ -1,8 +1,8 @@
 {
   "started": "2026-12-13T10:11:31Z",
   "minutes": 0,
-  "tokens": 93509539,
-  "usd": 38.0958,
+  "tokens": 107861226,
+  "usd": 47.6628,
   "ambition": [
     {
       "command": "aim",
@@ -235,6 +235,50 @@
       "seconds": 2493,
       "verified": 1,
       "reused": 33,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-14",
+      "model": "claude-opus-5-5",
+      "tokens": 2538125,
+      "usd": 1.4303,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 2524625,
+          "usd": 1.4284
+        },
+        "claude-haiku-5-5": {
+          "tokens": 13500,
+          "usd": 0.0019
+        }
+      },
+      "seconds": 2090,
+      "verified": 4,
+      "reused": 30,
+      "unclaimed": 0,
+      "verdict": "FAIL"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-14",
+      "model": "claude-opus-5-5",
+      "tokens": 11813562,
+      "usd": 8.1367,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 11793106,
+          "usd": 8.1339
+        },
+        "claude-haiku-5-5": {
+          "tokens": 20456,
+          "usd": 0.0027
+        }
+      },
+      "seconds": 1704,
+      "verified": 4,
+      "reused": 30,
       "unclaimed": 0,
       "verdict": "PASS"
     }

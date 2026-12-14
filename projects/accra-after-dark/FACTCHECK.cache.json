@@ -262,50 +262,50 @@
       "model": "claude-opus-5-5",
       "tree": "a842857168db53847812b87206a7cf75715ab13f"
     },
-    "sample-5faa3ce318": {
-      "fingerprint": "0c1b0239120c54f5",
+    "sample-e46f82173b": {
+      "fingerprint": "deb66dd31e032a1a",
       "status": "PASS",
-      "value_found": "Evening nationwide system disturbance: 8 Sept 2023 (Sept 2023 to Sept 2023), hours not known",
-      "how": "appendix/outages.json row gh-2023-09-collapse: start/end 2023-09-08, hours_off 'from 19:03; about three-quarters of customers restored by 21:00', overnight 'unknown'. Cited Citi Newsroom article (8 Sept 2023): disturbance at 19:03 GMT, three-quarters restored by 21:00, full restoration time not given, so whether the ~01:30 pass was covered is not known.",
-      "checked": "2026-12-13",
+      "value_found": "-9.914% (rounds to -10%)",
+      "how": "Downloaded 36 VNP46A3 C2 h17v08 monthly tiles (2014-2016) from Earthdata Cloud. Tema West Municipal polygon from geoBoundaries gbOpen GHA ADM2 (shapeID 2480657B69717792501029). Selected pixel centres inside the polygon: 210 pixels. Valid means quality 0 or 1. Filled invalid pixels with the per-year median times the month ratio; months under 50% valid are gaps. Months valid in all three years: 1, 4, 7, 9, 10, 11, 12. Sums: 2014 = 24846.19, 2015 = 22806.65, 2016 = 25786.83. Change = 22806.65 / mean(24846.19, 25786.83) - 1 = -9.914%. This matches appendix/districts.json exactly, and the page's '-10%' is the correct rounding.",
+      "checked": "2026-12-14",
       "model": "claude-opus-5-5",
-      "tree": "ae22d61e38b13f0f8e83b9219f0c76f2928a2ed5"
+      "tree": "4f53c0bcfd582d9cf98bdb0cd678fa9ac2a0c8e8"
     },
-    "sample-8fe155b335": {
-      "fingerprint": "e8ff8e331b240488",
+    "sample-aa61d70ead": {
+      "fingerprint": "47481966bfb6dc42",
       "status": "PASS",
-      "value_found": "-21.59% (rounds to -22%)",
-      "how": "VNP46A3 C2 h17v08 monthly files 2014-2016 (Earthdata Cloud), NearNadir_Composite_Snow_Free with _Quality 0/1 as valid; pixels whose centre lies inside the geoBoundaries gbOpen GHA ADM2 polygon for Ga Central Municipal (shapeID 2480657B96936068561499): 232 pixels. For each calendar year, each pixel's median of its valid months; invalid pixels filled with median x (month's valid radiance sum / valid pixels' median sum); a month with <50% valid pixels is a gap. Months valid in 2014, 2015 and 2016: 01, 04, 07, 10, 11, 12 (same as districts.json). Sums 2015 12947.13, 2014 15261.91, 2016 17761.46; 12947.13 / ((15261.91+17761.46)/2) - 1 = -21.59%. districts.json gives -21.57% (226 pixels).",
-      "checked": "2026-12-13",
+      "value_found": "Peak-hour shedding continues: 7 Apr 2013 to about end Apr 2013 (no clock hours given)",
+      "how": "appendix/outages.json row gh-2013-peak (start 2013-04-07, end 2013-04 approx, hours_off 'peak hours only (no clock hours given)', overnight unknown); cited Graphic Online article dated 8 Apr 2013 reports off-peak shedding ended 'from today' with all shedding expected to end by end of April 2013, and gives no clock hours.",
+      "checked": "2026-12-14",
       "model": "claude-opus-5-5",
-      "tree": "ae22d61e38b13f0f8e83b9219f0c76f2928a2ed5"
+      "tree": "3b61e5a6fa9265d65d7f20fdd6146d9b6fed7ee7"
     },
-    "sample-0ce5f59d83": {
-      "fingerprint": "8d55a75fcabc0704",
+    "sample-59e42cba25": {
+      "fingerprint": "edf2dc402ac786e8",
       "status": "PASS",
-      "value_found": "Akosombo substation fire: rotating cuts, Apr 2026 to May 2026 (end approximate), overnight cuts",
-      "how": "appendix/outages.json row gh-2026-04-akosombo: 2026-04-23 to 2026-05-01 (end_is_approx), hours_off rotating 6 h blocks including 12am-6am, overnight 'yes'. Cited Graphic Online article (28 Apr 2026) reports curtailments after a fire at GRIDCo's Akosombo substation, with Accra East cut 12:00 am-6:00 am, which covers the ~01:30 pass. The cuts were to continue 'until the generation profile improves'.",
-      "checked": "2026-12-13",
+      "value_found": "20 Aug 2026, about 04:30 to 12:03 (cuts outside the night)",
+      "how": "MyJoyOnline, 21 Aug 2026, GRIDCo restores power after the 20 Aug blackout: a nationwide outage from about 4:30 a.m. after a fault on the Akosombo-Volta transmission line, fully restored by 12:03 p.m. This matches appendix row gh-2026-08-collapse. The outage started after the satellite's 01:30 pass, so 'cuts outside the night' and 'Aug 2026 to Aug 2026' are correct.",
+      "checked": "2026-12-14",
       "model": "claude-opus-5-5",
-      "tree": "ae22d61e38b13f0f8e83b9219f0c76f2928a2ed5"
+      "tree": "4f53c0bcfd582d9cf98bdb0cd678fa9ac2a0c8e8"
     },
-    "sample-c9fcc7b859": {
-      "fingerprint": "049342a04a0baf54",
+    "sample-e948293b5c": {
+      "fingerprint": "0c327ae02d99eb43",
       "status": "PASS",
-      "value_found": "Emergency timetable: 12 h off, Mar 2014 to Apr 2014, hours not known",
-      "how": "appendix/outages.json row gh-2014-03-timetable: 2014-03-19 to 2014-04-02 (approx), '12 h off / 48 h on (no clock hours in text)', overnight 'unknown'. Cited Graphic Online article (19 Mar 2014): 'households will lose electricity for 12 hours ... it will stay on for 48 hours'. The text gives no clock times.",
-      "checked": "2026-12-13",
+      "value_found": "From 5 Feb 2014, 6pm-10pm peak load shedding; end about 18 Mar 2014 (cuts outside the night)",
+      "how": "MyJoyOnline, 5 Feb 2014, GRIDCo returns to load shedding: cuts between 6pm and 10pm. This matches appendix row gh-2014-02-peak (start 2014-02-05, approximate end 2014-03-18, overnight 'no'). The article gives no end date; the appendix end falls just before the 19 Mar timetable row. Peak hours do not cover the 01:30 pass, so 'cuts outside the night' and 'Feb 2014 to Mar 2014' are correct.",
+      "checked": "2026-12-14",
       "model": "claude-opus-5-5",
-      "tree": "ae22d61e38b13f0f8e83b9219f0c76f2928a2ed5"
+      "tree": "4f53c0bcfd582d9cf98bdb0cd678fa9ac2a0c8e8"
     },
-    "sample-cc5b2c984d": {
-      "fingerprint": "5696a692db89a306",
+    "sample-962d822b76": {
+      "fingerprint": "6dc39d848de69911",
       "status": "PASS",
-      "value_found": "Nationwide blackout after plants trip: 29 Jul 2026 (Jul 2026 to Jul 2026), hours not known",
-      "how": "appendix/outages.json row gh-2026-07-collapse: 2026-07-29, hours_off 'from about 03:11', overnight 'unknown'. Cited Graphic Online article (29 Jul 2026): outage began about 3:11 a.m. after the 'simultaneous tripping of some generating plants'. No restoration time is given.",
-      "checked": "2026-12-13",
+      "value_found": "3-week load management from 12 Jun 2024, ending about 3 Jul 2024; no hours given",
+      "how": "MyJoyOnline, 13 Jun 2024, ECG/GRIDCo announce 3 weeks of load management: gas supply from Nigeria reduced since 12 June, with load management 'projected to last three (3) weeks'. The article gives no clock hours. This matches appendix row gh-2024-06-gas (hours empty, overnight 'unknown'). '3-week', 'Jun 2024 to Jul 2024' and 'hours not known' are correct.",
+      "checked": "2026-12-14",
       "model": "claude-opus-5-5",
-      "tree": "ae22d61e38b13f0f8e83b9219f0c76f2928a2ed5"
+      "tree": "4f53c0bcfd582d9cf98bdb0cd678fa9ac2a0c8e8"
     }
   }
 }
