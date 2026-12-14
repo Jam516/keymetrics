@@ -39,7 +39,8 @@ const dipIndex = data.months.indexOf(deepest.period) - first
 const [dipYear, dipMonth] = deepest.period.split("-").map(Number)
 const dipLabel = {
   value: `${deepest.value < 0 ? "−" : "+"}${Math.round(Math.abs(deepest.value))}%`,
-  month: `${new Date(Date.UTC(dipYear, dipMonth - 1, 1)).toLocaleString("en-GB", { month: "long", timeZone: "UTC" })} ${dipYear}`,
+  // the comparison is the same month a year before, not the dashed expected line
+  month: `${new Date(Date.UTC(dipYear, dipMonth - 1, 1)).toLocaleString("en-GB", { month: "long", timeZone: "UTC" })} ${dipYear} vs ${dipYear - 1}`,
 }
 
 function scales(width: number, height: number, stroke: number) {
@@ -110,7 +111,7 @@ export default function AccraCard({ width, height }: CardVisualProps) {
   const chartH = Math.min(lh, portrait ? lh : fh)
   const dipV = actual[dipIndex]
   const { x, y } = scales(lw, chartH, stroke)
-  const fs = Math.round(Math.max(18, Math.min(34, lw * 0.045)))
+  const fs = Math.round(Math.max(28, Math.min(60, lw * 0.075, chartH * 0.14)))
   // Just right of the dip's lowest point, its baseline on the chart's bottom edge.
   const labelH = fs * 1.85
   const lx = dipV != null ? x(dipIndex) + stroke * 4 : 0
@@ -127,7 +128,7 @@ export default function AccraCard({ width, height }: CardVisualProps) {
           {dipV != null ? (
             <div style={{ position: "absolute", left: lx, top: ly, display: "flex", flexDirection: "column", padding: `0 ${Math.round(fs * 0.2)}px`, backgroundColor: ink.paper, fontFamily: "Inter", lineHeight: 1.1 }}>
               <div style={{ display: "flex", fontSize: fs, fontWeight: 600, color: ink.accentInk }}>{dipLabel.value}</div>
-              <div style={{ display: "flex", fontSize: Math.round(fs * 0.6), color: ink.ink2 }}>{dipLabel.month}</div>
+              <div style={{ display: "flex", fontSize: Math.round(fs * 0.7), color: ink.ink2 }}>{dipLabel.month}</div>
             </div>
           ) : null}
         </div>
