@@ -3,6 +3,7 @@ import type { CardVisualProps } from "@/kit/project/story"
 import { ink } from "@/kit/share/card-fit"
 
 import seriesJson from "./data/public/series.json"
+import summaryJson from "./data/public/summary.json"
 
 /*
  * The social cards' visual (kit/project/story.ts CardModule):
@@ -12,8 +13,9 @@ import seriesJson from "./data/public/series.json"
  * - beside it (below it on the portrait), Accra's monthly night light
  *   2012–2018 on a log scale (data/public/series.json, 2012 = 100) in the accent,
  *   the expected line for 2012–2018 dashed in grey, and the shortfall
- *   shaded in the accent: the 2015 dip. No axes, no labels; gap months break
- *   the line. card.alt describes both.
+ *   shaded in the accent: the 2015 dip, labelled with Accra's deepest
+ *   year-on-year drop (summary.json accra_yoy_deepest) and its month. No axes;
+ *   gap months break the line. card.alt describes both.
  */
 
 const BASE = "/trends-data/accra-after-dark/v1/"
@@ -30,7 +32,17 @@ const last = keep[keep.length - 1]
 const actual = accra.index.slice(first, last + 1)
 const expected = (accra.expected ?? []).slice(first, last + 1)
 
-function Line({ width, height, stroke }: { width: number; height: number; stroke: number }) {
+// The label on the dip: the deepest year-on-year drop and the month it fell in.
+const deepest = (summaryJson as { id: string; value: number | null; period?: string }[]).find((r) => r.id === "accra_yoy_deepest")
+if (!deepest || deepest.value == null || !deepest.period) throw new Error("accra-after-dark card: summary.json has no accra_yoy_deepest")
+const dipIndex = data.months.indexOf(deepest.period) - first
+const [dipYear, dipMonth] = deepest.period.split("-").map(Number)
+const dipLabel = {
+  value: `${deepest.value < 0 ? "−" : "+"}${Math.round(Math.abs(deepest.value))}%`,
+  month: `${new Date(Date.UTC(dipYear, dipMonth - 1, 1)).toLocaleString("en-GB", { month: "long", timeZone: "UTC" })} ${dipYear}`,
+}
+
+function scales(width: number, height: number, stroke: number) {
   const pad = stroke * 3
   const all = [...actual, ...expected].filter((v): v is number => v != null && v > 0)
   const lo = Math.log(Math.min(...all))
@@ -38,6 +50,11 @@ function Line({ width, height, stroke }: { width: number; height: number; stroke
   const n = actual.length
   const x = (i: number) => pad + (i / (n - 1)) * (width - 2 * pad)
   const y = (v: number) => height - pad - ((Math.log(v) - lo) / (hi - lo)) * (height - 2 * pad)
+  return { x, y }
+}
+
+function Line({ width, height, stroke }: { width: number; height: number; stroke: number }) {
+  const { x, y } = scales(width, height, stroke)
   const path = (vs: (number | null)[]) => {
     let d = ""
     let pen = false
@@ -90,6 +107,14 @@ export default function AccraCard({ width, height }: CardVisualProps) {
   const fh = fw / AR
   const lw = portrait ? width : width - fw - gap
   const lh = portrait ? Math.max(0, height - fh - gap) : height
+  const chartH = Math.min(lh, portrait ? lh : fh)
+  const dipV = actual[dipIndex]
+  const { x, y } = scales(lw, chartH, stroke)
+  const fs = Math.round(Math.max(18, Math.min(34, lw * 0.045)))
+  // Just right of the dip's lowest point, its baseline on the chart's bottom edge.
+  const labelH = fs * 1.85
+  const lx = dipV != null ? x(dipIndex) + stroke * 4 : 0
+  const ly = dipV != null ? Math.min(chartH - labelH, y(dipV) - labelH / 2) : 0
   return (
     <div style={{ display: "flex", flexDirection: portrait ? "column" : "row", width, height, gap }}>
       {src ? (
@@ -97,7 +122,15 @@ export default function AccraCard({ width, height }: CardVisualProps) {
         <img src={src} width={fw} height={fh} style={{ borderRadius: Math.round(gap / 3) }} alt="" />
       ) : null}
       <div style={{ display: "flex", alignItems: "center", width: lw, height: lh }}>
-        <Line width={lw} height={Math.min(lh, portrait ? lh : fh)} stroke={stroke} />
+        <div style={{ display: "flex", position: "relative", width: lw, height: chartH }}>
+          <Line width={lw} height={chartH} stroke={stroke} />
+          {dipV != null ? (
+            <div style={{ position: "absolute", left: lx, top: ly, display: "flex", flexDirection: "column", padding: `0 ${Math.round(fs * 0.2)}px`, backgroundColor: ink.paper, fontFamily: "Inter", lineHeight: 1.1 }}>
+              <div style={{ display: "flex", fontSize: fs, fontWeight: 600, color: ink.accentInk }}>{dipLabel.value}</div>
+              <div style={{ display: "flex", fontSize: Math.round(fs * 0.6), color: ink.ink2 }}>{dipLabel.month}</div>
+            </div>
+          ) : null}
+        </div>
       </div>
     </div>
   )
