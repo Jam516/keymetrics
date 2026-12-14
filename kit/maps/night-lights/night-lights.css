@@ -14,7 +14,21 @@
   --nl-top: var(--map-top, 0px);
 }
 .k-mapstory:has(.k-nl) {
-  --peek: 26%;
+  /* enough of the sheet to show the first step and the next one's heading,
+     so a phone reader sees the panel scrolls */
+  --peek: calc(26% + 76px);
+}
+/* On a trend page (StoryShell, kit/project/shell.css) the band under the site
+   header (--map-top) is solid paper (.k-nl-map::after), so it slides up under
+   the description: no dead band between the hook and the map, and the
+   controls still start below the header when it sits over the map. */
+.k-os-thing > .k-mapstory:has(.k-nl) {
+  margin-top: calc(-1 * var(--map-top));
+}
+/* the description stays on top of that band */
+.kit:has(.k-os-thing > .k-mapstory .k-nl) .k-os-head {
+  position: relative;
+  z-index: 3;
 }
 .k-nl-empty {
   display: grid;
