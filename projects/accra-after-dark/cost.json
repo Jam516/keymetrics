@@ -153,6 +153,12 @@
       "change": "build.py hygiene: good-only sensitivity marked untestable, one index base, outages scoped to Accra",
       "raised_by": "forensic-accountant, remote-sensing scientist, investigative-journalist",
       "date": "2026-12-13"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "re-run PASS after design polish (dip label on cards, phone peek, no band above the map); fact-check caught and fixed double rounding in the district overlay",
+      "date": "2026-12-14"
     }
   ],
   "overrides": [],

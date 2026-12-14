@@ -1,22 +1,46 @@
 ---
 verdict: PASS
-tree: ae22d61e38b13f0f8e83b9219f0c76f2928a2ed5
-mode: full
+tree: 4f53c0bcfd582d9cf98bdb0cd678fa9ac2a0c8e8
+mode: rerun
+base: 55e9ac78ac7fa5dbf26683d7829d71f140b44335
 date: 2026-12-14
 ---
 
 # JUDGE: Accra After Dark
 
-First judge, in rounds. Round 1 (full) failed on design and copy. The fixes landed in commits 7dbd66c (kit: district overlay scoped to a step, prep in a worker, software-GL poster fallback, idle boot, focusable step panel) and 59c61aa (copy, overlay wiring, a 2013 outage row capped at what its source supports). Round 2 re-graded the round-1 must-fixes and the diff with independent subagents (data-viz-designer and editor, review mode). Neither had seen analysis/, AIM.md or CREW.md. Round 2's editor found one new must-fix (2023–24 cuts "mostly in the evening"), which was fixed and confirmed in round 3.
+A re-run after the three design should-fixes from the last judge were applied:
+- a label on the dip in the social cards;
+- a taller phone sheet peek;
+- no dead band between the hook and the map.
+
+Two independent subagents graded the diff since 55e9ac7 in review mode, with the severity rubric and re-run scope. They were data-viz-designer and editor, and neither had seen analysis/, AIM.md, CREW.md or the previous JUDGE.md.
+
+Both passed it, and both raised the same should-fix: the dip label could be read as the gap below the expected line (−30%) rather than the drop from July 2014 (−27%). That fix was applied after their review and is described below.
 
 | Check | Result | Details |
 | --- | --- | --- |
 | AIM.md present | PASS | |
 | CREW.md present | PASS | |
-| Numbers | PASS | 34 of 34 PASS (29 claims plus 5 seeded data-row samples), 0 unclaimed. FACTCHECK.md verdict: PASS, tree ae22d61e matches this tree. The reviewer (claude-opus-5-5) re-derived every claim from NASA VNP46A2/A3/A4, VJ146A3, GHSL and geoBoundaries. One sampled outage row (gh-2013-peak, end Dec 2013) failed against its cited source; the end is now Apr 2013, marked approximate, and passes. Fact-check spend $38.10 across runs, one of which lost its result to a late reply (kit fix 813027e). |
-| Design | PASS | 0 must-fix. Round-1 must-fixes all FIXED: district overlay only on "Who went dark" ("Show 2015", captioned "2015 vs the average of 2014 and 2016"); the 17% wording; urban-district scope; hook leads with the 27%. Fixed-dark page reads cleanly at 375 and 1440, no horizontal scroll, labels ≥12 px, one blue accent. Should-fix: at 375 the start sheet hides the next step's heading (peek ~20 px more); ~110 px dead band between hook and map at 1440; hero carries no number (a "−27% July 2015" label on the dip). Deferred by the author: card before/after pair (crew decision), map above the fold at 1440. |
-| Copy | PASS | 0 must-fix. Round-1 M1–M7 all FIXED (hook leads with the finding; "Accra's deepest year-on-year drop since 2012" on card, alt and tweet 1; rotation sentence removed; "on the same nights"; "mostly urban district"; coast step says the coast view is a year; softer undercount caveat). Round-2 N1 FIXED: 2023–24 cuts now "where the hours were published, most fell in the evening or the daytime … it barely sees them" (7 of 8 dated events). Should-fix: make sure approximate outage ends (gh-2013-peak) read as approximate on the timeline; the hook could be more first-person. |
-| Performance / a11y | PASS | Production build (STREET_TICKER_DATA_URL unset; the R2 prerender timeout predates this branch). Lighthouse mobile /trends/accra-after-dark: performance 1.0/0.99/0.99, LCP 1,061–1,253 ms, TBT 49–92 ms, CLS 0. ci:budget 164.6 KB of 210 KB. ci:a11y 30 passed. ci:links 86 internal URLs, 0 broken. ci:visual: /kit/maps and /kit/share baselines updated for this branch's additions (3efd1f2); /kit/live @375 and /kit/templates/lookup/remote @375/@1440 still differ (live data; remote fixture built without the R2 URL), not touched by this project. |
+| Numbers | PASS | 34 of 34 PASS (4 verified, 30 reused), 0 unclaimed. FACTCHECK.md verdict: PASS, tree 4f53c0bc matches this tree. An earlier run in this round failed one sample (details below); the fix is in 4fe0dda. Spend this round: $9.57. Project total: $47.66. |
+| Design | PASS | 0 must-fix. All three changes check out at 375 and 1440 px, at the top and when scrolled, with hit-tests (details below). Should-fixes it raised, applied after its review: the label's meaning and the label's size. |
+| Copy | PASS | 0 must-fix and no overclaim. The label is drawn from summary.json accra_yoy_deepest (−26.59, 2015-07), the same figure as claim accra-yoy-deepest. Title, hook, card text and thread 1/6 were re-checked unchanged, all PASS. Should-fixes it raised, applied after its review: the label states its comparison; the alt says the line runs 2012 to 2018; the month line is 0.7 of the label size. |
+| Performance / a11y | PASS | Lighthouse mobile on /trends/accra-after-dark: performance 1.0/1.0/0.99, LCP 1,061–1,128 ms, TBT 30–110 ms, CLS 0. ci:budget 164.6 KB of 210 KB. ci:a11y 30 passed. ci:links 20 passed. ci:visual /kit/maps and /kit/share pass, with the /kit/maps @375 baseline updated for the taller peek (25dbf07). Production build with STREET_TICKER_DATA_URL unset. |
+
+**Numbers.** The sample that failed was Okaikwei North, which the district overlay showed as −22% for −22.54%. The cause was double rounding. build.py wrote the overlay values to one decimal, giving −22.5, and JavaScript's Math.round(−22.5) gives −22. Commit 4fe0dda fixes both ends. build.py now writes two decimals, and the kit's formatPct rounds halves away from zero. The fix also corrects Accra Metropolis, which showed −8% for −8.53%. Both values were confirmed on the rendered page (−23%, −9%).
+
+**Design.** The designer checked each of the three changes:
+- The dip label sits clear of the line in all three card sizes.
+- On a phone, the "Dumsor" heading shows above the sheet's edge.
+- The map slides up under the description. The description overlaps only the map's solid band. The fly-to buttons stay clickable at every scroll position, and the sticky site header stays on top.
+
+## Changes made after the reviewers' pass
+
+The reviewers did not see these. Each was taken from their own should-fix list or verified independently.
+- **Card label** (eb64140), from both reviewers.
+  - The second line reads "July 2015 vs 2014".
+  - The label is larger at feed size. The font is the clamp of 28 px, 0.075 × line width and 0.14 × chart height, capped at 60 px. The cap keeps the portrait label clear of the 2015–16 shaded rebound; this was checked in the regenerated og, hero and portrait images.
+  - The card alt says "labelled −27%, July 2015 vs 2014" and "a line of its night light from 2012 to 2018".
+- **District rounding** (4fe0dda). This one-line build.py change plus the kit formatPct change were verified by the fact-check run above.
 
 ## Failures to fix
 - None.
@@ -25,5 +49,8 @@ First judge, in rounds. Round 1 (full) failed on design and copy. The fixes land
 - None.
 
 ## Previous must-fixes (re-run only)
-- Round 1 design: overlay on every July 2015 frame; 17% contradiction; urban districts; hook sentence 1. All fixed.
-- Round 1 copy: M1–M7. All fixed. Round 2 copy: N1. Fixed.
+- None. The previous judge passed with no failures to fix.
+
+## Should-fix left open (unchanged content, not graded)
+- On this dark page the site's nav pill is 72% opaque, with no blur behind it. When the page scrolls, the hook text shows through behind "Home Projects Writing". This is the site header, not this diff; any fix belongs in the kit's dark-theme switch.
+- At 375 px the second step's text is cut mid-line at the sheet's edge. A short fade to the page colour would make the cut look intended.
