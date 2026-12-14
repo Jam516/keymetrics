@@ -5,8 +5,8 @@
   "topic": "Energy",
   "template": "map-story",
   "theme": "dark",
-  "status": "draft",
-  "published": "2026-12-13",
+  "status": "live",
+  "published": "2026-12-14",
   "sources": [
     {
       "name": "NASA Black Marble VNP46A3 Collection 2 (Suomi NPP VIIRS monthly night lights)",
@@ -173,7 +173,7 @@
     {
       "id": "accra-deepest-gap",
       "text": "In July 2015 Accra was 30% below the expected line (its growth, seasons and nine comparison cities).",
-      "value": -30.0,
+      "value": -30,
       "unit": "%",
       "derivation": "Sum of lights (SOL): for each month, take the VNP46A3 Collection 2 NearNadir_Composite_Snow_Free radiance of every 15-arc-second pixel whose centre lies inside Accra's GHSL Urban Centre Database R2024A polygon (ID_UC_G0 3175, 2025 extent; tiles h17v08 and h18v08). Use pixels with quality flag 0 or 1; for the others add each pixel's median valid radiance in that calendar year times the month's ratio of valid radiance to those pixels' medians. A month with under 50% valid pixels is a gap. Counterfactual: regress log SOL of Accra on the log SOL of 9 donor cities (weights >= 0 summing to 1, given in model.json) plus an intercept, a linear trend and two annual harmonics (sin and cos of 2pi m/12 and 4pi m/12), by least squares over the months of Jan 2012-Dec 2018 outside Aug 2012-Dec 2015 and outside every outage period in outages.csv; donor gaps filled by linear interpolation of log SOL in time; months with under 50% valid pixels in Accra not fitted. Gap = log(actual) - log(counterfactual), shown as exp(gap) - 1. The deepest month of 2014-2015 is 2015-07.",
       "sourceIndex": 0
@@ -323,5 +323,6 @@
     "data/public/outages.json"
   ],
   "sampleDerivation": "Two kinds of row. (1) A Greater Accra district with the change in night light shown ({row}; figures {figures}): re-derive from NASA Black Marble VNP46A3 C2 near-nadir radiance (quality 0 or 1, gap-filled excluded) summed over the district's geoBoundaries ADM2 polygon (pixel centres inside): the district's 2015 total over the months valid in 2014, 2015 and 2016, against the average of its 2014 and 2016 totals over the same months; districts.json in the appendix lists each district's months and totals; see the claim district-most-dimmed for the full rule. (2) A Ghana load-shedding period ({row}; figures {figures}): its title, dates and the hours it describes come from the source named 'Ghana load-shedding periods' (appendix outages.json), each row citing the Ghanaian news or official source it was dated from; check the figures against that row and its cited source. 'overnight cuts', 'cuts outside the night' or 'hours not known' is whether the published hours covered the satellite's pass at about 01:30.",
-  "sampleSourceIndex": 0
+  "sampleSourceIndex": 0,
+  "updated": "2026-12-14"
 }
