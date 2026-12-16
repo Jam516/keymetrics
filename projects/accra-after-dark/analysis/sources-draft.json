@@ -1,0 +1,47 @@
+[
+ {
+  "name": "NASA Black Marble VNP46A3 Collection 2 (Suomi NPP VIIRS monthly night lights)",
+  "url": "https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VNP46A3",
+  "period": "Jan 2012 – Nov 2026",
+  "retrieved": "2026-12-13",
+  "licence": "NASA Earth science data: open, no restrictions; cite Román et al. (2018), doi:10.1016/j.rse.2018.03.017",
+  "note": "Tiles h16v07, h16v08, h17v07, h17v08, h18v07, h18v08, read from NASA Earthdata Cloud"
+ },
+ {
+  "name": "NASA Black Marble VJ146A3 Collection 2 (NOAA-20 VIIRS monthly night lights)",
+  "url": "https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VJ146A3",
+  "period": "Jan 2018 – Nov 2026",
+  "retrieved": "2026-12-13",
+  "licence": "NASA Earth science data: open, no restrictions; cite Román et al. (2018)"
+ },
+ {
+  "name": "NASA Black Marble VNP46A4 Collection 2 (Suomi NPP VIIRS annual night lights)",
+  "url": "https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VNP46A4",
+  "period": "2012 – 2025",
+  "retrieved": "2026-12-13",
+  "licence": "NASA Earth science data: open, no restrictions; cite Román et al. (2018)",
+  "note": "The coast map view only"
+ },
+ {
+  "name": "GHSL Urban Centre Database R2024A (Sub-Saharan Africa, V1-2), European Commission JRC",
+  "url": "https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php",
+  "period": "2025 extent",
+  "retrieved": "2026-12-13",
+  "licence": "CC BY 4.0 (copyright.txt in the JRC download folder)"
+ },
+ {
+  "name": "geoBoundaries gbOpen Ghana ADM2 (districts; source Ghana Statistical Service)",
+  "url": "https://www.geoboundaries.org/countryDownloads.html",
+  "period": "2019 boundaries",
+  "retrieved": "2026-12-13",
+  "licence": "CC BY 4.0",
+  "note": "GADM 4.1 Ghana level 2 (non-commercial licence) used only to select the districts in Greater Accra; not republished"
+ },
+ {
+  "name": "Ghana load-shedding periods compiled from dated reports (analysis/outages.csv)",
+  "url": "https://www.graphic.com.gh/news/general-news/ecg-releases-dumsor-timetable.html",
+  "period": "Aug 2012 – Nov 2026",
+  "retrieved": "2026-12-13",
+  "licence": "Facts compiled from cited news and official sources; each row carries its own URL"
+ }
+]

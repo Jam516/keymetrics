@@ -2,7 +2,9 @@
  * The keymetrics.world frame on /trends and /kit, in plain CSS: the portfolio's
  * page column (app/(site)/layout.tsx), SiteNav (components/site-nav.tsx) and
  * Footer (components/footer.tsx), whose Tailwind classes these mirror one for
- * one (kit/components/site-frame.tsx passes them in). Values are Tailwind
+ * one (kit/components/site-frame.tsx passes them in). Colours are --k-site-*
+ * tokens in kit/kit.css (the same values), so a project theme restyles the
+ * frame too. Values are Tailwind
  * v4's (node_modules/tailwindcss/theme.css). Keep in step with those files.
  *
  * One deliberate difference: the portfolio's muted text is neutral-400
@@ -10,6 +12,15 @@
  * AA in CI (ci:a11y). Here muted nav links and the footer line use
  * neutral-500 (4.7:1), the nearest step of the same grey that passes.
  */
+
+/*
+ * The sticky header's height (py-4 around the 38px nav: 16 + 38 + 16 px). A
+ * full-bleed block that the header can sit over (MapStory) offsets its own
+ * controls and camera by it, so nothing hides under the nav at any width.
+ */
+.kit {
+  --k-site-header-h: 4.375rem;
+}
 
 /* mx-auto w-full max-w-screen-sm px-8 md:max-w-screen-md lg:max-w-screen-lg xl:max-w-screen-2xl */
 .k-site {
@@ -45,6 +56,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  min-height: var(--k-site-header-h);
   padding: 1rem 0.25rem;
 }
 /* nav: pointer-events-auto relative flex rounded-lg border border-neutral-200
@@ -54,12 +66,10 @@
   position: relative;
   display: flex;
   padding: 0.25rem;
-  border: 1px solid oklch(92.2% 0 0);
+  border: 1px solid var(--k-site-nav-line);
   border-radius: 0.5rem;
-  background: rgb(255 255 255 / 0.7);
-  box-shadow:
-    0 4px 6px -1px rgb(0 0 0 / 0.1),
-    0 2px 4px -2px rgb(0 0 0 / 0.1);
+  background: var(--k-site-nav-bg);
+  box-shadow: var(--k-site-nav-shadow);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -71,7 +81,7 @@
   z-index: -10;
   height: 1.75rem;
   border-radius: 0.25rem;
-  background: oklch(92.2% 0 0);
+  background: var(--k-site-nav-line);
   transition-property: width, transform, opacity;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
@@ -94,20 +104,20 @@
   padding: 0.25rem 0.5rem;
 }
 .k-site-link-on {
-  color: oklch(20.5% 0 0);
+  color: var(--k-site-ink);
 }
 .k-site-link-off,
 .k-site-social-link {
-  color: oklch(55.6% 0 0); /* neutral-500; the portfolio's neutral-400 fails AA */
+  color: var(--k-site-muted); /* neutral-500; the portfolio's neutral-400 fails AA */
 }
 .k-site-link:hover,
 .k-site-social-link:hover {
-  color: oklch(20.5% 0 0);
+  color: var(--k-site-ink);
 }
 .kit .k-site-link:focus-visible,
 .kit .k-site-social-link:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 4px oklch(88.2% 0.059 254.128);
+  box-shadow: 0 0 0 4px var(--k-focus);
 }
 /* social: pointer-events-auto hidden gap-4 md:flex */
 .k-site-social {
@@ -146,5 +156,5 @@
   font-size: 0.875rem;
   line-height: calc(1.25 / 0.875);
   letter-spacing: -0.025em;
-  color: oklch(55.6% 0 0);
+  color: var(--k-site-muted);
 }

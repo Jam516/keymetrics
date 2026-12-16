@@ -20,6 +20,7 @@ import {
   pageSegments,
   parseArgs,
   parseFrontMatter,
+  parseReview,
   PDF_RUN,
   planClaims,
   recordRun,
@@ -703,3 +704,21 @@ describe("claim cache", () => {
   })
 })
 
+
+describe("parseReview: REVIEW.json fallback", () => {
+  const review = { claims: [{ id: "a", status: "PASS", value_found: "1", how: "x" }], unclaimed: [], notes: [] }
+  test("a later, shorter reply falls back to the REVIEW.json the reviewer wrote", () => {
+    const parsed = parseReview("The last download finished; nothing above changes.", undefined, JSON.stringify(review))
+    assert.equal(parsed.format, "json (REVIEW.json)")
+    assert.equal(parsed.review.claims[0].id, "a")
+  })
+  test("the reply's own JSON still wins", () => {
+    const reply = "```json\n" + JSON.stringify({ ...review, claims: [{ ...review.claims[0], id: "b" }] }) + "\n```"
+    assert.equal(parseReview(reply, undefined, JSON.stringify(review)).review.claims[0].id, "b")
+  })
+  test("the prompt asks for REVIEW.json and no background jobs", () => {
+    const p = readFileSync(new URL("../prompts/factcheck.md", import.meta.url), "utf8")
+    assert.match(p, /REVIEW\.json/)
+    assert.match(p, /nothing running in the background/)
+  })
+})

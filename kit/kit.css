@@ -108,11 +108,71 @@
   --k-good: oklch(0.52 0.14 150); /* green, 5.1:1 on white */
   --k-bad: oklch(0.44 0.16 8); /* brick crimson, 8.3:1 */
 
+  /* the site frame (kit/site.css): the portfolio's Tailwind values, as
+     tokens so a per-project theme can restyle the header and footer too */
+  --k-site-ink: oklch(20.5% 0 0); /* neutral-900: active link, hover */
+  --k-site-muted: oklch(55.6% 0 0); /* neutral-500 (the portfolio's 400 fails AA) */
+  --k-site-nav-bg: rgb(255 255 255 / 0.7);
+  --k-site-nav-line: oklch(92.2% 0 0); /* neutral-200: nav border and highlight */
+  --k-site-nav-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+
   background: var(--k-paper);
   color: var(--k-ink);
   font-family: var(--k-font-text);
   font-size: var(--k-text-base);
   line-height: 1.6;
+}
+
+/* ============================== DARK THEME ============================= */
+/*
+ * The one exception to light-only (Kofi, 2026-12-13): a project with
+ * `"theme": "dark"` in project.json (accra-after-dark: night lights read on
+ * black). Fixed, never prefers-color-scheme. ShellBackRow renders a
+ * [data-k-theme-page="dark"] marker; :has() turns the whole page (site
+ * header, footer, shell, Methodology dialog) dark from the .kit root. A docs
+ * specimen can scope it to one box with [data-k-theme="dark"].
+ *
+ * WCAG contrast (relative luminance), on paper #050608 / surface #0c0e12 /
+ * panel #12151a: ink #f1f2f4 18.1 / 17.2 / 16.3; ink-2 #c2c7cf 11.9 / 11.4 /
+ * 10.8; muted #9aa1ac 7.8 / 7.4 / 7.0; accent #5b9aff 7.3 / 6.9 / 6.5 (the
+ * light theme's #4f8df5 is too dark a mark on black, so a lighter step of
+ * the same blue); accent-ink #8ab6ff 9.9 / 9.4 / 8.9; good #4fbf7a 8.8;
+ * bad #f0776b 7.3; grey #4b515b 2.5 (context marks, always direct-labelled);
+ * site-muted #a3a3a3 8.0. Focus ring #3b6fd8 4.3:1 on paper.
+ */
+.kit:has([data-k-theme-page="dark"]),
+.kit [data-k-theme="dark"] {
+  --k-paper: #050608;
+  --k-surface: #0c0e12;
+  --k-panel: #12151a;
+  --k-panel-hover: #191d23;
+  --k-soft: #161a20;
+  --k-ink: #f1f2f4;
+  --k-ink-2: #c2c7cf;
+  --k-muted: #9aa1ac;
+  --k-rule: #262a31;
+  --k-grey: #4b515b;
+  --k-focus: #3b6fd8;
+  --k-accent: #5b9aff;
+  --k-accent-ink: #8ab6ff;
+  --k-accent-soft: #14233d;
+  --k-good: #4fbf7a;
+  --k-bad: #f0776b;
+  --k-div-mid: #262a31;
+  --k-site-ink: #f1f2f4;
+  --k-site-muted: #a3a3a3;
+  --k-site-nav-bg: rgb(12 14 18 / 0.72);
+  --k-site-nav-line: #262a31;
+  --k-site-nav-shadow: 0 4px 14px -2px rgb(0 0 0 / 0.6);
+
+  color-scheme: dark;
+  background: var(--k-paper);
+  color: var(--k-ink);
+}
+/* the canvas beyond the .kit root (overscroll, a short page) */
+html:has([data-k-theme-page="dark"]) {
+  background: #050608;
+  color-scheme: dark;
 }
 
 /* ================================ BASE ================================= */

@@ -1,0 +1,292 @@
+{
+  "started": "2026-12-13T10:11:31Z",
+  "minutes": 1827,
+  "tokens": 107861226,
+  "usd": 47.6628,
+  "ambition": [
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Outcome set: an independent satellite record of dumsor that Ghanaian newsrooms and energy-policy groups can cite; durable leftover: open monthly city and district series plus kit dark theme and GPU raster time-series layer.",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Near-nadir composite as the measure, all-angle as sensitivity (viewing-angle bias in dense cities).",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Exclude gap-filled pixels everywhere (first look: Feb 2015 +14% with 64% gap-filled vs Mar 2015 -30%); good+poor as measure, good-only as sensitivity.",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Dip measured against seasonal adjustment and a synthetic control from West African cities Ghana did not supply, with placebo runs.",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "01:30 overpass rule: outage periods flagged overnight / evening / unknown; only overnight ones tested.",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "GHSL Urban Centre Database R2024A boundaries for all cities; lit area with threshold sensitivity.",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Greater Accra district dimming scores (GADM level 2).",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "NOAA-20 (VJ146A3) vs Suomi NPP cross-check over 2018-2026.",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Outage timeline from dated primary sources, every period, each with a URL and an overnight flag.",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "depth",
+      "change": "Range-read pipeline from Earthdata Cloud with a process pool (~0.5 MB per tile-month).",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "aim",
+      "lever": "altitude",
+      "change": "Unreasonable target: every month 2012-latest at native resolution for the coast, as a GPU light field, within map budgets and axe in the dark theme.",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Hook and card lead with the model-free year-on-year drop (deepest of the record); recovery date and 'other cities' attribution dropped",
+      "raised_by": "forensic-accountant, investigative-journalist",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Site nav no longer covers the map's controls (header-height token)",
+      "raised_by": "data-viz-designer",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Timeline shows the dip: log line, expected line 2012-2018, shaded shortfall, annotated July 2015",
+      "raised_by": "data-viz-designer, forensic-accountant",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Daily VNP46A2 dark-pixel share (Roman et al. 2019) with an Abidjan control, extended daily windows",
+      "raised_by": "remote-sensing scientist",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Methodology rewritten: model attribution, robustness range from a variant grid in build.py, placebo reframed, NOAA-20 as growth check, compositing caveat",
+      "raised_by": "all four",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "No-data keyed and captioned; no coarse underlay at city zoom",
+      "raised_by": "data-viz-designer",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Steps 3 and 2024 rewritten model-free with the real reason (evening cut hours)",
+      "raised_by": "forensic-accountant, investigative-journalist",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Card shows the shortfall, not two near-identical frames",
+      "raised_by": "data-viz-designer",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Opening waits for the timeline to be in view",
+      "raised_by": "data-viz-designer",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Phone: step buttons reveal the map",
+      "raised_by": "data-viz-designer",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "Greater Accra districts overlay, growth-adjusted dimming, ties as joint",
+      "raised_by": "data-viz-designer, investigative-journalist",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "crew",
+      "lever": "range",
+      "change": "build.py hygiene: good-only sensitivity marked untestable, one index base, outages scoped to Accra",
+      "raised_by": "forensic-accountant, remote-sensing scientist, investigative-journalist",
+      "date": "2026-12-13"
+    },
+    {
+      "command": "judge",
+      "lever": "outside-judge",
+      "change": "re-run PASS after design polish (dip label on cards, phone peek, no band above the map); fact-check caught and fixed double rounding in the district overlay",
+      "date": "2026-12-14"
+    }
+  ],
+  "overrides": [],
+  "runs": [
+    {
+      "command": "check",
+      "date": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tokens": 39268701,
+      "usd": 16.178,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 39231113,
+          "usd": 16.1712
+        },
+        "claude-haiku-5-5": {
+          "tokens": 37588,
+          "usd": 0.0068
+        }
+      },
+      "seconds": 6232,
+      "verdict": "INVALID"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tokens": 42176713,
+      "usd": 13.8257,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 42115341,
+          "usd": 13.8075
+        },
+        "claude-haiku-5-5": {
+          "tokens": 61372,
+          "usd": 0.0182
+        }
+      },
+      "seconds": 2319,
+      "verified": 34,
+      "reused": 0,
+      "unclaimed": 0,
+      "verdict": "FAIL"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tokens": 3618387,
+      "usd": 3.3993,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 3562804,
+          "usd": 3.392
+        },
+        "claude-haiku-5-5": {
+          "tokens": 55583,
+          "usd": 0.0073
+        }
+      },
+      "seconds": 92,
+      "verified": 5,
+      "reused": 29,
+      "unclaimed": 0,
+      "verdict": "FAIL"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tokens": 8445738,
+      "usd": 4.6928,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 8445738,
+          "usd": 4.6928
+        }
+      },
+      "seconds": 2493,
+      "verified": 1,
+      "reused": 33,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-14",
+      "model": "claude-opus-5-5",
+      "tokens": 2538125,
+      "usd": 1.4303,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 2524625,
+          "usd": 1.4284
+        },
+        "claude-haiku-5-5": {
+          "tokens": 13500,
+          "usd": 0.0019
+        }
+      },
+      "seconds": 2090,
+      "verified": 4,
+      "reused": 30,
+      "unclaimed": 0,
+      "verdict": "FAIL"
+    },
+    {
+      "command": "check",
+      "date": "2026-12-14",
+      "model": "claude-opus-5-5",
+      "tokens": 11813562,
+      "usd": 8.1367,
+      "models": {
+        "claude-opus-5-5": {
+          "tokens": 11793106,
+          "usd": 8.1339
+        },
+        "claude-haiku-5-5": {
+          "tokens": 20456,
+          "usd": 0.0027
+        }
+      },
+      "seconds": 1704,
+      "verified": 4,
+      "reused": 30,
+      "unclaimed": 0,
+      "verdict": "PASS"
+    }
+  ]
+}

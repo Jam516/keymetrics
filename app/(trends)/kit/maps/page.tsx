@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+
 import type { Metadata } from "next"
 
 import { Lookup } from "@/kit/components/lookup"
@@ -7,6 +10,8 @@ import { gbp, londonRent } from "@/kit/demo/london-rent"
 import { Choropleth, ChoroplethKey } from "@/kit/maps/choropleth"
 import type { AreaLabel } from "@/kit/maps/geo"
 import { MapStep, MapStory } from "@/kit/maps/map-story"
+import { NightLights, nightRamp } from "@/kit/maps/night-lights/night-lights"
+import type { NightManifest, NightOutage, NightPlace } from "@/kit/maps/night-lights/types"
 
 import "../kit-docs.css"
 import "./maps-docs.css"
@@ -38,6 +43,72 @@ const geoCredit = `Boundaries: ${londonBoroughs.source} (${londonBoroughs.licenc
 const alt = `Map of London's 33 boroughs shaded by median one-bed rent. The dearest, Kensington and Chelsea (${gbp(top.value)}), Westminster and the City (£2,500 or more), sit in the centre. The joint cheapest, Bexley, Croydon and Havering (${gbp(low.value)}), are on the outer edge, with most of the outer ring under £1,400.`
 
 const numberFormat = { style: "currency", currency: "GBP", maximumFractionDigits: 0 } as const
+
+// Night lights: the real frames of accra-after-dark (NASA Black Marble VNP46A3)
+// as its build.py writes them, and Ghana's dated outage periods from that
+// project's sourced table. The places are whatever views frames.json holds.
+const NL_BASE = "/trends-data/accra-after-dark/v1/"
+const NL_DIR = join(process.cwd(), "projects", "accra-after-dark")
+function nightDemo() {
+  const file = join(process.cwd(), "public", NL_BASE, "frames.json")
+  if (!existsSync(file)) return null
+  const m = JSON.parse(readFileSync(file, "utf8")) as NightManifest
+  const area = (b: number[]) => (b[2] - b[0]) * (b[3] - b[1])
+  const views = [...m.views].sort((a, b) => area(b.bbox) - area(a.bbox))
+  if (!views.length) return null
+  const places: NightPlace[] = views.map((v) => {
+    const wide = v.bbox[2] - v.bbox[0] > 5
+    return { id: v.id, label: wide ? "Coast" : v.label, mapLabel: !wide }
+  })
+  const start = views.find((v) => v.id === "accra") ?? views[views.length - 1]
+  // open on the latest month with most of the view's land observed
+  const ok = start.periods.filter((_, i) => (start.valid?.[i] ?? 1) >= 0.5)
+  const latest = ok[ok.length - 1] ?? m.months[m.months.length - 1]
+  const month = start.cadence === "annual" ? `${latest}-01` : latest
+  return { m, places, start: { view: start.id, month } }
+}
+/** analysis/outages.csv: one band per Ghana row (start, end, overnight yes/no/unknown, title). */
+function ghanaOutages(): NightOutage[] {
+  const file = join(NL_DIR, "analysis", "outages.csv")
+  if (!existsSync(file)) return []
+  const rows: string[][] = []
+  let row: string[] = []
+  let cell = ""
+  let quoted = false
+  const text = readFileSync(file, "utf8").replace(/\r/g, "")
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') {
+        cell += '"'
+        i++
+      } else if (c === '"') quoted = false
+      else cell += c
+    } else if (c === '"') quoted = true
+    else if (c === ",") {
+      row.push(cell)
+      cell = ""
+    } else if (c === "\n") {
+      row.push(cell)
+      rows.push(row)
+      row = []
+      cell = ""
+    } else cell += c
+  }
+  if (cell || row.length) rows.push([...row, cell])
+  const [head, ...body] = rows
+  const col = (k: string) => head.indexOf(k)
+  return body
+    .filter((r) => r[col("country")] === "Ghana" && r[col("start")])
+    .map((r) => ({
+      start: r[col("start")].slice(0, 7),
+      end: (r[col("end")] || r[col("start")]).slice(0, 7),
+      kind: r[col("overnight")] === "yes" ? "overnight" : r[col("overnight")] === "no" ? "evening" : "unknown",
+      label: r[col("title")],
+    }))
+}
+const night = nightDemo()
+const outages = ghanaOutages()
 
 export default function MapsKitPage() {
   return (
@@ -227,6 +298,120 @@ export default function MapsKitPage() {
         </ul>
       </section>
 
+      <section className="d-section" aria-labelledby="night-lights">
+        <h2 id="night-lights" className="d-h2">
+          Night lights
+        </h2>
+        <p className="d-note">
+          A GPU time-series map of light at night, as MapStory&apos;s{" "}
+          <code>stage</code>. It reads the frame files a project&apos;s{" "}
+          <code>build.py</code> writes (monthly radiance as 8-bit, log-encoded
+          PNG atlases; the contract is{" "}
+          <code>projects/accra-after-dark/analysis/FRAMES.md</code>). The server
+          sends a static frame (cut from its atlas and coloured through an SVG{" "}
+          <code>feComponentTransfer</code> table of the ramp below, with an SVG
+          glow), the timeline and the buttons, so it works with JS off. Near the
+          viewport a small island loads the WebGL renderer as its own chunk:
+          cross-fades between months, a bloom pass, no-data as a faint hatch
+          (never filled), a coastline from the land mask, camera flights
+          (van Wijk–Nuij zoom-and-pan) between places, and an opening that
+          blooms the lights in, flies to the start place and plays the
+          timelapse once. Under reduced motion there is no opening, no flight
+          and no fade, and the scrubber steps. Keyboard: arrows move a month,
+          Page Up/Down a year, Home/End to the ends.
+        </p>
+        <div className="m-ramp" role="img" aria-label="The night ramp: black, dim amber, sodium orange, cream, white">
+          {nightRamp.map((s) => (
+            <span key={s.at} style={{ background: s.color }} />
+          ))}
+        </div>
+        <p className="d-note">
+          The <code>night</code> ramp in <code>kit/palettes.ts</code>, defined
+          once for the shader&apos;s colour table and the static frame: black,
+          dim amber, sodium orange, white-hot, with lightness rising at every
+          stop.
+        </p>
+      </section>
+      {night ? (
+        <div data-k-theme="dark" className="m-dark">
+          <MapStory
+            id="nl-docs"
+            label="Map: the West African coast at night, January 2012 to the latest month"
+            source="NASA Black Marble VNP46A3 (public domain). Outages: accra-after-dark's analysis/outages.csv"
+            stage={
+              <NightLights
+                id="nl-docs"
+                base={NL_BASE}
+                places={night.places}
+                start={night.start}
+                alt="Night lights along the West African coast from NASA's Black Marble, one frame a month."
+                intro={false}
+                outages={outages}
+                outagesLabel="Ghana's outages"
+              />
+            }
+          >
+            <p className="m-panel-kicker">accra-after-dark · frames v1</p>
+            <p className="m-panel-title">The coast at night, every month</p>
+            <MapStep title={`${night.places[night.places.length - 1].label}, the first month`} view={night.places[night.places.length - 1].id} month={night.m.months[0]}>
+              A step&apos;s button flies the camera and sets the month.
+            </MapStep>
+            <MapStep title={`${night.places[0].label}, the latest month`} view={night.places[0].id} month={night.start.month}>
+              The camera and the timeline follow.
+            </MapStep>
+          </MapStory>
+        </div>
+      ) : (
+        <p className="d-note">The frames are not built yet ({NL_BASE}frames.json).</p>
+      )}
+      <section className="d-section" aria-labelledby="night-lights-props">
+        <h2 id="night-lights-props" className="d-h2">
+          NightLights props
+        </h2>
+        <pre className="m-code">{`<MapStory id="accra" label="Map: …" source="…" stage={
+  <NightLights
+    id="accra"
+    base="/trends-data/accra-after-dark/v1/"   // frames.json + PNGs, under public/
+    places={[{ id: "coast", label: "Coast", mapLabel: false },
+             { id: "accra", label: "Accra", lon: -0.2, lat: 5.6 }, …]}  // view ids
+    start={{ view: "accra", month: "2015-03" }}  // where it opens
+    poster={{ view: "accra", months: ["2014-03", "2015-03"] }}  // static frame(s)
+    alt="The finding, in words"                // the canvas is aria-hidden
+    series={[{ view: "accra", label: "Accra's light", values,      // per month, from data/public; log scale
+               expected, expectedLabel: "expected from its growth and seasons",  // dashed; shortfall shaded
+               note: { month: "2015-07", text: "July 2015: …" } }]}  // one annotation (a claim)
+    outages={[{ start, end, kind: "overnight" | "evening" | "unknown", label }]}
+    outagesLabel="Ghana's outages"
+    regions={{ url: "/trends-data/…/districts.geojson",  // lon/lat; properties { name, dim, urban }, labelFeature
+               view: "accra", format: "pct",
+               label: "Change in light by district, …",       // screen readers
+               caption: "2015 vs the average of 2014 and 2016" }}  // printed under the callout: the fill's key
+    intro                                      // default true; starts when the timeline is in view
+  />}>
+  <MapStep title="…" view="accra" month="2015-03">One sentence.</MapStep>
+  <MapStep title="…" view="accra" month="2015-07" regions showLabel="Show 2015">The overlay shows only while this step is current.</MapStep>
+  <MapStep title="…" view="coast" play="2012-01:2025-12">Plays the stretch.</MapStep>
+</MapStory>`}</pre>
+      </section>
+
+      <section className="d-section" aria-labelledby="dark-theme">
+        <h2 id="dark-theme" className="d-h2">
+          The dark theme
+        </h2>
+        <p className="d-note">
+          The one exception to light-only (Kofi, 2026-12-13) is a project with{" "}
+          <code>&quot;theme&quot;: &quot;dark&quot;</code> in project.json.
+          ShellBackRow renders a <code>[data-k-theme-page=&quot;dark&quot;]</code>{" "}
+          marker, and <code>kit/kit.css</code> uses <code>:has()</code> to give
+          the whole page (site header and footer, shell, Methodology dialog) the
+          dark token values. It is fixed, never <code>prefers-color-scheme</code>.
+          A docs specimen scopes it with{" "}
+          <code>data-k-theme=&quot;dark&quot;</code>, as above. Contrast on the
+          paper #050608: ink 18.1:1, ink-2 11.9:1, muted 7.8:1, accent #5b9aff
+          7.3:1 (marks), accent-ink #8ab6ff 9.9:1 (text), site links 8.0:1.
+        </p>
+      </section>
+
       <section className="d-section" aria-labelledby="pmtiles">
         <h2 id="pmtiles" className="d-h2">
           Big layers: PMTiles on R2
@@ -287,6 +472,13 @@ npx wrangler r2 object put <bucket>/trends/lsoa-rent.pmtiles \\
             <a href={londonBoroughs.sourceUrl}>Feature service</a>. Built by{" "}
             <code>kit/demo/scripts/london-boroughs.mjs</code> (shared-border
             topology, Douglas–Peucker, 1e4 quantisation): 31 KB TopoJSON.
+          </li>
+          <li>
+            Night lights: NASA Black Marble VNP46A3 monthly composites (public
+            domain), built into frames by{" "}
+            <code>projects/accra-after-dark/build.py</code>. Outage periods come
+            from that project&apos;s <code>analysis/outages.csv</code>, each row
+            with its own source.
           </li>
         </ul>
       </section>

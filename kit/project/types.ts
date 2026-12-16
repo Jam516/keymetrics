@@ -38,6 +38,9 @@ export type TemplateId =
 
 export type ProjectStatus = "draft" | "ready" | "live"
 
+/** project.json `theme`: only "dark" exists; omit it for the light look. */
+export type ProjectTheme = "dark"
+
 export type ProjectSource = {
   name: string
   url: string
@@ -113,6 +116,11 @@ export type Project = {
    */
   example?: boolean
   /**
+   * Kept off the hub and its card, but still rendered at /trends/<slug> (a
+   * shipped trend kept as reference rather than deleted).
+   */
+  unlisted?: boolean
+  /**
    * Short and snappy, 2–4 words, no number: the trend's name, e.g. "Tether
    * Sovereignty". The page's h1, the hub entry and the cards' title.
    */
@@ -126,6 +134,13 @@ export type Project = {
   /** Kicker topic, e.g. "Housing". */
   topic: string
   template: TemplateId
+  /**
+   * The page theme. Omitted: the one light look. "dark" is the single
+   * exception (Kofi, 2026-12-13; accra-after-dark, where night-light imagery
+   * reads on black): the whole page, site header and footer included, takes
+   * the dark token values in kit/kit.css. Fixed, never prefers-color-scheme.
+   */
+  theme?: ProjectTheme
   status: ProjectStatus
   /**
    * ISO date shown on the page ("← Trends · 6 December 2026") and the

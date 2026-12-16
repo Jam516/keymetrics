@@ -94,6 +94,7 @@ function validate(raw: unknown, dir: string, file: string): LoadedProject {
   if (slug !== undefined && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))
     c.fail("slug", `must be lowercase-kebab-case, got "${slug}"`)
   if (p.example !== undefined && typeof p.example !== "boolean") c.fail("example", "must be true or false")
+  if (p.unlisted !== undefined && typeof p.unlisted !== "boolean") c.fail("unlisted", "must be true or false")
   if (slug !== undefined) {
     const want = p.example === true ? `example-${slug}` : slug
     if (dir !== want) c.fail("slug", `doesn't match the folder: expected projects/${want}/`)
@@ -104,6 +105,9 @@ function validate(raw: unknown, dir: string, file: string): LoadedProject {
     c.fail("template", `must be one of ${TEMPLATES.join(", ")}, got "${template}"`)
   // Skins were removed on 2026-12-05: every trend has the one site look.
   if ("skin" in p) c.fail("skin", "is no longer a field: skins were removed, every trend has the site's one look")
+  // The one theme exception (2026-12-13): "dark", fixed, from kit/kit.css. Omit it for the light look.
+  if (p.theme !== undefined && p.theme !== "dark")
+    c.fail("theme", `must be "dark" or left out (the light look), got ${JSON.stringify(p.theme)}`)
   const status = c.str(p, "status", "")
   if (status !== undefined && !STATUSES.includes(status as ProjectStatus))
     c.fail("status", `must be one of ${STATUSES.join(", ")}, got "${status}"`)
@@ -303,9 +307,9 @@ export function getProject(slug: string): LoadedProject | undefined {
   return getProjects().find((p) => p.slug === slug)
 }
 
-/** The hub's list: visible trends, newest first, without the kit's examples. */
+/** The hub's list: visible trends, newest first, without the kit's examples or unlisted trends. */
 export function getTrends(): LoadedProject[] {
-  return getProjects().filter((p) => !p.example)
+  return getProjects().filter((p) => !p.example && !p.unlisted)
 }
 
 export const projectHref = (p: Pick<Project, "slug">) => `/trends/${p.slug}`

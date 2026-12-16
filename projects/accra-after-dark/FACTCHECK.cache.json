@@ -1,0 +1,311 @@
+{
+  "version": 1,
+  "claims": {
+    "accra-yoy-deepest": {
+      "fingerprint": "d8db806a5e203566",
+      "status": "PASS",
+      "value_found": "-26.59% (Jul 2015 SOL 52,090 vs Jul 2014 70,960)",
+      "how": "VNP46A3 C2 (Earthdata Cloud), tiles h17v08+h18v08, NearNadir_Composite_Snow_Free + _Quality, 5,210 pixel centres inside GHSL R2024A ID_UC_G0 3175; quality 0/1 valid, ratio estimator with per-pixel calendar-year medians for the rest, <50% coverage = gap. Jul 2015 / Jul 2014 - 1 = -26.59%, lowest of the 131 YoY changes.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "accra-yoy-next-deepest": {
+      "fingerprint": "03714734996069f6",
+      "status": "PASS",
+      "value_found": "-16.75% (May 2015)",
+      "how": "Same SOL series; sorted YoY changes 2013-01..2026-10: 2015-07 -26.59, 2015-05 -16.75, 2013-03 -14.60. All 131 values match model.json yearOnYear.byMonth within 0.05 pp.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "accra-yoy-valid-months": {
+      "fingerprint": "95197f114c2979e2",
+      "status": "PASS",
+      "value_found": "131 months",
+      "how": "Months 2013-01..2026-10 where both the month and the same month a year earlier have >=50% valid pixels (Accra gap months: 2014-03, 2014-08, 2015-02, 2015-06, 2016-05, 2016-08, 2017-06, 2019-04..06, 2020-03, 2020-04, 2020-09, 2021-06, 2022-04, 2024-06, 2024-07, 2025-03).",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "daily-dark-share-accra-2015-07": {
+      "fingerprint": "b3f81ec2385e92fc",
+      "status": "PASS",
+      "value_found": "33.38% (18,505 of 55,439 clear pixel-nights; 22 of 31 nights)",
+      "how": "VNP46A2 C2 daily h17v08+h18v08, DNB_BRDF-Corrected_NTL; clear = Mandatory_Quality_Flag 0/1, QF_Cloud_Mask bits 6-7 = 00, not fill. Baseline = per-pixel median over clear nights of Jul 2014/2016/2017; 5,210 polygon pixels, 4,781 with baseline >=5. Dark = below half baseline.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "daily-dark-share-abidjan-2015-07": {
+      "fingerprint": "89f8e78917905bfb",
+      "status": "PASS",
+      "value_found": "12.97% (3,439 of 26,518; 2,013 scored pixels; 25 of 31 nights)",
+      "how": "Same method on h17v08 inside GHSL ID_UC_G0 2996 (2,359 polygon pixels, 2,013 lit).",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "daily-dark-share-accra-2015-12": {
+      "fingerprint": "2436bbecacc71425",
+      "status": "PASS",
+      "value_found": "10.81% (11,463 of 106,040; 29 of 30 nights)",
+      "how": "Same method as Accra July 2015, December 2015 daily files (30 days available).",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "daily-dark-share-accra-2016-01": {
+      "fingerprint": "7002eb5f5d23fe2f",
+      "status": "PASS",
+      "value_found": "4.033% (4,198 of 104,093; 29 of 31 nights)",
+      "how": "Same method, January 2016 daily files.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "district-most-dimmed": {
+      "fingerprint": "5f600624a9b7a62f",
+      "status": "PASS",
+      "value_found": "Ga East -24.95% (405 px, urban share 0.817; sums 2015 33,513.78, 2014 41,953.18, 2016 47,363.28; months 01,02,03,04,07,09,10,11,12); next Okaikwei North -22.54%",
+      "how": "geoBoundaries gbOpen GHA ADM2 (shapeID 2480657B24635332146555), pixel centres inside district, district's own medians and 50% coverage rule on VNP46A3; 2015 sum / mean(2014,2016 sums) - 1 over months valid in all three years; 21 districts with >=20 px and >=50% inside Accra UC; all 29 district values match districts.json.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "accra-2016-vs-2015": {
+      "fingerprint": "bbf1b74c61cd5601",
+      "status": "PASS",
+      "value_found": "+20.09% (2016 mean 74,926 over 10 months; 2015 mean 62,392 over 10 months)",
+      "how": "Mean of valid monthly Accra SOL 2016 / 2015 - 1.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "accra-light-x-2012-2025": {
+      "fingerprint": "3eca93ddae0b8eae",
+      "status": "PASS",
+      "value_found": "3.71x (2025 mean 225,310, 11 months; 2012 mean 60,732, 12 months)",
+      "how": "Mean valid monthly SOL 2025 / 2012, Accra polygon.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "abidjan-light-x-2012-2025": {
+      "fingerprint": "4ee78d05ace3d120",
+      "status": "PASS",
+      "value_found": "2.58x (80,642 / 31,218; 8 and 11 months)",
+      "how": "Same, GHSL 2996, tile h17v08.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "dakar-light-x-2012-2025": {
+      "fingerprint": "83bf6eca1676af40",
+      "status": "PASS",
+      "value_found": "2.31x (40,455 / 17,511; 11 and 11 months)",
+      "how": "Same, GHSL 39, tile h16v07.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "lagos-light-x-2012-2025": {
+      "fingerprint": "830d42e2dd779b83",
+      "status": "PASS",
+      "value_found": "1.61x (77,031 / 47,876; 12 and 8 months)",
+      "how": "Same, GHSL 1289, tile h18v08.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "accra-deepest-gap": {
+      "fingerprint": "afe844aae5709963",
+      "status": "PASS",
+      "value_found": "-29.98% (rounds to 30%); deepest month of 2014-15 is 2015-07",
+      "how": "log Accra SOL on log SOL of 9 donors (GHSL polygons, gaps linearly interpolated in log), weights >=0 summing to 1 (NNLS with sum constraint, nuisance profiled out) + intercept, trend (years from Jan 2012), 2 harmonics; fit on the 36 clean months (identical to model.json fitMonths). Weights found dakar .176, ibadan .072, abuja .024, portharcourt .071, douala .106, bamako .551; beta matches model.json.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "accra-2015-mean-gap": {
+      "fingerprint": "f7bab752040599f7",
+      "status": "PASS",
+      "value_found": "-13.55% (10 valid 2015 months)",
+      "how": "exp(mean of 2015 monthly log gaps) - 1 from the baseline fit.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "accra-gap-no-donors": {
+      "fingerprint": "ae81bab85e5e26f9",
+      "status": "PASS",
+      "value_found": "-29.90%",
+      "how": "Intercept + trend + 2 harmonics only, same 36 fit months; July 2015 gap.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "accra-gap-range-hi": {
+      "fingerprint": "e00f515e00fe570b",
+      "status": "PASS",
+      "value_found": "-19.43% (no seasons)",
+      "how": "Refitted 33 of the 34 grid variants (leave-one-out, leave out bamako+douala, Nigerian only, coastal only, +Freetown/Monrovia, no donors, fit 2016-18, 2016-19, 2017-19, Jan-Jul 2012+2017-18, local 2/4/5 years, pre-period Jan 2012-Jan 2014 with and without trend, coverage 30-90%, simple estimator, no trend, no seasons). Least negative July 2015 gap = no seasons -19.43%. All-angle variant not recomputed (model.json -41.08, inside range).",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "accra-gap-range-lo": {
+      "fingerprint": "bfd1e49473070e5d",
+      "status": "PASS",
+      "value_found": "-41.97% (leave out bamako and douala)",
+      "how": "Most negative July 2015 gap across the refitted variants; model.json all-angle value (-41.08) is less negative.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "accra-mean2015-range-hi": {
+      "fingerprint": "edd9c6e6db96d047",
+      "status": "PASS",
+      "value_found": "-7.71% (fit 2016-2018 only, 29 fit months)",
+      "how": "Least negative 2015 mean gap across the refitted variants.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "accra-mean2015-range-lo": {
+      "fingerprint": "40e35bd066770774",
+      "status": "PASS",
+      "value_found": "-26.19% (pre-period only, Jan 2012-Jan 2014, 25 fit months; weights abidjan .097, douala .034, bamako .868)",
+      "how": "Most negative 2015 mean gap across refitted variants; model.json all-angle -24.27 is less negative.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "accra-gap-with-freetown-monrovia": {
+      "fingerprint": "cb7595708220ff28",
+      "status": "PASS",
+      "value_found": "-24.47%",
+      "how": "Baseline model with Freetown (GHSL 47) and Monrovia (GHSL 50), tile h16v08, added as donors (11); July 2015 gap.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "placebo-time-windows": {
+      "fingerprint": "e0e3ac8af7040e6a",
+      "status": "PASS",
+      "value_found": "112 windows (starts 2016-01..2025-11)",
+      "how": "Fake 12-month windows from 2016-01 to a year before the latest month (VNP46A3 now runs to 2026-11); refit on clean months 3 years either side, window left out, excluding every outage period in outages.json; kept windows with >=6 valid months outside outage months. Same set of starts as model.json.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "placebo-time-closest": {
+      "fingerprint": "428af3591f1a00a0",
+      "status": "PASS",
+      "value_found": "-4.53% (window starting 2016-01, 8 months)",
+      "how": "Most negative mean gap among the 112 windows; Accra 2015 mean gap -13.55%.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "placebo-space-rank-2015": {
+      "fingerprint": "04f38283ff0f65e7",
+      "status": "PASS",
+      "value_found": "3rd of 10 (Douala -16.96%, Bamako -15.64%, Accra -13.55%)",
+      "how": "Each of Accra and the 9 donors fitted as treated on the other donors (same model and fit months); ranked 2015 mean gaps.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "accra-gap-no-bamako": {
+      "fingerprint": "05eb4d48b9ae7217",
+      "status": "PASS",
+      "value_found": "-38.79%",
+      "how": "Baseline model with Bamako removed from donors (8); July 2015 gap.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "accra-mean-good-share": {
+      "fingerprint": "4915a8e918b0708d",
+      "status": "PASS",
+      "value_found": "16.19% (178 months, 2012-01..2026-10; 16.10% if Nov 2026 included)",
+      "how": "Mean over months of the share of the 5,210 Accra polygon pixels with NearNadir_Composite_Snow_Free_Quality = 0.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "noaa20-growth-2018-2025": {
+      "fingerprint": "4aa7f4e0ab430f3d",
+      "status": "PASS",
+      "value_found": "2.26x (11 and 11 valid months)",
+      "how": "VJ146A3 C2 h17v08+h18v08, same SOL rule on the Accra polygon: mean 2025 / mean 2018 = 2.2605.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "snpp-growth-2018-2025": {
+      "fingerprint": "5ff630db05436dd5",
+      "status": "PASS",
+      "value_found": "2.38x (2025: 11 months, 2018: 12 months)",
+      "how": "VNP46A3 Accra SOL: mean 2025 / mean 2018 = 2.381.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "donor-count": {
+      "fingerprint": "39caa43552a72be6",
+      "status": "PASS",
+      "value_found": "9 donors; 10 cities in the space placebo",
+      "how": "Donor pool abidjan, dakar, lagos, ibadan, abuja, kano, portharcourt, douala, bamako (model.json, all matched in GHSL R2024A); placebo-in-space run on Accra + 9 = 10.",
+      "checked": "2026-12-13",
+      "model": "claude-opus-5-5",
+      "tree": "a842857168db53847812b87206a7cf75715ab13f"
+    },
+    "sample-e46f82173b": {
+      "fingerprint": "deb66dd31e032a1a",
+      "status": "PASS",
+      "value_found": "-9.914% (rounds to -10%)",
+      "how": "Downloaded 36 VNP46A3 C2 h17v08 monthly tiles (2014-2016) from Earthdata Cloud. Tema West Municipal polygon from geoBoundaries gbOpen GHA ADM2 (shapeID 2480657B69717792501029). Selected pixel centres inside the polygon: 210 pixels. Valid means quality 0 or 1. Filled invalid pixels with the per-year median times the month ratio; months under 50% valid are gaps. Months valid in all three years: 1, 4, 7, 9, 10, 11, 12. Sums: 2014 = 24846.19, 2015 = 22806.65, 2016 = 25786.83. Change = 22806.65 / mean(24846.19, 25786.83) - 1 = -9.914%. This matches appendix/districts.json exactly, and the page's '-10%' is the correct rounding.",
+      "checked": "2026-12-14",
+      "model": "claude-opus-5-5",
+      "tree": "4f53c0bcfd582d9cf98bdb0cd678fa9ac2a0c8e8"
+    },
+    "sample-aa61d70ead": {
+      "fingerprint": "47481966bfb6dc42",
+      "status": "PASS",
+      "value_found": "Peak-hour shedding continues: 7 Apr 2013 to about end Apr 2013 (no clock hours given)",
+      "how": "appendix/outages.json row gh-2013-peak (start 2013-04-07, end 2013-04 approx, hours_off 'peak hours only (no clock hours given)', overnight unknown); cited Graphic Online article dated 8 Apr 2013 reports off-peak shedding ended 'from today' with all shedding expected to end by end of April 2013, and gives no clock hours.",
+      "checked": "2026-12-14",
+      "model": "claude-opus-5-5",
+      "tree": "3b61e5a6fa9265d65d7f20fdd6146d9b6fed7ee7"
+    },
+    "sample-59e42cba25": {
+      "fingerprint": "edf2dc402ac786e8",
+      "status": "PASS",
+      "value_found": "20 Aug 2026, about 04:30 to 12:03 (cuts outside the night)",
+      "how": "MyJoyOnline, 21 Aug 2026, GRIDCo restores power after the 20 Aug blackout: a nationwide outage from about 4:30 a.m. after a fault on the Akosombo-Volta transmission line, fully restored by 12:03 p.m. This matches appendix row gh-2026-08-collapse. The outage started after the satellite's 01:30 pass, so 'cuts outside the night' and 'Aug 2026 to Aug 2026' are correct.",
+      "checked": "2026-12-14",
+      "model": "claude-opus-5-5",
+      "tree": "4f53c0bcfd582d9cf98bdb0cd678fa9ac2a0c8e8"
+    },
+    "sample-e948293b5c": {
+      "fingerprint": "0c327ae02d99eb43",
+      "status": "PASS",
+      "value_found": "From 5 Feb 2014, 6pm-10pm peak load shedding; end about 18 Mar 2014 (cuts outside the night)",
+      "how": "MyJoyOnline, 5 Feb 2014, GRIDCo returns to load shedding: cuts between 6pm and 10pm. This matches appendix row gh-2014-02-peak (start 2014-02-05, approximate end 2014-03-18, overnight 'no'). The article gives no end date; the appendix end falls just before the 19 Mar timetable row. Peak hours do not cover the 01:30 pass, so 'cuts outside the night' and 'Feb 2014 to Mar 2014' are correct.",
+      "checked": "2026-12-14",
+      "model": "claude-opus-5-5",
+      "tree": "4f53c0bcfd582d9cf98bdb0cd678fa9ac2a0c8e8"
+    },
+    "sample-962d822b76": {
+      "fingerprint": "6dc39d848de69911",
+      "status": "PASS",
+      "value_found": "3-week load management from 12 Jun 2024, ending about 3 Jul 2024; no hours given",
+      "how": "MyJoyOnline, 13 Jun 2024, ECG/GRIDCo announce 3 weeks of load management: gas supply from Nigeria reduced since 12 June, with load management 'projected to last three (3) weeks'. The article gives no clock hours. This matches appendix row gh-2024-06-gas (hours empty, overnight 'unknown'). '3-week', 'Jun 2024 to Jul 2024' and 'hours not known' are correct.",
+      "checked": "2026-12-14",
+      "model": "claude-opus-5-5",
+      "tree": "4f53c0bcfd582d9cf98bdb0cd678fa9ac2a0c8e8"
+    }
+  }
+}

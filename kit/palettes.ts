@@ -48,3 +48,47 @@ export const diverging = [
   "#d86357",
   "#be241f",
 ] as const
+
+/**
+ * Night lights (kit/maps/night-lights): radiance on a log scale, from below
+ * the floor (black) through dim amber and sodium orange to white-hot, after
+ * NASA's Black Marble renderings. Defined once here: the WebGL island builds
+ * its colour LUT from these stops and the server's static frame (an SVG
+ * feComponentTransfer table) samples the same ones, so the two match.
+ * `at` is the position on the encoded log scale, 0 (below floor) to 1 (ceil).
+ *
+ * Checked 2026-12-13 against the dark theme's paper #050608 (WCAG relative
+ * luminance, kit's contrast script): luminance rises monotonically
+ * 0 → 0.010 → 0.041 → 0.125 → 0.299 → 0.528 → 0.746 → 0.911 → 1, so the ramp
+ * reads as one ordered scale under every colour-vision deficiency (order is
+ * carried by lightness, not hue). Contrast with the paper: #5e2b07 1.8:1 (dim
+ * light, meant to sit near black), #a14a0c 3.4:1, #e07a1f 6.7:1, #ffb04a
+ * 11.2:1, #ffdc94 15.4:1, white 20.3:1. Hue runs amber → orange → cream, not
+ * the accent blue: light is data here, and the accent stays for marks.
+ * Used only on the dark theme (it vanishes on white).
+ */
+export const night = [
+  { at: 0, color: "#000000" },
+  { at: 0.08, color: "#2a1406" },
+  { at: 0.25, color: "#5e2b07" },
+  { at: 0.42, color: "#a14a0c" },
+  { at: 0.58, color: "#e07a1f" },
+  { at: 0.72, color: "#ffb04a" },
+  { at: 0.84, color: "#ffdc94" },
+  { at: 0.93, color: "#fff4dc" },
+  { at: 1, color: "#ffffff" },
+] as const
+
+/** Sample the night ramp at t ∈ [0, 1] as [r, g, b] in 0..255 (linear in sRGB between stops). */
+export function nightAt(t: number): [number, number, number] {
+  const x = Math.min(1, Math.max(0, t))
+  let i = 1
+  while (i < night.length - 1 && night[i].at < x) i++
+  const a = night[i - 1]
+  const b = night[i]
+  const f = b.at === a.at ? 0 : (x - a.at) / (b.at - a.at)
+  const rgb = (h: string) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16))
+  const ca = rgb(a.color)
+  const cb = rgb(b.color)
+  return [0, 1, 2].map((k) => Math.round(ca[k] + (cb[k] - ca[k]) * f)) as [number, number, number]
+}

@@ -1,0 +1,779 @@
+/* kit/maps/night-lights: the night-light map, MapStory's `stage`. Prefix k-nl-.
+   Tokens only; meant for the dark theme (kit/kit.css), where light reads on black. */
+
+.k-nl {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--k-paper);
+  color: var(--k-ink);
+  --nl-left: 16px;
+  --nl-right: 16px;
+  --nl-bottom: calc(var(--peek, 0px) + 8px);
+  /* below the site's sticky header (MapStory's --map-top) */
+  --nl-top: var(--map-top, 0px);
+}
+.k-mapstory:has(.k-nl) {
+  /* enough of the sheet to show the first step and the next one's heading,
+     so a phone reader sees the panel scrolls */
+  --peek: calc(26% + 76px);
+}
+/* On a trend page (StoryShell, kit/project/shell.css) the band under the site
+   header (--map-top) is solid paper (.k-nl-map::after), so it slides up under
+   the description: no dead band between the hook and the map, and the
+   controls still start below the header when it sits over the map. */
+.k-os-thing > .k-mapstory:has(.k-nl) {
+  margin-top: calc(-1 * var(--map-top));
+}
+/* the description stays on top of that band */
+.kit:has(.k-os-thing > .k-mapstory .k-nl) .k-os-head {
+  position: relative;
+  z-index: 3;
+}
+.k-nl-empty {
+  display: grid;
+  place-items: center;
+  padding: var(--k-5);
+  font-size: 14px;
+  color: var(--k-muted);
+}
+
+/* ------------------------------------------------------------- the map */
+.k-nl-map {
+  position: absolute;
+  inset: 0;
+}
+/* the map's top and bottom edges melt into the page: no seam under the hook */
+.k-nl-map::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, var(--k-paper) var(--nl-top), transparent calc(var(--nl-top) + 56px)),
+    linear-gradient(to top, var(--k-paper), transparent 48px);
+}
+.k-mapstory:has(.k-nl) {
+  border-block-color: transparent;
+}
+.k-nl-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 250ms var(--k-ease);
+}
+.k-nl[data-live] .k-nl-canvas {
+  opacity: 1;
+}
+.k-nl-poster {
+  position: absolute;
+  inset: calc(var(--nl-top) + 56px) var(--nl-right) calc(var(--nl-bottom) + 228px) var(--nl-left);
+  display: grid;
+  place-items: center;
+  container-type: size;
+  transition: opacity 250ms var(--k-ease), visibility 0s linear 250ms;
+}
+.k-nl[data-live] .k-nl-poster {
+  opacity: 0;
+  visibility: hidden;
+}
+/* one frame, or two (stacked; side by side when the area is wide): each as
+   big as fits, its caption under it */
+.k-nl-frames {
+  --cap: 0px;
+  --gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  align-items: center;
+  justify-content: center;
+}
+.k-nl-frames[data-n="2"] {
+  --cap: 22px;
+}
+.k-nl-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.k-nl-frame svg {
+  display: block;
+  /* the frame's edges feather into the page, as the live map's do (alpha only) */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  mask-composite: intersect;
+  width: min(100cqw, (100cqh - var(--cap)) * var(--arn));
+  aspect-ratio: var(--ar);
+}
+.k-nl-frames[data-n="2"] .k-nl-frame svg {
+  width: min(100cqw, (50cqh - 2 * var(--cap) - var(--gap)) * var(--arn));
+}
+.k-nl-frame figcaption {
+  font: 500 12.5px/1.2 var(--k-font-text);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-ink-2);
+}
+@container (min-aspect-ratio: 1/1) {
+  .k-nl-frames[data-n="2"] {
+    flex-direction: row;
+  }
+  .k-nl-frames[data-n="2"] .k-nl-frame svg {
+    width: min(50cqw - var(--gap), (100cqh - var(--cap)) * var(--arn));
+  }
+}
+
+/* direct labels, placed by the engine (CSS px from the canvas's top left) */
+.k-nl-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* a small dark pill, so the name reads over a white-hot core, and a leader
+   to a dot on the point; the label sits right (r), left (l), above (u) or
+   below (d) its point, wherever it collides with nothing (stage.tsx) */
+.k-nl-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin-top: -12px;
+  padding-left: 18px;
+  font: 600 12.5px/1 var(--k-font-text);
+  letter-spacing: 0.01em;
+  color: var(--k-ink);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 250ms var(--k-ease);
+}
+.k-nl-label > span {
+  display: inline-block;
+  padding: 5px 8px;
+  border: 1px solid color-mix(in oklch, var(--k-ink) 14%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--k-paper) 72%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.k-nl-label::before,
+.k-nl-label::after {
+  content: "";
+  position: absolute;
+}
+.k-nl-label::before {
+  top: 50%;
+  left: 3px;
+  width: 15px;
+  border-top: 1px solid color-mix(in oklch, var(--k-ink) 60%, transparent);
+}
+.k-nl-label::after {
+  top: 50%;
+  left: -2px;
+  width: 5px;
+  height: 5px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: var(--k-ink);
+}
+.k-nl-label[data-pos="l"] {
+  padding: 0 18px 0 0;
+}
+.k-nl-label[data-pos="l"]::before {
+  left: auto;
+  right: 3px;
+}
+.k-nl-label[data-pos="l"]::after {
+  left: auto;
+  right: -2px;
+}
+.k-nl-label:is([data-pos="u"], [data-pos="d"]) {
+  margin-top: 0;
+  padding: 0;
+}
+.k-nl-label[data-pos="u"] {
+  padding-bottom: 14px;
+}
+.k-nl-label[data-pos="d"] {
+  padding-top: 14px;
+}
+.k-nl-label:is([data-pos="u"], [data-pos="d"])::before {
+  left: 50%;
+  width: 0;
+  height: 11px;
+  border-top: none;
+  border-left: 1px solid color-mix(in oklch, var(--k-ink) 60%, transparent);
+}
+.k-nl-label[data-pos="u"]::before {
+  top: auto;
+  bottom: 2px;
+}
+.k-nl-label[data-pos="d"]::before {
+  top: 2px;
+}
+.k-nl-label:is([data-pos="u"], [data-pos="d"])::after {
+  left: 50%;
+  margin: 0 0 0 -2.5px;
+}
+.k-nl-label[data-pos="u"]::after {
+  top: auto;
+  bottom: -2px;
+}
+.k-nl-label[data-pos="d"]::after {
+  top: -2px;
+}
+.k-nl[data-live] .k-nl-label[data-on="1"] {
+  opacity: 1;
+}
+
+/* ------------------------------------------------- district overlay */
+/* outlines for every district; ranked ones filled in the accent, stronger
+   where dimmer (--rg: 0..1); laid over the camera by the island */
+.k-nl-regions {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 250ms var(--k-ease);
+}
+.k-nl:not([data-live]) .k-nl-regions {
+  display: none;
+}
+.k-nl-regions[data-on] {
+  opacity: 1;
+}
+.k-nl-rg path {
+  fill: none;
+  stroke: color-mix(in oklch, var(--k-ink) 32%, transparent);
+  stroke-width: 0.75;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.k-nl-rg path[data-ranked] {
+  fill: var(--k-accent);
+  fill-opacity: calc(0.08 + 0.52 * var(--rg, 0));
+  stroke: color-mix(in oklch, var(--k-ink) 75%, transparent);
+}
+/* the one direct label: a pill, as the place labels */
+.k-nl-rg-callout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font: 600 12.5px/1 var(--k-font-text);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-ink);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 250ms var(--k-ease);
+}
+.k-nl-rg-callout > span {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 10px 6px;
+  border: 1px solid var(--k-accent);
+  border-radius: var(--k-radius);
+  background: color-mix(in oklch, var(--k-paper) 80%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.k-nl-rg-callout b {
+  font-weight: 600;
+}
+/* the fill's key: what the value compares */
+.k-nl-rg-callout small {
+  font: 500 12px/1.15 var(--k-font-text);
+  color: var(--k-ink-2);
+}
+.k-nl[data-live] .k-nl-rg-callout[data-on] {
+  opacity: 1;
+}
+
+/* a month the satellite could not see through: said in words, not only hatched */
+.k-nl-cloud {
+  position: absolute;
+  top: calc(var(--nl-top) + 52px);
+  left: var(--nl-left);
+  right: var(--nl-right);
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms var(--k-ease);
+}
+.k-nl-cloud::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  margin: 2px 6px 0 0;
+  border: 1px solid var(--k-rule);
+  background: repeating-linear-gradient(-45deg, var(--k-ink-2) 0 1px, transparent 1px 4px);
+  opacity: 0.8;
+}
+.k-nl-cloud {
+  font: 500 12.5px/1.2 var(--k-font-text);
+  color: var(--k-ink-2);
+  text-shadow: 0 0 6px var(--k-paper), 0 0 2px var(--k-paper);
+}
+.k-nl[data-live] .k-nl-cloud[data-on] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-nl-regions,
+  .k-nl-rg-callout,
+  .k-nl-cloud {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------- place buttons */
+.k-nl-places {
+  position: absolute;
+  top: calc(var(--nl-top) + 8px);
+  left: var(--nl-left);
+  right: var(--nl-right);
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.k-nl-place {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--k-rule);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--k-surface) 78%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font: 500 13px/1 var(--k-font-text);
+  color: var(--k-ink);
+  cursor: pointer;
+  transition: background-color var(--k-dur) var(--k-ease), border-color var(--k-dur) var(--k-ease);
+}
+.k-nl-place:hover:not(:disabled) {
+  border-color: var(--k-ink-2);
+  background: color-mix(in oklch, var(--k-panel) 85%, transparent);
+}
+.k-nl-place[aria-pressed="true"] {
+  border-color: var(--k-accent);
+  background: var(--k-accent-soft);
+  box-shadow: 0 0 14px -4px var(--k-accent);
+}
+.k-nl :is(.k-nl-place, .k-nl-play):focus-visible,
+.k-mapstory:has(.k-nl) .k-mapstory-show:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--k-paper), 0 0 0 4px var(--k-accent);
+}
+.k-nl-place:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* ------------------------------------------------------------ timeline */
+.k-nl-time {
+  position: absolute;
+  left: var(--nl-left);
+  right: var(--nl-right);
+  bottom: var(--nl-bottom);
+  z-index: 1;
+  padding: 10px 14px 8px;
+  border: 1px solid var(--k-rule);
+  border-radius: var(--k-radius);
+  background: color-mix(in oklch, var(--k-surface) 80%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.k-nl-top {
+  display: flex;
+  align-items: center;
+  gap: var(--k-3);
+  min-width: 0;
+}
+.k-nl-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--k-ink-2);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--k-ink);
+  cursor: pointer;
+}
+.k-nl-play svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.k-nl-play:hover:not(:disabled) {
+  border-color: var(--k-ink);
+  background: color-mix(in oklch, var(--k-ink) 8%, transparent);
+}
+.k-nl-play:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+/* the month hugs the play button; the box keeps "September 2015"'s width, so the caption never jumps */
+.k-nl-readout {
+  flex: none;
+  min-width: 7.1em;
+  font: var(--k-display-weight) clamp(26px, 3.4vw, 40px) / 1 var(--k-font-display);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.k-nl-caption {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--k-ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-nl-track {
+  position: relative;
+  margin-top: 4px;
+  padding: 4px 0;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.k-nl-track:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--k-paper), 0 0 0 4px var(--k-focus);
+  border-radius: var(--k-radius-sm);
+}
+/* the place's light on a log scale: 64px of line (48 on a phone) under its label row */
+.k-nl-line {
+  position: relative;
+  height: 64px;
+}
+.k-nl-line svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.k-nl-line path {
+  fill: none;
+  stroke: color-mix(in oklch, var(--k-ink-2) 45%, transparent);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.k-nl-line .k-nl-area {
+  fill: color-mix(in oklch, var(--k-ink) 4%, transparent);
+  stroke: none;
+}
+/* what it was expected to be: dashed, the comparison colour */
+.k-nl-line .k-nl-exp {
+  stroke: var(--k-ink-2);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
+}
+/* the shortfall under it, in the accent */
+.k-nl-line .k-nl-short {
+  fill: color-mix(in oklch, var(--k-accent) 60%, transparent);
+  stroke: none;
+}
+/* direct labels on the line (placed by the island; tabular, haloed over the lines) */
+.k-nl-note,
+.k-nl-exp-label {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  font-size: 12px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 0 3px var(--k-surface), 0 0 3px var(--k-surface), 0 0 1px var(--k-surface);
+}
+.k-nl-note {
+  font-weight: 600;
+  color: var(--k-accent-ink);
+}
+.k-nl-exp-label {
+  display: none;
+  color: var(--k-ink-2);
+}
+.k-nl-exp-label[data-placed] {
+  display: block;
+}
+.k-nl-exp-row {
+  display: inline-block; /* wraps whole onto its own line on a phone */
+  margin-left: 10px;
+  white-space: nowrap;
+  color: var(--k-ink-2);
+}
+.k-nl-exp-row i {
+  display: inline-block;
+  width: 14px;
+  margin-right: 4px;
+  vertical-align: 3px;
+  border-top: 1.25px dashed var(--k-ink-2);
+}
+.k-nl-note-dot {
+  position: absolute;
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--k-accent);
+  box-shadow: 0 0 0 2px var(--k-surface);
+  pointer-events: none;
+}
+.k-nl-note-dot::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 3px;
+  height: var(--tick, 0px);
+  border-left: 1px solid var(--k-accent);
+}
+/* the months already played, lit up to the playhead: the story's line */
+.k-nl-line .k-nl-lit {
+  clip-path: inset(-4px calc(100% - var(--pos, 0%)) -4px -4px);
+}
+.k-nl-lit path {
+  stroke: var(--k-ink);
+  stroke-width: 1.75;
+}
+.k-nl-lit .k-nl-area {
+  fill: color-mix(in oklch, var(--k-ink) 11%, transparent);
+}
+.k-nl-line-label {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 14px;
+  color: var(--k-muted);
+}
+.k-nl-bands {
+  position: relative;
+  height: 16px;
+  margin-top: 6px;
+  border-top: 1px solid var(--k-rule);
+}
+.k-nl-band,
+.k-nl-key span::before {
+  background: var(--k-accent);
+}
+/* overnight cuts (the satellite saw them) are full height and glow; the rest sit lower */
+.k-nl-band {
+  position: absolute;
+  top: 6px;
+  bottom: 0;
+  min-width: 5px;
+  border-radius: 2px;
+  opacity: 0.8;
+  transition: opacity 200ms var(--k-ease), box-shadow 200ms var(--k-ease), transform 200ms var(--k-ease);
+  transform-origin: bottom;
+}
+.k-nl-band[data-kind="overnight"] {
+  top: 2px;
+  opacity: 1;
+  box-shadow: 0 0 8px -1px color-mix(in oklch, var(--k-accent) 70%, transparent);
+}
+/* the band under the playhead lights up */
+.k-nl-band[data-on] {
+  opacity: 1;
+  transform: scaleY(1.25);
+  box-shadow: 0 0 14px 1px color-mix(in oklch, var(--k-accent) 75%, transparent);
+}
+.k-nl-band[data-kind="evening"],
+.k-nl-key [data-kind="evening"]::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--k-accent);
+}
+.k-nl-band[data-kind="evening"][data-on] {
+  box-shadow: inset 0 0 0 1.5px var(--k-accent), 0 0 14px 1px color-mix(in oklch, var(--k-accent) 75%, transparent);
+}
+.k-nl-band[data-kind="unknown"],
+.k-nl-key [data-kind="unknown"]::before {
+  background: repeating-linear-gradient(135deg, var(--k-accent) 0 1.5px, transparent 1.5px 4px);
+}
+.k-nl-head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(to bottom, transparent, var(--k-ink) 30%);
+  pointer-events: none;
+}
+.k-nl-head::after {
+  content: "";
+  position: absolute;
+  bottom: -3px;
+  left: -5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--k-ink);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--k-paper) 70%, transparent), 0 0 12px 2px color-mix(in oklch, var(--k-ink) 35%, transparent);
+}
+.k-nl-years {
+  position: relative;
+  height: 16px;
+  margin-top: 2px;
+}
+/* a tick at each new year; the year's label is centred in its span */
+.k-nl-years i {
+  position: absolute;
+  top: 0;
+  height: 4px;
+  border-left: 1px solid var(--k-rule);
+}
+.k-nl-years span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--k-muted);
+}
+.k-nl-years span:not([data-major]) {
+  display: none;
+}
+.k-nl-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--k-4);
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--k-muted);
+}
+.k-nl-key span::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 1px;
+  vertical-align: 0;
+}
+
+/* phone and tablet: the outage's name gets its own line rather than an ellipsis */
+@media (max-width: 1099.98px) {
+  .k-nl-top {
+    flex-wrap: wrap;
+    gap: 2px var(--k-3);
+  }
+  .k-nl-caption {
+    flex-basis: 100%;
+    min-height: 1.3em;
+    white-space: normal;
+    font-size: 12.5px;
+  }
+}
+/* phone: a compact timeline, so the map keeps the room */
+@media (max-width: 767.98px) {
+  .k-nl-time {
+    padding: 8px 12px 6px;
+  }
+  .k-nl-years span[data-short] {
+    display: none;
+  }
+  .k-nl-play {
+    width: 36px;
+    height: 36px;
+  }
+  .k-nl-readout {
+    font-size: 26px;
+  }
+  .k-nl-line {
+    height: 48px;
+  }
+  .k-nl-bands {
+    height: 14px;
+    margin-top: 4px;
+  }
+}
+
+/* desktop: everything right of the MapStory panel */
+@media (min-width: 768px) {
+  .k-nl {
+    --nl-left: calc(var(--panel-x, 0px) + var(--panel-w, 0px) + 32px);
+    --nl-right: 32px;
+    --nl-bottom: 24px;
+  }
+  .k-nl-places {
+    top: calc(var(--nl-top) + 12px);
+    justify-content: flex-end;
+  }
+  .k-nl-place {
+    padding: 0 12px;
+  }
+  .k-nl-poster {
+    inset: calc(var(--nl-top) + 60px) var(--nl-right) calc(var(--nl-bottom) + 210px) var(--nl-left);
+  }
+  .k-nl-cloud {
+    top: calc(var(--nl-top) + 60px);
+  }
+  .k-nl-years span {
+    display: block !important;
+  }
+  .k-nl-time {
+    padding: 14px 18px 10px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1100px) {
+  .k-nl-years span:not([data-major]) {
+    display: none !important;
+  }
+}
+
+/* the MapStory panel over the lights: a dark glass sheet */
+.k-mapstory:has(.k-nl) .k-mapstory-panel {
+  background: color-mix(in oklch, var(--k-surface) 95%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.k-mapstory:has(.k-nl) .k-mapstory-foot {
+  background: transparent;
+}
+@media (min-width: 768px) {
+  .k-mapstory:has(.k-nl) .k-mapstory-sheet {
+    background: color-mix(in oklch, var(--k-surface) 82%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .k-mapstory:has(.k-nl) .k-mapstory-panel {
+    background: transparent;
+    backdrop-filter: none;
+  }
+}
+.k-nl-key b {
+  font-weight: 500;
+  color: var(--k-ink-2);
+}
+/* the cloud key is not a kind of cut: set apart by a rule */
+.k-nl-key [data-kind="cloud"] {
+  padding-left: var(--k-4);
+  border-left: 1px solid var(--k-rule);
+}
+.k-nl-key [data-kind="cloud"]::before {
+  height: 9px;
+  border: 1px solid var(--k-rule);
+  background: repeating-linear-gradient(-45deg, var(--k-ink-2) 0 1px, transparent 1px 4px);
+  opacity: 0.8;
+  vertical-align: -1px;
+}
