@@ -6,6 +6,7 @@
   "template": "map-story",
   "theme": "dark",
   "status": "live",
+  "unlisted": true,
   "published": "2026-12-14",
   "sources": [
     {

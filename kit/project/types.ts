@@ -116,6 +116,11 @@ export type Project = {
    */
   example?: boolean
   /**
+   * Kept off the hub and its card, but still rendered at /trends/<slug> (a
+   * shipped trend kept as reference rather than deleted).
+   */
+  unlisted?: boolean
+  /**
    * Short and snappy, 2–4 words, no number: the trend's name, e.g. "Tether
    * Sovereignty". The page's h1, the hub entry and the cards' title.
    */

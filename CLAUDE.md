@@ -6,7 +6,7 @@ Insights into underrated global trends, built on public data, with the sources a
 
 ### Where things live
 
-- `projects/<slug>/`: one folder per trend, named by its slug (layout below). `projects/example-<slug>/` (`"example": true` in project.json) are the kit's own examples, rendered at `/trends/<slug>` but left off the hub: `example-london-rent` (chart story) and `example-rent-finder` (lookup).
+- `projects/<slug>/`: one folder per trend, named by its slug (layout below). `projects/example-<slug>/` (`"example": true` in project.json) are the kit's own examples, rendered at `/trends/<slug>` but left off the hub: `example-london-rent` (chart story) and `example-rent-finder` (lookup). `"unlisted": true` keeps a trend off the hub and its card but still renders its page (`accra-after-dark`, kept as reference for the satellite workflow).
 - `kit/`: the design system and page templates. Rules: `kit/CONVENTIONS.md`. Contract: `kit/project/types.ts` (project.json) and `kit/project/story.ts` (what `story.tsx` exports). Tokens: `kit/kit.css`; the site frame in plain CSS: `kit/site.css`.
 - `/kit` and `/kit/<area>` (`app/(trends)/kit/`): living docs with every component on real data. Look there before writing any component.
 - `kit/cli/`: `pnpm new | check | assets | ship`. `kit/ci/`: bundle budget, Playwright (axe, visual, links) and Lighthouse configs.
